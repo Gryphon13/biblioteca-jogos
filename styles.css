@@ -152,6 +152,7 @@ dialog::backdrop{background:var(--backdrop)}
 .game-card[data-platform="switch"] .console-badge.undefined{color:#fff;border:1px dashed #ffffffb3}
 .chip-form{display:grid;gap:10px}.chip-field{display:grid;gap:5px}.chip-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}.chip-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .chip{min-height:34px;padding:6px 11px;border-radius:999px;border:1px solid var(--edge);background:var(--panel2);color:var(--text);font-size:13px;font-weight:650;line-height:1.2}.chip:hover{border-color:var(--accent)}.chip.selected{background:var(--accent);border-color:var(--accent);color:#15230e}
+.controls{grid-template-columns:minmax(200px,1fr) repeat(6,minmax(120px,180px))}
 .stars-row .star{background:transparent;border:0;font-size:24px;line-height:1;color:#708091;padding:0 2px;min-height:34px}.stars-row .star.active{color:var(--gold)}.star-hint{font-size:11px;color:var(--muted);margin-left:6px}
 .editor-dialog .chip-form{grid-template-columns:1fr 1fr;gap:12px 18px}.editor-dialog .chip-form .chip-field{align-content:start}
 .triage-dialog{width:min(900px,calc(100vw - 24px));padding:16px 18px}.triage-dialog .dialog-head{margin-bottom:10px}.triage-dialog .dialog-head h2{font-size:18px}
