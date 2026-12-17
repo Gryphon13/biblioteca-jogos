@@ -3,5 +3,5 @@
 window.APP_CONFIG={supabaseUrl:"https://yasqxdskeawmpexwwmjj.supabase.co",publishableKey:"sb_publishable_uv9mC4MnKO0SMSDt-N6Opg_SgfjOC24"};
 try {
   const theme = localStorage.getItem('biblioteca-jogos-theme-v1');
-  document.documentElement.dataset.theme = ['original', 'dark', 'light', 'console'].includes(theme) ? theme : 'original';
-} catch { document.documentElement.dataset.theme = 'original'; }
+  document.documentElement.dataset.theme = ['original', 'dark', 'light', 'console'].includes(theme) ? theme : 'dark';
+} catch { document.documentElement.dataset.theme = 'dark'; }

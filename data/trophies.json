@@ -1,6 +1,6 @@
 {
- "source": "Exophase (perfil Gryphonn)",
- "updatedAt": "2026-09-29",
+ "source": "PSNProfiles (Gryphon_13); Exophase (Gryphonn)",
+ "updatedAt": "2026-12-17",
  "games": {
   "8115448a-9271-575d-89e4-71342c2893c1": {
    "title": "Fortnite",
@@ -384,7 +384,7 @@
    "title": "SAROS",
    "platforms": "PS5",
    "earned": 36,
-   "total": 54,
+   "total": 60,
    "earnedByType": {
     "platinum": 0,
     "gold": 2,
@@ -393,9 +393,9 @@
    },
    "totalByType": {
     "platinum": 1,
-    "gold": 2,
-    "silver": 17,
-    "bronze": 34
+    "gold": 3,
+    "silver": 19,
+    "bronze": 37
    },
    "lastPlayed": "2026-05-10",
    "playtime": "24h 37m",
@@ -426,7 +426,7 @@
    "title": "Kingdom Two Crowns",
    "platforms": "PS4",
    "earned": 18,
-   "total": 47,
+   "total": 58,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
@@ -436,8 +436,8 @@
    "totalByType": {
     "platinum": 1,
     "gold": 5,
-    "silver": 23,
-    "bronze": 18
+    "silver": 25,
+    "bronze": 27
    },
    "lastPlayed": "2026-04-26",
    "playtime": "22h 9m",
@@ -615,7 +615,7 @@
    "title": "Cairn",
    "platforms": "PS5",
    "earned": 7,
-   "total": 53,
+   "total": 63,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
@@ -625,8 +625,8 @@
    "totalByType": {
     "platinum": 1,
     "gold": 1,
-    "silver": 8,
-    "bronze": 43
+    "silver": 11,
+    "bronze": 50
    },
    "lastPlayed": "2026-02-02",
    "playtime": "2h",
@@ -720,7 +720,7 @@
    "title": "Ball X Pit",
    "platforms": "PS5",
    "earned": 20,
-   "total": 64,
+   "total": 75,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
@@ -730,8 +730,8 @@
    "totalByType": {
     "platinum": 1,
     "gold": 1,
-    "silver": 1,
-    "bronze": 61
+    "silver": 3,
+    "bronze": 70
    },
    "lastPlayed": "2026-01-04",
    "playtime": "14h 53m",
@@ -909,7 +909,7 @@
    "title": "DAVE THE DIVER",
    "platforms": "PS5",
    "earned": 1,
-   "total": 44,
+   "total": 57,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
@@ -920,7 +920,7 @@
     "platinum": 1,
     "gold": 2,
     "silver": 15,
-    "bronze": 26
+    "bronze": 39
    },
    "lastPlayed": "2025-06-22",
    "playtime": "39m",
@@ -1140,7 +1140,7 @@
    "title": "Minecraft",
    "platforms": "PS5",
    "earned": 7,
-   "total": 136,
+   "total": 137,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
@@ -1151,7 +1151,7 @@
     "platinum": 1,
     "gold": 14,
     "silver": 36,
-    "bronze": 85
+    "bronze": 86
    },
    "lastPlayed": "2025-01-22",
    "playtime": "20h 41m",
@@ -1224,7 +1224,7 @@
    "title": "Vampire Survivors",
    "platforms": "PS5",
    "earned": 101,
-   "total": 284,
+   "total": 296,
    "earnedByType": {
     "platinum": 0,
     "gold": 2,
@@ -1235,7 +1235,7 @@
     "platinum": 1,
     "gold": 15,
     "silver": 61,
-    "bronze": 207
+    "bronze": 219
    },
    "lastPlayed": "2024-12-30",
    "playtime": "19h 31m",
@@ -1475,22 +1475,22 @@
   "6d747295-e8a5-5598-9b40-bb72be6045e1": {
    "title": "Dragon's Dogma 2",
    "platforms": "PS5",
-   "earned": 0,
-   "total": 55,
+   "earned": 2,
+   "total": 61,
    "earnedByType": {
     "platinum": 0,
     "gold": 0,
     "silver": 0,
-    "bronze": 0
+    "bronze": 2
    },
    "totalByType": {
     "platinum": 1,
-    "gold": 2,
-    "silver": 6,
-    "bronze": 46
+    "gold": 3,
+    "silver": 8,
+    "bronze": 49
    },
-   "lastPlayed": "2024-09-29",
-   "playtime": "3m",
+   "lastPlayed": "",
+   "playtime": "1h 48m",
    "exophase": "dragon-s-dogma-2-psn"
   },
   "dba281d8-99f5-549a-9e6d-72d9268620f8": {
@@ -4327,6 +4327,309 @@
    "lastPlayed": "2009-10-26",
    "playtime": "",
    "exophase": "street-fighter-%e2%85%a3"
+  },
+  "ee80a3d1-fa13-5582-97d8-6cac6e35b8ed": {
+   "title": "Vampire Crawlers",
+   "platforms": "PS5",
+   "earned": 132,
+   "total": 208,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 132
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 207
+   },
+   "lastPlayed": "",
+   "playtime": "19h 16m",
+   "exophase": "vampire-crawlers-psn"
+  },
+  "d3a35897-d2cf-48b3-b0d2-75784042ef5e": {
+   "title": "Castlevania: Belmont's Curse",
+   "platforms": "PS5",
+   "earned": 6,
+   "total": 30,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 6
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 5,
+    "silver": 10,
+    "bronze": 14
+   },
+   "lastPlayed": "",
+   "playtime": "6h 39m",
+   "exophase": "castlevania-belmont-s-curse-psn"
+  },
+  "19b66bd1-b61c-5d93-ad5a-740bc7ab65c1": {
+   "title": "Castlevania: Dominus Collection",
+   "platforms": "PS5",
+   "earned": 0,
+   "total": 53,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 3,
+    "silver": 3,
+    "bronze": 46
+   },
+   "lastPlayed": "",
+   "playtime": "3m",
+   "exophase": "castlevania-dominus-collection-psn"
+  },
+  "3955be6e-c9cd-42bd-b1f8-74a862888e91": {
+   "title": "End of Abyss",
+   "platforms": "PS5",
+   "earned": 0,
+   "total": 44,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 3,
+    "silver": 12,
+    "bronze": 28
+   },
+   "lastPlayed": "",
+   "playtime": "47m",
+   "exophase": "end-of-abyss-psn"
+  },
+  "a6011479-bf60-5138-9e1f-608eaf062aa0": {
+   "title": "The Witcher 3: Wild Hunt",
+   "platforms": "PS5",
+   "earned": 0,
+   "total": 79,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 2,
+    "silver": 8,
+    "bronze": 68
+   },
+   "lastPlayed": "",
+   "playtime": "56m",
+   "exophase": "the-witcher-3-wild-hunt-psn"
+  },
+  "9ccbfeab-2e75-500e-94a9-a734896cd0a2": {
+   "title": "Fall Guys: Ultimate Knockout",
+   "platforms": "PS4",
+   "earned": 7,
+   "total": 35,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 7
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 5,
+    "silver": 8,
+    "bronze": 21
+   },
+   "lastPlayed": "",
+   "playtime": "",
+   "psnprofiles": 11209
+  },
+  "af1cc686-6559-5c41-986d-e79837547fad": {
+   "title": "Minecraft",
+   "platforms": "PS4",
+   "earned": 48,
+   "total": 127,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 38,
+    "gold": 1,
+    "silver": 9
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 11,
+    "silver": 36,
+    "bronze": 79
+   },
+   "psnprofiles": 2863
+  },
+  "099debdb-dc3b-4ea4-b5cd-0688b5c5ff94": {
+   "title": "Final Fantasy VII Remake",
+   "platforms": "PS4",
+   "earned": 20,
+   "total": 54,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 20,
+    "gold": 0,
+    "silver": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 2,
+    "silver": 7,
+    "bronze": 44
+   },
+   "psnprofiles": 10660
+  },
+  "a8377b52-1b32-53ca-a20a-f4c7fcebd3d9": {
+   "title": "Minecraft • Set 2",
+   "platforms": "PS4",
+   "earned": 0,
+   "total": 23,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 0,
+    "gold": 0,
+    "silver": 0
+   },
+   "totalByType": {
+    "platinum": 0,
+    "gold": 4,
+    "silver": 5,
+    "bronze": 14
+   },
+   "psnprofiles": 13113
+  },
+  "04e8e9f1-3ec0-5a9e-820b-6a37d2cc639f": {
+   "title": "Cyberpunk 2077",
+   "platforms": "PS4",
+   "earned": 0,
+   "total": 45,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 0,
+    "gold": 0,
+    "silver": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 1,
+    "silver": 17,
+    "bronze": 26
+   },
+   "psnprofiles": 11981
+  },
+  "6d2359c3-b0cc-5229-9b7a-fbc4ff3cefff": {
+   "title": "Ghost of Tsushima",
+   "platforms": "PS4",
+   "earned": 5,
+   "total": 77,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 5,
+    "gold": 0,
+    "silver": 0
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 4,
+    "silver": 13,
+    "bronze": 59
+   },
+   "psnprofiles": 11090
+  },
+  "b20657b7-25b6-5d2e-bac7-992f0f8d3917": {
+   "title": "God of War (2005)",
+   "platforms": "PS3",
+   "earned": 31,
+   "total": 36,
+   "earnedByType": {
+    "platinum": 0,
+    "bronze": 19,
+    "gold": 3,
+    "silver": 9
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 5,
+    "silver": 10,
+    "bronze": 20
+   },
+   "psnprofiles": 241
+  },
+  "7485c949-2313-49f2-9f5a-dbfc67f289aa": {
+   "title": "Grand Theft Auto VI",
+   "platforms": "PS5",
+   "earned": 20,
+   "total": 55,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 20
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 2,
+    "silver": 6,
+    "bronze": 46
+   },
+   "lastPlayed": "",
+   "playtime": "113h 49m",
+   "exophase": "grand-theft-auto-vi-psn"
+  },
+  "bf08d56c-b8a5-447a-963f-9443da08ec64": {
+   "title": "Rayman Legends Retold",
+   "platforms": "PS5",
+   "earned": 4,
+   "total": 51,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 4
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 2,
+    "silver": 10,
+    "bronze": 38
+   },
+   "lastPlayed": "",
+   "playtime": "36m",
+   "exophase": "rayman-legends-retold-psn"
+  },
+  "182f4ea5-83c5-4f1a-bbe4-3a46f6701bb1": {
+   "title": "Star Wars: Galactic Racer",
+   "platforms": "PS5",
+   "earned": 2,
+   "total": 50,
+   "earnedByType": {
+    "platinum": 0,
+    "gold": 0,
+    "silver": 0,
+    "bronze": 2
+   },
+   "totalByType": {
+    "platinum": 1,
+    "gold": 1,
+    "silver": 10,
+    "bronze": 38
+   },
+   "lastPlayed": "",
+   "playtime": "36m",
+   "exophase": "star-wars-galactic-racer-psn"
   }
  }
 }

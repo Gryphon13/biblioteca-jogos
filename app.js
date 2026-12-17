@@ -66,9 +66,9 @@ function trophyHtml(game, label='') {
   const pct=Math.round(t.earned/t.total*100);
   const types=t.auto?[['platinum','P'],['gold','O'],['silver','Pr'],['bronze','B']].filter(([k])=>t.auto.totalByType[k]).map(([k,l])=>`<span class="trophy-type ${k}" title="${({platinum:'Platina',gold:'Ouro',silver:'Prata',bronze:'Bronze'})[k]}: ${t.auto.earnedByType[k]} de ${t.auto.totalByType[k]}">${l} ${t.auto.earnedByType[k]}/${t.auto.totalByType[k]}</span>`).join(''):'';
   const plat=t.auto?.earnedByType.platinum>0;
-  return `<div class="trophy-row${plat?' has-platinum':''}"><div class="trophy-head"><span>🏆 ${label?`<em>${escapeHtml(label)}</em> `:''}${t.earned}/${t.total} troféus</span><b>${plat?'Platinado':pct+'%'}</b></div><div class="trophy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${types?`<div class="trophy-types">${types}</div>`:''}</div>`;
+  return `<div class="trophy-row${plat?' has-platinum':''}"><div class="trophy-head"><span>${icon("cup")} ${label?`<em>${escapeHtml(label)}</em> `:''}${t.earned}/${t.total} troféus</span><b>${plat?'Platinado':pct+'%'}</b></div><div class="trophy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${types?`<div class="trophy-types">${types}</div>`:''}</div>`;
 }
-function consoleFor(game) { return game.console || ''; }
+function consoleFor(game) { return game.console || (!game.updatedAt && seedConsoles.get(game.id)) || ''; }
 function initials(title) { return title.split(/\s+/).filter(w => !/^(the|of|a|de|do|da|e)$/i.test(w)).slice(0,2).map(w => w[0]).join('').toUpperCase(); }
 function showToast(message) { const t=$('#toast'); t.textContent=message; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2700); }
 function applyTheme(theme, persist = true) {
@@ -105,17 +105,162 @@ function groupMode() { try { return localStorage.getItem(GROUP_KEY)!=='separado'
 function coverOf(g) { return safeCover(g.cover || seedCovers.get(g.id)); }
 function formatLabel(g) { return g.format==='fisico'?'Físico':g.format==='digital'?'Digital':'Formato a definir'; }
 function groupStat(groups, test) { return groups.filter(gr=>gr.versions.some(test)).length; }
+const icons = {
+  pad:'M8 5h8q4 0 5 5l1.5 7q0 5-5 1l-2-2h-7l-2 2q-5 4-5-1L3 10q1-5 5-5ZM6 11h4M8 9v4m7-1h.3m2-2h.3',
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
+  person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 6 0 0 1 16 0',
+  right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',
+  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+  filter:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13',
+  sort:'M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4',
+  cup:'M6 3h12v6a6 6 0 0 1-12 0zM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-4 1h8',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2'
+};
+const icon = key => `<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+
+
+let cups=false, selected=0, visibleGroups=[];
+const features=[
+  ['marvels-spider-man-miles-morales-psn',1817190],['ghost-of-tsushima-psn-2',2215430],
+  ['cyberpunk-2077-psn-2',1091500],['god-of-war-ragnarok-psn',2322010],
+  ['elden-ring-psn',1245620],['hades-psn',1145360]
+];
+const trophyKey=t=>t.exophase||t.psnprofiles;
+function spotlight(active){
+  const picks=features.map(([slug,art])=>({art,game:active.find(g=>seedCovers.get(g.id)==='covers/'+slug+'.jpg')})).filter(x=>x.game);
+  $('#feature').hidden=cups||!picks.length;
+  if(!picks.length||cups)return;
+  const strip=$('#picks');
+  const focused=Array.from(strip.children).indexOf(document.activeElement);
+  const choose=index=>{
+    selected=(index+picks.length)%picks.length;
+    const {game:g,art}=picks[selected], t=trophiesFor(g);
+    const src='covers/banner-'+art+'.jpg';
+    if($('#scenery').getAttribute('src')!==src){
+      $('#scenery').src=src;
+      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#scenery').animate([{opacity:.25},{opacity:1}],{duration:350});
+    }
+    $('#feature-title').textContent=g.title.replace('Spider-Man:', 'Spider‑Man:');
+    $('#feature-meta').innerHTML=`<b>${consoleFor(g)||g.platform}</b>${t?.playtime?icon('clock')+escapeHtml(t.playtime):''}${t?icon('cup')+t.earned+'/'+t.total+' troféus':''}`;
+    $('#details').onclick=()=>showDetails({primary:g,versions:active.filter(v=>v.platform===g.platform&&titleKey(v.title)===titleKey(g.title))});
+    Array.from(strip.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
+  };
+  strip.replaceChildren(...picks.map(({game:g},i)=>{
+    const b=document.createElement('button');
+    b.title=g.title;
+    b.innerHTML=`<img alt="${escapeHtml(g.title)}" src="${escapeHtml(coverOf(g))}">`;
+    b.onclick=()=>choose(i);
+    return b;
+  }));
+  $('#previous').onclick=()=>choose(selected-1);
+  $('#next').onclick=()=>choose(selected+1);
+  strip.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();
+    choose(selected+(e.key==='ArrowRight'?1:-1));
+    strip.children[selected].focus();
+  };
+  choose(selected);
+  if(focused>=0)strip.children[focused]?.focus({preventScroll:true});
+}
+function showDetails({primary,versions}){
+  $('#info-title').textContent=primary.title;
+  const cover=coverOf(primary)||coverOf(versions.find(coverOf)||primary);
+  $('#info-body').innerHTML=(cover?`<img src="${escapeHtml(cover)}" alt="">`:'')+versions.map(v=>{
+    const t=trophiesFor(v);
+    const meta=[consoleFor(v)||v.platform,formatLabel(v),STATUS[v.status],t?.playtime,v.rating?'★ '+v.rating+'/5':''].filter(Boolean);
+    return `<section><strong>${escapeHtml(meta.join(' · '))}</strong>${trophyHtml(v)}${v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
+  }).join('');
+  $('#info').showModal();
+}
+function summary(active){
+  const lists=new Map();
+  for(const g of active){
+    const t=trophiesFor(g);
+    if(t)lists.set(trophyKey(t),t);
+  }
+  const sum=k=>[...lists.values()].reduce((n,t)=>n+(k?t.earnedByType[k]:t.earned),0).toLocaleString('pt-BR');
+  $('#summary').innerHTML=`<h1>${sum()} troféus</h1>`+['platinum','gold','silver','bronze'].map((k,i)=>`<span class="${k}">${icon('cup')} ${sum(k)} ${['platinas','ouros','pratas','bronzes'][i]}</span>`).join('');
+}
+function setView(list){
+  $('#game-grid').classList.toggle('compact',list);
+  $('#tiles').setAttribute('aria-pressed',String(!list));
+  $('#rows').setAttribute('aria-pressed',String(list));
+}
+const filters=Array.from(document.querySelectorAll('#filters select'));
+function resetFilters(){
+  for(const el of filters)el.value='';
+  $('#search').value='';
+  render();
+}
+function switchTab(value){
+  cups=value;
+  $('#summary').hidden=!cups;
+  $('#category').textContent=cups?'Jogos com troféus':'Meus jogos';
+  $('#cups-tab').setAttribute('aria-pressed',String(cups));
+  $('#games-tab').setAttribute('aria-pressed',String(!cups));
+  resetFilters();
+  window.scrollTo(0,0);
+}
+function updateControls(){
+  const selectedFilters=filters.filter(el=>el.value);
+  $('#filter-text').textContent='Filtros'+(selectedFilters.length?' ('+selectedFilters.length+')':'');
+  $('#refine').hidden=!selectedFilters.length&&!$('#search').value;
+  $('#refine span').textContent=selectedFilters.map(el=>el.selectedOptions[0].text).join(' · ');
+}
+function wireLibrary(){
+  $('#games-tab').onclick=()=>switchTab(false);
+  $('#cups-tab').onclick=()=>switchTab(true);
+  $('#stats-open').onclick=()=>$('#numbers').showModal();
+  $('#appearance').onclick=()=>$('#look').showModal();
+  $('#info-body').onclick=e=>{
+    if(e.target.dataset.edit){$('#info').close();openEditor(e.target.dataset.edit)}
+  };
+  $('#tiles').onclick=()=>setView(false);
+  $('#rows').onclick=()=>setView(true);
+  $('#filters-toggle').onclick=()=>{
+    const panel=$('#filters');
+    panel.hidden=!panel.hidden;
+    $('#filters-toggle').setAttribute('aria-expanded',String(!panel.hidden));
+  };
+  document.querySelectorAll('.reset').forEach(b=>b.onclick=resetFilters);
+  for(const el of [$('#search'),...filters,$('#sort-filter')]){
+    el.addEventListener(el.id==='search'?'input':'change',()=>{
+      render();
+      if(window.scrollY>$('.game-grid').offsetTop-$('.controls').offsetHeight)window.scrollTo(0,$('.game-grid').offsetTop-$('.controls').offsetHeight);
+    });
+  }
+  $('#game-grid').onclick=e=>{
+    const edit=e.target.closest('[data-edit]');
+    if(edit&&ownerAccess)return openEditor(edit.dataset.edit);
+    const card=e.target.closest('[data-details]');
+    if(card)showDetails(visibleGroups[card.dataset.details]);
+  };
+  document.addEventListener('keydown',e=>{
+    if($('dialog[open]'))return;
+    if(e.key==='/'&&!e.target.matches('input,select,textarea')){
+      e.preventDefault();$('#search').focus();$('.controls').scrollIntoView();
+    }
+    if(e.key==='Escape'&&!$('#filters').hidden)$('#filters-toggle').click();
+  });
+}
 function render() {
   const active=activeGames();
+  updateControls();
+  spotlight(active);
+  if(cups)summary(active);
   const allGroups=groupGames(active);
   $('#stat-total').textContent=allGroups.length;
   $('#stat-playing').textContent=groupStat(allGroups,g=>g.status==='jogando');
   $('#stat-finished').textContent=groupStat(allGroups,g=>g.completion==='zerado'||g.completion==='platinado'||g.status==='zerado');
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
-  const search=$('#search').value.trim().toLocaleLowerCase('pt-BR');
+  const search=titleKey($('#search').value);
   const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
-  const list=active.filter(g=>(!search||`${g.title} ${g.notes}`.toLocaleLowerCase('pt-BR').includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
+  const list=active.filter(g=>(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+g.notes).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
   const groups=groupGames(list);
   const sort=$('#sort-filter').value, byTitle=(a,b)=>a.primary.title.localeCompare(b.primary.title,'pt-BR');
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
@@ -125,28 +270,45 @@ function render() {
   $('#empty-state').hidden=groups.length>0;
   $('#group-toggle').textContent=groupMode()?'Versões juntas':'Versões separadas';
   $('#group-toggle').setAttribute('aria-pressed',String(groupMode()));
+  visibleGroups=groups;
   $('#game-grid').innerHTML=groups.map(renderCard).join('');
-  $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'Visualização pública';
-  $('#account-button').textContent=ownerAccess?'Minha conta':session?'Conta sem acesso':'Entrar para editar';
+  $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
+  $('#account-label').textContent=ownerAccess?'Minha conta':session?'Conta sem acesso':'Entrar para editar';
+  $('#account-button').setAttribute('aria-label',$('#account-label').textContent);
   $('#add-button').hidden=!ownerAccess;
   $('#triage-button').hidden=!ownerAccess;
   $('#triage-button').textContent=`Classificar rapidamente (${triageQueue().length})`;
-  $('#seed-note').textContent=ownerAccess?'Sua coleção: faça alterações quando quiser.':'Somente o proprietário pode editar esta biblioteca.';
-}
-function renderCard({versions, primary:g}) {
+ }
+function renderCard({versions, primary:g}, index) {
   const multi=versions.length>1;
   const coverGame=versions.find(v=>v===g&&coverOf(v))||versions.find(coverOf)||g, cover=coverOf(coverGame);
-  const label=STATUS[g.status]||STATUS.nao_classificado;
   const generation=consoleFor(g), consoleOptions=g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita'];
-  const seenLists=new Set(), trophyRows=versions.filter(v=>{const t=trophiesFor(v);const k=t?t.exophase:`manual-${v.id}`;if(!trophyProgress(v)||seenLists.has(k))return false;seenLists.add(k);return true;});
-  const consoleRow=multi
-    ? `<div class="console-row versions">${versions.map(v=>`<${ownerAccess?`button type="button" data-edit="${escapeHtml(v.id)}"`:'span'} class="console-badge${consoleFor(v)?'':' undefined'}" title="${escapeHtml(formatLabel(v))} · ${escapeHtml(STATUS[v.status]||'')}">${escapeHtml(consoleFor(v)||'A definir')}<small>${v.format==='fisico'?'físico':v.format==='digital'?'digital':'?'}</small></${ownerAccess?'button':'span'}>`).join('')}</div>`
-    : `<div class="console-row"><strong class="console-badge${generation?'':' undefined'}">${escapeHtml(generation||'Console a definir')}</strong><span class="format-label">${formatLabel(g)}</span></div>`;
-  const trophies=trophyRows.map(v=>trophyHtml(v, multi&&trophyRows.length>1?(trophiesFor(v)?.platforms||consoleFor(v)):'')).join('');
+  const platforms=[...new Set(versions.map(v=>consoleFor(v)||v.platform))].join(' / ');
+  const progress=trophyProgress(g);
+  const seen=new Set();
+  const rows=cups?versions.map(v=>{
+    const t=trophiesFor(v), key=t?trophyKey(t):v.id;
+    if(seen.has(key))return '';
+    seen.add(key);
+    return trophyHtml(v,multi?(t?.platforms||consoleFor(v)):'');
+  }).join(''):'';
+  const meta=[platforms,g.status!=='nao_classificado'?STATUS[g.status]:'',g.rating?'★ '+g.rating:''].filter(Boolean);
   const footer=!ownerAccess?'':multi
     ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span><div>${versions.map(v=>`<button type="button" data-edit="${escapeHtml(v.id)}">Editar ${escapeHtml(consoleFor(v)||'versão')}</button>`).join('')}</div></div>`
     : `<div class="card-footer"><select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
-  return `<article class="game-card${multi?' is-group':''}" data-platform="${g.platform==='Switch'?'switch':'playstation'}"><div class="card-main" ${ownerAccess?`data-edit="${escapeHtml(g.id)}" role="button" tabindex="0" aria-label="Editar ${escapeHtml(g.title)} em ${escapeHtml(generation||g.platform)}"`:''}><div class="card-visual">${cover?`<img src="${escapeHtml(cover)}" alt="Capa de ${escapeHtml(g.title)}" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}<span class="placeholder" style="${cover?'display:none':''}">${escapeHtml(initials(g.title))}</span><span class="platform-pill">${g.platform==='Switch'?'NINTENDO':'PLAYSTATION'}</span>${multi?`<span class="versions-pill">${versions.length} versões</span>`:''}${g.priority?`<span class="priority-pill">P${escapeHtml(g.priority)}</span>`:''}</div><div class="card-body"><h3>${escapeHtml(g.title)}</h3>${consoleRow}<div class="card-meta"><span class="status-badge ${escapeHtml(g.status)}">${escapeHtml(label)}</span><span class="stars" aria-label="Nota ${g.rating||'não definida'} de 5">${g.rating?'★'.repeat(g.rating)+'☆'.repeat(5-g.rating):'Sem nota'}</span></div>${trophies}${g.notes?`<p class="card-note">${escapeHtml(g.notes)}</p>`:''}</div></div>${footer}</article>`;
+  return `<article class="game-card">
+    <button class="card-main" data-details="${index}">
+      <div class="card-visual">
+        ${cover?`<img src="${escapeHtml(cover)}" alt="" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}
+        <span class="placeholder" style="${cover?'display:none':''}">${escapeHtml(initials(g.title))}</span>
+        ${g.priority?`<span class="priority-pill">P${g.priority}</span>`:''}
+      </div>
+      <div class="card-body">
+        <h3>${escapeHtml(g.title)}</h3>
+        <div class="card-meta"><span>${escapeHtml(meta.join(' · '))}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
+        ${rows}
+      </div>
+    </button>${footer}</article>`;
 }
 function consoleChoices(g) { return g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita']; }
 function needsTriage(g) { return !consoleFor(g) || g.format==='outro' || g.status==='nao_classificado'; }
@@ -257,7 +419,7 @@ function openEditor(id=null) {
   rating=g?.rating||0; updatePlatformFields();
   const auto=g?trophiesFor(g):null;
   $('#trophy-auto').hidden=!auto;
-  if(auto)$('#trophy-auto').textContent=`Importado do Exophase: ${auto.earned}/${auto.total} · Platina ${auto.earnedByType.platinum}/${auto.totalByType.platinum} · Ouro ${auto.earnedByType.gold}/${auto.totalByType.gold} · Prata ${auto.earnedByType.silver}/${auto.totalByType.silver} · Bronze ${auto.earnedByType.bronze}/${auto.totalByType.bronze}${auto.lastPlayed?` · jogado em ${auto.lastPlayed.split('-').reverse().join('/')}`:''}${auto.playtime?` · ${auto.playtime}`:''}. Esses números aparecem no card; os campos abaixo são para anotações manuais.`;
+  if(auto)$('#trophy-auto').textContent=`Importado do perfil público: ${auto.earned}/${auto.total} · Platina ${auto.earnedByType.platinum}/${auto.totalByType.platinum} · Ouro ${auto.earnedByType.gold}/${auto.totalByType.gold} · Prata ${auto.earnedByType.silver}/${auto.totalByType.silver} · Bronze ${auto.earnedByType.bronze}/${auto.totalByType.bronze}${auto.lastPlayed?` · jogado em ${auto.lastPlayed.split('-').reverse().join('/')}`:''}${auto.playtime?` · ${auto.playtime}`:''}. Esses números aparecem no card; os campos abaixo são para anotações manuais.`;
   $('#cover-position-x').value=coverPosition(g?.coverPositionX);
   $('#cover-position-y').value=coverPosition(g?.coverPositionY);
   updateCoverPreview();
@@ -349,7 +511,7 @@ function apiHeaders(access=true){const h={'apikey':config.publishableKey,'Conten
 async function api(path,options={}){const response=await fetch(config.supabaseUrl+path,{...options,headers:{...apiHeaders(options.access!==false),...(options.headers||{})}});const text=await response.text();let data;try{data=text?JSON.parse(text):null}catch{data=text}if(!response.ok)throw new Error(data?.msg||data?.error_description||data?.message||`Erro ${response.status}`);return data;}
 function saveSession(value){session=value;ownerAccess=false;document.documentElement.dataset.access='visitor';if(value)localStorage.setItem(SESSION_KEY,JSON.stringify(value));else localStorage.removeItem(SESSION_KEY);render();}
 async function ensureSession(){if(!session)return false;if(Date.now() < (session.expires_at||0)*1000-60000)return true;try{const data=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token}),access:false});saveSession({...data,expires_at:Math.floor(Date.now()/1000)+data.expires_in});await verifyOwner();return ownerAccess}catch{saveSession(null);return false}}
-async function sendMagicLink(event){event.preventDefault();if(!configured){$('#account-message').textContent='A sincronização ainda precisa ser conectada pelo proprietário do site.';return}const email=$('#login-email').value.trim();try{const redirect=encodeURIComponent(location.origin+location.pathname);await api(`/auth/v1/otp?redirect_to=${redirect}`,{method:'POST',body:JSON.stringify({email,create_user:false}),access:false});$('#account-message').textContent=`Enviamos um link para ${email}. Abra o e-mail neste aparelho.`;}catch(err){$('#account-message').textContent=/signup|not allowed|cadastros/i.test(err.message)?'Este e-mail não tem acesso para editar a biblioteca.':err.message}}
+async function sendMagicLink(event){event.preventDefault();if(!configured){$('#account-message').textContent='A sincronização ainda precisa ser conectada pelo proprietário do site.';return}const email=$('#login-email').value.trim();const submit=$('#login-form button');submit.disabled=true;$('#account-message').textContent='Enviando link…';try{const redirect=encodeURIComponent(location.origin+location.pathname);await api(`/auth/v1/otp?redirect_to=${redirect}`,{method:'POST',body:JSON.stringify({email,create_user:false}),access:false});$('#account-message').textContent=`Enviamos um link para ${email}. Abra o e-mail neste aparelho.`;}catch(err){$('#account-message').textContent=/signup|not allowed|cadastros/i.test(err.message)?'Este e-mail não tem acesso para editar a biblioteca.':/failed to fetch|network|erro 5\d\d/i.test(err.message)?'Não foi possível conectar ao serviço de login agora. Aguarde um momento e tente novamente.':err.message}finally{submit.disabled=false}}
 async function handleAuthRedirect(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(!hash.has('access_token'))return;const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token'),expires_in=Number(hash.get('expires_in')||3600);if(access_token&&refresh_token){const user=await api('/auth/v1/user',{headers:{Authorization:`Bearer ${access_token}`}}).catch(()=>null);saveSession({access_token,refresh_token,expires_at:Math.floor(Date.now()/1000)+expires_in,user});await verifyOwner();history.replaceState({},'',location.pathname+location.search);showToast('Conta conectada');}}
 async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();render();$('#sync-status').textContent='Sincronizado agora';lastSyncAt=Date.now();}catch(err){$('#sync-status').textContent='Sem conexão · salvo aqui';console.error(err)}finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}}
 async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=2000',{access:false,headers:{Accept:'application/json'}});if(!Array.isArray(remote)||!remote.length)return;const byId=new Map(remote.map(r=>[r.id,normalized(r.data)]));games=games.map(g=>byId.get(g.id)||g);for(const [id,g] of byId)if(!games.some(x=>x.id===id))games.push(g);render();}catch(err){console.error(err)}}
@@ -373,15 +535,8 @@ async function boot(){
   for(const id of ['cover-position-x','cover-position-y'])$('#'+id).addEventListener('input',updateCoverPosition);
   $('#cover-preview').addEventListener('pointerdown',dragCover);
   $('#editor-chips').addEventListener('click',onEditorChipClick);
-  for(const id of ['search','platform-filter','console-filter','format-filter','status-filter','priority-filter','sort-filter'])$('#'+id).addEventListener(id==='search'?'input':'change',render);
-  $('#game-grid').onclick=e=>{if(!ownerAccess)return;const edit=e.target.closest('[data-edit]');if(edit)openEditor(edit.dataset.edit)};
-  $('#game-grid').onkeydown=e=>{if(!ownerAccess||!['Enter',' '].includes(e.key))return;const edit=e.target.closest('.card-main[data-edit]');if(edit){e.preventDefault();openEditor(edit.dataset.edit)}};
+  wireLibrary();
   $('#game-grid').onchange=e=>{const consoleSelect=e.target.closest('[data-console]');if(consoleSelect){setQuickConsole(consoleSelect.dataset.console,consoleSelect.value);return}const statusSelect=e.target.closest('[data-status]');if(statusSelect)setQuickStatus(statusSelect.dataset.status,statusSelect.value)};
-  const activeFilters=()=>['platform-filter','console-filter','format-filter','status-filter','priority-filter'].filter(id=>$('#'+id).value).length;
-  const updateFiltersToggle=()=>{const n=activeFilters();$('#filters-toggle').textContent=n?`Filtros (${n})`:'Filtros';};
-  $('#filters-toggle').onclick=()=>{const open=$('.controls').classList.toggle('filters-open');$('#filters-toggle').setAttribute('aria-expanded',String(open));};
-  const toResults=()=>{updateFiltersToggle();const top=$('.list-heading').getBoundingClientRect().top+window.scrollY-$('.controls').offsetHeight-8;if(window.scrollY>top)window.scrollTo({top});};
-  for(const id of ['search','platform-filter','console-filter','format-filter','status-filter','priority-filter','sort-filter'])$('#'+id).addEventListener(id==='search'?'input':'change',toResults);
   document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.closest('.card-visual')){img.style.display='none';const ph=img.nextElementSibling;if(ph)ph.style.display='block';}},true);
   $('#group-toggle').onclick=()=>{try{localStorage.setItem(GROUP_KEY,groupMode()?'separado':'junto')}catch{}render()};
   $('#triage-button').onclick=openTriage;
@@ -399,6 +554,6 @@ async function boot(){
 applyTheme(document.documentElement.dataset.theme, false);
 document.querySelector('.theme-options').addEventListener('click', event => {
   const button = event.target.closest('[data-theme-choice]');
-  if (button) applyTheme(button.dataset.themeChoice);
+  if (button) {applyTheme(button.dataset.themeChoice);$('#look').close();}
 });
 boot();
