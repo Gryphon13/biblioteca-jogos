@@ -123,35 +123,56 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 
 
 let cups=false, selected=0, visibleGroups=[];
-const features=[
-  ['marvels-spider-man-miles-morales-psn',1817190],['ghost-of-tsushima-psn-2',2215430],
-  ['cyberpunk-2077-psn-2',1091500],['god-of-war-ragnarok-psn',2322010],
-  ['elden-ring-psn',1245620],['hades-psn',1145360]
-];
 const trophyKey=t=>t.exophase||t.psnprofiles;
+let rank='earned';
+try {
+  if(localStorage.getItem('library-rank')==='lastPlayed')rank='lastPlayed';
+} catch {}
+function rankedGames(active){
+  const candidates=active.filter(g=>trophiesFor(g)?.[rank]);
+  candidates.sort((a,b)=>{
+    const x=trophiesFor(a), y=trophiesFor(b);
+    const recent=ts(y.lastPlayed)-ts(x.lastPlayed);
+    return rank==='earned' ? y.earned-x.earned||recent : recent||y.earned-x.earned;
+  });
+  const seen=new Set();
+  return candidates.filter(g=>{
+    const key=trophyKey(trophiesFor(g));
+    if(seen.has(key))return false;
+    seen.add(key);
+    return true;
+  }).slice(0,6);
+}
 function spotlight(active){
-  const picks=features.map(([slug,art])=>({art,game:active.find(g=>seedCovers.get(g.id)==='covers/'+slug+'.jpg')})).filter(x=>x.game);
+  const picks=rankedGames(active);
+  for(const button of document.querySelectorAll('[data-rank]')){
+    button.setAttribute('aria-pressed',String(button.dataset.rank===rank));
+  }
   $('#feature').hidden=cups||!picks.length;
   if(!picks.length||cups)return;
   const strip=$('#picks');
   const focused=Array.from(strip.children).indexOf(document.activeElement);
   const choose=index=>{
     selected=(index+picks.length)%picks.length;
-    const {game:g,art}=picks[selected], t=trophiesFor(g);
-    const src='covers/banner-'+art+'.jpg';
-    if($('#scenery').getAttribute('src')!==src){
+    const g=picks[selected], t=trophiesFor(g);
+    const src=safeCover(t.banner);
+    $('#scenery').hidden=!src;
+    $('#scenery').classList.toggle('mirror',t.exophase==='vampire-crawlers-psn');
+    if(src && $('#scenery').getAttribute('src')!==src){
       $('#scenery').src=src;
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#scenery').animate([{opacity:.25},{opacity:1}],{duration:350});
     }
-    $('#feature-title').textContent=g.title.replace('Spider-Man:', 'Spider‑Man:');
+    $('#feature-title').textContent=g.title;
     $('#feature-meta').innerHTML=`<b>${consoleFor(g)||g.platform}</b>${t?.playtime?icon('clock')+escapeHtml(t.playtime):''}${t?icon('cup')+t.earned+'/'+t.total+' troféus':''}`;
+    if(rank==='lastPlayed')$('#feature-meta').append(' · '+t.lastPlayed.split('-').reverse().join('/'));
     $('#details').onclick=()=>showDetails({primary:g,versions:active.filter(v=>v.platform===g.platform&&titleKey(v.title)===titleKey(g.title))});
     Array.from(strip.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
   };
-  strip.replaceChildren(...picks.map(({game:g},i)=>{
+  strip.replaceChildren(...picks.map((g,i)=>{
     const b=document.createElement('button');
     b.title=g.title;
-    b.innerHTML=`<img alt="${escapeHtml(g.title)}" src="${escapeHtml(coverOf(g))}">`;
+    b.setAttribute('aria-label',g.title);
+    b.innerHTML=`<img alt="${escapeHtml(g.title)}" src="${escapeHtml(safeCover(trophiesFor(g).banner)||coverOf(g))}">`;
     b.onclick=()=>choose(i);
     return b;
   }));
@@ -212,6 +233,15 @@ function updateControls(){
   $('#refine span').textContent=selectedFilters.map(el=>el.selectedOptions[0].text).join(' · ');
 }
 function wireLibrary(){
+  $('.criteria').onclick=e=>{
+    const mode=e.target.closest('[data-rank]')?.dataset.rank;
+    if(!mode||mode===rank)return;
+    rank=mode;
+    selected=0;
+    try {localStorage.setItem('library-rank',rank)} catch {}
+    spotlight(activeGames());
+  };
+  $('#scenery').onerror=()=>{$('#scenery').hidden=true};
   $('#games-tab').onclick=()=>switchTab(false);
   $('#cups-tab').onclick=()=>switchTab(true);
   $('#stats-open').onclick=()=>$('#numbers').showModal();
@@ -520,7 +550,7 @@ async function boot(){
   const seed=await fetch('data/games.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
   seedCovers=new Map(seed.filter(g=>g.cover).map(g=>[g.id,g.cover]));
   seedConsoles=new Map(seed.filter(g=>g.console).map(g=>[g.id,g.console]));
-  trophyData=await fetch('data/trophies.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>d.games||{}).catch(()=>({}));
+  trophyData=await fetch('data/trophies.json?v=20261217b',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(d=>d.games||{}).catch(()=>({}));
   const cached=JSON.parse(localStorage.getItem(STORE_KEY)||'null');games=Array.isArray(cached)?cached.map(normalized):seed.map(normalized);
   if(Array.isArray(cached)){const known=new Set(games.map(g=>g.id));for(const g of seed)if(!known.has(g.id))games.push(normalized(g));}
   saveCache();
