@@ -1,4 +1,4 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios2';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios4';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -108,6 +108,7 @@ function coverOf(g) { return safeCover(g.cover || seedCovers.get(g.id)); }
 function formatLabel(g) { return g.format==='fisico'?'Físico':g.format==='digital'?'Digital':'Formato a definir'; }
 function groupStat(groups, test) { return groups.filter(gr=>gr.versions.some(test)).length; }
 const icons = {
+  stats:'M4 19V9h3v10zM11 19V3h3v16zM18 19v-7h3v7z',
   home:'M3 10 12 3l9 7v10H15v-7H9v7H3z',
   calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
   video:'M6 4h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
@@ -664,9 +665,10 @@ function openSheet(mode){
       $('#outlet').dispatchEvent(new Event('change'));
     };
     choices.onclick=e=>{
-      if(!e.target.dataset.topic)return;
-      $('#news-tools [data-topic="'+e.target.dataset.topic+'"]').click();
-      choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));
+      const choice=e.target.closest('[data-topic]');
+      if(!choice)return;
+      $('#news-tools [data-topic="'+choice.dataset.topic+'"]').click();
+      choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===choice));
     };
   }
   trigger.setAttribute('aria-expanded','true');

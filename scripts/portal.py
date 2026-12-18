@@ -11,6 +11,7 @@ import sys
 import urllib.parse as url
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from html.parser import HTMLParser
 
 feeds = {
     'Outer Space':'https://www.outerspace.com.br/feed/',
@@ -72,6 +73,48 @@ def get(u):
     return subprocess.check_output(['curl','-fsSL','--proto','=https','--max-filesize','5000000','--max-time','20','--retry','1',u]).decode('utf8','replace')
 def clean(t):
     return ' '.join(html.unescape(re.sub('<[^>]+>', ' ', t or '')).split())[:220]
+
+class ExcerptText(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.ignored = None
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script', 'style', 'figure'):
+            self.ignored = tag
+        if tag in ('p', 'div', 'li', 'br'):
+            self.parts.append(' ')
+
+    def handle_endtag(self, tag):
+        if tag == self.ignored:
+            self.ignored = None
+        if tag in ('p', 'div', 'li'):
+            self.parts.append(' ')
+
+    def handle_data(self, data):
+        if self.ignored is None:
+            self.parts.append(data)
+
+def excerpt(raw, title):
+    parser = ExcerptText()
+    parser.feed(raw or '')
+    body = ' '.join(''.join(parser.parts).split())
+    body = re.split(r'(?:Leia (?:mais|também)|Continue reading|Read more|The post|O post|A postagem)\b', body, maxsplit=1, flags=re.I)[0].strip()
+    normalize = lambda value: re.sub(r'[^\w]+', ' ', value.casefold()).strip()
+    headline = normalize(title)
+    normalized_body = normalize(body)
+    if not headline or not normalized_body or normalized_body == headline:
+        return ''
+    if normalized_body.startswith(headline + ' ') and len(normalized_body.split()) - len(headline.split()) < 5:
+        return ''
+    words = body.split()
+    if len(words) > 22 or len(body) > 170:
+        sample = ' '.join(words[:22])
+        if len(sample) > 170:
+            sample = sample[:170].rsplit(' ', 1)[0]
+        return sample.rstrip(' ,.;:–—…') + '…'
+    return body
 def attr(s,k):
     m=re.search(r'''\b'''+k+r'''=["']([^"']+)''',s,re.I)
     return html.unescape(m[1]) if m else ''
@@ -87,26 +130,30 @@ def feed(source):
                 date=block.split('</time>')[0]
                 link=re.search(r'<a[^>]+(?:tileLink|details-title)[^>]+href="(/news/[^"]+)"[^>]*>(.*?)</a>',block,re.S)
                 if not link or any(a['url'].endswith(link[1]) for a in rows):continue
-                title=clean(link[2].split('</h3>')[0])
+                title_html, _, description=link[2].partition('</h3>')
+                title=clean(title_html)
                 if not title:continue
-                rows.append(dict(title=title,url='https://www.anthropic.com'+link[1],date=dt.datetime.strptime(date,'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()))
+                rows.append(dict(title=title,url='https://www.anthropic.com'+link[1],date=dt.datetime.strptime(date,'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat(),summary=excerpt(description,title)))
                 if len(rows)>=16:break
         elif source=='The Verge':
             for item in ET.fromstring(raw).findall('{*}entry')[:16]:
                 link=item.find('{*}link').get('href')
-                images=re.findall(r'<img[^>]+src="(https://[^"]+)',item.findtext('{*}content',''))
-                rows.append(dict(title=clean(item.findtext('{*}title')),url=link,date=item.findtext('{*}published'),image=html.unescape(images[0]) if images else ''))
+                content=item.findtext('{*}content','')
+                images=re.findall(r'<img[^>]+src="(https://[^"]+)',content)
+                title=clean(item.findtext('{*}title'))
+                rows.append(dict(title=title,url=link,date=item.findtext('{*}published'),image=html.unescape(images[0]) if images else '',summary=excerpt(item.findtext('{*}summary') or content,title)))
         elif source=='Omelete':
             for path,body in re.findall(r'<a\s[^>]*?href="(/(?:games|filmes|series-tv|mangas-animes)/[^"]+)"([^>]*>.*?)</a>',raw,re.S):
                 link='https://www.omelete.com.br'+path
                 title=clean(attr(body,'alt') or attr(body,'title'))
                 if not title or any(a['url']==link for a in rows):continue
-                if link in prior and prior[link].get('headline'):rows.append(prior[link])
+                if link in prior and prior[link].get('headline') and 'summary' in prior[link]:rows.append(prior[link])
                 else:
                     meta=article_meta(link)
                     date=meta.get('article:published_time')
                     if not date:continue
-                    rows.append(dict(headline=True,title=clean(meta.get('og:title') or title),url=link,image=meta.get('og:image',''),date=date))
+                    title=clean(meta.get('og:title') or title)
+                    rows.append(dict(headline=True,title=title,url=link,image=meta.get('og:image',''),date=date,summary=excerpt(meta.get('og:description'),title)))
                 if len(rows)>=8:break
         elif 'youtube.com' in feeds[source]:
             durations={}
@@ -129,13 +176,18 @@ def feed(source):
                 body=' '.join(i.text or '' for i in item if i.tag.split('}')[-1] in ('description','encoded'))
                 images.extend(re.findall(r'<img[^>]*?src="(https://[^"]+)',body))
                 image=next((i for i in images if 'tracking' not in i and 'pixel.' not in i and 'gravatar' not in i),'')
-                if source=='Outer Space' and not image:
-                    image=prior.get(link,{}).get('image','')
-                    if not image and len(rows)<5:
-                        try:image=article_meta(link).get('og:image','')
+                summary=excerpt(item.findtext('description') or next((i.text for i in item if i.tag.endswith('}encoded')), ''),title)
+                if source=='Outer Space' and (not image or not summary):
+                    image=image or prior.get(link,{}).get('image','')
+                    summary=summary or prior.get(link,{}).get('summary','')
+                    if (not image or not summary) and len(rows)<5:
+                        try:
+                            meta=article_meta(link)
+                            image=image or meta.get('og:image','')
+                            summary=summary or excerpt(meta.get('og:description'),title)
                         except Exception:pass
                 tags=' '.join(clean(i.text) for i in item.findall('category'))[:240]
-                rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags))
+                rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:print(source,str(e)[:130])
     valid=[]
@@ -158,6 +210,8 @@ if __name__=='__main__':
     for a in fresh:
         if a.get('video') and not a.get('duration'):
             a['duration']=prior.get(a['url'],{}).get('duration','')
+        if not a.get('video') and not a.get('summary'):
+            a['summary']=prior.get(a['url'],{}).get('summary','')
         prior[a['url']]=a
     items=[]
     for source in feeds:
