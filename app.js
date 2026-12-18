@@ -1,4 +1,4 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=gg18';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios1';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -108,6 +108,10 @@ function coverOf(g) { return safeCover(g.cover || seedCovers.get(g.id)); }
 function formatLabel(g) { return g.format==='fisico'?'Físico':g.format==='digital'?'Digital':'Formato a definir'; }
 function groupStat(groups, test) { return groups.filter(gr=>gr.versions.some(test)).length; }
 const icons = {
+  home:'M3 10 12 3l9 7v10H15v-7H9v7H3z',
+  calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
+  video:'M6 4h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
+  tag:'M3 3h9l10 10-9 9L3 12zM9 8a1 1 0 1 1-2 0 1 1 0 1 1 2 0',
 bookmark:'M6 3h12v18l-6-4-6 4z',
   pad:'M8 5h8q4 0 5 5l1.5 7q0 5-5 1l-2-2h-7l-2 2q-5 4-5-1L3 10q1-5 5-5ZM6 11h4M8 9v4m7-1h.3m2-2h.3',
   sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
@@ -272,6 +276,7 @@ function wireLibrary(){
   $('#tiles').onclick=()=>setView(false);
   $('#rows').onclick=()=>setView(true);
   $('#filters-toggle').onclick=()=>{
+    if(mobile.matches)return openSheet('library');
     const panel=$('#filters');
     panel.hidden=!panel.hidden;
     $('#filters-toggle').setAttribute('aria-expanded',String(!panel.hidden));
@@ -317,12 +322,16 @@ function render() {
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};
   groups.sort((a,b)=>sort==='updated'?best(b,g=>ts(g.updatedAt))-best(a,g=>ts(g.updatedAt))||byTitle(a,b):sort==='priority'?best(b,g=>-Number(g.priority||9))-best(a,g=>-Number(g.priority||9))||byTitle(a,b):sort==='rating'?best(b,g=>g.rating)-best(a,g=>g.rating)||byTitle(a,b):sort==='trophies'?best(b,progress)-best(a,progress)||byTitle(a,b):byTitle(a,b));
+  if($('#sheet-body #filters'))$('#sheet-done').textContent='Ver '+groups.length+(groups.length===1?' jogo':' jogos');
   $('#shown-count').textContent=`${groups.length}`;
   $('#empty-state').hidden=groups.length>0;
   $('#group-toggle').textContent=groupMode()?'Versões juntas':'Versões separadas';
   $('#group-toggle').setAttribute('aria-pressed',String(groupMode()));
+  const unchanged=groups.length===visibleGroups.length&&groups.every((g,i)=>g.primary.id===visibleGroups[i].primary.id);
+  const previousSize=unchanged?$('#game-grid').childElementCount:0;
   visibleGroups=groups;
-  $('#game-grid').innerHTML=groups.map(renderCard).join('');
+  $('#game-grid').replaceChildren();
+  appendGames(Math.max(36,previousSize));
   $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
   $('#account-label').textContent=ownerAccess?'Minha conta':session?'Conta sem acesso':'Entrar para editar';
   $('#account-button').setAttribute('aria-label',$('#account-label').textContent);
@@ -330,6 +339,12 @@ function render() {
   $('#triage-button').hidden=!ownerAccess;
   $('#triage-button').textContent=`Classificar rapidamente (${triageQueue().length})`;
  }
+function appendGames(size=36){
+  const grid=$('#game-grid'),start=grid.childElementCount;
+  const end=mobile.matches?start+size:visibleGroups.length;
+  grid.insertAdjacentHTML('beforeend',visibleGroups.slice(start,end).map((group,i)=>renderCard(group,start+i)).join(''));
+  $('#more-games').hidden=end>=visibleGroups.length;
+}
 function renderCard({versions, primary:g}, index) {
   const multi=versions.length>1;
   const coverGame=versions.find(v=>v===g&&coverOf(v))||versions.find(coverOf)||g, cover=coverOf(coverGame);
@@ -589,10 +604,11 @@ async function boot(){
   $('#cover-preview').addEventListener('pointerdown',dragCover);
   $('#editor-chips').addEventListener('click',onEditorChipClick);
   wireLibrary();
+  $('#more-games').onclick=()=>appendGames();
   $('#game-grid').onchange=e=>{const consoleSelect=e.target.closest('[data-console]');if(consoleSelect){setQuickConsole(consoleSelect.dataset.console,consoleSelect.value);return}const statusSelect=e.target.closest('[data-status]');if(statusSelect)setQuickStatus(statusSelect.dataset.status,statusSelect.value)};
   document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.closest('.card-visual')){img.style.display='none';const ph=img.nextElementSibling;if(ph)ph.style.display='block';}},true);
   $('#group-toggle').onclick=()=>{try{localStorage.setItem(GROUP_KEY,groupMode()?'separado':'junto')}catch{}render()};
-  $('#triage-button').onclick=openTriage;
+  $('#triage-button').onclick=()=>{$('#sheet').close();openTriage()};
   $('#close-triage').onclick=()=>{$('#triage-dialog').close();render()};
   $('#triage-dialog').addEventListener('close',()=>{flushTriageNotes();render()});
   $('#triage-dialog').addEventListener('click',onTriageClick);
@@ -609,4 +625,82 @@ document.querySelector('.theme-options').addEventListener('click', event => {
   const button = event.target.closest('[data-theme-choice]');
   if (button) {applyTheme(button.dataset.themeChoice);$('#look').close();}
 });
+const mobile=matchMedia('(max-width: 760px), (max-height: 500px) and (pointer: coarse)');
+function openSheet(mode){
+  const sheet=$('#sheet'),body=$('#sheet-body'),panel=$('#filters');
+  const library=mode==='library';
+  const trigger=library?$('#filters-toggle'):$('#news-filter');
+  $('#sheet-title').textContent=library?'Filtrar jogos':'Filtrar notícias';
+  body.replaceChildren();
+  if(library){
+    body.append(panel);
+    panel.hidden=false;
+    const count=visibleGroups.length;
+    $('#sheet-done').textContent='Ver '+count+(count===1?' jogo':' jogos');
+  }else{
+    const source=$('#outlet'),select=source.cloneNode(true);
+    select.id='mobile-outlet';
+    select.value=source.value;
+    const label=document.createElement('label');
+    label.textContent='Fonte';
+    label.append(select);
+    const choices=$('.topics').cloneNode(true);
+    body.append(label,choices);
+    $('#sheet-done').textContent='Ver resultados';
+    select.onchange=()=>{
+      $('#outlet').value=select.value;
+      $('#outlet').dispatchEvent(new Event('change'));
+    };
+    choices.onclick=e=>{
+      if(!e.target.dataset.topic)return;
+      $('#news-tools [data-topic="'+e.target.dataset.topic+'"]').click();
+      choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));
+    };
+  }
+  trigger.setAttribute('aria-expanded','true');
+  sheet.onclose=()=>{
+    trigger.setAttribute('aria-expanded','false');
+    if(library){panel.hidden=true;$('.controls').append(panel)}
+    body.replaceChildren();
+  };
+  sheet.showModal();
+}
+$('#sheet-done').onclick=()=>$('#sheet').close();
+$('#sheet').onclick=e=>{if(e.target===$('#sheet')&&e.clientY<e.target.getBoundingClientRect().top)e.target.close()};
+$('#news-tools').addEventListener('click',e=>{if(e.target.closest('#news-filter'))openSheet('news')});
+mobile.addEventListener('change',()=>{
+  $('#sheet').close();
+  $('#filters').hidden=true;
+  $('#filters-toggle').setAttribute('aria-expanded','false');
+  if(visibleGroups.length)render();
+});
+window.addEventListener('hashchange',()=>$('#sheet').close());
+
+$('nav').addEventListener('click',event=>{
+  if(event.target.closest('[aria-current="page"]'))window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+});
+function swipe(el,step,down=false){
+  let start;
+  el.addEventListener('touchstart',e=>{
+    const t=e.touches[0];
+    start=e.touches.length===1&&t.clientX>24&&t.clientX<innerWidth-24?t:null;
+  },{passive:true});
+  el.addEventListener('touchcancel',()=>{start=null});
+  el.addEventListener('touchend',e=>{
+    if(!start)return;
+    const t=e.changedTouches[0],dx=t.clientX-start.clientX,dy=t.clientY-start.clientY;
+    start=null;
+    if(down){
+      if(dy>60&&dy>1.6*Math.abs(dx))step();
+      return;
+    }
+    if(Math.abs(dx)<45||Math.abs(dx)<1.6*Math.abs(dy))return;
+    if(e.cancelable)e.preventDefault();
+    step(dx<0?1:-1);
+  },{passive:false});
+}
+swipe($('#sheet .dialog-head'),()=>$('#sheet').close(),true);
+swipe($('#feature'),dir=>$(dir>0?'#next':'#previous').click());
+swipe($('#lead'),dir=>$('#lead [data-step="'+dir+'"]')?.click());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
 boot();

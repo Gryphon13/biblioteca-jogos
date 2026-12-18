@@ -2,17 +2,22 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://raw.githubusercontent.com https://yasqxdskeawmpexwwmjj.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://raw.githubusercontent.com https://yasqxdskeawmpexwwmjj.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; worker-src 'self'; manifest-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11151f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="apple-mobile-web-app-title" content="Gryphon">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Gryphon Games</title>
   <meta name="description" content="Notícias de games, análises, lançamentos, ofertas e sua biblioteca.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2387c5ff'/%3E%3Cpath fill='%23152512' d='M16 16h32v32H16zm5 5v9h9v-9zm13 0v9h9v-9zM21 34v9h9v-9zm13 0v9h9v-9z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=gg18">
-  <script src="boot.js?v=gg18"></script>
-  <script type="module" src="app.js?v=gg18"></script>
-  <link rel="stylesheet" href="glass.css?v=gg18">
+  <link rel="stylesheet" href="styles.css?v=ios1">
+  <script src="boot.js?v=ios1"></script>
+  <script type="module" src="app.js?v=ios1"></script>
+  <link rel="stylesheet" href="glass.css?v=ios1">
 </head>
 <body>
   <div class="app-shell">
@@ -23,7 +28,7 @@
         <span>Gryphon <b>Games</b></span>
       </a>
       <nav aria-label="Navegação">
-        <a href="#inicio">Início</a><a href="#biblioteca">Biblioteca</a><a href="#lancamentos">Lançamentos</a><a href="#analises">Análises</a><a href="#ofertas">Ofertas</a>
+        <a href="#inicio"><span data-icon="home"></span><span>Início</span></a><a href="#biblioteca"><span data-icon="pad"></span><span>Biblioteca</span></a><a href="#lancamentos"><span data-icon="calendar"></span><span class="long-name">Lançamentos</span><span class="short-name">Agenda</span></a><a href="#analises"><span data-icon="video"></span><span>Análises</span></a><a href="#ofertas"><span data-icon="tag"></span><span>Ofertas</span></a>
       </nav>
       <div class="header-actions">
         <span id="sync-status" class="sync-status"></span>
@@ -72,9 +77,15 @@
       </section>
       <div id="refine" hidden><span></span><button class="reset">Limpar tudo ×</button></div>
       <section id="game-grid" class="game-grid"></section>
+      <button id="more-games" class="tool" hidden>Mostrar mais jogos</button>
       <div id="empty-state" class="empty-state" hidden><h3>Nenhum jogo encontrado</h3><button class="reset ghost-button">Limpar busca e filtros</button></div>
       </div>
     </main>
+    <dialog id="sheet" class="account-dialog" aria-labelledby="sheet-title">
+      <div class="dialog-head"><h2 id="sheet-title">Filtros</h2><form method="dialog"><button class="icon-button" aria-label="Fechar filtros">×</button></form></div>
+      <div id="sheet-body"></div>
+      <button class="primary-button" id="sheet-done">Ver resultados</button>
+    </dialog>
     <dialog id="info" class="account-dialog" aria-labelledby="info-title">
       <div class="dialog-head"><h2 id="info-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
       <div id="info-body"></div>
@@ -84,7 +95,7 @@
         <button type="button" class="theme-option" data-theme-choice="original" aria-pressed="true"><span class="theme-swatch swatch-original" aria-hidden="true"></span>Original</button>
         <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light" aria-hidden="true"></span>Clara</button>
         <button type="button" class="theme-option" data-theme-choice="console" aria-pressed="false"><span class="theme-swatch swatch-console" aria-hidden="true"></span>PS5 + Switch 2</button>
-      </div></dialog>
+      </div><details class="install"><summary>Adicionar à Tela de Início</summary><p>No Safari do iPhone, toque em Compartilhar, escolha “Adicionar à Tela de Início” e confirme em “Adicionar”. Se aparecer a opção “Abrir como App da Web”, deixe-a ativada.</p></details></dialog>
     <dialog class="account-dialog" id="numbers"><div class="dialog-head"><h2>Estatísticas</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div class="stats"><div><b id="stat-total">0</b><span>jogos</span></div><div><b id="stat-playing">0</b><span>jogando</span></div><div><b id="stat-finished">0</b><span>zerados</span></div><div><b id="stat-priority">0</b><span>prioritários</span></div><div><b id="stat-platinum">0</b><span>platinas</span></div></div><div id="stats-extra"></div></dialog>
     <footer class="site-footer"><a href="fontes.html">Fontes, notas e créditos</a> · Capas e dados de jogos: <a href="https://store.steampowered.com/">Steam</a>, <a href="https://www.playstation.com/">PlayStation</a>, <a href="https://psnprofiles.com/Gryphon_13">PSNProfiles</a>, <a href="https://www.exophase.com/" target="_blank" rel="noopener">Exophase</a> e <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.</footer>
   </div>

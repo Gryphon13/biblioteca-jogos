@@ -125,3 +125,90 @@ nav a{font-size:13px;padding:9px 11px;flex:1;text-align:center}
 .reason{display:block;font-size:12px;margin-top:6px;color:var(--text)}
 .art[hidden]+.copy{padding-right:55px}
 @media(max-width:480px){nav{gap:0}nav a{font-size:11.5px;padding:8px 4px}.topbar{gap:10px}.brand svg{width:25px}}
+
+/* iPhone and compact touch layouts */
+nav .short-name,nav [data-icon],#news-filter,.install{display:none}
+#more-games{display:block;margin:22px auto}
+#sheet-body .topics{flex-wrap:wrap;margin-top:16px}
+#sheet-body select{font:inherit;font-size:16px;color:var(--text);background:var(--control-bg);border:1px solid var(--rim);border-radius:15px;padding:12px;width:100%}
+#sheet-done{width:100%;min-height:48px;margin-top:18px;border-radius:30px}
+@media (max-width:760px),(max-height:500px) and (pointer:coarse){
+  :root{--dock-space:calc(96px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--dock-space)}
+  body{background-attachment:scroll;background-size:100% 100vh;background-repeat:no-repeat}
+  .app-shell{padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) var(--dock-space) max(var(--gutter),env(safe-area-inset-left))}
+  .topbar{min-height:0;gap:4px;flex-wrap:nowrap;padding:12px 0 16px;z-index:10}
+  .header-actions{gap:4px;flex-shrink:0}
+  .header-actions .glass[data-icon],#account-button,.header-actions #add-button{height:42px;width:42px;padding:0;border-radius:50%;font-size:0}
+  .header-actions #add-button:before{content:'+';font-size:20px}
+  .brand{font-size:18px;white-space:normal;line-height:1.04;gap:6px}
+  .brand svg{width:30px}
+  nav{
+    position:fixed;z-index:20;bottom:calc(9px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+    width:min(96%,510px);padding:5px;gap:1px;overflow:visible;display:grid;grid-template-columns:1fr 1.15fr 1.05fr 1fr 1fr;
+    border-radius:36px;background:linear-gradient(140deg,#ffffff24,#ffffff05 60%),#101d35c9;
+    -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);
+    color:#f2f7ff;box-shadow:inset 0 1px 1px #ffffff5c,inset 0 -1px 1px #ffffff20,0 7px 28px #02091955
+  }
+  [data-theme=light] nav{background:#f3f9ffcf;color:#1a3048}
+  nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 0;min-width:0;font-size:clamp(10px,2.85vw,12px);letter-spacing:-.02em;line-height:1.2;min-height:54px;border-radius:28px}
+  nav [data-icon]{display:flex}
+  nav svg{width:23px;height:23px}
+  nav .long-name{display:none}
+  nav .short-name{display:inline}
+  nav a[aria-current]{background:linear-gradient(155deg,#97d8ff52,#669aff26);color:#ade1ff;box-shadow:inset 0 1px 1px #ffffff42}
+  [data-theme=light] nav a[aria-current]{color:#00478c;background:#71b4ff42}
+  body:has(input:focus,textarea:focus) nav{visibility:hidden}
+  #lead,#feature{touch-action:pan-y pinch-zoom}
+  .headline{min-height:clamp(350px,48svh,460px);padding:20px 19px 74px}
+  .headline>img{object-position:center 35%}
+  .headline:before{background:linear-gradient(0deg,#030b1afc 0%,#030b1abb 50%,transparent 95%)}
+  .lead-arrows button,.story .save,.subnav button,#rotation,.toolrow input,#news-filter,.topics button{min-height:44px}
+  .lead-arrows button,.story .save{width:44px}
+  .pages button{padding:18px 7px}
+  .pages,.lead-arrows{bottom:14px}
+  .toolrow{margin:22px 0 10px}
+  .toolrow label{flex:1}
+  #outlet{display:none}
+  #news-filter{display:inline-flex;gap:8px;padding:0 16px}
+  #news-filter:before{content:'';width:16px;height:13px;background:linear-gradient(currentColor 0 0) center top/100% 2px,linear-gradient(currentColor 0 0) center/66% 2px,linear-gradient(currentColor 0 0) center bottom/33% 2px;background-repeat:no-repeat}
+  input:not([type=range]),textarea,select,.toolrow input,.controls .sort select,.form-grid input,.form-grid textarea,.form-grid select,.account-dialog input{font-size:16px}
+  .toolrow input{padding-left:38px}
+  .fresh{margin:9px 0 14px}
+  #sheet[open]{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:580px;max-height:90dvh;border-radius:28px 28px 0 0;padding:10px max(20px,env(safe-area-inset-left)) calc(20px + env(safe-area-inset-bottom));animation:sheet-in .24s ease-out;overscroll-behavior:contain}
+  #sheet:before{content:'';display:block;margin:0 auto 13px;width:38px;height:5px;border-radius:20px;background:var(--muted);opacity:.6}
+  #sheet .dialog-head{align-items:center;margin-bottom:8px}
+  #sheet #filters{max-height:none;display:grid;grid-template-columns:minmax(0,1fr);overflow:visible;padding:6px 0}
+  #sheet #filters select{font-size:16px;padding:12px}
+  #sheet button{min-height:44px}
+  dialog[open]{max-height:calc(97dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));overscroll-behavior:contain}
+  .install{display:block;padding:20px 0 0}
+  #feature{min-height:clamp(330px,45svh,430px);gap:14px}
+  #feature-title{font-size:clamp(26px,7vw,38px);max-width:100%}
+  .subnav{margin-bottom:14px}
+  .controls{background:none;backdrop-filter:none;position:static}
+  .game-grid:not(.compact){gap:13px 10px}
+  .game-card{border-radius:16px}
+  .card-visual{border-radius:15px 15px 9px 9px}
+  .card-body h3{font-size:15px}
+  .compact .game-card{padding:10px;border-radius:16px}
+  .compact .card-main{gap:11px}
+  .compact .card-body{min-width:0}
+  .compact{gap:9px}
+  .scores{gap:5px}
+  .scores span{gap:4px}
+  .card-body .scores b{font-size:11px;padding:3px;min-width:21px}
+  #toast{bottom:var(--dock-space)}
+}
+@keyframes sheet-in{from{transform:translateY(85%)}}
+@media(display-mode:standalone){.install{display:none}}
+@media(max-width:365px){.brand{font-size:15px}.brand svg{width:23px}.header-actions .glass[data-icon],#account-button,.header-actions #add-button{width:37px;height:37px}.subnav button{padding:7px 10px}.controls .search-wrap{flex-basis:38%}}
+@media(max-height:500px) and (pointer:coarse){.headline,#feature{min-height:285px}.lead-text{max-width:76%}.headline h1{font-size:25px}.headline{padding-bottom:65px}.header-actions #add-button:before{content:'+'}}
+@media(max-width:760px){
+  #sheet .dialog-head{touch-action:pan-x pinch-zoom}
+  .game-grid:not(.compact) .card-main,.game-grid:not(.compact) .card-body{flex:1}
+  .game-grid:not(.compact) .card-body{display:flex;flex-direction:column}
+  .game-grid:not(.compact) .card-body .scores{margin-top:auto;padding-top:9px;align-items:start}
+  .game-grid:not(.compact) .card-body .scores span{flex-direction:column;align-items:start;min-width:42%}
+  .game-grid:not(.compact) .card-body .scores b{min-width:32px;font-size:13px}
+  .game-grid:not(.compact) .card-body .scores small{display:none}
+}

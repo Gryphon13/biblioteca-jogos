@@ -137,10 +137,10 @@ function tools(){
   const sources=[...new Set(items.filter(x=>tab==='analises'?x.video||isReview(x):true).map(x=>x.source))].sort();
   $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
-    ${['inicio','analises'].includes(tab)?`<select id="outlet" aria-label="Fonte"><option value="">Todas as fontes</option>${sources.map(a=>`<option>${esc(a)}</option>`).join('')}</select>`:''}</div>
+    ${['inicio','analises'].includes(tab)?`<select id="outlet" aria-label="Fonte"><option value="">Todas as fontes</option>${sources.map(a=>`<option>${esc(a)}</option>`).join('')}</select><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
     <div class="topics">${tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${t}</button>`).join('')}</div>`;
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=12;results()};
-  if($('#outlet'))$('#outlet').onchange=e=>{source=e.target.value;limit=12;results()};
+  if($('#outlet'))$('#outlet').onchange=e=>{source=e.target.value;$('#news-filter').textContent=source?'Filtros •':'Filtros';limit=12;results()};
 }
 export function recommendations(){
   const likes=played.filter(g=>g.rating>=4||g.status==='jogando'||g.completion);
