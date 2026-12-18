@@ -16,7 +16,7 @@ const topics={
   'Cinema e TV':/filme|serie|anime|cinema|movie|netflix|hbo|live.action|\btv\b|animacao/i
 };
 const sections={inicio:'Últimas notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Lançamentos',ofertas:'Ofertas na Steam'};
-let items=[],releases=[],store={},saved=[],hero=[],slide=0,tab='inicio',filter='Tudo',query='',source='',limit=12,updated;
+let items=[],releases=[],store={},saved=[],hero=[],slide=0,videoHero=[],videoSlide=0,tab='inicio',filter='Tudo',query='',source='',limit=12,updated;
 let played=[],collection=[],catalog={},openGame;
 try{saved=JSON.parse(localStorage.getItem('gg-saved')||'[]')}catch{}
 const fields=['Jogos','Tecnologia','Informática','Apple','Inteligência artificial','Cinema e TV','Promoções'];
@@ -112,10 +112,16 @@ function digest(list){
   const value=x=>new Set([x,...x.more].map(y=>y.source)).size*3+preference(x)+(isPt(x)?1:0)+(Date.parse(x.date)-Date.now())/43200000;
   return lastDay.sort((a,b)=>value(b)-value(a)).slice(0,6);
 }
-function videoRail(list){
-  const picks=['ViktorKav','Nautilus'].map(name=>list.find(x=>x.source===name)).filter(Boolean);
-  if(!picks.length)return '';
-  return `<div class="spot-videos">${picks.map(x=>`<article><a href="${safe(x.url)}" ${external}>${picture(x,false)}<div><span>${svg('play')} ${esc(x.source)} · ${esc(x.kind)}</span><h3>${esc(x.title)}</h3>${x.duration?'<small>'+esc(x.duration)+'</small>':''}</div></a>${bookmark(x)}</article>`).join('')}</div>`;
+function pickVideos(list){
+  const videos=list.filter(item=>item.video&&safe(item.image));
+  const channels=new Set(['ViktorKav','Nautilus']);
+  const picks=[...channels].map(channel=>videos.find(item=>item.source===channel)).filter(Boolean);
+  for(const item of videos){
+    if(picks.length===3)break;
+    if(picks.some(pick=>pick.source===item.source))continue;
+    picks.push(item);
+  }
+  return picks;
 }
 function read(name,remote=false){
   const base=remote?'https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/':'';
@@ -195,37 +201,37 @@ function byline(x){
   return `<small class="by">${esc(x.source)} · ${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
 }
 function card(x){
-  if(!x.video&&!x.platform&&(tab==='inicio'||tab==='favoritos'))return newsRow(x);
-  if(x.platform)return release(x);
-  const mark=bookmark(x);
-  const done=finished.has(x.url);
-  return `<article class="story pane ${x.video?'movie':''}">
-    <a href="${safe(x.url)}" ${external}><div class="art" ${x.image?'':'hidden'}>${picture(x)}${x.duration?'<span class="duration">'+esc(x.duration)+'</span>':''}${x.video?'<span class="watch">'+svg('play')+'</span>':''}</div>
-    <div class="copy">${x.video?'<span class="genre">'+symbol(x.kind)+esc(x.kind)+'</span>':''}${byline(x)}${x.reason?'<small class="reason">'+esc(x.reason)+'</small>':''}<h3>${esc(x.title)}</h3></div></a>${mark}
-    ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(b=>b.url===x.url&&b.title===x.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':x.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
-    ${x.more?.length?`<details><summary>Mais ${x.more.length} fontes</summary>${x.more.map(a=>`<a href="${safe(a.url)}" ${external}>${esc(a.source)} ↗</a>`).join(' • ')}</details>`:''}
-  </article>`;
+  return x.platform ? release(x) : editorialRow(x);
 }
-function newsSummary(item){
+function editorialSummary(item){
   return item.summary ? `<p class="news-summary">${esc(item.summary)}</p>` : '';
 }
-function newsRow(item){
+function editorialImage(item, style, lazy=true){
+  if(!safe(item.image))return '';
+  const showPlay=item.video&&style==='news-feature-art';
+  return `<div class="${style}">
+    ${picture(item,lazy)}
+    ${showPlay?`<span class="video-play" aria-hidden="true">${svg('play')}</span>`:''}
+    ${item.video&&item.duration?`<span class="duration">${esc(item.duration)}</span>`:''}
+  </div>`;
+}
+function editorialRow(item){
   const mark=bookmark(item);
   const done=finished.has(item.url);
   const alternateSources=item.more?.length ? `<details class="news-sources"><summary>Mais ${item.more.length} ${item.more.length===1?'fonte':'fontes'}</summary><div>${item.more.map(source=>`<a href="${safe(source.url)}" ${external}>${esc(source.source)}</a>`).join(' · ')}</div></details>` : '';
-  return `<article class="news-row">
+  return `<article class="news-row${item.video?' video-row':''}">
     <a class="news-link" href="${safe(item.url)}" ${external}>
-      ${item.image ? `<div class="news-thumb">${picture(item)}</div>` : ''}
+      ${editorialImage(item,'news-thumb')}
       <div class="news-copy">
         <h3>${esc(item.title)}</h3>
-        ${newsSummary(item)}
+        ${editorialSummary(item)}
         ${byline(item)}
         ${item.reason ? `<small class="reason">${esc(item.reason)}</small>` : ''}
       </div>
     </a>
     ${mark}
     ${alternateSources}
-    ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(x=>x.url===item.url&&x.title===item.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':'Marcar como lido'}</button>`:''}
+    ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(x=>x.url===item.url&&x.title===item.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':item.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
   </article>`;
 }
 function release(x){
@@ -241,36 +247,46 @@ function release(x){
     ${history.length?`<details><summary>Histórico de preços</summary>${history.slice().reverse().map(([d,v])=>esc(d.split('-').reverse().join('/'))+' · '+price(v)).join('<br>')}</details>`:''}
   </article>`;
 }
+function highlightItems(){
+  if(filter!=='Tudo'||query||source||subject)return [];
+  if(tab==='inicio')return hero;
+  if(tab==='analises')return videoHero;
+  return [];
+}
 function highlights(){
   const target=$('#lead');
-  target.hidden=tab!=='inicio'||!hero.length||filter!=='Tudo'||!!query||!!source;
+  const picks=highlightItems();
+  const video=tab==='analises';
+  const index=video?videoSlide:slide;
+  target.hidden=!picks.length;
   if(target.hidden){target.replaceChildren();return}
-  const item=hero[slide];
-  const showControls=hero.length>1;
-  target.innerHTML=`<section class="news-edition" aria-label="Destaques">
+  const item=picks[index];
+  const showControls=picks.length>1;
+  const heading=video?'Vídeos em destaque':'Destaques';
+  target.innerHTML=`<section class="news-edition${video?' video-edition':''}" aria-label="${heading}">
     <div class="news-edition-head">
-      <h2>Destaques</h2>
+      <h2>${heading}</h2>
       ${showControls ? `<div class="news-stepper" aria-label="Trocar o destaque">
         <button data-step="-1" aria-label="Destaque anterior">‹</button>
-        <span aria-live="polite">${slide+1} de ${hero.length}</span>
+        <span aria-live="polite">${index+1} de ${picks.length}</span>
         <button data-step="1" aria-label="Próximo destaque">›</button>
       </div>` : ''}
     </div>
     <article class="news-feature">
       <a href="${safe(item.url)}" ${external} id="featured-article">
-        <div class="news-feature-art">${picture(item,false)}</div>
+        ${editorialImage(item,'news-feature-art',false)}
         <div class="news-feature-copy">
           <h1>${esc(item.title)}</h1>
-          ${newsSummary(item)}
+          ${editorialSummary(item)}
           ${byline(item)}
         </div>
       </a>
       ${bookmark(item)}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
-      ${hero.map((choice,index)=>index===slide?'':`<button class="news-choice" data-slide="${index}" aria-label="Destacar ${esc(choice.title)}">
+      ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
         <span><strong>${esc(choice.title)}</strong>${byline(choice)}</span>
-        ${picture(choice)}
+        ${editorialImage(choice,'news-choice-thumb')}
       </button>`).join('')}
     </aside>` : ''}
   </section>`;
@@ -332,18 +348,17 @@ function results(){
   }
   if(!['inicio','analises'].includes(tab))list=list.filter(x=>norm(x.title+' '+(x.platform||'')).includes(query));
   let intro='';
-  if(tab==='analises'&&filter==='Tudo'&&!source&&!subject&&!query){
-    intro=videoRail(list);
-    const picks=['ViktorKav','Nautilus'].map(name=>list.find(x=>x.source===name));
-    list=list.filter(x=>!picks.includes(x));
+  if(tab==='analises'){
+    const featuredUrls=new Set(highlightItems().map(item=>item.url));
+    list=list.filter(item=>!featuredUrls.has(item.url));
   }
   if(filter==='Inteligência artificial')intro=`<section class="radar pane"><h3>${symbol('Inteligência artificial')}Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${symbol(k||'Todas')}${k||'Todas'}</button>`).join('')}</div></section>`;
   if(filter==='Para você')intro='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   const feed=$('#feed');
   const note=tab==='favoritos'?'Salvos neste aparelho':tab==='ofertas'?'Preços em reais · '+(store.updated||''):tab==='lancamentos'?'Datas previstas, sujeitas a alteração':filter==='Para você'?'Seus jogos e interesses em destaque':filter==='Resumo do dia'?'Últimas 24 horas · por cobertura, interesses e atualidade':tab==='analises'?[subject,source].filter(Boolean).join(' · ')||'Seleção de vídeos':updated?'Atualizado em '+stamp(updated):'';
   feed.innerHTML=`<div class="fresh">${esc(note)}</div>${intro}
-    <div class="${tab==='inicio'?'news-list':tab==='favoritos'?'stories saved-stories':'stories'}">${list.slice(0,limit).map(card).join('')}</div>
-    ${!list.length&&!intro.includes('spot-videos')?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
+    <div class="${['inicio','analises'].includes(tab)?'news-list':tab==='favoritos'?'stories saved-stories':'stories'}">${list.slice(0,limit).map(card).join('')}</div>
+    ${!list.length&&!highlightItems().length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
     ${limit<list.length?'<button id="more" class="tool">Mostrar mais</button>':''}
     `;
 }
@@ -370,7 +385,7 @@ export function startPortal(refresh){
     const image=event.target;
     if(!image.matches('img'))return;
     image.hidden=true;
-    if(image.parentElement.matches('.art,.news-thumb,.news-feature-art'))image.parentElement.hidden=true;
+    if(image.parentElement.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb'))image.parentElement.hidden=true;
   },true);
   portal.onclick=e=>{
     const button=e.target.closest('button');
@@ -405,7 +420,13 @@ export function startPortal(refresh){
       results();
     }else if(button.id==='more'){limit+=12;results()}
     else if(d.step||d.slide!=null){
-      slide=d.step?(slide+Number(d.step)+hero.length)%hero.length:Number(d.slide);
+      const video=tab==='analises';
+      const count=highlightItems().length;
+      if(!count)return;
+      const index=video?videoSlide:slide;
+      const next=d.step?(index+Number(d.step)+count)%count:Number(d.slide);
+      if(video)videoSlide=next;
+      else slide=next;
       highlights();
       $('#lead').querySelector(d.step?'[data-step="'+d.step+'"]':'#featured-article')?.focus({preventScroll:true});
     }
@@ -414,7 +435,7 @@ export function startPortal(refresh){
     if(updated&&data.updated<=updated)return;
 
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
-    items=data.items.map(item=>classify({...item,summary:item.summary||oldSummaries.get(item.url)}));
+    items=data.items.map(item=>classify({...item,summary:item.summary??oldSummaries.get(item.url)}));
     updated=data.updated;
     const candidates=items.filter(item=>item.image&&!item.video&&!item.categories.includes('Promoções'));
     const recent=newsGroups(candidates.slice(0,30));
@@ -422,6 +443,9 @@ export function startPortal(refresh){
     const activeUrl=hero[slide]?.url;
     hero=[...new Set([games[0],...recent].filter(Boolean))].slice(0,4);
     slide=Math.max(0,hero.findIndex(item=>item.url===activeUrl));
+    const activeVideoUrl=videoHero[videoSlide]?.url;
+    videoHero=pickVideos(items);
+    videoSlide=Math.max(0,videoHero.findIndex(item=>item.url===activeVideoUrl));
     if(!portal.hidden){
       const input=$('#find-news'), value=input?.value||'';
       if(!input?.matches(':focus')){

@@ -115,6 +115,28 @@ def excerpt(raw, title):
             sample = sample[:170].rsplit(' ', 1)[0]
         return sample.rstrip(' ,.;:–—…') + '…'
     return body
+
+VIDEO_PROMO = re.compile(
+    r'^[\W_]*(?:https?://|#|(?:clique|acesse|inscreva-se|siga|apoie|participe|baixe|'
+    r'use o cupom|cupom|links? (?:do|da|de|para)|meu primeiro curso|conheça o launchpad|'
+    r'encontre o melhor preço|estamos com uma parceria|e também nos nossos canais|'
+    r'check out|subscribe|follow us|support us|join our|sharing the latest news|'
+    r'patreon|discord|newsletter|redes sociais)\b)|'
+    r'\b(?:sponsoring|sponsored by|supporter program|fan-exclusive|canal de divulgação|'
+    r'roteiro e a apresentação|thumb(?:nail)? (?:é|by)|windows \d+ pro oem key|'
+    r'(?:noss[oa]|my|our) (?:link|cupom|newsletter))\b',
+    re.I,
+)
+
+def video_excerpt(description, title):
+    for line in (description or '').splitlines()[:24]:
+        text = clean(re.split(r'https?://', line, maxsplit=1)[0])
+        if len(text.split()) < 8 or VIDEO_PROMO.search(line):
+            continue
+        summary = excerpt(text, title)
+        if summary:
+            return summary
+    return ''
 def attr(s,k):
     m=re.search(r'''\b'''+k+r'''=["']([^"']+)''',s,re.I)
     return html.unescape(m[1]) if m else ''
@@ -164,8 +186,11 @@ def feed(source):
             except Exception:pass
             for item in ET.fromstring(raw).findall('{*}entry'):
                 vid=item.findtext('{*}videoId')
-                rows.append(dict(title=clean(item.findtext('{*}title')),url='https://www.youtube.com/watch?v='+vid,
-                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published'),video=True,duration=durations.get(vid,'')))
+                title=clean(item.findtext('{*}title'))
+                description=item.findtext('{*}group/{*}description')
+                rows.append(dict(title=title,url='https://www.youtube.com/watch?v='+vid,
+                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published'),
+                    video=True,duration=durations.get(vid,''),summary=video_excerpt(description,title)))
         else:
             for item in ET.fromstring(raw).findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
