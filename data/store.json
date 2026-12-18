@@ -1,0 +1,791 @@
+{
+ "games": [
+  {
+   "title": "Block Bash",
+   "date": "",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5667570/3addeca02e5b79d61a6a26986e702ba7bbc5ffd7/capsule_616x353_brazilian.jpg?t=1797285930",
+   "url": "https://store.steampowered.com/app/5667570/",
+   "id": "5667570",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Whispers from Below",
+   "date": "",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5149130/653e7e728d1346811ee04c309443bd7aa086d4b4/capsule_616x353.jpg?t=1797113714",
+   "url": "https://store.steampowered.com/app/5149130/",
+   "id": "5149130",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "The Joy of Sculpting",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4300350/3ead45663a52ec476a7d73b5ceb75ed0f2f1680c/capsule_616x353.jpg?t=1797609615",
+   "url": "https://store.steampowered.com/app/4300350/",
+   "id": "4300350",
+   "price": 2999,
+   "discount": 20,
+   "platform": "PC"
+  },
+  {
+   "title": "Idle World: Trucks",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5663650/bce4bff17c9349f48524130e0e329b7b22822269/capsule_616x353.jpg?t=1797608014",
+   "url": "https://store.steampowered.com/app/5663650/",
+   "id": "5663650",
+   "price": 1494,
+   "discount": 40,
+   "platform": "PC"
+  },
+  {
+   "title": "Jingle Balls",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4452120/ce0e4d176adc1d78fe4e13982aba4fcec579798c/capsule_616x353.jpg?t=1797608042",
+   "url": "https://store.steampowered.com/app/4452120/",
+   "id": "4452120",
+   "price": 1643,
+   "discount": 15,
+   "platform": "PC"
+  },
+  {
+   "title": "Guns & Gargoyles",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5049920/c3b805caafdaf290b1ee15dbc3160d3b0d146126/capsule_616x353.jpg?t=1797004374",
+   "url": "https://store.steampowered.com/app/5049920/",
+   "id": "5049920",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Is This the Way",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4433460/722585b77ccad655e9f38c1505a06eef9ae75898/capsule_616x353.jpg?t=1772090023",
+   "url": "https://store.steampowered.com/app/4433460/",
+   "id": "4433460",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Command Line Tower Defense Demo",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5119760/ce0a5a8bae1c1c6cfc44fc89a0c57ef36bcb28f7/capsule_616x353.jpg?t=1797608203",
+   "url": "https://store.steampowered.com/app/5119760/",
+   "id": "5119760",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Swish and Flick: Tidy Up Together",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5392270/d440104db732d324e2da9f34741c1cbf09beaace/capsule_616x353.jpg?t=1797602002",
+   "url": "https://store.steampowered.com/app/5392270/",
+   "id": "5392270",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Santa's Escape",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4892750/969dc6e77235cae1f238815f04fc95630738f469/capsule_616x353.jpg?t=1797602085",
+   "url": "https://store.steampowered.com/app/4892750/",
+   "id": "4892750",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "OrdinaryTD",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4935200/c917c64f5ac8173125a1d6d1bbf3d94e7bd457f0/capsule_616x353.jpg?t=1797607051",
+   "url": "https://store.steampowered.com/app/4935200/",
+   "id": "4935200",
+   "price": 2749,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Socks Pair Up",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507500/c94bd07715649117a5b8910bdea100079a940af9/capsule_616x353.jpg?t=1797606346",
+   "url": "https://store.steampowered.com/app/4507500/",
+   "id": "4507500",
+   "price": 1079,
+   "discount": 40,
+   "platform": "PC"
+  },
+  {
+   "title": "Portal Deep",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5041590/a28df6766d94ca1dca0d7589ed62d4c8b13b1ca7/capsule_616x353.jpg?t=1797606090",
+   "url": "https://store.steampowered.com/app/5041590/",
+   "id": "5041590",
+   "price": 1079,
+   "discount": 40,
+   "platform": "PC"
+  },
+  {
+   "title": "Empirestead",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4931650/7e63c76c4c24f9d1869ad5c117d352aee55692c6/capsule_616x353.jpg?t=1797606016",
+   "url": "https://store.steampowered.com/app/4931650/",
+   "id": "4931650",
+   "price": 4349,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Through the Varnish",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5623500/dfcd0ace6f2fe98c0fc3446df88399338c86b220/capsule_616x353.jpg?t=1797606009",
+   "url": "https://store.steampowered.com/app/5623500/",
+   "id": "5623500",
+   "price": 2719,
+   "discount": 20,
+   "platform": "PC"
+  },
+  {
+   "title": "Legion of the Dusk Realm",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5186180/f5d3116c1fd278c7786b6549943721b6e5ec411b/capsule_616x353.jpg?t=1797605422",
+   "url": "https://store.steampowered.com/app/5186180/",
+   "id": "5186180",
+   "price": 1449,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Pocket Armies",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5613610/73bfe6aabe267ccd8ebe93f35bf503e69d205847/capsule_616x353.jpg?t=1797604622",
+   "url": "https://store.steampowered.com/app/5613610/",
+   "id": "5613610",
+   "price": 919,
+   "discount": 20,
+   "platform": "PC"
+  },
+  {
+   "title": "Fridge Organizer",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5329090/15ebdd3b494eb8695a314890cb27449f6c8a0a52/capsule_616x353.jpg?t=1797604015",
+   "url": "https://store.steampowered.com/app/5329090/",
+   "id": "5329090",
+   "price": 1102,
+   "discount": 30,
+   "platform": "PC"
+  },
+  {
+   "title": "Downhill Dummies",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5522410/ba344cb65de7694b995f43d164ea6ef169528bd4/capsule_616x353.jpg?t=1797603267",
+   "url": "https://store.steampowered.com/app/5522410/",
+   "id": "5522410",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "ユメザメの仮説",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3155670/813ccdc008492639fec74691ec24f15635b2fbf9/capsule_616x353.jpg?t=1797604104",
+   "url": "https://store.steampowered.com/app/3155670/",
+   "id": "3155670",
+   "price": 3329,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Songstride",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5602280/eebd6a35045c8f37fb98c5abdfe15322d0abff60/capsule_616x353.jpg?t=1797600996",
+   "url": "https://store.steampowered.com/app/5602280/",
+   "id": "5602280",
+   "price": 1619,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Novus Deus",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5299850/91df247538d82a73f5e631f90b3b7e495099fd9d/capsule_616x353.jpg?t=1797599886",
+   "url": "https://store.steampowered.com/app/5299850/",
+   "id": "5299850",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Dolls: The Hunt",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3065180/bd63d55aec7985cf5f8f9c3b023f82a4dc55ce43/capsule_616x353.jpg?t=1797599255",
+   "url": "https://store.steampowered.com/app/3065180/",
+   "id": "3065180",
+   "price": 1979,
+   "discount": 40,
+   "platform": "PC"
+  },
+  {
+   "title": "Gamble Taker",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5709890/0a65bc8571e56ce3edac64a9317af21d29e2620a/capsule_616x353.jpg?t=1797598915",
+   "url": "https://store.steampowered.com/app/5709890/",
+   "id": "5709890",
+   "price": 1319,
+   "discount": 20,
+   "platform": "PC"
+  },
+  {
+   "title": "Echoes of Eternity 2",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5065610/d60df325922893e2a34e74a725d2ca2f4f19dceb/capsule_616x353.jpg?t=1797598829",
+   "url": "https://store.steampowered.com/app/5065610/",
+   "id": "5065610",
+   "price": 2407,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Hatchback Havoc",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5670190/6b388b482c9e8d976d55fe810eb0e3aa560bacac/capsule_616x353.jpg?t=1797606845",
+   "url": "https://store.steampowered.com/app/5670190/",
+   "id": "5670190",
+   "price": 749,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Lyran Defense",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5577510/13ac75791cac4a6d689c8a6c1c8319ea990189cb/capsule_616x353.jpg?t=1797598605",
+   "url": "https://store.steampowered.com/app/5577510/",
+   "id": "5577510",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "My Sexy Photo Store Katarine",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5473650/4e4530dfc71f3ccde5a4ce79fa6069bcf164c1a0/capsule_616x353.jpg?t=1797593944",
+   "url": "https://store.steampowered.com/app/5473650/",
+   "id": "5473650",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Deliverance Protocol: Ironrot",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4054200/bab41f58b224c8fec7eec983de6ce907ffb42fbf/capsule_616x353.jpg?t=1797593927",
+   "url": "https://store.steampowered.com/app/4054200/",
+   "id": "4054200",
+   "price": 2749,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Die Neue Krone – Aufstieg zum Kaiser",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5619600/d05eee4d73a6c5c94efafae89a5e16ea2e40cc63/capsule_616x353.jpg?t=1797605967",
+   "url": "https://store.steampowered.com/app/5619600/",
+   "id": "5619600",
+   "price": 3059,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Bike Friendzy",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5140080/0aaf316f10cedf529d941cf73ca69875a34ce59f/capsule_616x353.jpg?t=1797599228",
+   "url": "https://store.steampowered.com/app/5140080/",
+   "id": "5140080",
+   "price": 0,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": " Cooperate! Angel idol! 連動!天使偶像!",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4777450/9c3e0fdfe77c51c284a1aa85d3eed1a9b2bbeb74/capsule_616x353.jpg?t=1797592831",
+   "url": "https://store.steampowered.com/app/4777450/",
+   "id": "4777450",
+   "price": 715,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Lonely Dung Beetle",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4993790/e9599dd32efc8438849c444dd8c315a4fa88daf1/capsule_616x353.jpg?t=1797592467",
+   "url": "https://store.steampowered.com/app/4993790/",
+   "id": "4993790",
+   "price": 934,
+   "discount": 15,
+   "platform": "PC"
+  },
+  {
+   "title": "Loop Valley",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4707890/e37d8022ebfc885bbe3f8282302eef63114cb740/capsule_616x353.jpg?t=1797592154",
+   "url": "https://store.steampowered.com/app/4707890/",
+   "id": "4707890",
+   "price": 2149,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Fantasy League Simulator",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5506080/4cdd389d7514a0da5148e0d2ce9ee4f0f3fb4db9/capsule_616x353.jpg?t=1797591845",
+   "url": "https://store.steampowered.com/app/5506080/",
+   "id": "5506080",
+   "price": 1619,
+   "discount": 10,
+   "platform": "PC"
+  },
+  {
+   "title": "Line & Lure: The Highlands",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5775060/aaae38f46891a2523fffc2894ca83cbc24edfe91/capsule_616x353.jpg?t=1797591815",
+   "url": "https://store.steampowered.com/app/5775060/",
+   "id": "5775060",
+   "price": 1799,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Vampire Party",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/59618e2493ca9082dfbce1f6dadb2631e53e28a5/capsule_616x353.jpg?t=1797594513",
+   "url": "https://store.steampowered.com/app/5711280/",
+   "id": "5711280",
+   "price": 469,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Hollywood Hacker",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5294180/3ac21c15e463cf264764fbc2076b2f16930798a0/capsule_616x353.jpg?t=1797590267",
+   "url": "https://store.steampowered.com/app/5294180/",
+   "id": "5294180",
+   "price": 2449,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Cook Cook Village ~!",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4636180/5d9f694a99406c982fe92621271d8958c7238396/capsule_616x353.jpg?t=1797589997",
+   "url": "https://store.steampowered.com/app/4636180/",
+   "id": "4636180",
+   "price": 2758,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "Tree-mendous Xmas",
+   "date": "2026-12-18",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5657450/49be4730fec3e10de44ea0fbd80c473692edf26e/capsule_616x353.jpg?t=1797592488",
+   "url": "https://store.steampowered.com/app/5657450/",
+   "id": "5657450",
+   "price": 379,
+   "discount": 0,
+   "platform": "PC"
+  },
+  {
+   "title": "ELDEN RING",
+   "date": "2022-02-24",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1245620/capsule_616x353.jpg?t=1790290043",
+   "url": "https://store.steampowered.com/app/1245620/",
+   "id": "1245620",
+   "price": 17842,
+   "discount": 35,
+   "platform": "PC"
+  },
+  {
+   "title": "Red Dead Redemption 2",
+   "date": "2019-12-05",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1174180/capsule_616x353.jpg?t=1759502961",
+   "url": "https://store.steampowered.com/app/1174180/",
+   "id": "1174180",
+   "price": 7497,
+   "discount": 75,
+   "platform": "PC"
+  },
+  {
+   "title": "Baldur's Gate 3",
+   "date": "2023-08-03",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1086940/59827b3d0abf2f29adacfe72fdfd11059d6974e2/capsule_616x353.jpg?t=1797422384",
+   "url": "https://store.steampowered.com/app/1086940/",
+   "id": "1086940",
+   "price": 12999,
+   "discount": 35,
+   "platform": "PC"
+  },
+  {
+   "title": "Cyberpunk 2077",
+   "date": "2020-12-10",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/a757b56d2078be8b09a04e2ad531f1fefafaa129/capsule_616x353.jpg?t=1794474878",
+   "url": "https://store.steampowered.com/app/1091500/",
+   "id": "1091500",
+   "price": 5997,
+   "discount": 70,
+   "platform": "PC"
+  },
+  {
+   "title": "Grand Theft Auto V Enhanced",
+   "date": "2025-03-04",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3240220/4c8d7ce5142a528bdac68c093bd1bcc720e2baee/capsule_616x353.jpg?t=1781187782",
+   "url": "https://store.steampowered.com/app/3240220/",
+   "id": "3240220",
+   "price": 7495,
+   "discount": 50,
+   "platform": "PC"
+  },
+  {
+   "title": "Sekiro™: Shadows Die Twice - GOTY Edition",
+   "date": "2019-03-21",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/814380/capsule_616x353.jpg?t=1762888662",
+   "url": "https://store.steampowered.com/app/814380/",
+   "id": "814380",
+   "price": 13700,
+   "discount": 50,
+   "platform": "PC"
+  },
+  {
+   "title": "Yakuza Kiwami",
+   "date": "2025-12-11",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3717330/afcac448bb5f508b7e75b8eff7cb8b9431dd721a/capsule_616x353.jpg?t=1796997636",
+   "url": "https://store.steampowered.com/app/3717330/",
+   "id": "3717330",
+   "price": 909,
+   "discount": 90,
+   "platform": "PC"
+  },
+  {
+   "title": "Black Myth: Wukong",
+   "date": "2024-08-20",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2358720/f40ef565c380c617020e559b4b4b089edd93ec09/capsule_616x353.jpg?t=1760601605",
+   "url": "https://store.steampowered.com/app/2358720/",
+   "id": "2358720",
+   "price": 16099,
+   "discount": 30,
+   "platform": "PC"
+  },
+  {
+   "title": "Forza Horizon 6",
+   "date": "2026-05-19",
+   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/0ad3d6fca1aed5dd7bc8a4e133d65a19eabb5668/capsule_616x353_alt_assets_7.jpg?t=1797379308",
+   "url": "https://store.steampowered.com/app/2483190/",
+   "id": "2483190",
+   "price": 22425,
+   "discount": 25,
+   "platform": "PC"
+  }
+ ],
+ "history": {
+  "5667570": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "5149130": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4300350": [
+   [
+    "2026-12-18",
+    2999
+   ]
+  ],
+  "5663650": [
+   [
+    "2026-12-18",
+    1494
+   ]
+  ],
+  "4452120": [
+   [
+    "2026-12-18",
+    1643
+   ]
+  ],
+  "5049920": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4433460": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "5119760": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "5392270": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4892750": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4935200": [
+   [
+    "2026-12-18",
+    2749
+   ]
+  ],
+  "4507500": [
+   [
+    "2026-12-18",
+    1079
+   ]
+  ],
+  "5041590": [
+   [
+    "2026-12-18",
+    1079
+   ]
+  ],
+  "4931650": [
+   [
+    "2026-12-18",
+    4349
+   ]
+  ],
+  "5623500": [
+   [
+    "2026-12-18",
+    2719
+   ]
+  ],
+  "5186180": [
+   [
+    "2026-12-18",
+    1449
+   ]
+  ],
+  "5613610": [
+   [
+    "2026-12-18",
+    919
+   ]
+  ],
+  "5329090": [
+   [
+    "2026-12-18",
+    1102
+   ]
+  ],
+  "5522410": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "3155670": [
+   [
+    "2026-12-18",
+    3329
+   ]
+  ],
+  "5602280": [
+   [
+    "2026-12-18",
+    1619
+   ]
+  ],
+  "5299850": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "3065180": [
+   [
+    "2026-12-18",
+    1979
+   ]
+  ],
+  "5709890": [
+   [
+    "2026-12-18",
+    1319
+   ]
+  ],
+  "5065610": [
+   [
+    "2026-12-18",
+    2407
+   ]
+  ],
+  "5670190": [
+   [
+    "2026-12-18",
+    749
+   ]
+  ],
+  "5577510": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "5473650": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4054200": [
+   [
+    "2026-12-18",
+    2749
+   ]
+  ],
+  "5619600": [
+   [
+    "2026-12-18",
+    3059
+   ]
+  ],
+  "5140080": [
+   [
+    "2026-12-18",
+    0
+   ]
+  ],
+  "4777450": [
+   [
+    "2026-12-18",
+    715
+   ]
+  ],
+  "4993790": [
+   [
+    "2026-12-18",
+    934
+   ]
+  ],
+  "4707890": [
+   [
+    "2026-12-18",
+    2149
+   ]
+  ],
+  "5506080": [
+   [
+    "2026-12-18",
+    1619
+   ]
+  ],
+  "5775060": [
+   [
+    "2026-12-18",
+    1799
+   ]
+  ],
+  "5711280": [
+   [
+    "2026-12-18",
+    469
+   ]
+  ],
+  "5294180": [
+   [
+    "2026-12-18",
+    2449
+   ]
+  ],
+  "4636180": [
+   [
+    "2026-12-18",
+    2758
+   ]
+  ],
+  "5657450": [
+   [
+    "2026-12-18",
+    379
+   ]
+  ],
+  "1245620": [
+   [
+    "2026-12-18",
+    17842
+   ]
+  ],
+  "1174180": [
+   [
+    "2026-12-18",
+    7497
+   ]
+  ],
+  "1086940": [
+   [
+    "2026-12-18",
+    12999
+   ]
+  ],
+  "1091500": [
+   [
+    "2026-12-18",
+    5997
+   ]
+  ],
+  "3240220": [
+   [
+    "2026-12-18",
+    7495
+   ]
+  ],
+  "814380": [
+   [
+    "2026-12-18",
+    13700
+   ]
+  ],
+  "3717330": [
+   [
+    "2026-12-18",
+    909
+   ]
+  ],
+  "2358720": [
+   [
+    "2026-12-18",
+    16099
+   ]
+  ],
+  "2483190": [
+   [
+    "2026-12-18",
+    22425
+   ]
+  ]
+ },
+ "updated": "2026-12-18"
+}

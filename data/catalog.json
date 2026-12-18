@@ -1,0 +1,12499 @@
+{
+ "grandtheftautoiv": {
+  "scores": {
+   "PS3": [
+    98,
+    7.7,
+    2021
+   ],
+   "Geral": [
+    98,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2008",
+  "genres": "Third-Person, Action, Sandbox, Shooter",
+  "studio": "Rockstar North, Rockstar Toronto",
+  "main": "27.12",
+  "full": "73.13",
+  "hltb": "4062"
+ },
+ "grandtheftautov": {
+  "scores": {
+   "PS3": [
+    97,
+    8.3,
+    2021
+   ],
+   "PS4": [
+    97,
+    8.3,
+    2023
+   ],
+   "PS5": [
+    81,
+    2.7,
+    2023
+   ],
+   "Geral": [
+    97,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "First-Person, Third-Person, Action, Open World, Racing, Driving, Shooter",
+  "studio": "Rockstar North",
+  "main": "32.06",
+  "full": "88.36",
+  "hltb": "4064"
+ },
+ "thelegendofzeldabreathofthewild": {
+  "scores": {
+   "Switch": [
+    97,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    97,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Adventure, Open World",
+  "studio": "Nintendo EPD",
+  "main": "50.35",
+  "full": "193.65",
+  "hltb": "38019"
+ },
+ "reddeadredemption2": {
+  "scores": {
+   "PS4": [
+    97,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    97,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Third-Person, Action, Adventure, Open World, Shooter",
+  "studio": "Rockstar Studios",
+  "main": "50.66",
+  "full": "193.95",
+  "hltb": "27100"
+ },
+ "supermarioodyssey": {
+  "scores": {
+   "Switch": [
+    97,
+    8.9,
+    2023
+   ],
+   "Geral": [
+    97,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Platform",
+  "studio": "Nintendo",
+  "main": "12.48",
+  "full": "62.02",
+  "hltb": "42833"
+ },
+ "uncharted2amongthieves": {
+  "scores": {
+   "PS3": [
+    96,
+    8.8,
+    2021
+   ],
+   "Geral": [
+    96,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Third-Person, Action, Adventure, Platform, Shooter",
+  "studio": "Naughty Dog",
+  "main": "10.41",
+  "full": "21.88",
+  "hltb": "10796"
+ },
+ "batmanarkhamcity": {
+  "scores": {
+   "PS3": [
+    96,
+    8.8,
+    2021
+   ],
+   "Geral": [
+    94,
+    8.8,
+    2025
+   ]
+  },
+  "year": "0000",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "876"
+ },
+ "littlebigplanet": {
+  "scores": {
+   "PS3": [
+    95,
+    6.8,
+    2021
+   ],
+   "Geral": [
+    95,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2008",
+  "genres": "Platform, Puzzle, Sandbox",
+  "studio": "Media Molecule",
+  "main": "8.85",
+  "full": "41.71",
+  "hltb": "5334"
+ },
+ "reddeadredemption": {
+  "scores": {
+   "PS3": [
+    95,
+    8.9,
+    2021
+   ],
+   "Geral": [
+    95,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Third-Person, Action, Open World, Sandbox, Shooter",
+  "studio": "Rockstar San Diego, Rockstar North",
+  "main": "17.59",
+  "full": "46.15",
+  "hltb": "7676"
+ },
+ "thelastofus": {
+  "scores": {
+   "PS3": [
+    95,
+    9.2,
+    2021
+   ],
+   "Geral": [
+    95,
+    9.2,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Third-Person, Action, Adventure, Horror, Shooter, Survival",
+  "studio": "Naughty Dog",
+  "main": "15.27",
+  "full": "22.81",
+  "hltb": "9997"
+ },
+ "persona5royal": {
+  "scores": {
+   "PS4": [
+    95,
+    8.5,
+    2023
+   ],
+   "PS5": [
+    91,
+    7.7,
+    2023
+   ],
+   "Switch": [
+    94,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    95,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Turn-Based, Action, Role-Playing, Simulation, Social",
+  "studio": "P-Studio",
+  "main": "101.23",
+  "full": "140.72",
+  "hltb": "66630"
+ },
+ "thelastofusremastered": {
+  "scores": {
+   "PS4": [
+    95,
+    9.2,
+    2023
+   ],
+   "Geral": [
+    95,
+    9.2,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Third-Person, Action, Adventure, Horror, Shooter, Stealth, Survival",
+  "studio": "Naughty Dog",
+  "main": "14.7",
+  "full": "33.59",
+  "hltb": "20221"
+ },
+ "godofwar": {
+  "scores": {
+   "PS4": [
+    94,
+    9.1,
+    2023
+   ],
+   "Geral": [
+    94,
+    9.1,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "SIE Santa Monica Studio",
+  "main": "20.55",
+  "full": "51.1",
+  "hltb": "38050"
+ },
+ "masseffect2": {
+  "scores": {
+   "PS3": [
+    94,
+    8.7,
+    2021
+   ],
+   "Geral": [
+    96,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Third-Person, Action, Role-Playing, Shooter",
+  "studio": "BioWare",
+  "main": "24.67",
+  "full": "50.28",
+  "hltb": "5699"
+ },
+ "streetfighteriv": {
+  "scores": {
+   "PS3": [
+    94,
+    7.4,
+    2021
+   ],
+   "Geral": [
+    93,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Fighting",
+  "studio": "Dimps/Capcom",
+  "main": "2.52",
+  "full": "93.2",
+  "hltb": "9244"
+ },
+ "thelastofuspartii": {
+  "scores": {
+   "PS4": [
+    93,
+    5.8,
+    2023
+   ],
+   "Geral": [
+    93,
+    5.8,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Horror, Shooter, Survival",
+  "studio": "Naughty Dog",
+  "main": "24.1",
+  "full": "43.45",
+  "hltb": "41753"
+ },
+ "hades": {
+  "scores": {
+   "Switch": [
+    93,
+    9.0,
+    2023
+   ],
+   "PS5": [
+    93,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Isometric, Action, Hack And Slash, Roguelike, Role-Playing",
+  "studio": "Supergiant Games",
+  "main": "23.36",
+  "full": "95.07",
+  "hltb": "62941"
+ },
+ "undertale": {
+  "scores": {
+   "Switch": [
+    93,
+    8.1,
+    2023
+   ],
+   "PS4": [
+    92,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    92,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Top-Down, Turn-Based, Role-Playing",
+  "studio": "Tobyfox",
+  "main": "7.02",
+  "full": "20.64",
+  "hltb": "30385"
+ },
+ "metalgearsolidvthephantompain": {
+  "scores": {
+   "PS4": [
+    93,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Open World, Stealth",
+  "studio": "Kojima Productions",
+  "main": "45.6",
+  "full": "163.59",
+  "hltb": "5918"
+ },
+ "uncharted4athiefsend": {
+  "scores": {
+   "PS4": [
+    93,
+    8.8,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Action, Adventure, Platform, Shooter",
+  "studio": "Naughty Dog",
+  "main": "15.09",
+  "full": "31.38",
+  "hltb": "20077"
+ },
+ "supersmashbrosultimate": {
+  "scores": {
+   "Switch": [
+    93,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Fighting, Platform",
+  "studio": "Bandai Namco Studios, Sora",
+  "main": "24.08",
+  "full": "76.3",
+  "hltb": "57513"
+ },
+ "masseffect3": {
+  "scores": {
+   "PS3": [
+    93,
+    5.8,
+    2021
+   ],
+   "Geral": [
+    93,
+    6.3,
+    2025
+   ]
+  },
+  "year": "2012",
+  "genres": "Third-Person, Action, Role-Playing, Shooter",
+  "studio": "BioWare",
+  "main": "24.48",
+  "full": "50.52",
+  "hltb": "5707"
+ },
+ "godofwariii": {
+  "scores": {
+   "PS3": [
+    92,
+    8.8,
+    2021
+   ],
+   "Geral": [
+    92,
+    9.0,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Action, Adventure, Hack And Slash",
+  "studio": "Santa Monica Studio",
+  "main": "9.99",
+  "full": "18.53",
+  "hltb": "3978"
+ },
+ "uncharted3drakesdeception": {
+  "scores": {
+   "PS3": [
+    92,
+    8.4,
+    2021
+   ],
+   "Geral": [
+    92,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2011",
+  "genres": "Third-Person, Action, Adventure, Platform, Shooter",
+  "studio": "Naughty Dog",
+  "main": "9.1",
+  "full": "19.93",
+  "hltb": "10797"
+ },
+ "journey": {
+  "scores": {
+   "PS4": [
+    92,
+    8.3,
+    2023
+   ],
+   "PS3": [
+    92,
+    8.8,
+    2021
+   ],
+   "Geral": [
+    92,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2012",
+  "genres": "Third-Person, Adventure",
+  "studio": "Thatgamecompany",
+  "main": "2",
+  "full": "5.74",
+  "hltb": "4867"
+ },
+ "bloodborne": {
+  "scores": {
+   "PS4": [
+    92,
+    8.9,
+    2023
+   ],
+   "Geral": [
+    92,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Real-Time, Action, Role-Playing",
+  "studio": "From Software",
+  "main": "32.49",
+  "full": "75.52",
+  "hltb": "21262"
+ },
+ "celeste": {
+  "scores": {
+   "Switch": [
+    92,
+    8.6,
+    2023
+   ],
+   "PS4": [
+    91,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    92,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Scrolling, Platform",
+  "studio": "Extremely OK Games",
+  "main": "8.3",
+  "full": "39.05",
+  "hltb": "42818"
+ },
+ "superstreetfighteriv": {
+  "scores": {
+   "PS3": [
+    92,
+    7.8,
+    2021
+   ],
+   "Geral": [
+    85,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Fighting",
+  "studio": "Dimps, Capcom",
+  "main": "2.05",
+  "full": "253.01",
+  "hltb": "9462"
+ },
+ "thewitcher3wildhunt": {
+  "scores": {
+   "PS4": [
+    92,
+    9.2,
+    2023
+   ],
+   "Geral": [
+    92,
+    9.1,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Open World, Role-Playing",
+  "studio": "CD Projekt RED",
+  "main": "51.6",
+  "full": "174.45",
+  "hltb": "10270"
+ },
+ "demonssouls": {
+  "scores": {
+   "PS5": [
+    92,
+    8.0,
+    2023
+   ],
+   "PS3": [
+    89,
+    8.7,
+    2021
+   ],
+   "Geral": [
+    92,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Action, Role-Playing",
+  "studio": "FromSoftware",
+  "main": "27.33",
+  "full": "72.9",
+  "hltb": "2439"
+ },
+ "bayonetta2": {
+  "scores": {
+   "Switch": [
+    92,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    91,
+    9.0,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Action, Hack And Slash",
+  "studio": "PlatinumGames",
+  "main": "9.08",
+  "full": "47.21",
+  "hltb": "967"
+ },
+ "mariokart8deluxe": {
+  "scores": {
+   "Switch": [
+    92,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    92,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Racing, Driving",
+  "studio": "Nintendo",
+  "main": "6.22",
+  "full": "53.92",
+  "hltb": "43480"
+ },
+ "littlebigplanet2": {
+  "scores": {
+   "PS3": [
+    91,
+    8.6,
+    2021
+   ],
+   "Geral": [
+    91,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2011",
+  "genres": "Platform",
+  "studio": "Media Molecule",
+  "main": "7.01",
+  "full": "40.44",
+  "hltb": "5336"
+ },
+ "inside": {
+  "scores": {
+   "Switch": [
+    91,
+    8.5,
+    2023
+   ],
+   "PS4": [
+    91,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Side, Scrolling, Platform, Puzzle",
+  "studio": "PlayDead",
+  "main": "3.56",
+  "full": "4.69",
+  "hltb": "21694"
+ },
+ "dragonquestxisechoesofanelusiveagedefinitiveedition": {
+  "scores": {
+   "Switch": [
+    91,
+    8.6,
+    2023
+   ],
+   "PS4": [
+    91,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    91,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Turn-Based, Adventure, Role-Playing",
+  "studio": "Square Enix",
+  "main": "57.47",
+  "full": "130.03",
+  "hltb": "69743"
+ },
+ "shadowofthecolossus": {
+  "scores": {
+   "PS4": [
+    91,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    91,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2005",
+  "genres": "Adventure, Puzzle",
+  "studio": "Team Ico",
+  "main": "9.48",
+  "full": "21.45",
+  "hltb": "8348"
+ },
+ "killzone2": {
+  "scores": {
+   "PS3": [
+    91,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    91,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "First-Person, Shooter",
+  "studio": "Guerrilla Games",
+  "main": "7.57",
+  "full": "19.4",
+  "hltb": "4985"
+ },
+ "batmanarkhamasylum": {
+  "scores": {
+   "PS3": [
+    91,
+    8.8,
+    2021
+   ],
+   "Geral": [
+    92,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Third-Person, Action, Adventure, Beat Em Up",
+  "studio": "Rocksteady Studios",
+  "main": "11.99",
+  "full": "25.32",
+  "hltb": "881"
+ },
+ "raymanlegends": {
+  "scores": {
+   "PS3": [
+    91,
+    8.7,
+    2021
+   ],
+   "PS4": [
+    90,
+    8.3,
+    2023
+   ],
+   "PS Vita": [
+    87,
+    8.4,
+    2021
+   ],
+   "Geral": [
+    92,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Side, Platform",
+  "studio": "Ubisoft Montpellier",
+  "main": "10.04",
+  "full": "31.61",
+  "hltb": "12655"
+ },
+ "residentevil2": {
+  "scores": {
+   "PS4": [
+    91,
+    9.0,
+    2023
+   ],
+   "Geral": [
+    91,
+    8.9,
+    2025
+   ]
+  },
+  "year": "1998",
+  "genres": "Adventure, Horror, Survival",
+  "studio": "Capcom",
+  "main": "6.14",
+  "full": "15.62",
+  "hltb": "7718"
+ },
+ "flower": {
+  "scores": {
+   "PS4": [
+    91,
+    7.3,
+    2023
+   ],
+   "PS3": [
+    87,
+    8.5,
+    2021
+   ],
+   "Geral": [
+    87,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Adventure",
+  "studio": "Thatgamecompany",
+  "main": "1.99",
+  "full": "5.16",
+  "hltb": "3608"
+ },
+ "animalcrossingnewhorizons": {
+  "scores": {
+   "Switch": [
+    90,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    90,
+    5.8,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Top-Down, Real-Time, Sandbox, Simulation",
+  "studio": "Nintendo EPD",
+  "main": "61.04",
+  "full": "411.45",
+  "hltb": "68240"
+ },
+ "overwatch": {
+  "scores": {
+   "PS4": [
+    90,
+    6.4,
+    2023
+   ],
+   "Switch": [
+    73,
+    6.0,
+    2023
+   ],
+   "Geral": [
+    91,
+    6.5,
+    2025
+   ]
+  }
+ },
+ "hollowknight": {
+  "scores": {
+   "Switch": [
+    90,
+    9.0,
+    2023
+   ],
+   "Geral": [
+    90,
+    9.1,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Side, Scrolling, Action, Adventure, Platform",
+  "studio": "Team Cherry",
+  "main": "26.96",
+  "full": "65.15",
+  "hltb": "26286"
+ },
+ "okamihd": {
+  "scores": {
+   "PS3": [
+    90,
+    9.0,
+    2021
+   ],
+   "Switch": [
+    89,
+    8.4,
+    2023
+   ],
+   "PS4": [
+    87,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.8,
+    2025
+   ]
+  }
+ },
+ "monsterhunterworld": {
+  "scores": {
+   "PS4": [
+    90,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    90,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Role-Playing",
+  "studio": "Capcom",
+  "main": "46.55",
+  "full": "428.96",
+  "hltb": "52493"
+ },
+ "tonyhawksproskater12": {
+  "scores": {
+   "PS5": [
+    90,
+    7.1,
+    2023
+   ],
+   "PS4": [
+    89,
+    8.7,
+    2023
+   ],
+   "Switch": [
+    85,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Arcade, Sports",
+  "studio": "Vicarious Visions",
+  "main": "6.99",
+  "full": "34.68",
+  "hltb": "78213"
+ },
+ "limbo": {
+  "scores": {
+   "PS3": [
+    90,
+    8.0,
+    2021
+   ],
+   "Switch": [
+    83,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.0,
+    2025
+   ],
+   "PS Vita": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Side, Scrolling, Platform, Puzzle",
+  "studio": "Playdead",
+  "main": "3.58",
+  "full": "6.73",
+  "hltb": "5304"
+ },
+ "sekiroshadowsdietwice": {
+  "scores": {
+   "PS4": [
+    90,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "FromSoftware",
+  "main": "30.16",
+  "full": "69.68",
+  "hltb": "57415"
+ },
+ "ittakestwo": {
+  "scores": {
+   "PS4": [
+    89,
+    8.9,
+    2023
+   ],
+   "PS5": [
+    88,
+    9.1,
+    2023
+   ],
+   "Switch": [
+    84,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.9,
+    2025
+   ]
+  }
+ },
+ "deadcells": {
+  "scores": {
+   "Switch": [
+    89,
+    8.3,
+    2023
+   ],
+   "PS4": [
+    87,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Platform",
+  "studio": "Motion Twin",
+  "main": "14.09",
+  "full": "90.69",
+  "hltb": "45727"
+ },
+ "metroiddread": {
+  "scores": {
+   "Switch": [
+    88,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Side, Scrolling, Action, Platform",
+  "studio": "MercurySteam, Nintendo EPD",
+  "main": "9.28",
+  "full": "13.74",
+  "hltb": "94075"
+ },
+ "intothebreach": {
+  "scores": {
+   "Switch": [
+    89,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    90,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Turn-Based, Roguelike, Strategy/Tactical",
+  "studio": "Subset Games",
+  "main": "5.72",
+  "full": "52.86",
+  "hltb": "46439"
+ },
+ "rezinfinite": {
+  "scores": {
+   "PS4": [
+    89,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    89,
+    7.4,
+    2025
+   ],
+   "PS5": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Virtual Reality, Music/Rhythm",
+  "studio": "Monstars, Resonair",
+  "main": "2.03",
+  "full": "20.54",
+  "hltb": "40535"
+ },
+ "titanfall2": {
+  "scores": {
+   "PS4": [
+    89,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Action, Shooter",
+  "studio": "Respawn Entertainment",
+  "main": "6.1",
+  "full": "16.12",
+  "hltb": "38000"
+ },
+ "darksoulsiii": {
+  "scores": {
+   "PS4": [
+    89,
+    9.0,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Action, Role-Playing",
+  "studio": "From Software",
+  "main": "31.17",
+  "full": "100.46",
+  "hltb": "26803"
+ },
+ "needforspeedhotpursuit": {
+  "scores": {
+   "PS3": [
+    89,
+    7.4,
+    2021
+   ],
+   "Geral": [
+    88,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Open World, Racing, Driving",
+  "studio": "Criterion Games, EA Digital Illusions CE, Exient Entertainment",
+  "main": "14.08",
+  "full": "31.08",
+  "hltb": "6474"
+ },
+ "supermario3dworldbowsersfury": {
+  "scores": {
+   "Switch": [
+    89,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Platform",
+  "studio": "Nintendo EPD",
+  "main": "10.09",
+  "full": "27.99",
+  "hltb": "82771"
+ },
+ "fireemblemthreehouses": {
+  "scores": {
+   "Switch": [
+    89,
+    8.8,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Top-Down, Turn-Based, Role-Playing, Strategy/Tactical",
+  "studio": "Intelligent Systems, Koei Tecmo",
+  "main": "49.27",
+  "full": "211",
+  "hltb": "46453"
+ },
+ "dreams": {
+  "scores": {
+   "PS4": [
+    89,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.6,
+    2025
+   ]
+  },
+  "year": "1998",
+  "genres": "Action",
+  "studio": "Cryo Interactive Entertainment",
+  "main": "",
+  "full": "",
+  "hltb": "17304"
+ },
+ "battlefield1": {
+  "scores": {
+   "PS4": [
+    89,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    88,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Shooter",
+  "studio": "EA DICE",
+  "main": "6.69",
+  "full": "26.37",
+  "hltb": "38001"
+ },
+ "horizonzerodawn": {
+  "scores": {
+   "PS4": [
+    89,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Adventure, Open World, Role-Playing",
+  "studio": "Guerrilla Games",
+  "main": "22.49",
+  "full": "61.11",
+  "hltb": "26784"
+ },
+ "darksouls": {
+  "scores": {
+   "PS3": [
+    89,
+    8.9,
+    2021
+   ],
+   "Geral": [
+    89,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2011",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "FromSoftware",
+  "main": "41.69",
+  "full": "105",
+  "hltb": "2224"
+ },
+ "whatremainsofedithfinch": {
+  "scores": {
+   "PS4": [
+    88,
+    8.3,
+    2023
+   ],
+   "Switch": [
+    88,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Adventure",
+  "studio": "Giant Sparrow",
+  "main": "2.12",
+  "full": "2.88",
+  "hltb": "45392"
+ },
+ "deadspace": {
+  "scores": {
+   "PS3": [
+    88,
+    8.8,
+    2021
+   ],
+   "PS5": [
+    89,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2008",
+  "genres": "Third-Person, Horror, Shooter, Survival",
+  "studio": "Visceral Games",
+  "main": "11.01",
+  "full": "20.23",
+  "hltb": "2333"
+ },
+ "nierautomata": {
+  "scores": {
+   "PS4": [
+    88,
+    8.9,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Hack And Slash, Role-Playing",
+  "studio": "PlatinumGames",
+  "main": "21.26",
+  "full": "61.25",
+  "hltb": "38029"
+ },
+ "uncharteddrakesfortune": {
+  "scores": {
+   "PS3": [
+    88,
+    7.9,
+    2021
+   ],
+   "Geral": [
+    88,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Third-Person, Adventure, Platform, Shooter",
+  "studio": "Naughty Dog",
+  "main": "8.08",
+  "full": "18.06",
+  "hltb": "10799"
+ },
+ "deathloop": {
+  "scores": {
+   "PS5": [
+    88,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    88,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "First-Person, Roguelike, Shooter",
+  "studio": "Arkane Studios",
+  "main": "16.38",
+  "full": "36.07",
+  "hltb": "68258"
+ },
+ "ratchetandclankriftapart": {
+  "scores": {
+   "PS5": [
+    88,
+    8.7,
+    2021
+   ],
+   "Geral": [
+    88,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Platform, Shooter",
+  "studio": "Insomniac Games",
+  "main": "11.01",
+  "full": "18.01",
+  "hltb": "79776"
+ },
+ "supermariomaker2": {
+  "scores": {
+   "Switch": [
+    88,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Platform",
+  "studio": "Nintendo EPD",
+  "main": "7.59",
+  "full": "17.06",
+  "hltb": "65004"
+ },
+ "slaythespire": {
+  "scores": {
+   "PS4": [
+    88,
+    7.1,
+    2023
+   ],
+   "Switch": [
+    85,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    89,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Card Game, Roguelike",
+  "studio": "Mega Crit Games",
+  "main": "12.14",
+  "full": "187.23",
+  "hltb": "51390"
+ },
+ "bioshock2": {
+  "scores": {
+   "PS3": [
+    88,
+    8.2,
+    2021
+   ],
+   "Geral": [
+    88,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "First-Person, Action, Horror, Shooter",
+  "studio": "2K Marin, Digital Extremes, 2K China, Arkane Studios, Darkside Game Studios",
+  "main": "10.54",
+  "full": "23.7",
+  "hltb": "1066"
+ },
+ "monsterhunterrise": {
+  "scores": {
+   "Switch": [
+    88,
+    6.7,
+    2023
+   ],
+   "PS5": [
+    87,
+    2.6,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Capcom",
+  "main": "23.24",
+  "full": "182.08",
+  "hltb": "83169"
+ },
+ "diabloiiieternalcollection": {
+  "scores": {
+   "Switch": [
+    88,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    88,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Top-Down, Action, Role-Playing",
+  "studio": "Blizzard Entertainment",
+  "main": "20.51",
+  "full": "229.68",
+  "hltb": "62129"
+ },
+ "steamworlddig2": {
+  "scores": {
+   "Switch": [
+    88,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.4,
+    2025
+   ],
+   "PS4": [
+    85,
+    null,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Multidirectional, Action, Platform, Roguelike",
+  "studio": "Image & Form",
+  "main": "7.3",
+  "full": "13.64",
+  "hltb": "44062"
+ },
+ "nioh": {
+  "scores": {
+   "PS4": [
+    88,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Team Ninja",
+  "main": "35.31",
+  "full": "98.47",
+  "hltb": "36936"
+ },
+ "stardewvalley": {
+  "scores": {
+   "Switch": [
+    87,
+    8.7,
+    2023
+   ],
+   "PS4": [
+    86,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Top-Down, Role-Playing, Simulation",
+  "studio": "ConcernedApe",
+  "main": "53.36",
+  "full": "171.55",
+  "hltb": "34716"
+ },
+ "xcom2": {
+  "scores": {
+   "PS4": [
+    87,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    88,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Turn-Based, Strategy/Tactical",
+  "studio": "Firaxis Games, Feral Interactive",
+  "main": "33.24",
+  "full": "89.49",
+  "hltb": "28279"
+ },
+ "injustice2": {
+  "scores": {
+   "PS4": [
+    87,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Side, Real-Time, Fighting",
+  "studio": "NetherRealm Studios",
+  "main": "5.68",
+  "full": "53.78",
+  "hltb": "37862"
+ },
+ "thewitness": {
+  "scores": {
+   "PS4": [
+    87,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Adventure, Puzzle",
+  "studio": "Thekla",
+  "main": "16.95",
+  "full": "37.42",
+  "hltb": "10273"
+ },
+ "finalfantasyviiremake": {
+  "scores": {
+   "PS4": [
+    87,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Role-Playing",
+  "studio": "Square Enix",
+  "main": "32.38",
+  "full": "86",
+  "hltb": "57686"
+ },
+ "cuphead": {
+  "scores": {
+   "Switch": [
+    87,
+    8.3,
+    2023
+   ],
+   "PS4": [
+    86,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Side, Action",
+  "studio": "Studio MDHR",
+  "main": "10.56",
+  "full": "27.98",
+  "hltb": "21680"
+ },
+ "dragonballfighterz": {
+  "scores": {
+   "Switch": [
+    87,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    87,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Scrolling, Fighting",
+  "studio": "Arc System Works",
+  "main": "12.06",
+  "full": "50.22",
+  "hltb": "48211"
+ },
+ "heavyrain": {
+  "scores": {
+   "PS3": [
+    87,
+    7.8,
+    2021
+   ],
+   "PS4": [
+    78,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Adventure, Interactive Art",
+  "studio": "Quantic Dream",
+  "main": "9.97",
+  "full": "22.21",
+  "hltb": "4377"
+ },
+ "enterthegungeon": {
+  "scores": {
+   "Switch": [
+    87,
+    8.1,
+    2023
+   ],
+   "PS4": [
+    82,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Roguelike",
+  "studio": "Dodge Roll",
+  "main": "22.47",
+  "full": "161.92",
+  "hltb": "35549"
+ },
+ "thelegendofzeldalinksawakening": {
+  "scores": {
+   "Switch": [
+    87,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.4,
+    2025
+   ]
+  },
+  "year": "1993",
+  "genres": "Action, Adventure",
+  "studio": "Nintendo EAD",
+  "main": "14.84",
+  "full": "17.5",
+  "hltb": "10032"
+ },
+ "batmanarkhamknight": {
+  "scores": {
+   "PS4": [
+    87,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Adventure, Beat Em Up, Open World, Puzzle, Vehicular Combat",
+  "studio": "Rocksteady Studios",
+  "main": "17.03",
+  "full": "51.19",
+  "hltb": "18005"
+ },
+ "marvelsspiderman": {
+  "scores": {
+   "PS4": [
+    87,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Third-Person, Action, Adventure, Open World",
+  "studio": "Insomniac Games",
+  "main": "17.01",
+  "full": "35.72",
+  "hltb": "44852"
+ },
+ "doometernal": {
+  "scores": {
+   "PS4": [
+    87,
+    8.9,
+    2023
+   ],
+   "Switch": [
+    80,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Shooter",
+  "studio": "id Software",
+  "main": "14.39",
+  "full": "29.41",
+  "hltb": "57506"
+ },
+ "axiomverge": {
+  "scores": {
+   "Switch": [
+    87,
+    8.2,
+    2023
+   ],
+   "PS4": [
+    84,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.8,
+    2025
+   ],
+   "PS Vita": [
+    78,
+    null,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Side, Real-Time, Action, Adventure",
+  "studio": "Tom Happ",
+  "main": "10.7",
+  "full": "17.13",
+  "hltb": "25024"
+ },
+ "wipeouthd": {
+  "scores": {
+   "PS3": [
+    87,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    87,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2008",
+  "genres": "Racing, Driving",
+  "studio": "SCE Studio Liverpool",
+  "main": "13.63",
+  "full": "61.36",
+  "hltb": "11215"
+ },
+ "darksoulsiischolarofthefirstsin": {
+  "scores": {
+   "PS4": [
+    87,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Action, Role-Playing",
+  "studio": "FromSoftware",
+  "main": "35.56",
+  "full": "102.67",
+  "hltb": "25311"
+ },
+ "streetsofrage4": {
+  "scores": {
+   "Switch": [
+    87,
+    8.4,
+    2023
+   ],
+   "PS4": [
+    82,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    84,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Beat Em Up",
+  "studio": "Lizardcube, Guard Crush Games, Dotemu",
+  "main": "3.18",
+  "full": "27.81",
+  "hltb": "76482"
+ },
+ "psychonauts2": {
+  "scores": {
+   "PS4": [
+    87,
+    5.4,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Platform",
+  "studio": "Double Fine Productions",
+  "main": "15.1",
+  "full": "26.47",
+  "hltb": "61442"
+ },
+ "fallout4": {
+  "scores": {
+   "PS4": [
+    87,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "First-Person, Third-Person, Action, Open World, Role-Playing, Shooter",
+  "studio": "Bethesda Game Studios",
+  "main": "27.78",
+  "full": "160.68",
+  "hltb": "26729"
+ },
+ "bayonetta": {
+  "scores": {
+   "PS3": [
+    87,
+    7.7,
+    2021
+   ],
+   "Switch": [
+    84,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.2,
+    2025
+   ],
+   "PS4": [
+    81,
+    null,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Action, Hack And Slash",
+  "studio": "PlatinumGames",
+  "main": "11.56",
+  "full": "41.78",
+  "hltb": "966"
+ },
+ "unchartedthenathandrakecollection": {
+  "scores": {
+   "PS4": [
+    86,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.6,
+    2025
+   ]
+  }
+ },
+ "crashbandicoot4itsabouttime": {
+  "scores": {
+   "PS5": [
+    86,
+    7.8,
+    2023
+   ],
+   "PS4": [
+    85,
+    8.0,
+    2023
+   ],
+   "Switch": [
+    80,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Platform",
+  "studio": "Toys for Bob",
+  "main": "10.06",
+  "full": "85.18",
+  "hltb": "80317"
+ },
+ "themessenger": {
+  "scores": {
+   "Switch": [
+    86,
+    8.3,
+    2023
+   ],
+   "PS4": [
+    82,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Scrolling, Action, Platform",
+  "studio": "Sabotage Studio",
+  "main": "12.04",
+  "full": "16.11",
+  "hltb": "60176"
+ },
+ "donkeykongcountrytropicalfreeze": {
+  "scores": {
+   "Switch": [
+    86,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.9,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Platform",
+  "studio": "Retro Studios, Monster Games",
+  "main": "10.4",
+  "full": "31.58",
+  "hltb": "2691"
+ },
+ "masseffectlegendaryedition": {
+  "scores": {
+   "PS4": [
+    87,
+    6.7,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.5,
+    2025
+   ]
+  }
+ },
+ "guitarherometallica": {
+  "scores": {
+   "PS3": [
+    86,
+    8.2,
+    2021
+   ],
+   "Geral": [
+    84,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Music/Rhythm",
+  "studio": "Neversoft, Budcat Creations",
+  "main": "7.04",
+  "full": "126.81",
+  "hltb": "4183"
+ },
+ "minecraft": {
+  "scores": {
+   "Switch": [
+    86,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.2,
+    2025
+   ],
+   "PS3": [
+    86,
+    null,
+    2025
+   ],
+   "PS4": [
+    89,
+    null,
+    2025
+   ],
+   "PS Vita": [
+    84,
+    null,
+    2025
+   ]
+  }
+ },
+ "sonicmania": {
+  "scores": {
+   "PS4": [
+    86,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    86,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Scrolling, Action, Platform",
+  "studio": "Christian Whitehead, PagodaWest Games, Headcannon",
+  "main": "5.68",
+  "full": "19.03",
+  "hltb": "38916"
+ },
+ "mlbtheshow19": {
+  "scores": {
+   "PS4": [
+    86,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    86,
+    7.4,
+    2025
+   ]
+  }
+ },
+ "residentevil7biohazard": {
+  "scores": {
+   "PS4": [
+    86,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "First-Person, Horror, Survival",
+  "studio": "Capcom",
+  "main": "9.26",
+  "full": "28.33",
+  "hltb": "38051"
+ },
+ "yakuzalikeadragon": {
+  "scores": {
+   "PS5": [
+    86,
+    8.1,
+    2023
+   ],
+   "PS4": [
+    84,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    84,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Turn-Based, Action, Adventure, Role-Playing",
+  "studio": "Ryu Ga Gotoku Studio",
+  "main": "45.91",
+  "full": "102.82",
+  "hltb": "71931"
+ },
+ "luigismansion3": {
+  "scores": {
+   "Switch": [
+    86,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Next Level Games",
+  "main": "13.17",
+  "full": "22",
+  "hltb": "66305"
+ },
+ "guitarhero5": {
+  "scores": {
+   "PS3": [
+    86,
+    5.8,
+    2021
+   ],
+   "Geral": [
+    85,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Scrolling, Music/Rhythm",
+  "studio": "Neversoft, Vicarious Visions, Budcat Creations",
+  "main": "7.56",
+  "full": "78.42",
+  "hltb": "4174"
+ },
+ "chivalry2": {
+  "scores": {
+   "PS5": [
+    85,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    82,
+    5.5,
+    2025
+   ],
+   "PS4": [
+    66,
+    null,
+    2025
+   ]
+  }
+ },
+ "thumper": {
+  "scores": {
+   "Switch": [
+    85,
+    8.0,
+    2023
+   ],
+   "PS4": [
+    84,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.4,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, On-Rails, Action, Music/Rhythm",
+  "studio": "Drool",
+  "main": "7.72",
+  "full": "18.19",
+  "hltb": "40500"
+ },
+ "ninokuniwrathofthewhitewitch": {
+  "scores": {
+   "PS3": [
+    85,
+    8.7,
+    2021
+   ],
+   "Switch": [
+    84,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2011",
+  "genres": "Role-Playing",
+  "studio": "Level-5, Studio Ghibli",
+  "main": "44.08",
+  "full": "91.9",
+  "hltb": "6585"
+ },
+ "returnal": {
+  "scores": {
+   "PS5": [
+    86,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    86,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Horror, Roguelike, Shooter",
+  "studio": "Housemarque",
+  "main": "19.04",
+  "full": "64.07",
+  "hltb": "80102"
+ },
+ "castlevaniaadvancecollection": {
+  "scores": {
+   "PS4": [
+    84,
+    7.2,
+    2023
+   ],
+   "Switch": [
+    83,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "",
+  "studio": "Konami Digital Entertainment",
+  "main": "22.28",
+  "full": "45.89",
+  "hltb": "98279"
+ },
+ "theouterworlds": {
+  "scores": {
+   "PS4": [
+    85,
+    7.9,
+    2023
+   ],
+   "Switch": [
+    66,
+    5.9,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Role-Playing",
+  "studio": "Obsidian Entertainment",
+  "main": "13.32",
+  "full": "40.65",
+  "hltb": "62935"
+ },
+ "doom": {
+  "scores": {
+   "PS4": [
+    85,
+    8.4,
+    2023
+   ],
+   "Switch": [
+    79,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.3,
+    2025
+   ]
+  },
+  "year": "1993",
+  "genres": "First-Person, Shooter",
+  "studio": "id Software",
+  "main": "4.97",
+  "full": "9.79",
+  "hltb": "2701"
+ },
+ "lifeisstrange": {
+  "scores": {
+   "PS4": [
+    85,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.6,
+    2025
+   ]
+  }
+ },
+ "marvelsspidermanmilesmorales": {
+  "scores": {
+   "PS5": [
+    85,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    84,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Open World",
+  "studio": "Insomniac Games",
+  "main": "7.77",
+  "full": "18.51",
+  "hltb": "79859"
+ },
+ "nioh2": {
+  "scores": {
+   "PS4": [
+    85,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Team Ninja",
+  "main": "44.62",
+  "full": "104.75",
+  "hltb": "60877"
+ },
+ "superstardusthd": {
+  "scores": {
+   "PS3": [
+    85,
+    8.3,
+    2021
+   ],
+   "Geral": [
+    85,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Shooter",
+  "studio": "Housemarque",
+  "main": "3.04",
+  "full": "17.94",
+  "hltb": "9457"
+ },
+ "deathstrandingdirectorscut": {
+  "scores": {
+   "PS5": [
+    85,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Open World",
+  "studio": "Kojima Productions",
+  "main": "37.97",
+  "full": "111.93",
+  "hltb": "93457"
+ },
+ "twopointhospital": {
+  "scores": {
+   "Switch": [
+    85,
+    8.1,
+    2023
+   ],
+   "PS4": [
+    82,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Simulation",
+  "studio": "Two Point Studios",
+  "main": "38.23",
+  "full": "123.86",
+  "hltb": "60043"
+ },
+ "destiny2": {
+  "scores": {
+   "PS4": [
+    85,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    85,
+    5.1,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "First-Person, Role-Playing, Shooter",
+  "studio": "Bungie",
+  "main": "12.24",
+  "full": "193.72",
+  "hltb": "43894"
+ },
+ "pikmin3deluxe": {
+  "scores": {
+   "Switch": [
+    85,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Real-Time, Strategy/Tactical",
+  "studio": "Nintendo EPD",
+  "main": "10.05",
+  "full": "25.79",
+  "hltb": "81610"
+ },
+ "dokidokiliteratureclubplus": {
+  "scores": {
+   "Switch": [
+    85,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.0,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Visual Novel",
+  "studio": "Team Salvato",
+  "main": "4.61",
+  "full": "14.71",
+  "hltb": "93892"
+ },
+ "castlevanialordsofshadow": {
+  "scores": {
+   "PS3": [
+    85,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    83,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Action, Adventure",
+  "studio": "MercurySteam, Kojima Productions, Climax Studios",
+  "main": "17.95",
+  "full": "39.65",
+  "hltb": "1587"
+ },
+ "darkestdungeon": {
+  "scores": {
+   "Switch": [
+    85,
+    8.1,
+    2023
+   ],
+   "PS4": [
+    83,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Role-Playing",
+  "studio": "Red Hook Studios",
+  "main": "56.71",
+  "full": "128.3",
+  "hltb": "22535"
+ },
+ "moss": {
+  "scores": {
+   "PS4": [
+    85,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.5,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Virtual Reality, Action, Adventure, Puzzle",
+  "studio": "Polyarc",
+  "main": "4.04",
+  "full": "6.66",
+  "hltb": "48441"
+ },
+ "tombraiderdefinitiveedition": {
+  "scores": {
+   "PS4": [
+    85,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.1,
+    2025
+   ]
+  }
+ },
+ "fifa17": {
+  "scores": {
+   "PS4": [
+    85,
+    5.1,
+    2023
+   ],
+   "Geral": [
+    84,
+    6.1,
+    2025
+   ]
+  }
+ },
+ "infamous": {
+  "scores": {
+   "PS3": [
+    85,
+    8.3,
+    2021
+   ],
+   "Geral": [
+    85,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Action, Adventure, Open World",
+  "studio": "Sucker Punch Productions",
+  "main": "14.89",
+  "full": "30.65",
+  "hltb": "4674"
+ },
+ "skate": {
+  "scores": {
+   "PS3": [
+    85,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    86,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Sports",
+  "studio": "EA Black Box",
+  "main": "11.26",
+  "full": "41.55",
+  "hltb": "8597"
+ },
+ "mariorabbidskingdombattle": {
+  "scores": {
+   "Switch": [
+    85,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Turn-Based, Strategy/Tactical",
+  "studio": "Ubisoft",
+  "main": "21.5",
+  "full": "47.32",
+  "hltb": "46464"
+ },
+ "middleearthshadowofmordor": {
+  "scores": {
+   "PS4": [
+    84,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Third-Person, Action, Open World, Role-Playing",
+  "studio": "Monolith Productions, Behaviour Interactive",
+  "main": "15.74",
+  "full": "32.89",
+  "hltb": "18006"
+ },
+ "saltandsanctuary": {
+  "scores": {
+   "PS4": [
+    84,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    82,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Scrolling, Action",
+  "studio": "Ska Studios",
+  "main": "16.46",
+  "full": "32.11",
+  "hltb": "25107"
+ },
+ "darksoulsremastered": {
+  "scores": {
+   "PS4": [
+    84,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    83,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    84,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Role-Playing",
+  "studio": "Qloc",
+  "main": "29.3",
+  "full": "68.19",
+  "hltb": "56677"
+ },
+ "megamanxlegacycollection": {
+  "scores": {
+   "Switch": [
+    84,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.0,
+    2025
+   ],
+   "PS4": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "59632"
+ },
+ "dayofthetentacleremastered": {
+  "scores": {
+   "PS4": [
+    84,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.0,
+    2025
+   ],
+   "PS Vita": [
+    82,
+    null,
+    2025
+   ]
+  }
+ },
+ "dirtrally20": {
+  "scores": {
+   "PS4": [
+    84,
+    6.0,
+    2023
+   ],
+   "Geral": [
+    84,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Racing, Driving, Simulation",
+  "studio": "Codemasters",
+  "main": "13.25",
+  "full": "132.38",
+  "hltb": "65104"
+ },
+ "kingdomtwocrowns": {
+  "scores": {
+   "Switch": [
+    85,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "",
+  "studio": "Noio, Coatsink",
+  "main": "21.54",
+  "full": "61.68",
+  "hltb": "63099"
+ },
+ "childoflight": {
+  "scores": {
+   "Switch": [
+    84,
+    8.2,
+    2023
+   ],
+   "PS Vita": [
+    83,
+    7.9,
+    2021
+   ],
+   "PS4": [
+    82,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.0,
+    2025
+   ],
+   "PS3": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Side, Platform, Role-Playing",
+  "studio": "Ubisoft Montreal",
+  "main": "11.21",
+  "full": "15.44",
+  "hltb": "17012"
+ },
+ "deusexmankinddivided": {
+  "scores": {
+   "PS4": [
+    84,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Action, Role-Playing, Shooter, Stealth",
+  "studio": "Eidos Montreal",
+  "main": "15.98",
+  "full": "52.87",
+  "hltb": "25434"
+ },
+ "bioshockthecollection": {
+  "scores": {
+   "Switch": [
+    84,
+    8.3,
+    2023
+   ],
+   "PS4": [
+    84,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    84,
+    8.6,
+    2025
+   ]
+  }
+ },
+ "needforspeedshift": {
+  "scores": {
+   "PS3": [
+    84,
+    6.9,
+    2021
+   ],
+   "Geral": [
+    83,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2009",
+  "genres": "Racing, Driving",
+  "studio": "Slightly Mad Studios, EA Bright Light",
+  "main": "13.14",
+  "full": "30.69",
+  "hltb": "6482"
+ },
+ "residentevilvillage": {
+  "scores": {
+   "PS5": [
+    84,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    81,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    84,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "First-Person, Horror, Shooter, Survival",
+  "studio": "Capcom",
+  "main": "9.85",
+  "full": "38.58",
+  "hltb": "80038"
+ },
+ "hitman": {
+  "scores": {
+   "PS4": [
+    84,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Action, Adventure, Stealth",
+  "studio": "IO Interactive",
+  "main": "10.73",
+  "full": "92.87",
+  "hltb": "26831"
+ },
+ "enderliliesquietusoftheknights": {
+  "scores": {
+   "Switch": [
+    84,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    86,
+    8.3,
+    2025
+   ],
+   "PS4": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Role-Playing",
+  "studio": "Live Wire, Adglobe",
+  "main": "12.38",
+  "full": "20.94",
+  "hltb": "87524"
+ },
+ "fortnite": {
+  "scores": {
+   "Switch": [
+    83,
+    4.9,
+    2023
+   ],
+   "PS4": [
+    78,
+    3.9,
+    2023
+   ],
+   "Geral": [
+    78,
+    4.9,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Sandbox, Shooter",
+  "studio": "Epic Games, People Can Fly",
+  "main": "61.69",
+  "full": "494.2",
+  "hltb": "3657"
+ },
+ "callofdutyblackops4": {
+  "scores": {
+   "PS4": [
+    83,
+    4.1,
+    2023
+   ],
+   "Geral": [
+    83,
+    4.2,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Shooter",
+  "studio": "Treyarch",
+  "main": "4.99",
+  "full": "50.96",
+  "hltb": "60812"
+ },
+ "dungeonsanddragonschroniclesofmystara": {
+  "scores": {
+   "PS3": [
+    83,
+    6.8,
+    2021
+   ],
+   "Geral": [
+    77,
+    6.1,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Action, Beat Em Up, Role-Playing",
+  "studio": "Iron Galaxy Studios",
+  "main": "2.11",
+  "full": "19.24",
+  "hltb": "12973"
+ },
+ "ghostoftsushima": {
+  "scores": {
+   "PS4": [
+    83,
+    9.1,
+    2023
+   ],
+   "Geral": [
+    83,
+    9.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Open World",
+  "studio": "Sucker Punch Productions",
+  "main": "25.07",
+  "full": "62.45",
+  "hltb": "51225"
+ },
+ "tetris99": {
+  "scores": {
+   "Switch": [
+    83,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.1,
+    2025
+   ]
+  }
+ },
+ "astrosplayroom": {
+  "scores": {
+   "PS5": [
+    83,
+    9.2,
+    2023
+   ],
+   "Geral": [
+    83,
+    9.0,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Platform",
+  "studio": "SIE Japan Studio",
+  "main": "2.96",
+  "full": "5.18",
+  "hltb": "83361"
+ },
+ "persona5strikers": {
+  "scores": {
+   "PS4": [
+    83,
+    7.7,
+    2023
+   ],
+   "Switch": [
+    81,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Hack And Slash, Role-Playing",
+  "studio": "Omega Force, P-Studio",
+  "main": "35.18",
+  "full": "70.85",
+  "hltb": "72069"
+ },
+ "megamanlegacycollection": {
+  "scores": {
+   "Switch": [
+    83,
+    8.2,
+    2023
+   ],
+   "PS4": [
+    77,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.2,
+    2025
+   ]
+  }
+ },
+ "bloodstainedritualofthenight": {
+  "scores": {
+   "PS4": [
+    83,
+    8.4,
+    2023
+   ],
+   "Switch": [
+    74,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Action, Adventure, Platform, Role-Playing",
+  "studio": "ArtPlay",
+  "main": "14.03",
+  "full": "35.62",
+  "hltb": "26266"
+ },
+ "kingdomheartsiii": {
+  "scores": {
+   "PS4": [
+    83,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Square Enix 1st Production Department",
+  "main": "28.85",
+  "full": "64.51",
+  "hltb": "13157"
+ },
+ "callofdutymodernwarfareremastered": {
+  "scores": {
+   "PS4": [
+    83,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Shooter",
+  "studio": "",
+  "main": "6.15",
+  "full": "16.48",
+  "hltb": "39302"
+ },
+ "sackboyabigadventure": {
+  "scores": {
+   "PS4": [
+    83,
+    7.8,
+    2023
+   ],
+   "PS5": [
+    79,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Platform",
+  "studio": "Sumo Digital",
+  "main": "10.9",
+  "full": "34.32",
+  "hltb": "80125"
+ },
+ "splatoon2": {
+  "scores": {
+   "Switch": [
+    83,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Platform, Shooter",
+  "studio": "Nintendo EPD",
+  "main": "7.95",
+  "full": "62.66",
+  "hltb": "42832"
+ },
+ "octopathtraveler": {
+  "scores": {
+   "Switch": [
+    83,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Turn-Based, Role-Playing",
+  "studio": "Square Enix, Acquire",
+  "main": "60.42",
+  "full": "103.78",
+  "hltb": "53592"
+ },
+ "infamous2": {
+  "scores": {
+   "PS3": [
+    83,
+    8.6,
+    2021
+   ],
+   "Geral": [
+    83,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2011",
+  "genres": "Action, Open World",
+  "studio": "Sucker Punch Productions",
+  "main": "12.47",
+  "full": "23.99",
+  "hltb": "4675"
+ },
+ "gris": {
+  "scores": {
+   "Switch": [
+    83,
+    8.4,
+    2023
+   ],
+   "PS4": [
+    82,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Scrolling, Platform",
+  "studio": "Nomada Studio",
+  "main": "3.55",
+  "full": "6.43",
+  "hltb": "62257"
+ },
+ "mortalkombatx": {
+  "scores": {
+   "PS4": [
+    83,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Fighting",
+  "studio": "NetherRealm Studios",
+  "main": "5.68",
+  "full": "69.23",
+  "hltb": "21255"
+ },
+ "xenobladechronicles2": {
+  "scores": {
+   "Switch": [
+    83,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Monolith Soft",
+  "main": "62.25",
+  "full": "255.37",
+  "hltb": "42835"
+ },
+ "superhot": {
+  "scores": {
+   "PS4": [
+    83,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.6,
+    2025
+   ],
+   "Switch": [
+    84,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Action, Puzzle, Shooter",
+  "studio": "SUPERHOT Team",
+  "main": "2.39",
+  "full": "19.9",
+  "hltb": "21723"
+ },
+ "streetfighter30thanniversarycollection": {
+  "scores": {
+   "PS4": [
+    83,
+    7.4,
+    2023
+   ],
+   "Switch": [
+    81,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Fighting",
+  "studio": "Digital Eclipse",
+  "main": "7.59",
+  "full": "23.74",
+  "hltb": "56897"
+ },
+ "katanazero": {
+  "scores": {
+   "Switch": [
+    83,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Scrolling, Action, Platform",
+  "studio": "Askiisoft",
+  "main": "4.72",
+  "full": "14.64",
+  "hltb": "33020"
+ },
+ "laserleague": {
+  "scores": {
+   "PS4": [
+    82,
+    6.2,
+    2023
+   ],
+   "Geral": [
+    82,
+    6.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Arcade",
+  "studio": "Roll7",
+  "main": "2.16",
+  "full": "",
+  "hltb": "55230"
+ },
+ "wreckfest": {
+  "scores": {
+   "PS4": [
+    82,
+    7.1,
+    2023
+   ],
+   "PS5": [
+    79,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.5,
+    2025
+   ],
+   "Switch": [
+    79,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Racing, Driving, Vehicular Combat",
+  "studio": "Bugbear",
+  "main": "17.87",
+  "full": "32.68",
+  "hltb": "16136"
+ },
+ "outerwilds": {
+  "scores": {
+   "PS4": [
+    82,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.9,
+    2025
+   ],
+   "Switch": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Action, Adventure, Open World",
+  "studio": "Mobius Digital",
+  "main": "17.07",
+  "full": "28.88",
+  "hltb": "57527"
+ },
+ "borderlandsthehandsomecollection": {
+  "scores": {
+   "PS4": [
+    82,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.8,
+    2025
+   ]
+  }
+ },
+ "horizonchaseturbo": {
+  "scores": {
+   "Switch": [
+    82,
+    8.0,
+    2023
+   ],
+   "PS4": [
+    78,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Arcade, Racing, Driving",
+  "studio": "Aquiris Game Studio",
+  "main": "10.21",
+  "full": "32.7",
+  "hltb": "57066"
+ },
+ "crosscode": {
+  "scores": {
+   "Switch": [
+    82,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    81,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Top-Down, Action, Role-Playing",
+  "studio": "Radical Fish Games",
+  "main": "35.68",
+  "full": "79.03",
+  "hltb": "24970"
+ },
+ "darksiders": {
+  "scores": {
+   "PS3": [
+    82,
+    7.9,
+    2021
+   ],
+   "Geral": [
+    83,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "Vigil Games, Kaiko",
+  "main": "17.06",
+  "full": "27.94",
+  "hltb": "2243"
+ },
+ "supermario3dallstars": {
+  "scores": {
+   "Switch": [
+    82,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    82,
+    6.5,
+    2025
+   ]
+  }
+ },
+ "deathstranding": {
+  "scores": {
+   "PS4": [
+    82,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Open World",
+  "studio": "Kojima Productions",
+  "main": "40.49",
+  "full": "112.79",
+  "hltb": "38061"
+ },
+ "residentevil4": {
+  "scores": {
+   "PS4": [
+    82,
+    8.4,
+    2021
+   ],
+   "Switch": [
+    80,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    93,
+    8.8,
+    2025
+   ],
+   "PS5": [
+    93,
+    null,
+    2025
+   ]
+  },
+  "year": "2005",
+  "genres": "Third-Person, Horror, Shooter, Survival",
+  "studio": "Capcom",
+  "main": "15.61",
+  "full": "31.77",
+  "hltb": "7720"
+ },
+ "mortalkombat11": {
+  "scores": {
+   "PS4": [
+    82,
+    3.8,
+    2023
+   ],
+   "Switch": [
+    78,
+    4.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    4.2,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Fighting",
+  "studio": "NetherRealm Studios, QLOC, Shiver",
+  "main": "6.31",
+  "full": "62.31",
+  "hltb": "62931"
+ },
+ "control": {
+  "scores": {
+   "PS4": [
+    82,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure, Shooter",
+  "studio": "Remedy Entertainment",
+  "main": "11.69",
+  "full": "28.91",
+  "hltb": "57507"
+ },
+ "dragonscrown": {
+  "scores": {
+   "PS3": [
+    82,
+    8.4,
+    2021
+   ],
+   "PS Vita": [
+    77,
+    8.4,
+    2021
+   ],
+   "Geral": [
+    82,
+    8.3,
+    2025
+   ],
+   "PS4": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Action, Beat Em Up, Role-Playing",
+  "studio": "Vanillaware, Atlus",
+  "main": "14.06",
+  "full": "76.69",
+  "hltb": "12403"
+ },
+ "thelastguardian": {
+  "scores": {
+   "PS4": [
+    82,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Real-Time, Action, Adventure",
+  "studio": "Team Ico, genDESIGN, SIE Japan Studio",
+  "main": "11.9",
+  "full": "26.24",
+  "hltb": "9995"
+ },
+ "judgment": {
+  "scores": {
+   "PS5": [
+    83,
+    8.6,
+    2023
+   ],
+   "PS4": [
+    80,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Open World",
+  "studio": "Ryu Ga Gotoku Studio",
+  "main": "27.58",
+  "full": "99.05",
+  "hltb": "60754"
+ },
+ "bloodstainedcurseofthemoon": {
+  "scores": {
+   "Switch": [
+    82,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.1,
+    2025
+   ],
+   "PS4": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Action, Platform",
+  "studio": "Inti Creates",
+  "main": "2.19",
+  "full": "10.19",
+  "hltb": "56678"
+ },
+ "megaman11": {
+  "scores": {
+   "PS4": [
+    82,
+    8.3,
+    2023
+   ],
+   "Switch": [
+    80,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Platform",
+  "studio": "Capcom",
+  "main": "4.81",
+  "full": "18.3",
+  "hltb": "51164"
+ },
+ "captaintoadtreasuretracker": {
+  "scores": {
+   "Switch": [
+    82,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    81,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Platform, Puzzle",
+  "studio": "Nintendo EAD Tokyo",
+  "main": "7.08",
+  "full": "19.55",
+  "hltb": "19217"
+ },
+ "aplaguetaleinnocence": {
+  "scores": {
+   "PS4": [
+    81,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    81,
+    8.3,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure, Stealth",
+  "studio": "Asobo Studio",
+  "main": "10.93",
+  "full": "15.96",
+  "hltb": "65080"
+ },
+ "hellbladesenuassacrifice": {
+  "scores": {
+   "PS4": [
+    81,
+    7.9,
+    2023
+   ],
+   "Switch": [
+    80,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Hack And Slash",
+  "studio": "Ninja Theory",
+  "main": "7.53",
+  "full": "9.22",
+  "hltb": "41638"
+ },
+ "trackmaniaturbo": {
+  "scores": {
+   "PS4": [
+    81,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Racing, Driving",
+  "studio": "Nadeo",
+  "main": "13.62",
+  "full": "130.01",
+  "hltb": "35764"
+ },
+ "overcooked2": {
+  "scores": {
+   "Switch": [
+    81,
+    7.8,
+    2023
+   ],
+   "PS4": [
+    81,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Simulation",
+  "studio": "Team17, Ghost Town Games",
+  "main": "7.08",
+  "full": "25.51",
+  "hltb": "57518"
+ },
+ "helldivers": {
+  "scores": {
+   "PS4": [
+    81,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Multidirectional, Shooter",
+  "studio": "Arrowhead Game Studios",
+  "main": "10.73",
+  "full": "92.66",
+  "hltb": "24464"
+ },
+ "finalfantasyxv": {
+  "scores": {
+   "PS4": [
+    81,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Action, Open World, Role-Playing",
+  "studio": "Square Enix Business Division 2",
+  "main": "27.84",
+  "full": "95.22",
+  "hltb": "3537"
+ },
+ "castlevaniaanniversarycollection": {
+  "scores": {
+   "Switch": [
+    81,
+    8.3,
+    2023
+   ],
+   "PS4": [
+    74,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    81,
+    8.2,
+    2025
+   ]
+  }
+ },
+ "callofdutyblackopsiii": {
+  "scores": {
+   "PS4": [
+    81,
+    5.3,
+    2023
+   ],
+   "Geral": [
+    81,
+    5.3,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "First-Person, Shooter",
+  "studio": "Treyarch",
+  "main": "9.02",
+  "full": "83.85",
+  "hltb": "27127"
+ },
+ "planetcoasterconsoleedition": {
+  "scores": {
+   "PS5": [
+    81,
+    6.2,
+    2023
+   ],
+   "PS4": [
+    79,
+    5.7,
+    2023
+   ]
+  }
+ },
+ "fallguysultimateknockout": {
+  "scores": {
+   "PS4": [
+    81,
+    7.0,
+    2021
+   ]
+  }
+ },
+ "abzu": {
+  "scores": {
+   "Switch": [
+    80,
+    7.8,
+    2023
+   ],
+   "PS4": [
+    78,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Adventure",
+  "studio": "Giant Squid",
+  "main": "1.93",
+  "full": "4.04",
+  "hltb": "20076"
+ },
+ "kenabridgeofspirits": {
+  "scores": {
+   "PS5": [
+    81,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    81,
+    8.2,
+    2025
+   ],
+   "PS4": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Adventure, Open World, Platform, Puzzle",
+  "studio": "Ember Lab",
+  "main": "10.27",
+  "full": "20.67",
+  "hltb": "79793"
+ },
+ "subnautica": {
+  "scores": {
+   "PS4": [
+    80,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Open World",
+  "studio": "Unknown Worlds Entertainment",
+  "main": "29.87",
+  "full": "52.33",
+  "hltb": "23740"
+ },
+ "yakuzakiwami": {
+  "scores": {
+   "PS4": [
+    80,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.0,
+    2025
+   ],
+   "Switch": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Ryu Ga Gotoku Studio",
+  "main": "17.91",
+  "full": "84.22",
+  "hltb": "39484"
+ },
+ "tailsofiron": {
+  "scores": {
+   "PS5": [
+    81,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.6,
+    2025
+   ],
+   "Switch": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Adventure, Role-Playing",
+  "studio": "Odd Bug Studio",
+  "main": "7.36",
+  "full": "10.84",
+  "hltb": "96877"
+ },
+ "injusticegodsamongusultimateedition": {
+  "scores": {
+   "PS4": [
+    80,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Fighting",
+  "studio": "NetherRealm Studios, High Voltage Software, Armature Studio",
+  "main": "5.03",
+  "full": "26.04",
+  "hltb": "15884"
+ },
+ "newsupermariobrosudeluxe": {
+  "scores": {
+   "Switch": [
+    80,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.1,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Scrolling, Platform",
+  "studio": "Nintendo EAD",
+  "main": "9.04",
+  "full": "28.26",
+  "hltb": "63660"
+ },
+ "godofwarascension": {
+  "scores": {
+   "PS3": [
+    80,
+    7.6,
+    2021
+   ],
+   "Geral": [
+    80,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Action, Adventure, Hack And Slash",
+  "studio": "SCE Santa Monica Studio",
+  "main": "8.59",
+  "full": "13.99",
+  "hltb": "3980"
+ },
+ "prisonarchitect": {
+  "scores": {
+   "PS4": [
+    80,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Top-Down, Point-And-Click, Simulation",
+  "studio": "Introversion Software",
+  "main": "16.75",
+  "full": "67.76",
+  "hltb": "7308"
+ },
+ "metroexodus": {
+  "scores": {
+   "PS4": [
+    80,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Horror, Shooter, Stealth, Survival",
+  "studio": "4A Games",
+  "main": "15.83",
+  "full": "41.69",
+  "hltb": "46401"
+ },
+ "dirt5": {
+  "scores": {
+   "PS5": [
+    80,
+    5.7,
+    2023
+   ],
+   "PS4": [
+    79,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    79,
+    5.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Racing, Driving",
+  "studio": "Codemasters",
+  "main": "8.5",
+  "full": "24.02",
+  "hltb": "83066"
+ },
+ "acecombat7skiesunknown": {
+  "scores": {
+   "PS4": [
+    80,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Action, Flight",
+  "studio": "BANDAI NAMCO Studios",
+  "main": "12.22",
+  "full": "66.57",
+  "hltb": "53763"
+ },
+ "crashbandicootnsanetrilogy": {
+  "scores": {
+   "PS4": [
+    80,
+    8.4,
+    2023
+   ],
+   "Switch": [
+    78,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.4,
+    2025
+   ]
+  }
+ },
+ "superliminal": {
+  "scores": {
+   "PS4": [
+    80,
+    6.7,
+    2023
+   ],
+   "Switch": [
+    75,
+    9.6,
+    2023
+   ],
+   "Geral": [
+    74,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Puzzle",
+  "studio": "Pillow Castle",
+  "main": "2.63",
+  "full": "10.49",
+  "hltb": "68378"
+ },
+ "residentevil": {
+  "scores": {
+   "Switch": [
+    80,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    91,
+    9.1,
+    2025
+   ]
+  },
+  "year": "1996",
+  "genres": "Adventure, Horror, Survival",
+  "studio": "Capcom",
+  "main": "6.73",
+  "full": "15.1",
+  "hltb": "7716"
+ },
+ "rogueaces": {
+  "scores": {
+   "Switch": [
+    80,
+    7.6,
+    2023
+   ],
+   "PS4": [
+    72,
+    4.6,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Side, Flight, Shooter",
+  "studio": "Infinite State Games",
+  "main": "7.5",
+  "full": "9.29",
+  "hltb": "64415"
+ },
+ "capcomarcadestadium": {
+  "scores": {
+   "Switch": [
+    80,
+    7.2,
+    2023
+   ],
+   "PS4": [
+    77,
+    5.5,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.9,
+    2025
+   ]
+  }
+ },
+ "metalgearrisingrevengeance": {
+  "scores": {
+   "PS3": [
+    80,
+    8.0,
+    2021
+   ],
+   "Geral": [
+    80,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Action, Hack And Slash",
+  "studio": "Platinum Games",
+  "main": "7.19",
+  "full": "41.62",
+  "hltb": "5905"
+ },
+ "infamoussecondson": {
+  "scores": {
+   "PS4": [
+    80,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Sucker Punch",
+  "main": "10.29",
+  "full": "22.03",
+  "hltb": "16606"
+ },
+ "papermariotheorigamiking": {
+  "scores": {
+   "Switch": [
+    80,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    80,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Adventure, Puzzle, Role-Playing",
+  "studio": "Intelligent Systems",
+  "main": "26.9",
+  "full": "44.02",
+  "hltb": "78187"
+ },
+ "enslavedodysseytothewest": {
+  "scores": {
+   "PS3": [
+    80,
+    7.6,
+    2021
+   ],
+   "Geral": [
+    82,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Action, Adventure",
+  "studio": "Ninja Theory",
+  "main": "8.97",
+  "full": "20.17",
+  "hltb": "3126"
+ },
+ "toem": {
+  "scores": {
+   "Switch": [
+    79,
+    6.8,
+    2023
+   ],
+   "PS5": [
+    80,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Adventure, Puzzle",
+  "studio": "Something We Made",
+  "main": "3.32",
+  "full": "6.1",
+  "hltb": "86977"
+ },
+ "middleearthshadowofwar": {
+  "scores": {
+   "PS4": [
+    80,
+    4.9,
+    2023
+   ],
+   "Geral": [
+    80,
+    5.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Action, Adventure",
+  "studio": "Monolith Productions",
+  "main": "20.98",
+  "full": "56.96",
+  "hltb": "44022"
+ },
+ "chessultra": {
+  "scores": {
+   "Switch": [
+    79,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    79,
+    6.7,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Board Game, Strategy",
+  "studio": "Ripstone",
+  "main": "2.08",
+  "full": "8.52",
+  "hltb": "50294"
+ },
+ "firewallzerohour": {
+  "scores": {
+   "PS4": [
+    79,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Virtual Reality, Shooter",
+  "studio": "",
+  "main": "1",
+  "full": "5",
+  "hltb": "62411"
+ },
+ "starwarsjedifallenorder": {
+  "scores": {
+   "PS4": [
+    79,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure, Platform",
+  "studio": "Respawn Entertainment",
+  "main": "17.26",
+  "full": "31.82",
+  "hltb": "60145"
+ },
+ "yoshiscraftedworld": {
+  "scores": {
+   "Switch": [
+    79,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Platform",
+  "studio": "Good-Feel",
+  "main": "8.28",
+  "full": "35.62",
+  "hltb": "46441"
+ },
+ "amongus": {
+  "scores": {
+   "Switch": [
+    79,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    85,
+    6.9,
+    2025
+   ]
+  }
+ },
+ "untildawn": {
+  "scores": {
+   "PS4": [
+    79,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.5,
+    2025
+   ],
+   "PS5": [
+    70,
+    null,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Adventure, Horror",
+  "studio": "Supermassive Games, Ballistic Moon",
+  "main": "8.02",
+  "full": "18.83",
+  "hltb": "21924"
+ },
+ "littlebigplanet3": {
+  "scores": {
+   "PS4": [
+    79,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.1,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Platform, Puzzle",
+  "studio": "Sumo Digital, XDev Europe",
+  "main": "5.97",
+  "full": "19.3",
+  "hltb": "19550"
+ },
+ "quantumconundrum": {
+  "scores": {
+   "PS3": [
+    79,
+    7.2,
+    2021
+   ],
+   "Geral": [
+    77,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2012",
+  "genres": "Action",
+  "studio": "Airtight Games",
+  "main": "6.27",
+  "full": "16.29",
+  "hltb": "7464"
+ },
+ "theunfinishedswan": {
+  "scores": {
+   "PS3": [
+    79,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    79,
+    8.1,
+    2025
+   ],
+   "PS4": [
+    83,
+    null,
+    2025
+   ]
+  },
+  "year": "2012",
+  "genres": "Adventure",
+  "studio": "Giant Sparrow",
+  "main": "2.5",
+  "full": "4.2",
+  "hltb": "10243"
+ },
+ "bugsnax": {
+  "scores": {
+   "PS4": [
+    79,
+    7.7,
+    2023
+   ],
+   "PS5": [
+    75,
+    7.6,
+    2023
+   ],
+   "Switch": [
+    78,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Real-Time, Adventure",
+  "studio": "Young Horses",
+  "main": "7.94",
+  "full": "15.47",
+  "hltb": "80122"
+ },
+ "thewalkingdeadsaintsandsinners": {
+  "scores": {
+   "PS4": [
+    79,
+    8.2,
+    2021
+   ],
+   "Geral": [
+    81,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Virtual Reality, Action, Adventure, Shooter, Survival",
+  "studio": "Skydance Interactive",
+  "main": "10.37",
+  "full": "23.29",
+  "hltb": "74072"
+ },
+ "trialsfusion": {
+  "scores": {
+   "PS4": [
+    79,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Platform, Racing, Driving",
+  "studio": "RedLynx",
+  "main": "6.76",
+  "full": "115.53",
+  "hltb": "17507"
+ },
+ "eldestsouls": {
+  "scores": {
+   "PS5": [
+    79,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    76,
+    6.6,
+    2025
+   ],
+   "Switch": [
+    76,
+    null,
+    2025
+   ],
+   "PS4": [
+    78,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Adventure",
+  "studio": "Fallen Flag Studio",
+  "main": "5.28",
+  "full": "15.22",
+  "hltb": "83988"
+ },
+ "outlast2": {
+  "scores": {
+   "Switch": [
+    79,
+    7.6,
+    2023
+   ],
+   "PS4": [
+    68,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.8,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "135806"
+ },
+ "starwarssquadrons": {
+  "scores": {
+   "PS4": [
+    79,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    79,
+    5.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Virtual Reality, Flight, Shooter, Simulation",
+  "studio": "Motive Studios",
+  "main": "9.09",
+  "full": "41.62",
+  "hltb": "80090"
+ },
+ "paperbeast": {
+  "scores": {
+   "PS4": [
+    79,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Adventure",
+  "studio": "Pixel Reef",
+  "main": "3.11",
+  "full": "5.76",
+  "hltb": "77229"
+ },
+ "alanwakeremastered": {
+  "scores": {
+   "PS5": [
+    79,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.5,
+    2025
+   ],
+   "Switch": [
+    58,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Adventure, Horror, Shooter",
+  "studio": "Remedy Entertainment",
+  "main": "10.29",
+  "full": "25.4",
+  "hltb": "97692"
+ },
+ "subnauticabelowzero": {
+  "scores": {
+   "PS5": [
+    79,
+    5.8,
+    2023
+   ],
+   "Switch": [
+    76,
+    4.9,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "First-Person, Open World, Survival",
+  "studio": "Unknown Worlds Entertainment",
+  "main": "20.29",
+  "full": "31.16",
+  "hltb": "64768"
+ },
+ "curseofthedeadgods": {
+  "scores": {
+   "PS4": [
+    79,
+    7.1,
+    2023
+   ],
+   "Switch": [
+    78,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.1,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Role-Playing",
+  "studio": "Passtech Games",
+  "main": "20.89",
+  "full": "83.43",
+  "hltb": "75585"
+ },
+ "callofdutywwii": {
+  "scores": {
+   "PS4": [
+    79,
+    5.1,
+    2023
+   ],
+   "Geral": [
+    79,
+    5.3,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "First-Person, Shooter",
+  "studio": "Sledgehammer Games",
+  "main": "7.03",
+  "full": "18.43",
+  "hltb": "46121"
+ },
+ "detroitbecomehuman": {
+  "scores": {
+   "PS4": [
+    78,
+    8.8,
+    2023
+   ],
+   "Geral": [
+    78,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Third-Person, Adventure",
+  "studio": "Quantic Dream",
+  "main": "12.08",
+  "full": "32.12",
+  "hltb": "31388"
+ },
+ "proevolutionsoccer2010": {
+  "scores": {
+   "PS3": [
+    78,
+    6.8,
+    2021
+   ],
+   "Geral": [
+    78,
+    7.0,
+    2025
+   ]
+  }
+ },
+ "borderlands3": {
+  "scores": {
+   "PS4": [
+    78,
+    6.1,
+    2023
+   ],
+   "Geral": [
+    81,
+    5.6,
+    2025
+   ],
+   "PS5": [
+    91,
+    null,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Action, Shooter",
+  "studio": "Gearbox",
+  "main": "23.37",
+  "full": "83.89",
+  "hltb": "65882"
+ },
+ "granbluefantasyversus": {
+  "scores": {
+   "PS4": [
+    78,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    78,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Side, Fighting",
+  "studio": "Cygames, Arc System Works",
+  "main": "6.56",
+  "full": "43.04",
+  "hltb": "68361"
+ },
+ "overcooked": {
+  "scores": {
+   "PS4": [
+    78,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.8,
+    2025
+   ],
+   "Switch": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Top-Down, Action",
+  "studio": "Ghost Town Games",
+  "main": "7.84",
+  "full": "12.14",
+  "hltb": "39030"
+ },
+ "forhonor": {
+  "scores": {
+   "PS4": [
+    78,
+    6.1,
+    2023
+   ],
+   "Geral": [
+    78,
+    6.0,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Hack And Slash",
+  "studio": "Ubisoft Montreal",
+  "main": "7.04",
+  "full": "18.25",
+  "hltb": "36385"
+ },
+ "fifa22": {
+  "scores": {
+   "PS5": [
+    78,
+    2.6,
+    2023
+   ],
+   "Geral": [
+    78,
+    3.7,
+    2025
+   ]
+  }
+ },
+ "blasphemous": {
+  "scores": {
+   "PS4": [
+    78,
+    7.8,
+    2023
+   ],
+   "Switch": [
+    77,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    77,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Side, Action, Platform",
+  "studio": "The Game Kitchen",
+  "main": "14.02",
+  "full": "31.04",
+  "hltb": "62047"
+ },
+ "virtuafighter5ultimateshowdown": {
+  "scores": {
+   "PS4": [
+    77,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    77,
+    6.6,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Fighting",
+  "studio": "Ryu Ga Gotoku Studio, Sega AM2",
+  "main": "0.63",
+  "full": "11.87",
+  "hltb": "93006"
+ },
+ "littlenightmares": {
+  "scores": {
+   "PS4": [
+    78,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    78,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Adventure, Platform, Puzzle",
+  "studio": "Tarsier Studios",
+  "main": "3.57",
+  "full": "8.98",
+  "hltb": "39417"
+ },
+ "nba2k20": {
+  "scores": {
+   "PS4": [
+    78,
+    1.4,
+    2023
+   ],
+   "Switch": [
+    73,
+    1.8,
+    2023
+   ],
+   "Geral": [
+    78,
+    1.6,
+    2025
+   ]
+  }
+ },
+ "thiswarofminethelittleones": {
+  "scores": {
+   "PS4": [
+    78,
+    7.6,
+    2023
+   ]
+  },
+  "year": "2016",
+  "genres": "Action, Adventure",
+  "studio": "Deep Silver",
+  "main": "10.01",
+  "full": "26.33",
+  "hltb": "34142"
+ },
+ "easportsufc4": {
+  "scores": {
+   "PS4": [
+    78,
+    1.8,
+    2023
+   ],
+   "Geral": [
+    78,
+    2.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Fighting, Sports",
+  "studio": "EA Vancouver",
+  "main": "12.56",
+  "full": "91.13",
+  "hltb": "81845"
+ },
+ "ageofwondersplanetfall": {
+  "scores": {
+   "PS4": [
+    78,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Isometric, Turn-Based, Strategy/Tactical",
+  "studio": "Triumph Studios",
+  "main": "52.68",
+  "full": "2000",
+  "hltb": "59880"
+ },
+ "plantsvszombiesbattleforneighborville": {
+  "scores": {
+   "PS4": [
+    77,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    77,
+    5.8,
+    2025
+   ],
+   "Switch": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Shooter",
+  "studio": "EAV",
+  "main": "5.06",
+  "full": "165.63",
+  "hltb": "70153"
+ },
+ "streetfighterv": {
+  "scores": {
+   "PS4": [
+    77,
+    3.7,
+    2023
+   ],
+   "Geral": [
+    77,
+    3.8,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Fighting",
+  "studio": "Dimps, Capcom",
+  "main": "3.34",
+  "full": "128.32",
+  "hltb": "33284"
+ },
+ "arms": {
+  "scores": {
+   "Switch": [
+    77,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    77,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Fighting",
+  "studio": "Nintendo EPD",
+  "main": "1.8",
+  "full": "95.17",
+  "hltb": "42834"
+ },
+ "deadnation": {
+  "scores": {
+   "PS3": [
+    77,
+    6.9,
+    2021
+   ],
+   "PS Vita": [
+    68,
+    7.8,
+    2021
+   ],
+   "Geral": [
+    77,
+    6.9,
+    2025
+   ],
+   "PS4": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Top-Down, Multidirectional, Shooter",
+  "studio": "Housemarque",
+  "main": "5.91",
+  "full": "19.7",
+  "hltb": "2311"
+ },
+ "observer": {
+  "scores": {
+   "PS4": [
+    77,
+    7.0,
+    2023
+   ],
+   "Switch": [
+    75,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Adventure",
+  "studio": "Bloober Team",
+  "main": "6.94",
+  "full": "11.47",
+  "hltb": "38127"
+ },
+ "megamanlegacycollection2": {
+  "scores": {
+   "Switch": [
+    77,
+    8.2,
+    2023
+   ],
+   "PS4": [
+    71,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    71,
+    6.9,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "77423"
+ },
+ "movingout": {
+  "scores": {
+   "Switch": [
+    77,
+    7.0,
+    2023
+   ],
+   "PS4": [
+    74,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    74,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Simulation",
+  "studio": "SMG Studio, Devm Games",
+  "main": "5.22",
+  "full": "18.45",
+  "hltb": "75031"
+ },
+ "tropico5": {
+  "scores": {
+   "PS4": [
+    76,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.9,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "City-Building, Simulation",
+  "studio": "Haemimont Games",
+  "main": "22.62",
+  "full": "93.27",
+  "hltb": "18854"
+ },
+ "destiny": {
+  "scores": {
+   "PS4": [
+    76,
+    6.1,
+    2023
+   ],
+   "Geral": [
+    76,
+    6.1,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "First-Person, Role-Playing, Shooter",
+  "studio": "Bungie",
+  "main": "12.15",
+  "full": "554.63",
+  "hltb": "14358"
+ },
+ "trialsofmana": {
+  "scores": {
+   "PS4": [
+    76,
+    7.5,
+    2023
+   ],
+   "Switch": [
+    74,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.6,
+    2025
+   ]
+  },
+  "year": "1995",
+  "genres": "Top-Down, Action, Role-Playing",
+  "studio": "Square",
+  "main": "24.72",
+  "full": "35.51",
+  "hltb": "8213"
+ },
+ "fortheking": {
+  "scores": {
+   "Switch": [
+    76,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.0,
+    2025
+   ],
+   "PS4": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Adventure, Role-Playing",
+  "studio": "IronOak Games",
+  "main": "11.86",
+  "full": "77.16",
+  "hltb": "45024"
+ },
+ "pgatour2k21": {
+  "scores": {
+   "PS4": [
+    76,
+    6.3,
+    2023
+   ],
+   "Switch": [
+    72,
+    4.4,
+    2023
+   ],
+   "Geral": [
+    76,
+    6.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Simulation, Sports",
+  "studio": "HB Studios Multimedia",
+  "main": "21.82",
+  "full": "46.91",
+  "hltb": "77979"
+ },
+ "ghostrunner": {
+  "scores": {
+   "PS4": [
+    76,
+    7.2,
+    2023
+   ],
+   "Switch": [
+    73,
+    6.6,
+    2023
+   ],
+   "PS5": [
+    78,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Action, Platform",
+  "studio": "One More Level, 3D Realms, Slipgate Ironworks",
+  "main": "7.09",
+  "full": "14.21",
+  "hltb": "69898"
+ },
+ "2064readonlymemories": {
+  "scores": {
+   "PS4": [
+    76,
+    3.4,
+    2023
+   ],
+   "Geral": [
+    76,
+    3.5,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Adventure",
+  "studio": "MidBoss",
+  "main": "9.1",
+  "full": "18.99",
+  "hltb": "29142"
+ },
+ "axiomverge2": {
+  "scores": {
+   "Switch": [
+    76,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.1,
+    2025
+   ],
+   "PS4": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Side, Action, Adventure",
+  "studio": "Thomas Happ Games",
+  "main": "8.58",
+  "full": "15.51",
+  "hltb": "72785"
+ },
+ "mafiadefinitiveedition": {
+  "scores": {
+   "PS4": [
+    76,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Adventure, Open World, Shooter",
+  "studio": "Hangar 13",
+  "main": "10.62",
+  "full": "24.69",
+  "hltb": "78135"
+ },
+ "supermarioparty": {
+  "scores": {
+   "Switch": [
+    76,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Party",
+  "studio": "NDcube",
+  "main": "7.2",
+  "full": "23.18",
+  "hltb": "57511"
+ },
+ "pacman99": {
+  "scores": {
+   "Switch": [
+    76,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.6,
+    2025
+   ]
+  }
+ },
+ "callofdutyblackopscoldwar": {
+  "scores": {
+   "PS5": [
+    76,
+    5.1,
+    2023
+   ],
+   "PS4": [
+    76,
+    4.1,
+    2023
+   ],
+   "Geral": [
+    76,
+    5.5,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Shooter",
+  "studio": "Treyarch, Raven Software",
+  "main": "5.55",
+  "full": "18.81",
+  "hltb": "82091"
+ },
+ "mortalshell": {
+  "scores": {
+   "PS4": [
+    76,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    76,
+    6.3,
+    2025
+   ],
+   "PS5": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Cold Symmetry",
+  "main": "10.63",
+  "full": "22.99",
+  "hltb": "76520"
+ },
+ "batmanarkhamorigins": {
+  "scores": {
+   "PS3": [
+    76,
+    7.8,
+    2021
+   ],
+   "Geral": [
+    74,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Action, Adventure",
+  "studio": "WB Games Montreal, Splash Damage",
+  "main": "12.41",
+  "full": "41.23",
+  "hltb": "12676"
+ },
+ "firewatch": {
+  "scores": {
+   "PS4": [
+    76,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.3,
+    2025
+   ],
+   "Switch": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Adventure",
+  "studio": "Campo Santo",
+  "main": "4.07",
+  "full": "5.17",
+  "hltb": "26806"
+ },
+ "thewonderful101remastered": {
+  "scores": {
+   "PS4": [
+    76,
+    6.2,
+    2023
+   ],
+   "Switch": [
+    72,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Adventure",
+  "studio": "PlatinumGames",
+  "main": "15.09",
+  "full": "32.86",
+  "hltb": "74898"
+ },
+ "shadowofthetombraider": {
+  "scores": {
+   "PS4": [
+    75,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Third-Person, Action, Adventure, Platform, Puzzle, Shooter",
+  "studio": "Eidos-Montréal, Crystal Dynamics",
+  "main": "12.63",
+  "full": "38.79",
+  "hltb": "51233"
+ },
+ "mariotennisaces": {
+  "scores": {
+   "Switch": [
+    75,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Sports",
+  "studio": "Camelot Software Planning",
+  "main": "6.02",
+  "full": "9.52",
+  "hltb": "52367"
+ },
+ "legodcsupervillains": {
+  "scores": {
+   "Switch": [
+    75,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    74,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    74,
+    7.3,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "61838"
+ },
+ "descenders": {
+  "scores": {
+   "PS4": [
+    75,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.4,
+    2025
+   ],
+   "Switch": [
+    73,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "",
+  "studio": "RageSquid",
+  "main": "5.01",
+  "full": "70.18",
+  "hltb": "55598"
+ },
+ "killingfloor2": {
+  "scores": {
+   "PS4": [
+    75,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.1,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "First-Person, Shooter",
+  "studio": "Tripwire Interactive",
+  "main": "16.29",
+  "full": "127.88",
+  "hltb": "25991"
+ },
+ "figment": {
+  "scores": {
+   "Switch": [
+    75,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.1,
+    2025
+   ]
+  }
+ },
+ "bulletstormfullclipedition": {
+  "scores": {
+   "PS4": [
+    75,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.2,
+    2025
+   ]
+  }
+ },
+ "onrush": {
+  "scores": {
+   "PS4": [
+    75,
+    6.0,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.1,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Racing, Driving",
+  "studio": "Codemasters",
+  "main": "11.69",
+  "full": "21.18",
+  "hltb": "56091"
+ },
+ "concretegenie": {
+  "scores": {
+   "PS4": [
+    75,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    75,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Adventure, Platform, Puzzle",
+  "studio": "PixelOpus",
+  "main": "5.01",
+  "full": "8.12",
+  "hltb": "60420"
+ },
+ "anotherworld": {
+  "scores": {
+   "Switch": [
+    75,
+    7.9,
+    2023
+   ]
+  },
+  "year": "1990",
+  "genres": "Action, Platform",
+  "studio": "Eric Chahi",
+  "main": "2.34",
+  "full": "2.62",
+  "hltb": "503"
+ },
+ "actraiserrenaissance": {
+  "scores": {
+   "Switch": [
+    74,
+    7.7,
+    2023
+   ],
+   "PS4": [
+    71,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    74,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Adventure",
+  "studio": "Square Enix, Sonic Powered",
+  "main": "17.72",
+  "full": "36.55",
+  "hltb": "98275"
+ },
+ "portalknights": {
+  "scores": {
+   "Switch": [
+    74,
+    7.4,
+    2023
+   ],
+   "PS4": [
+    71,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    71,
+    6.4,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Adventure, Role-Playing",
+  "studio": "Keen Games",
+  "main": "20.29",
+  "full": "47.1",
+  "hltb": "35313"
+ },
+ "castlevaniarequiemsymphonyofthenightandrondoofblood": {
+  "scores": {
+   "PS4": [
+    74,
+    7.3,
+    2021
+   ],
+   "Geral": [
+    74,
+    7.2,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "67095"
+ },
+ "outriders": {
+  "scores": {
+   "PS5": [
+    73,
+    5.9,
+    2023
+   ],
+   "PS4": [
+    72,
+    4.9,
+    2023
+   ],
+   "Geral": [
+    73,
+    5.9,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Role-Playing, Shooter",
+  "studio": "People Can Fly",
+  "main": "16.38",
+  "full": "62.64",
+  "hltb": "68276"
+ },
+ "soniccolorsultimate": {
+  "scores": {
+   "PS4": [
+    74,
+    5.6,
+    2023
+   ],
+   "Switch": [
+    67,
+    4.1,
+    2023
+   ],
+   "Geral": [
+    74,
+    6.4,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Adventure, Platform",
+  "studio": "Blind Squirrel Games, Ridiculous Games",
+  "main": "5",
+  "full": "20.71",
+  "hltb": "92789"
+ },
+ "battlefieldv": {
+  "scores": {
+   "PS4": [
+    73,
+    2.7,
+    2023
+   ],
+   "Geral": [
+    81,
+    3.4,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Shooter",
+  "studio": "EA DICE",
+  "main": "6.25",
+  "full": "36.19",
+  "hltb": "57352"
+ },
+ "batmanreturntoarkham": {
+  "scores": {
+   "PS4": [
+    73,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    73,
+    8.3,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "40529"
+ },
+ "justcause3": {
+  "scores": {
+   "PS4": [
+    73,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    74,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Open World, Shooter",
+  "studio": "Avalanche Studios",
+  "main": "18.28",
+  "full": "63.7",
+  "hltb": "26404"
+ },
+ "legoharrypottercollection": {
+  "scores": {
+   "Switch": [
+    73,
+    7.5,
+    2023
+   ],
+   "PS4": [
+    73,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    73,
+    7.4,
+    2025
+   ]
+  }
+ },
+ "survivingmars": {
+  "scores": {
+   "PS4": [
+    73,
+    6.0,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Simulation",
+  "studio": "Haemimont Games",
+  "main": "22.07",
+  "full": "190.27",
+  "hltb": "45951"
+ },
+ "thesurge": {
+  "scores": {
+   "PS4": [
+    73,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    73,
+    6.6,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Deck13",
+  "main": "20.86",
+  "full": "49.96",
+  "hltb": "44914"
+ },
+ "dragonballzkakarot": {
+  "scores": {
+   "PS4": [
+    73,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    73,
+    8.0,
+    2025
+   ],
+   "PS5": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Role-Playing",
+  "studio": "CyberConnect2",
+  "main": "30.46",
+  "full": "56.24",
+  "hltb": "68262"
+ },
+ "tribesofmidgard": {
+  "scores": {
+   "PS5": [
+    71,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    73,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Role-Playing",
+  "studio": "Norsfell",
+  "main": "15.93",
+  "full": "57.27",
+  "hltb": "93486"
+ },
+ "marvelsavengers": {
+  "scores": {
+   "PS5": [
+    73,
+    5.6,
+    2023
+   ],
+   "PS4": [
+    67,
+    4.9,
+    2023
+   ],
+   "Geral": [
+    67,
+    4.9,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Crystal Dynamics, Eidos Montreal, Nixxes Software",
+  "main": "12.48",
+  "full": "104.68",
+  "hltb": "67961"
+ },
+ "beyondtwosouls": {
+  "scores": {
+   "PS4": [
+    72,
+    7.9,
+    2023
+   ],
+   "PS3": [
+    70,
+    8.1,
+    2021
+   ],
+   "Geral": [
+    70,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Adventure, Interactive Art",
+  "studio": "Quantic Dream",
+  "main": "10.64",
+  "full": "28.11",
+  "hltb": "1023"
+ },
+ "zombiearmy4deadwar": {
+  "scores": {
+   "PS4": [
+    72,
+    6.1,
+    2023
+   ],
+   "Switch": [
+    80,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    72,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Shooter",
+  "studio": "Rebellion",
+  "main": "11.73",
+  "full": "55.5",
+  "hltb": "74558"
+ },
+ "teamsonicracing": {
+  "scores": {
+   "PS4": [
+    72,
+    7.2,
+    2023
+   ],
+   "Switch": [
+    71,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Racing, Driving",
+  "studio": "Sumo Digital",
+  "main": "8.83",
+  "full": "26.28",
+  "hltb": "67297"
+ },
+ "kingdomsofamalurrereckoning": {
+  "scores": {
+   "Switch": [
+    72,
+    8.0,
+    2023
+   ],
+   "PS4": [
+    72,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Adventure, Open World, Role-Playing",
+  "studio": "Kaiko",
+  "main": "23.44",
+  "full": "103.86",
+  "hltb": "79015"
+ },
+ "needforspeedheat": {
+  "scores": {
+   "PS4": [
+    72,
+    6.1,
+    2023
+   ],
+   "Geral": [
+    72,
+    6.3,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Racing, Driving",
+  "studio": "Ghost Games",
+  "main": "14.05",
+  "full": "51.6",
+  "hltb": "69695"
+ },
+ "greedfall": {
+  "scores": {
+   "PS4": [
+    72,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.4,
+    2025
+   ],
+   "PS5": [
+    73,
+    null,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Action, Role-Playing",
+  "studio": "Spiders",
+  "main": "23.25",
+  "full": "51.78",
+  "hltb": "62519"
+ },
+ "operationtango": {
+  "scores": {
+   "PS5": [
+    72,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    71,
+    7.7,
+    2025
+   ]
+  }
+ },
+ "batmanthetelltaleseries": {
+  "scores": {
+   "Switch": [
+    72,
+    7.9,
+    2023
+   ],
+   "PS4": [
+    68,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    64,
+    7.1,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "106127"
+ },
+ "badnorth": {
+  "scores": {
+   "Switch": [
+    72,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Real-Time",
+  "studio": "Plausible Concept",
+  "main": "6.14",
+  "full": "21.47",
+  "hltb": "55056"
+ },
+ "minecraftdungeons": {
+  "scores": {
+   "Switch": [
+    72,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.6,
+    2025
+   ],
+   "PS4": [
+    78,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Role-Playing",
+  "studio": "Mojang",
+  "main": "5.63",
+  "full": "34.22",
+  "hltb": "68149"
+ },
+ "steep": {
+  "scores": {
+   "PS4": [
+    71,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    71,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Sports",
+  "studio": "Ubisoft Annecy, Ubisoft Montpellier, Ubisoft Kiev",
+  "main": "12.01",
+  "full": "38.06",
+  "hltb": "38010"
+ },
+ "daysgone": {
+  "scores": {
+   "PS4": [
+    71,
+    8.4,
+    2023
+   ],
+   "Geral": [
+    71,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Third-Person, Action, Adventure, Open World, Shooter",
+  "studio": "SIE Bend Studio",
+  "main": "36.35",
+  "full": "65.59",
+  "hltb": "38003"
+ },
+ "farpoint": {
+  "scores": {
+   "PS4": [
+    71,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    71,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Virtual Reality, Shooter",
+  "studio": "",
+  "main": "5.07",
+  "full": "",
+  "hltb": "46074"
+ },
+ "flow": {
+  "scores": {
+   "PS3": [
+    71,
+    6.8,
+    2021
+   ],
+   "PS4": [
+    71,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    71,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Arcade",
+  "studio": "Thatgamecompany, SuperVillain Studios",
+  "main": "1.44",
+  "full": "5.15",
+  "hltb": "3607"
+ },
+ "nomanssky": {
+  "scores": {
+   "PS4": [
+    71,
+    4.8,
+    2023
+   ],
+   "Switch": [
+    83,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    71,
+    5.5,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Action, Adventure, Survival",
+  "studio": "Hello Games",
+  "main": "31.72",
+  "full": "155.75",
+  "hltb": "20074"
+ },
+ "codevein": {
+  "scores": {
+   "PS4": [
+    70,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    70,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Action, Role-Playing",
+  "studio": "Bandai Namco Studios",
+  "main": "26.43",
+  "full": "62.84",
+  "hltb": "46470"
+ },
+ "wormsrumble": {
+  "scores": {
+   "PS5": [
+    70,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.3,
+    2025
+   ],
+   "PS4": [
+    68,
+    null,
+    2025
+   ],
+   "Switch": [
+    57,
+    null,
+    2025
+   ]
+  }
+ },
+ "maquette": {
+  "scores": {
+   "PS5": [
+    70,
+    6.2,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "First-Person, Puzzle",
+  "studio": "Graceful Decay",
+  "main": "3.7",
+  "full": "5.3",
+  "hltb": "75540"
+ },
+ "castlevanialordsofshadowmirroroffatehd": {
+  "scores": {
+   "PS3": [
+    70,
+    7.2,
+    2021
+   ]
+  }
+ },
+ "watchdogslegion": {
+  "scores": {
+   "PS4": [
+    70,
+    5.5,
+    2023
+   ],
+   "Geral": [
+    76,
+    5.9,
+    2025
+   ],
+   "PS5": [
+    66,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Open World, Shooter",
+  "studio": "Ubisoft Toronto",
+  "main": "18.18",
+  "full": "50.2",
+  "hltb": "68237"
+ },
+ "vampyr": {
+  "scores": {
+   "PS4": [
+    70,
+    7.1,
+    2023
+   ],
+   "Switch": [
+    69,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Dontnod Entertainment",
+  "main": "16.92",
+  "full": "41.74",
+  "hltb": "35857"
+ },
+ "biped": {
+  "scores": {
+   "PS4": [
+    70,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    70,
+    7.6,
+    2025
+   ],
+   "Switch": [
+    72,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "",
+  "studio": "NEXT Studios",
+  "main": "2.89",
+  "full": "10.49",
+  "hltb": "76246"
+ },
+ "thedarkpicturesanthologymanofmedan": {
+  "scores": {
+   "PS4": [
+    69,
+    5.8,
+    2023
+   ],
+   "Geral": [
+    69,
+    5.8,
+    2025
+   ]
+  }
+ },
+ "absolver": {
+  "scores": {
+   "PS4": [
+    69,
+    5.5,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.1,
+    2025
+   ]
+  }
+ },
+ "madmax": {
+  "scores": {
+   "PS4": [
+    69,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    69,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Adventure, Shooter",
+  "studio": "Avalanche Studios",
+  "main": "20.1",
+  "full": "61.62",
+  "hltb": "17610"
+ },
+ "arksurvivalevolved": {
+  "scores": {
+   "PS4": [
+    69,
+    5.3,
+    2023
+   ],
+   "Switch": [
+    29,
+    2.8,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.5,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "51863"
+ },
+ "erica": {
+  "scores": {
+   "PS4": [
+    69,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    69,
+    6.7,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "On-Rails, Adventure, Full Motion Video (Fmv)",
+  "studio": "Flavourworks",
+  "main": "1.94",
+  "full": "11.31",
+  "hltb": "65577"
+ },
+ "spongebobsquarepantsbattleforbikinibottomrehydrated": {
+  "scores": {
+   "PS4": [
+    68,
+    8.9,
+    2023
+   ],
+   "Switch": [
+    66,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    68,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Platform",
+  "studio": "Purple Lamp Studios",
+  "main": "9.01",
+  "full": "14.08",
+  "hltb": "67967"
+ },
+ "maneater": {
+  "scores": {
+   "PS4": [
+    68,
+    7.3,
+    2023
+   ],
+   "Switch": [
+    65,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    70,
+    6.5,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Open World",
+  "studio": "Tripwire Interactive",
+  "main": "8.13",
+  "full": "12.9",
+  "hltb": "68266"
+ },
+ "gangbeasts": {
+  "scores": {
+   "PS4": [
+    68,
+    6.3,
+    2023
+   ],
+   "Switch": [
+    68,
+    null,
+    2023
+   ],
+   "Geral": [
+    68,
+    6.7,
+    2025
+   ]
+  }
+ },
+ "nickelodeonallstarbrawl": {
+  "scores": {
+   "Switch": [
+    67,
+    6.3,
+    2023
+   ],
+   "PS5": [
+    65,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    65,
+    5.6,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "98544"
+ },
+ "starwarsbattlefrontii": {
+  "scores": {
+   "PS4": [
+    68,
+    1.7,
+    2023
+   ],
+   "Geral": [
+    68,
+    1.8,
+    2025
+   ]
+  },
+  "year": "2005",
+  "genres": "First-Person, Third-Person, Action, Shooter",
+  "studio": "Pandemic Studios",
+  "main": "7.77",
+  "full": "52.81",
+  "hltb": "9098"
+ },
+ "myheroonesjustice2": {
+  "scores": {
+   "PS4": [
+    68,
+    4.8,
+    2023
+   ],
+   "Switch": [
+    65,
+    6.2,
+    2023
+   ],
+   "Geral": [
+    68,
+    5.6,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Fighting",
+  "studio": "Byking",
+  "main": "5.94",
+  "full": "40.8",
+  "hltb": "75861"
+ },
+ "rocketarena": {
+  "scores": {
+   "PS4": [
+    68,
+    4.5,
+    2023
+   ],
+   "Geral": [
+    73,
+    5.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "",
+  "studio": "Final Strike Games",
+  "main": "10.08",
+  "full": "49.31",
+  "hltb": "80744"
+ },
+ "conanexiles": {
+  "scores": {
+   "PS4": [
+    68,
+    5.2,
+    2023
+   ],
+   "Geral": [
+    68,
+    5.5,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Open World, Survival",
+  "studio": "Funcom",
+  "main": "39.95",
+  "full": "139.74",
+  "hltb": "43414"
+ },
+ "lordsofthefallen": {
+  "scores": {
+   "PS4": [
+    68,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.7,
+    2025
+   ],
+   "PS5": [
+    70,
+    null,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Action, Hack And Slash, Role-Playing",
+  "studio": "Deck13 Interactive, CI Games",
+  "main": "14.92",
+  "full": "46.19",
+  "hltb": "21618"
+ },
+ "sparkleunleashed": {
+  "scores": {
+   "Switch": [
+    68,
+    5.4,
+    2023
+   ],
+   "Geral": [
+    68,
+    5.9,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Puzzle",
+  "studio": "10tons",
+  "main": "9.4",
+  "full": "94.61",
+  "hltb": "31622"
+ },
+ "medievil": {
+  "scores": {
+   "PS4": [
+    67,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    67,
+    8.0,
+    2025
+   ]
+  },
+  "year": "1998",
+  "genres": "Third-Person, Real-Time, Hack And Slash, Platform",
+  "studio": "SCE Studios Cambridge",
+  "main": "6.55",
+  "full": "8.06",
+  "hltb": "5796"
+ },
+ "superbombermanr": {
+  "scores": {
+   "PS4": [
+    67,
+    6.0,
+    2023
+   ],
+   "Switch": [
+    62,
+    6.7,
+    2023
+   ],
+   "Geral": [
+    62,
+    6.6,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Action",
+  "studio": "Konami Digital Entertainment, HexaDrive",
+  "main": "4.09",
+  "full": "12.4",
+  "hltb": "43428"
+ },
+ "thelegoninjagomovievideogame": {
+  "scores": {
+   "PS4": [
+    67,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    67,
+    5.9,
+    2025
+   ],
+   "Switch": [
+    66,
+    null,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "Traveller's Tales",
+  "main": "6.28",
+  "full": "17.89",
+  "hltb": "49226"
+ },
+ "aliensfireteamelite": {
+  "scores": {
+   "PS5": [
+    67,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    69,
+    5.8,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Shooter, Survival",
+  "studio": "Cold Iron Studios",
+  "main": "8.59",
+  "full": "65.92",
+  "hltb": "89300"
+ },
+ "rocketbirds2evolution": {
+  "scores": {
+   "PS4": [
+    67,
+    6.2,
+    2023
+   ],
+   "Geral": [
+    67,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Action",
+  "studio": "Ratloop Asia",
+  "main": "6.24",
+  "full": "14.27",
+  "hltb": "36937"
+ },
+ "oddworldsoulstorm": {
+  "scores": {
+   "PS5": [
+    67,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    67,
+    6.3,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "72620"
+ },
+ "ultrastreetfighteriithefinalchallengers": {
+  "scores": {
+   "Switch": [
+    66,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    66,
+    6.7,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Side, Fighting",
+  "studio": "Capcom",
+  "main": "1.17",
+  "full": "13.21",
+  "hltb": "46066"
+ },
+ "thesims4": {
+  "scores": {
+   "PS4": [
+    66,
+    4.0,
+    2023
+   ],
+   "Geral": [
+    70,
+    4.3,
+    2025
+   ]
+  }
+ },
+ "graveyardkeeper": {
+  "scores": {
+   "Switch": [
+    65,
+    5.7,
+    2023
+   ],
+   "Geral": [
+    69,
+    7.3,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Role-Playing, Simulation",
+  "studio": "Lazy Bear Games",
+  "main": "45.93",
+  "full": "73.15",
+  "hltb": "57095"
+ },
+ "justcause4": {
+  "scores": {
+   "PS4": [
+    65,
+    4.7,
+    2023
+   ],
+   "Geral": [
+    68,
+    4.7,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Adventure",
+  "studio": "Avalanche Studios",
+  "main": "16.11",
+  "full": "54.49",
+  "hltb": "57525"
+ },
+ "strandeddeep": {
+  "scores": {
+   "PS4": [
+    65,
+    4.2,
+    2023
+   ],
+   "Geral": [
+    65,
+    4.4,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Adventure",
+  "studio": "Beam Team",
+  "main": "22.93",
+  "full": "43.26",
+  "hltb": "24309"
+ },
+ "alexkiddinmiracleworlddx": {
+  "scores": {
+   "Switch": [
+    65,
+    6.4,
+    2023
+   ],
+   "PS4": [
+    60,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    65,
+    6.5,
+    2025
+   ],
+   "PS5": [
+    67,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "",
+  "studio": "Jankenteam",
+  "main": "3.07",
+  "full": "5.54",
+  "hltb": "90799"
+ },
+ "farmingsimulator19": {
+  "scores": {
+   "PS4": [
+    64,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    73,
+    6.4,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Simulation",
+  "studio": "Giants Software",
+  "main": "113.38",
+  "full": "253.97",
+  "hltb": "62587"
+ },
+ "deadbydaylight": {
+  "scores": {
+   "PS4": [
+    64,
+    5.0,
+    2023
+   ],
+   "Switch": [
+    61,
+    3.3,
+    2023
+   ],
+   "Geral": [
+    64,
+    5.5,
+    2025
+   ]
+  }
+ },
+ "biomutant": {
+  "scores": {
+   "PS4": [
+    64,
+    6.6,
+    2023
+   ],
+   "PS5": [
+    69,
+    5.3,
+    2023
+   ],
+   "Geral": [
+    66,
+    6.1,
+    2025
+   ],
+   "Switch": [
+    59,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action, Open World, Role-Playing",
+  "studio": "Experiment 101",
+  "main": "12.83",
+  "full": "42.42",
+  "hltb": "48568"
+ },
+ "hoodoutlawsandlegends": {
+  "scores": {
+   "PS5": [
+    63,
+    6.3,
+    2021
+   ],
+   "Geral": [
+    63,
+    6.0,
+    2025
+   ],
+   "PS4": [
+    68,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "91976"
+ },
+ "theorder1886": {
+  "scores": {
+   "PS4": [
+    63,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    63,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Real-Time, Action, Adventure, Shooter",
+  "studio": "Ready at Dawn, SCE Santa Monica Studio",
+  "main": "7.18",
+  "full": "10.37",
+  "hltb": "20067"
+ },
+ "destructionallstars": {
+  "scores": {
+   "PS5": [
+    62,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    62,
+    4.9,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Vehicular Combat",
+  "studio": "Lucid Games",
+  "main": "3.69",
+  "full": "58",
+  "hltb": "81235"
+ },
+ "fridaythe13ththegame": {
+  "scores": {
+   "PS4": [
+    61,
+    6.4,
+    2023
+   ],
+   "PS Vita": [
+    53,
+    6.6,
+    2021
+   ],
+   "Geral": [
+    61,
+    6.3,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Horror, Survival",
+  "studio": "IllFonic",
+  "main": "5.52",
+  "full": "125.12",
+  "hltb": "46186"
+ },
+ "godfall": {
+  "scores": {
+   "PS5": [
+    61,
+    4.3,
+    2023
+   ],
+   "Geral": [
+    61,
+    4.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Role-Playing",
+  "studio": "Counterplay Games",
+  "main": "12.65",
+  "full": "57.27",
+  "hltb": "73081"
+ },
+ "needforspeedpayback": {
+  "scores": {
+   "PS4": [
+    61,
+    4.3,
+    2023
+   ],
+   "Geral": [
+    61,
+    3.7,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Racing, Driving",
+  "studio": "Ghost Games",
+  "main": "18.88",
+  "full": "47.17",
+  "hltb": "46292"
+ },
+ "wwe2kbattlegrounds": {
+  "scores": {
+   "PS4": [
+    60,
+    4.8,
+    2023
+   ],
+   "Switch": [
+    56,
+    4.3,
+    2023
+   ],
+   "Geral": [
+    60,
+    4.7,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Fighting, Sports",
+  "studio": "Saber Interactive",
+  "main": "8.4",
+  "full": "15.2",
+  "hltb": "80731"
+ },
+ "megamanxlegacycollection2": {
+  "scores": {
+   "Switch": [
+    60,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    60,
+    5.2,
+    2025
+   ],
+   "PS4": [
+    63,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Action, Platform",
+  "studio": "Capcom",
+  "main": "17.48",
+  "full": "49.88",
+  "hltb": "59633"
+ },
+ "tennisworldtour2": {
+  "scores": {
+   "PS5": [
+    58,
+    2.8,
+    2023
+   ],
+   "PS4": [
+    56,
+    6.3,
+    2023
+   ],
+   "Geral": [
+    56,
+    5.9,
+    2025
+   ],
+   "Switch": [
+    55,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Real-Time, Sports",
+  "studio": "Big Ant Studios",
+  "main": "10",
+  "full": "",
+  "hltb": "96259"
+ },
+ "goatsimulator": {
+  "scores": {
+   "PS4": [
+    58,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    62,
+    6.6,
+    2025
+   ]
+  },
+  "year": "2014",
+  "genres": "Sandbox, Simulation",
+  "studio": "Coffee Stain Studios",
+  "main": "2.16",
+  "full": "11.8",
+  "hltb": "17536"
+ },
+ "sonicforces": {
+  "scores": {
+   "PS4": [
+    57,
+    6.3,
+    2023
+   ],
+   "Switch": [
+    57,
+    6.7,
+    2023
+   ],
+   "PS3": [
+    56,
+    6.2,
+    2021
+   ],
+   "Geral": [
+    57,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Third-Person, Action, Platform",
+  "studio": "Sonic Team",
+  "main": "4.05",
+  "full": "26.75",
+  "hltb": "44859"
+ },
+ "cyberpunk2077": {
+  "scores": {
+   "PS4": [
+    57,
+    3.8,
+    2023
+   ],
+   "PS5": [
+    75,
+    7.1,
+    2023
+   ],
+   "Geral": [
+    86,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Action, Role-Playing, Shooter",
+  "studio": "CD Projekt RED",
+  "main": "26.01",
+  "full": "108.31",
+  "hltb": "2127"
+ },
+ "adamsventureorigins": {
+  "scores": {
+   "PS3": [
+    53,
+    5.4,
+    2021
+   ],
+   "PS4": [
+    53,
+    5.4,
+    2023
+   ],
+   "Geral": [
+    53,
+    5.2,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Adventure",
+  "studio": "Vertigo Games",
+  "main": "4.99",
+  "full": "5.33",
+  "hltb": "36461"
+ },
+ "gameofthrones": {
+  "scores": {
+   "Switch": [
+    53,
+    5.6,
+    2021
+   ],
+   "Geral": [
+    52,
+    5.2,
+    2025
+   ],
+   "PS3": [
+    53,
+    null,
+    2025
+   ]
+  },
+  "year": "2012",
+  "genres": "Role-Playing",
+  "studio": "Cyanide",
+  "main": "19.32",
+  "full": "30.54",
+  "hltb": "3830"
+ },
+ "fallout76": {
+  "scores": {
+   "PS4": [
+    53,
+    2.8,
+    2023
+   ],
+   "Geral": [
+    52,
+    2.9,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Third-Person, Action, Role-Playing",
+  "studio": "Bethesda Game Studios",
+  "main": "36.28",
+  "full": "308.31",
+  "hltb": "57416"
+ },
+ "aloneinthedark": {
+  "scores": {
+   "Switch": [
+    47,
+    4.9,
+    2021
+   ],
+   "Geral": [
+    63,
+    7.3,
+    2025
+   ],
+   "PS5": [
+    63,
+    null,
+    2025
+   ]
+  },
+  "year": "1992",
+  "genres": "",
+  "studio": "Infogrames, Krisalis(3DO)",
+  "main": "4.38",
+  "full": "8.71",
+  "hltb": "393"
+ },
+ "horizonforbiddenwest": {
+  "scores": {
+   "PS4": [
+    83,
+    7.2,
+    2023
+   ],
+   "PS5": [
+    88,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    88,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Open World, Role-Playing",
+  "studio": "Guerrilla",
+  "main": "28.78",
+  "full": "89.66",
+  "hltb": "79775"
+ },
+ "endlingextinctionisforever": {
+  "scores": {
+   "PS4": [
+    82,
+    8.3,
+    2023
+   ],
+   "Switch": [
+    82,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Real-Time, Adventure, Survival",
+  "studio": "Herobeat Studios",
+  "main": "3.94",
+  "full": "5.61",
+  "hltb": "87488"
+ },
+ "signalis": {
+  "scores": {
+   "PS4": [
+    80,
+    8.2,
+    2023
+   ],
+   "Geral": [
+    81,
+    8.3,
+    2025
+   ],
+   "Switch": [
+    84,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Top-Down, Action, Horror, Puzzle, Survival",
+  "studio": "rose-engine",
+  "main": "9.19",
+  "full": "13.74",
+  "hltb": "57149"
+ },
+ "thekingoffightersxv": {
+  "scores": {
+   "PS4": [
+    80,
+    6.5,
+    2023
+   ],
+   "PS5": [
+    79,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Fighting",
+  "studio": "SNK Corporation",
+  "main": "1.08",
+  "full": "178.74",
+  "hltb": "103899"
+ },
+ "digimonsurvive": {
+  "scores": {
+   "PS4": [
+    70,
+    7.3,
+    2023
+   ],
+   "Switch": [
+    77,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    70,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Turn-Based, Role-Playing, Strategy/Tactical, Visual Novel",
+  "studio": "HYDE",
+  "main": "31.23",
+  "full": "73.71",
+  "hltb": "67657"
+ },
+ "spongebobsquarepantsthecosmicshake": {
+  "scores": {
+   "PS4": [
+    69,
+    8.3,
+    2023
+   ],
+   "Switch": [
+    72,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    70,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Platform",
+  "studio": "Purple Lamp",
+  "main": "7.09",
+  "full": "14.67",
+  "hltb": "98115"
+ },
+ "mafiaiidefinitiveedition": {
+  "scores": {
+   "PS4": [
+    56,
+    5.8,
+    2023
+   ],
+   "Geral": [
+    72,
+    6.4,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Action, Adventure, Open World, Shooter",
+  "studio": "Hangar 13",
+  "main": "11.25",
+  "full": "35.48",
+  "hltb": "78142"
+ },
+ "predatorhuntinggrounds": {
+  "scores": {
+   "PS4": [
+    56,
+    5.9,
+    2023
+   ],
+   "Geral": [
+    56,
+    5.8,
+    2025
+   ],
+   "PS5": [
+    66,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "72604"
+ },
+ "dragonballthebreakers": {
+  "scores": {
+   "PS4": [
+    54,
+    5.9,
+    2023
+   ],
+   "PS5": [
+    54,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    53,
+    5.4,
+    2025
+   ],
+   "Switch": [
+    64,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "140745"
+ },
+ "generationzero": {
+  "scores": {
+   "PS4": [
+    45,
+    5.9,
+    2023
+   ],
+   "Geral": [
+    51,
+    5.8,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "First-Person, Open World, Shooter",
+  "studio": "Avalanche Studios",
+  "main": "18.44",
+  "full": "85.24",
+  "hltb": "64530"
+ },
+ "eldenring": {
+  "scores": {
+   "PS5": [
+    96,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    96,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Open World, Role-Playing",
+  "studio": "FromSoftware",
+  "main": "60.01",
+  "full": "135.6",
+  "hltb": "68151"
+ },
+ "godofwarragnarok": {
+  "scores": {
+   "PS5": [
+    94,
+    7.9,
+    2023
+   ],
+   "Geral": [
+    94,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "SIE Santa Monica Studio",
+  "main": "26.51",
+  "full": "55.53",
+  "hltb": "83146"
+ },
+ "thestanleyparableultradeluxe": {
+  "scores": {
+   "PS5": [
+    89,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    87,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Adventure",
+  "studio": "Crows Crows Crows, Galactic Cafe",
+  "main": "2.12",
+  "full": "12.68",
+  "hltb": "81950"
+ },
+ "thelastofusparti": {
+  "scores": {
+   "PS5": [
+    88,
+    6.5,
+    2023
+   ],
+   "Geral": [
+    89,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Horror, Shooter, Survival",
+  "studio": "Naughty Dog",
+  "main": "14.32",
+  "full": "24.42",
+  "hltb": "109104"
+ },
+ "granturismo7": {
+  "scores": {
+   "PS5": [
+    87,
+    2.1,
+    2023
+   ],
+   "Geral": [
+    87,
+    2.5,
+    2025
+   ],
+   "PS4": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Racing, Driving, Simulation",
+  "studio": "Polyphony Digital",
+  "main": "25.4",
+  "full": "154.75",
+  "hltb": "81847"
+ },
+ "unchartedlegacyofthievescollection": {
+  "scores": {
+   "PS5": [
+    87,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    87,
+    8.6,
+    2025
+   ]
+  }
+ },
+ "inscryption": {
+  "scores": {
+   "PS5": [
+    87,
+    8.4,
+    2023
+   ],
+   "Switch": [
+    87,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Card Game, Horror, Roguelike",
+  "studio": "Daniel Mullins Games",
+  "main": "12.75",
+  "full": "30.63",
+  "hltb": "91622"
+ },
+ "cultofthelamb": {
+  "scores": {
+   "PS5": [
+    86,
+    6.4,
+    2023
+   ],
+   "Switch": [
+    79,
+    5.3,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Roguelike",
+  "studio": "Massive Monster",
+  "main": "14.51",
+  "full": "29.62",
+  "hltb": "97313"
+ },
+ "tacticsogrereborn": {
+  "scores": {
+   "PS5": [
+    86,
+    6.0,
+    2023
+   ],
+   "Switch": [
+    85,
+    5.4,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Isometric, Turn-Based, Strategy/Tactical",
+  "studio": "Square Enix",
+  "main": "53.26",
+  "full": "176.15",
+  "hltb": "111710"
+ },
+ "tunic": {
+  "scores": {
+   "PS5": [
+    86,
+    7.8,
+    2023
+   ],
+   "Switch": [
+    88,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Isometric, Action, Adventure",
+  "studio": "Andrew Shouldice",
+  "main": "12.3",
+  "full": "21.72",
+  "hltb": "52546"
+ },
+ "returntomonkeyisland": {
+  "scores": {
+   "PS5": [
+    85,
+    7.5,
+    2023
+   ],
+   "Switch": [
+    85,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    87,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Point-And-Click, Adventure",
+  "studio": "Terrible Toybox",
+  "main": "9.95",
+  "full": "16.86",
+  "hltb": "109863"
+ },
+ "olliolliworld": {
+  "scores": {
+   "PS5": [
+    84,
+    7.6,
+    2023
+   ],
+   "Switch": [
+    87,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    84,
+    7.1,
+    2025
+   ],
+   "PS4": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Arcade, Platform, Sports",
+  "studio": "Roll7",
+  "main": "5.37",
+  "full": "56.16",
+  "hltb": "91070"
+ },
+ "stray": {
+  "scores": {
+   "PS5": [
+    83,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.3,
+    2025
+   ],
+   "Switch": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Adventure, Puzzle",
+  "studio": "BlueTwelve Studio",
+  "main": "5.14",
+  "full": "10.3",
+  "hltb": "79790"
+ },
+ "twopointcampus": {
+  "scores": {
+   "PS5": [
+    82,
+    4.7,
+    2023
+   ],
+   "Switch": [
+    87,
+    6.7,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Management, Simulation",
+  "studio": "Two Point Studios",
+  "main": "27.19",
+  "full": "66.53",
+  "hltb": "94194"
+ },
+ "aplaguetalerequiem": {
+  "scores": {
+   "PS5": [
+    82,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    82,
+    8.2,
+    2025
+   ],
+   "Switch": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Stealth",
+  "studio": "Asobo Studio",
+  "main": "17.02",
+  "full": "27.37",
+  "hltb": "93945"
+ },
+ "legostarwarstheskywalkersaga": {
+  "scores": {
+   "PS5": [
+    82,
+    8.0,
+    2023
+   ],
+   "Switch": [
+    82,
+    7.3,
+    2023
+   ],
+   "Geral": [
+    82,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "TT Games",
+  "main": "18.59",
+  "full": "90.21",
+  "hltb": "68261"
+ },
+ "sifu": {
+  "scores": {
+   "PS5": [
+    81,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    81,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    81,
+    7.9,
+    2025
+   ],
+   "PS4": [
+    71,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action",
+  "studio": "Sloclap",
+  "main": "7.8",
+  "full": "22.26",
+  "hltb": "89091"
+ },
+ "marvelsguardiansofthegalaxy": {
+  "scores": {
+   "PS5": [
+    80,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.4,
+    2025
+   ],
+   "Switch": [
+    58,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Incremental, Action, Adventure",
+  "studio": "Eidos Montreal",
+  "main": "17.59",
+  "full": "25.99",
+  "hltb": "72584"
+ },
+ "rollerdrome": {
+  "scores": {
+   "PS5": [
+    79,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    79,
+    6.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Shooter, Sports",
+  "studio": "Roll7",
+  "main": "4.76",
+  "full": "13.72",
+  "hltb": "108879"
+ },
+ "teenagemutantninjaturtlesthecowabungacollection": {
+  "scores": {
+   "PS5": [
+    79,
+    8.1,
+    2023
+   ],
+   "Switch": [
+    83,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    79,
+    8.2,
+    2025
+   ]
+  }
+ },
+ "nba2k23": {
+  "scores": {
+   "PS5": [
+    78,
+    4.6,
+    2023
+   ],
+   "Geral": [
+    78,
+    4.5,
+    2025
+   ]
+  }
+ },
+ "jurassicworldevolution2": {
+  "scores": {
+   "PS5": [
+    78,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    78,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Simulation",
+  "studio": "Frontier Developments",
+  "main": "5.95",
+  "full": "104.57",
+  "hltb": "93485"
+ },
+ "metalhellsinger": {
+  "scores": {
+   "PS5": [
+    78,
+    7.7,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Music/Rhythm, Shooter",
+  "studio": "The Outsiders",
+  "main": "4.34",
+  "full": "7.47",
+  "hltb": "79897"
+ },
+ "needforspeedunbound": {
+  "scores": {
+   "PS5": [
+    77,
+    6.4,
+    2023
+   ],
+   "Geral": [
+    77,
+    5.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Racing, Driving",
+  "studio": "Criterion Games",
+  "main": "23.19",
+  "full": "50.42",
+  "hltb": "114314"
+ },
+ "gridlegends": {
+  "scores": {
+   "PS5": [
+    77,
+    5.9,
+    2023
+   ],
+   "Geral": [
+    76,
+    6.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Racing, Driving",
+  "studio": "Codemasters",
+  "main": "6.19",
+  "full": "79.2",
+  "hltb": "95926"
+ },
+ "fifa23": {
+  "scores": {
+   "PS5": [
+    76,
+    2.2,
+    2023
+   ],
+   "Geral": [
+    76,
+    3.8,
+    2025
+   ]
+  }
+ },
+ "dyinglight2stayhuman": {
+  "scores": {
+   "PS5": [
+    76,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    76,
+    7.2,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Horror, Open World, Platform, Shooter, Survival",
+  "studio": "Techland",
+  "main": "24.35",
+  "full": "102.62",
+  "hltb": "57425"
+ },
+ "overwatch2": {
+  "scores": {
+   "PS5": [
+    76,
+    1.8,
+    2023
+   ],
+   "Geral": [
+    79,
+    1.8,
+    2025
+   ]
+  }
+ },
+ "callofdutymodernwarfareii": {
+  "scores": {
+   "PS5": [
+    76,
+    5.0,
+    2023
+   ],
+   "Geral": [
+    75,
+    5.1,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Shooter",
+  "studio": "Infinity Ward, Raven Software, Beenox, Treyarch, High Moon Studios, Sledgehammer Games, Activision Shanghai, Demonware, Toys for Bob",
+  "main": "8.11",
+  "full": "27.13",
+  "hltb": "109060"
+ },
+ "pgatour2k23": {
+  "scores": {
+   "PS5": [
+    76,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    76,
+    4.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Sports",
+  "studio": "HB Studios",
+  "main": "16.37",
+  "full": "33.09",
+  "hltb": "114785"
+ },
+ "ghostwiretokyo": {
+  "scores": {
+   "PS5": [
+    75,
+    8.6,
+    2023
+   ],
+   "Geral": [
+    75,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Action, Adventure",
+  "studio": "Tango Gameworks",
+  "main": "11.34",
+  "full": "42.04",
+  "hltb": "68156"
+ },
+ "powerwashsimulator": {
+  "scores": {
+   "PS5": [
+    75,
+    3.3,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.2,
+    2025
+   ],
+   "Switch": [
+    84,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Simulation",
+  "studio": "FuturLab",
+  "main": "39.06",
+  "full": "63.15",
+  "hltb": "92511"
+ },
+ "heavenlybodies": {
+  "scores": {
+   "PS5": [
+    75,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.9,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Top-Down, Adventure",
+  "studio": "2pt Interactive",
+  "main": "4.74",
+  "full": "11.69",
+  "hltb": "95410"
+ },
+ "farmingsimulator22": {
+  "scores": {
+   "PS5": [
+    75,
+    6.1,
+    2023
+   ],
+   "Geral": [
+    75,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Simulation",
+  "studio": "Giants Software",
+  "main": "163.25",
+  "full": "269.28",
+  "hltb": "100591"
+ },
+ "arcadegeddon": {
+  "scores": {
+   "PS5": [
+    73,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    73,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Action, Adventure, Arcade, Roguelike, Shooter, Survival",
+  "studio": "IllFonic",
+  "main": "5.92",
+  "full": "62.88",
+  "hltb": "95455"
+ },
+ "saltandsacrifice": {
+  "scores": {
+   "PS5": [
+    73,
+    5.1,
+    2023
+   ],
+   "Geral": [
+    72,
+    4.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Role-Playing",
+  "studio": "Ska Studios",
+  "main": "16.96",
+  "full": "30.5",
+  "hltb": "93904"
+ },
+ "temtem": {
+  "scores": {
+   "PS5": [
+    73,
+    5.6,
+    2023
+   ],
+   "Switch": [
+    76,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    73,
+    6.5,
+    2025
+   ]
+  }
+ },
+ "evilwest": {
+  "scores": {
+   "PS5": [
+    73,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    73,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Beat Em Up",
+  "studio": "Flying Wild Hog",
+  "main": "10.73",
+  "full": "22.37",
+  "hltb": "85970"
+ },
+ "evildeadthegame": {
+  "scores": {
+   "PS5": [
+    72,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    72,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Adventure, Horror",
+  "studio": "Boss Team Games",
+  "main": "3.09",
+  "full": "191.5",
+  "hltb": "85971"
+ },
+ "steelrising": {
+  "scores": {
+   "PS5": [
+    72,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    72,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Role-Playing",
+  "studio": "Spiders",
+  "main": "15.16",
+  "full": "30.26",
+  "hltb": "93894"
+ },
+ "pacmanworldrepac": {
+  "scores": {
+   "PS5": [
+    71,
+    7.9,
+    2023
+   ],
+   "Switch": [
+    65,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    71,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Platform",
+  "studio": "Bandai Namco Games",
+  "main": "5.34",
+  "full": "9.04",
+  "hltb": "109853"
+ },
+ "moonscars": {
+  "scores": {
+   "PS5": [
+    71,
+    5.6,
+    2023
+   ],
+   "Geral": [
+    75,
+    7.0,
+    2025
+   ],
+   "Switch": [
+    65,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Adventure",
+  "studio": "Black Mermaid",
+  "main": "8.47",
+  "full": "15.18",
+  "hltb": "105765"
+ },
+ "sonicfrontiers": {
+  "scores": {
+   "PS5": [
+    71,
+    8.2,
+    2023
+   ],
+   "Switch": [
+    69,
+    8.3,
+    2023
+   ],
+   "Geral": [
+    70,
+    8.2,
+    2025
+   ],
+   "PS4": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Open World, Platform",
+  "studio": "Sonic Team",
+  "main": "16.44",
+  "full": "26.93",
+  "hltb": "101251"
+ },
+ "trektoyomi": {
+  "scores": {
+   "PS5": [
+    69,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    71,
+    6.3,
+    2025
+   ],
+   "Switch": [
+    64,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Isometric, Side, Real-Time, Action, Adventure",
+  "studio": "Leonard Menchiari, Flying Wild Hog",
+  "main": "5.02",
+  "full": "12.72",
+  "hltb": "93913"
+ },
+ "thecallistoprotocol": {
+  "scores": {
+   "PS5": [
+    69,
+    6.9,
+    2023
+   ],
+   "Geral": [
+    69,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Adventure, Horror, Survival",
+  "studio": "Striking Distance Studios",
+  "main": "10.1",
+  "full": "15.57",
+  "hltb": "85967"
+ },
+ "hellletloose": {
+  "scores": {
+   "PS5": [
+    68,
+    7.0,
+    2023
+   ],
+   "Geral": [
+    79,
+    6.4,
+    2025
+   ]
+  }
+ },
+ "thymesia": {
+  "scores": {
+   "PS5": [
+    68,
+    7.4,
+    2023
+   ],
+   "Geral": [
+    69,
+    6.6,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Multidirectional, Real-Time, Action, Role-Playing",
+  "studio": "OverBorder Studio",
+  "main": "7.05",
+  "full": "15.68",
+  "hltb": "90117"
+ },
+ "goatsimulator3": {
+  "scores": {
+   "PS5": [
+    68,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    68,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Coffee Stain North",
+  "main": "7.41",
+  "full": "22.41",
+  "hltb": "109125"
+ },
+ "battlefield2042": {
+  "scores": {
+   "PS5": [
+    63,
+    2.6,
+    2023
+   ],
+   "Geral": [
+    68,
+    2.3,
+    2025
+   ]
+  }
+ },
+ "saintsrow": {
+  "scores": {
+   "PS5": [
+    61,
+    2.9,
+    2023
+   ],
+   "Geral": [
+    61,
+    3.2,
+    2025
+   ]
+  },
+  "year": "2006",
+  "genres": "Third-Person, Action, Adventure, Open World, Shooter",
+  "studio": "Volition, Inc.",
+  "main": "17",
+  "full": "42.72",
+  "hltb": "8071"
+ },
+ "metroidprimeremastered": {
+  "scores": {
+   "Switch": [
+    94,
+    8.8,
+    2023
+   ],
+   "Geral": [
+    94,
+    8.8,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "127278"
+ },
+ "chainedechoes": {
+  "scores": {
+   "Switch": [
+    90,
+    8.7,
+    2023
+   ],
+   "Geral": [
+    90,
+    8.6,
+    2025
+   ],
+   "PS4": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Turn-Based, Role-Playing",
+  "studio": "Matthias Linda",
+  "main": "34.78",
+  "full": "55.6",
+  "hltb": "82601"
+ },
+ "xenobladechronicles3": {
+  "scores": {
+   "Switch": [
+    89,
+    8.5,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.7,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Monolith Soft",
+  "main": "62.28",
+  "full": "173.98",
+  "hltb": "103825"
+ },
+ "deathsdoor": {
+  "scores": {
+   "Switch": [
+    89,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Top-Down, Action, Role-Playing",
+  "studio": "Acid Nerve",
+  "main": "9.18",
+  "full": "15.9",
+  "hltb": "90590"
+ },
+ "neonwhite": {
+  "scores": {
+   "Switch": [
+    88,
+    7.8,
+    2023
+   ],
+   "Geral": [
+    89,
+    8.3,
+    2025
+   ],
+   "PS5": [
+    88,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Action, Platform, Shooter",
+  "studio": "Angel Matrix",
+  "main": "10.49",
+  "full": "24.69",
+  "hltb": "88760"
+ },
+ "bayonetta3": {
+  "scores": {
+   "Switch": [
+    86,
+    7.2,
+    2023
+   ],
+   "Geral": [
+    86,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "PlatinumGames",
+  "main": "13.05",
+  "full": "47.54",
+  "hltb": "51276"
+ },
+ "mariorabbidssparksofhope": {
+  "scores": {
+   "Switch": [
+    86,
+    7.6,
+    2023
+   ],
+   "Geral": [
+    85,
+    7.5,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Turn-Based, Role-Playing, Strategy/Tactical",
+  "studio": "Ubisoft Milan",
+  "main": "21.29",
+  "full": "45.08",
+  "hltb": "93886"
+ },
+ "kirbyandtheforgottenland": {
+  "scores": {
+   "Switch": [
+    85,
+    8.8,
+    2023
+   ],
+   "Geral": [
+    85,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Platform",
+  "studio": "HAL Laboratory",
+  "main": "10.32",
+  "full": "25.97",
+  "hltb": "98273"
+ },
+ "nobodysavestheworld": {
+  "scores": {
+   "Switch": [
+    83,
+    7.5,
+    2023
+   ],
+   "Geral": [
+    79,
+    7.5,
+    2025
+   ],
+   "PS5": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Action, Role-Playing",
+  "studio": "DrinkBox Studios",
+  "main": "16.33",
+  "full": "29.22",
+  "hltb": "90632"
+ },
+ "splatoon3": {
+  "scores": {
+   "Switch": [
+    83,
+    6.8,
+    2023
+   ],
+   "Geral": [
+    83,
+    7.0,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Third-Person, Shooter",
+  "studio": "Nintendo EPD",
+  "main": "8.41",
+  "full": "18.29",
+  "hltb": "88768"
+ },
+ "pokemonlegendsarceus": {
+  "scores": {
+   "Switch": [
+    83,
+    8.1,
+    2023
+   ],
+   "Geral": [
+    83,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Turn-Based, Action, Role-Playing",
+  "studio": "Game Freak",
+  "main": "25.66",
+  "full": "80.18",
+  "hltb": "89107"
+ },
+ "fireemblemwarriorsthreehopes": {
+  "scores": {
+   "Switch": [
+    81,
+    8.9,
+    2023
+   ],
+   "Geral": [
+    80,
+    6.9,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Real-Time, Action, Hack And Slash, Role-Playing, Strategy/Tactical",
+  "studio": "Omega Force",
+  "main": "38.48",
+  "full": "135.12",
+  "hltb": "103829"
+ },
+ "fireemblemengage": {
+  "scores": {
+   "Switch": [
+    80,
+    6.6,
+    2023
+   ],
+   "Geral": [
+    80,
+    6.9,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Top-Down, Turn-Based, Role-Playing, Strategy/Tactical",
+  "studio": "Intelligent Systems",
+  "main": "41.16",
+  "full": "90.78",
+  "hltb": "113547"
+ },
+ "mariopartysuperstars": {
+  "scores": {
+   "Switch": [
+    80,
+    8.0,
+    2023
+   ],
+   "Geral": [
+    80,
+    8.0,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Board Game, Party",
+  "studio": "NDcube",
+  "main": "8.98",
+  "full": "67.85",
+  "hltb": "94077"
+ },
+ "mariostrikersbattleleague": {
+  "scores": {
+   "Switch": [
+    73,
+    4.3,
+    2023
+   ],
+   "Geral": [
+    73,
+    4.5,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Top-Down, Sports",
+  "studio": "Next Level Games",
+  "main": "4.23",
+  "full": "16.66",
+  "hltb": "103822"
+ },
+ "supermariogalaxy": {
+  "scores": {
+   "Geral": [
+    97,
+    9.1,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Third-Person, Adventure, Platform",
+  "studio": "Nintendo EAD Tokyo",
+  "main": "13.47",
+  "full": "35.1",
+  "hltb": "9377"
+ },
+ "supermariogalaxy2": {
+  "scores": {
+   "Geral": [
+    97,
+    9.0,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Third-Person, Adventure",
+  "studio": "Nintendo EAD Tokyo",
+  "main": "13.12",
+  "full": "32.45",
+  "hltb": "9378"
+ },
+ "baldursgate3": {
+  "scores": {
+   "Geral": [
+    96,
+    9.2,
+    2025
+   ],
+   "PS5": [
+    96,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Isometric, Third-Person, Turn-Based, Role-Playing",
+  "studio": "Larian Studios",
+  "main": "72.83",
+  "full": "180.09",
+  "hltb": "68033"
+ },
+ "thelegendofzeldatearsofthekingdom": {
+  "scores": {
+   "Geral": [
+    96,
+    8.8,
+    2025
+   ],
+   "Switch": [
+    96,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Adventure, Open World, Role-Playing",
+  "studio": "Nintendo EPD",
+  "main": "59.09",
+  "full": "247.92",
+  "hltb": "72589"
+ },
+ "astrobot": {
+  "scores": {
+   "Geral": [
+    94,
+    9.2,
+    2025
+   ],
+   "PS5": [
+    94,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Third-Person, Multidirectional, Real-Time, Scrolling, Platform",
+  "studio": "Team ASOBI",
+  "main": "11.11",
+  "full": "18.47",
+  "hltb": "151301"
+ },
+ "metaphorrefantazio": {
+  "scores": {
+   "Geral": [
+    94,
+    8.7,
+    2025
+   ],
+   "PS5": [
+    94,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Third-Person, Turn-Based, Action, Adventure, Role-Playing",
+  "studio": "Studio Zero",
+  "main": "65.19",
+  "full": "109.36",
+  "hltb": "129956"
+ },
+ "godofwar2005": {
+  "scores": {
+   "Geral": [
+    94,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2005",
+  "genres": "Action, Adventure, Hack And Slash",
+  "studio": "SCE Studios Santa Monica",
+  "main": "9.07",
+  "full": "13.34",
+  "hltb": "3974"
+ },
+ "divinityoriginalsinii": {
+  "scores": {
+   "Geral": [
+    93,
+    8.8,
+    2025
+   ]
+  },
+  "year": "2017",
+  "genres": "Adventure, Role-Playing",
+  "studio": "Larian Studios",
+  "main": "59.29",
+  "full": "157.06",
+  "hltb": "39525"
+ },
+ "godofwarii": {
+  "scores": {
+   "Geral": [
+    93,
+    9.0,
+    2025
+   ]
+  },
+  "year": "2007",
+  "genres": "Action, Adventure, Hack And Slash",
+  "studio": "SCE Studios Santa Monica",
+  "main": "11.91",
+  "full": "14.5",
+  "hltb": "3977"
+ },
+ "finalfantasyviirebirth": {
+  "scores": {
+   "Geral": [
+    92,
+    8.9,
+    2025
+   ],
+   "PS5": [
+    92,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Role-Playing",
+  "studio": "Square Enix",
+  "main": "48.14",
+  "full": "165.01",
+  "hltb": "109434"
+ },
+ "supermariobroswonder": {
+  "scores": {
+   "Geral": [
+    92,
+    9.0,
+    2025
+   ],
+   "Switch": [
+    92,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Side, Scrolling, Platform",
+  "studio": "Nintendo EPD",
+  "main": "10.02",
+  "full": "20.16",
+  "hltb": "130444"
+ },
+ "forzahorizon5": {
+  "scores": {
+   "Geral": [
+    92,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Open World, Racing, Driving",
+  "studio": "Playground Games",
+  "main": "21.12",
+  "full": "135.3",
+  "hltb": "93948"
+ },
+ "streetfighter6": {
+  "scores": {
+   "Geral": [
+    92,
+    7.5,
+    2025
+   ],
+   "PS5": [
+    92,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Side, Third-Person, Action, Adventure, Fighting",
+  "studio": "Capcom",
+  "main": "17.45",
+  "full": "73.24",
+  "hltb": "108883"
+ },
+ "finalfantasyvi": {
+  "scores": {
+   "Geral": [
+    92,
+    8.4,
+    2025
+   ]
+  },
+  "year": "1994",
+  "genres": "Top-Down, Turn-Based, Role-Playing",
+  "studio": "Square",
+  "main": "33.09",
+  "full": "54.74",
+  "hltb": "3519"
+ },
+ "splitfiction": {
+  "scores": {
+   "Geral": [
+    91,
+    8.9,
+    2025
+   ],
+   "PS5": [
+    91,
+    null,
+    2025
+   ]
+  }
+ },
+ "discoelysium": {
+  "scores": {
+   "Geral": [
+    91,
+    8.5,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Isometric, Adventure, Role-Playing",
+  "studio": "ZA/UM",
+  "main": "23.73",
+  "full": "48.22",
+  "hltb": "57335"
+ },
+ "balatro": {
+  "scores": {
+   "Geral": [
+    90,
+    8.3,
+    2025
+   ],
+   "PS5": [
+    90,
+    null,
+    2025
+   ],
+   "Switch": [
+    90,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Card Game, Roguelike",
+  "studio": "LocalThunk",
+  "main": "7.5",
+  "full": "251.68",
+  "hltb": "132112"
+ },
+ "animalwell": {
+  "scores": {
+   "Geral": [
+    90,
+    7.9,
+    2025
+   ],
+   "PS5": [
+    88,
+    null,
+    2025
+   ],
+   "Switch": [
+    90,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Adventure",
+  "studio": "Shared Memory",
+  "main": "7.02",
+  "full": "17.7",
+  "hltb": "109108"
+ },
+ "ico": {
+  "scores": {
+   "Geral": [
+    90,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2001",
+  "genres": "Action, Adventure, Puzzle",
+  "studio": "Team ICO",
+  "main": "6.53",
+  "full": "8.03",
+  "hltb": "4601"
+ },
+ "marvelsspiderman2": {
+  "scores": {
+   "Geral": [
+    90,
+    8.7,
+    2025
+   ],
+   "PS5": [
+    90,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Adventure, Open World",
+  "studio": "Insomniac Games",
+  "main": "17.17",
+  "full": "28.52",
+  "hltb": "79769"
+ },
+ "pikmin2": {
+  "scores": {
+   "Geral": [
+    90,
+    9.0,
+    2025
+   ],
+   "Switch": [
+    69,
+    null,
+    2025
+   ]
+  },
+  "year": "2004",
+  "genres": "Real-Time, Strategy/Tactical",
+  "studio": "Nintendo EAD",
+  "main": "11.3",
+  "full": "25.57",
+  "hltb": "7043"
+ },
+ "davethediver": {
+  "scores": {
+   "Geral": [
+    90,
+    8.3,
+    2025
+   ],
+   "Switch": [
+    88,
+    null,
+    2025
+   ],
+   "PS5": [
+    91,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Side, Real-Time, Management, Simulation",
+  "studio": "MINTROCKET",
+  "main": "25.03",
+  "full": "50.92",
+  "hltb": "115577"
+ },
+ "monsterhunterwilds": {
+  "scores": {
+   "Geral": [
+    89,
+    7.3,
+    2025
+   ],
+   "PS5": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "2025",
+  "genres": "Third-Person, Action",
+  "studio": "Capcom",
+  "main": "18.01",
+  "full": "112.55",
+  "hltb": "141854"
+ },
+ "alanwakeii": {
+  "scores": {
+   "Geral": [
+    89,
+    8.5,
+    2025
+   ],
+   "PS5": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "101238"
+ },
+ "castlevaniadominuscollection": {
+  "scores": {
+   "Geral": [
+    89,
+    7.2,
+    2025
+   ],
+   "Switch": [
+    92,
+    null,
+    2025
+   ],
+   "PS5": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "156039"
+ },
+ "cocoon": {
+  "scores": {
+   "Geral": [
+    88,
+    8.0,
+    2025
+   ],
+   "Switch": [
+    89,
+    null,
+    2025
+   ],
+   "PS5": [
+    90,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Adventure, Platform, Puzzle",
+  "studio": "Geometric Interactive",
+  "main": "5",
+  "full": "5.46",
+  "hltb": "109239"
+ },
+ "oriandtheblindforest": {
+  "scores": {
+   "Geral": [
+    88,
+    8.6,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Adventure, Platform",
+  "studio": "Moon Studios",
+  "main": "8.25",
+  "full": "11.79",
+  "hltb": "19265"
+ },
+ "papermariothethousandyeardoor": {
+  "scores": {
+   "Geral": [
+    88,
+    8.7,
+    2025
+   ],
+   "Switch": [
+    88,
+    null,
+    2025
+   ]
+  },
+  "year": "2004",
+  "genres": "Turn-Based, Adventure, Role-Playing",
+  "studio": "Intelligent Systems",
+  "main": "30.94",
+  "full": "54.57",
+  "hltb": "6911"
+ },
+ "seaofstars": {
+  "scores": {
+   "Geral": [
+    87,
+    7.9,
+    2025
+   ],
+   "Switch": [
+    90,
+    null,
+    2025
+   ],
+   "PS5": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Adventure, Role-Playing",
+  "studio": "Sabotage Studio",
+  "main": "27.96",
+  "full": "43.65",
+  "hltb": "76454"
+ },
+ "pikmin4": {
+  "scores": {
+   "Geral": [
+    87,
+    9.0,
+    2025
+   ],
+   "Switch": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Strategy/Tactical",
+  "studio": "Nintendo",
+  "main": "17.69",
+  "full": "39.66",
+  "hltb": "31013"
+ },
+ "finalfantasyxvi": {
+  "scores": {
+   "Geral": [
+    87,
+    8.4,
+    2025
+   ],
+   "PS5": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Square Enix Creative Business Unit III",
+  "main": "38.23",
+  "full": "82.41",
+  "hltb": "83152"
+ },
+ "marvelsspidermanremastered": {
+  "scores": {
+   "Geral": [
+    87,
+    8.3,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "Third-Person, Action, Adventure, Open World, Sandbox",
+  "studio": "Insomniac Games",
+  "main": "17.91",
+  "full": "44.82",
+  "hltb": "70093"
+ },
+ "diabloiv": {
+  "scores": {
+   "Geral": [
+    86,
+    2.5,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Role-Playing",
+  "studio": "Blizzard Entertainment",
+  "main": "25.88",
+  "full": "191.1",
+  "hltb": "71960"
+ },
+ "vampiresurvivors": {
+  "scores": {
+   "Geral": [
+    86,
+    8.2,
+    2025
+   ],
+   "Switch": [
+    88,
+    null,
+    2025
+   ],
+   "PS5": [
+    89,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "Top-Down, Action, Roguelike",
+  "studio": "Poncle",
+  "main": "14.95",
+  "full": "52.59",
+  "hltb": "102750"
+ },
+ "silenthill2": {
+  "scores": {
+   "Geral": [
+    86,
+    9.2,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2001",
+  "genres": "Third-Person, Horror, Survival",
+  "studio": "Konami",
+  "main": "8.17",
+  "full": "15.59",
+  "hltb": "8523"
+ },
+ "princeofpersiathelostcrown": {
+  "scores": {
+   "Geral": [
+    86,
+    8.5,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ],
+   "Switch": [
+    88,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Side, Action, Adventure, Platform",
+  "studio": "Ubisoft Montpellier",
+  "main": "16.67",
+  "full": "31.15",
+  "hltb": "129785"
+ },
+ "riseofthetombraider": {
+  "scores": {
+   "Geral": [
+    86,
+    8.1,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Third-Person, Action, Adventure, Platform, Shooter",
+  "studio": "Crystal Dynamics",
+  "main": "13.31",
+  "full": "35.36",
+  "hltb": "19266"
+ },
+ "dragonsdogma2": {
+  "scores": {
+   "Geral": [
+    86,
+    6.4,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "109437"
+ },
+ "armoredcorevifiresofrubicon": {
+  "scores": {
+   "Geral": [
+    86,
+    8.1,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Shooter, Vehicular Combat",
+  "studio": "FromSoftware",
+  "main": "17.62",
+  "full": "50.7",
+  "hltb": "118230"
+ },
+ "pathofexile": {
+  "scores": {
+   "Geral": [
+    86,
+    7.8,
+    2025
+   ]
+  },
+  "year": "2013",
+  "genres": "Isometric, Third-Person, Action, Role-Playing",
+  "studio": "Grinding Gear Games",
+  "main": "29.77",
+  "full": "790.88",
+  "hltb": "6938"
+ },
+ "humanity": {
+  "scores": {
+   "Geral": [
+    86,
+    7.9,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Puzzle",
+  "studio": "tha ltd.",
+  "main": "11.78",
+  "full": "17.67",
+  "hltb": "78314"
+ },
+ "xenobladechronicles": {
+  "scores": {
+   "Geral": [
+    86,
+    8.4,
+    2025
+   ]
+  },
+  "year": "2010",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Monolith Soft, Monster Games",
+  "main": "56.77",
+  "full": "142.27",
+  "hltb": "11401"
+ },
+ "citiesskylines": {
+  "scores": {
+   "Geral": [
+    85,
+    8.7,
+    2025
+   ],
+   "Switch": [
+    67,
+    null,
+    2025
+   ],
+   "PS4": [
+    81,
+    null,
+    2025
+   ]
+  }
+ },
+ "deeprockgalactic": {
+  "scores": {
+   "Geral": [
+    85,
+    8.4,
+    2025
+   ],
+   "PS5": [
+    85,
+    null,
+    2025
+   ]
+  },
+  "year": "2020",
+  "genres": "First-Person, Action",
+  "studio": "Ghost Ship Games",
+  "main": "44.58",
+  "full": "493.61",
+  "hltb": "47169"
+ },
+ "horizonzerodawnremastered": {
+  "scores": {
+   "Geral": [
+    85,
+    6.7,
+    2025
+   ],
+   "PS5": [
+    85,
+    null,
+    2025
+   ]
+  }
+ },
+ "starwarsjedisurvivor": {
+  "scores": {
+   "Geral": [
+    85,
+    7.0,
+    2025
+   ],
+   "PS5": [
+    85,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Adventure, Open World, Platform",
+  "studio": "Respawn Entertainment",
+  "main": "20.41",
+  "full": "55.37",
+  "hltb": "108358"
+ },
+ "corekeeper": {
+  "scores": {
+   "Geral": [
+    85,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Adventure, Role-Playing",
+  "studio": "Pugstorm",
+  "main": "36.84",
+  "full": "137.23",
+  "hltb": "104760"
+ },
+ "jusant": {
+  "scores": {
+   "Geral": [
+    85,
+    7.6,
+    2025
+   ],
+   "PS5": [
+    85,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Adventure",
+  "studio": "DON'T NOD",
+  "main": "4.51",
+  "full": "7.91",
+  "hltb": "129954"
+ },
+ "finalfantasyiv": {
+  "scores": {
+   "Geral": [
+    85,
+    8.2,
+    2025
+   ]
+  },
+  "year": "1991",
+  "genres": "Side, Top-Down, Turn-Based, Role-Playing",
+  "studio": "Square",
+  "main": "20.08",
+  "full": "26.29",
+  "hltb": "3499"
+ },
+ "ninesols": {
+  "scores": {
+   "Geral": [
+    84,
+    8.5,
+    2025
+   ],
+   "PS5": [
+    86,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Platform",
+  "studio": "RedCandleGames",
+  "main": "21.17",
+  "full": "31.96",
+  "hltb": "107896"
+ },
+ "frostpunk": {
+  "scores": {
+   "Geral": [
+    84,
+    8.3,
+    2025
+   ],
+   "PS4": [
+    87,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Simulation",
+  "studio": "11 bit studios",
+  "main": "10.66",
+  "full": "55.91",
+  "hltb": "41585"
+ },
+ "viewfinder": {
+  "scores": {
+   "Geral": [
+    84,
+    7.9,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "First-Person, Real-Time, Adventure, Puzzle",
+  "studio": "Sad Owl Studios",
+  "main": "4.1",
+  "full": "6.2",
+  "hltb": "94262"
+ },
+ "endermagnoliabloominthemist": {
+  "scores": {
+   "Geral": [
+    84,
+    8.3,
+    2025
+   ],
+   "Switch": [
+    83,
+    null,
+    2025
+   ],
+   "PS5": [
+    83,
+    null,
+    2025
+   ]
+  },
+  "year": "2025",
+  "genres": "Side, Action, Platform",
+  "studio": "Adglobe Tokyo, Live Wire",
+  "main": "17.06",
+  "full": "21.3",
+  "hltb": "145828"
+ },
+ "supermariorpg": {
+  "scores": {
+   "Geral": [
+    84,
+    8.1,
+    2025
+   ],
+   "Switch": [
+    84,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Isometric, Turn-Based, Role-Playing",
+  "studio": "ArtePiazza",
+  "main": "12.15",
+  "full": "20.08",
+  "hltb": "130456"
+ },
+ "thepluckysquire": {
+  "scores": {
+   "Geral": [
+    83,
+    7.3,
+    2025
+   ],
+   "PS5": [
+    77,
+    null,
+    2025
+   ],
+   "Switch": [
+    72,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Adventure",
+  "studio": "All Possible Futures",
+  "main": "8.39",
+  "full": "10.55",
+  "hltb": "109109"
+ },
+ "advancewars12rebootcamp": {
+  "scores": {
+   "Geral": [
+    83,
+    8.1,
+    2025
+   ],
+   "Switch": [
+    83,
+    null,
+    2025
+   ]
+  }
+ },
+ "finalfantasyv": {
+  "scores": {
+   "Geral": [
+    83,
+    8.0,
+    2025
+   ]
+  },
+  "year": "1992",
+  "genres": "Side, Top-Down, Role-Playing",
+  "studio": "Square",
+  "main": "30.64",
+  "full": "52.44",
+  "hltb": "3516"
+ },
+ "mortalkombat1": {
+  "scores": {
+   "Geral": [
+    83,
+    6.6,
+    2025
+   ],
+   "PS5": [
+    83,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Fighting",
+  "studio": "NetherRealm Studios",
+  "main": "7.02",
+  "full": "63.31",
+  "hltb": "128891"
+ },
+ "grounded": {
+  "scores": {
+   "Geral": [
+    83,
+    7.9,
+    2025
+   ],
+   "Switch": [
+    70,
+    null,
+    2025
+   ],
+   "PS5": [
+    78,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Third-Person, Survival",
+  "studio": "Obsidian Entertainment",
+  "main": "31.91",
+  "full": "102.12",
+  "hltb": "77857"
+ },
+ "f123": {
+  "scores": {
+   "Geral": [
+    82,
+    6.1,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Racing, Driving, Sports",
+  "studio": "Codemasters",
+  "main": "9.45",
+  "full": "74.41",
+  "hltb": "128162"
+ },
+ "supermariopartyjamboree": {
+  "scores": {
+   "Geral": [
+    82,
+    8.5,
+    2025
+   ],
+   "Switch": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Board Game, Party",
+  "studio": "NDcube",
+  "main": "7.38",
+  "full": "53.95",
+  "hltb": "152389"
+ },
+ "dragonagetheveilguard": {
+  "scores": {
+   "Geral": [
+    82,
+    3.9,
+    2025
+   ],
+   "PS5": [
+    82,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Role-Playing",
+  "studio": "BioWare",
+  "main": "28.33",
+  "full": "78.57",
+  "hltb": "82090"
+ },
+ "wwe2k24": {
+  "scores": {
+   "Geral": [
+    81,
+    6.6,
+    2025
+   ],
+   "PS5": [
+    81,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Sports",
+  "studio": "Visual Concepts",
+  "main": "10.29",
+  "full": "131.83",
+  "hltb": "144589"
+ },
+ "songsofsilence": {
+  "scores": {
+   "Geral": [
+    81,
+    8.7,
+    2025
+   ],
+   "PS5": [
+    68,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Adventure, Role-Playing, Strategy/Tactical",
+  "studio": "Chimera Entertainment",
+  "main": "12.82",
+  "full": "57.5",
+  "hltb": "141567"
+ },
+ "darkestdungeonii": {
+  "scores": {
+   "Geral": [
+    81,
+    6.1,
+    2025
+   ],
+   "Switch": [
+    81,
+    null,
+    2025
+   ],
+   "PS5": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Role-Playing",
+  "studio": "Red Hook Studios",
+  "main": "30",
+  "full": "95.86",
+  "hltb": "85972"
+ },
+ "anno1800": {
+  "scores": {
+   "Geral": [
+    81,
+    7.9,
+    2025
+   ]
+  },
+  "year": "2019",
+  "genres": "Simulation, Strategy",
+  "studio": "Blue Byte",
+  "main": "15.39",
+  "full": "140.33",
+  "hltb": "61650"
+ },
+ "ultros": {
+  "scores": {
+   "Geral": [
+    81,
+    8.0,
+    2025
+   ],
+   "PS5": [
+    79,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Adventure",
+  "studio": "Hadoque",
+  "main": "11.12",
+  "full": "30.43",
+  "hltb": "129248"
+ },
+ "kingdomeighties": {
+  "scores": {
+   "Geral": [
+    81,
+    3.4,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Strategy/Tactical",
+  "studio": "Fury Studios",
+  "main": "5.72",
+  "full": "15.98",
+  "hltb": "115127"
+ },
+ "stellarblade": {
+  "scores": {
+   "Geral": [
+    81,
+    9.2,
+    2025
+   ],
+   "PS5": [
+    81,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Third-Person, Action, Adventure, Hack And Slash",
+  "studio": "ShiftUp",
+  "main": "22.65",
+  "full": "57.24",
+  "hltb": "97758"
+ },
+ "senuassagahellbladeii": {
+  "scores": {
+   "Geral": [
+    81,
+    7.4,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Adventure",
+  "studio": "Ninja Theory",
+  "main": "7.1",
+  "full": "9.33",
+  "hltb": "72854"
+ },
+ "skultheheroslayer": {
+  "scores": {
+   "Geral": [
+    80,
+    6.8,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Action",
+  "studio": "SouthPAW Games",
+  "main": "20.49",
+  "full": "62.06",
+  "hltb": "73152"
+ },
+ "dredge": {
+  "scores": {
+   "Geral": [
+    80,
+    8.0,
+    2025
+   ],
+   "Switch": [
+    84,
+    null,
+    2025
+   ],
+   "PS5": [
+    81,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Real-Time, Adventure, Horror, Management, Open World, Role-Playing",
+  "studio": "Black Salt Games",
+  "main": "9.65",
+  "full": "20.36",
+  "hltb": "94128"
+ },
+ "pgatour2k25": {
+  "scores": {
+   "Geral": [
+    80,
+    5.0,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2025",
+  "genres": "Sports",
+  "studio": "HB Studios",
+  "main": "8",
+  "full": "151",
+  "hltb": "162208"
+ },
+ "mlbtheshow24": {
+  "scores": {
+   "Geral": [
+    80,
+    4.2,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  }
+ },
+ "remnantii": {
+  "scores": {
+   "Geral": [
+    80,
+    7.1,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Role-Playing, Shooter",
+  "studio": "Gunfire Games",
+  "main": "18.21",
+  "full": "81.36",
+  "hltb": "118248"
+ },
+ "valorant": {
+  "scores": {
+   "Geral": [
+    80,
+    4.7,
+    2025
+   ]
+  }
+ },
+ "ghostrunner2": {
+  "scores": {
+   "Geral": [
+    80,
+    7.6,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  }
+ },
+ "granbluefantasyrelink": {
+  "scores": {
+   "Geral": [
+    80,
+    8.3,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Third-Person, Real-Time, Action, Role-Playing",
+  "studio": "Cygames",
+  "main": "15.53",
+  "full": "130.61",
+  "hltb": "66500"
+ },
+ "liesofp": {
+  "scores": {
+   "Geral": [
+    80,
+    8.3,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Role-Playing",
+  "studio": "Round8 Studio",
+  "main": "28.35",
+  "full": "58.53",
+  "hltb": "92418"
+ },
+ "easportswrc": {
+  "scores": {
+   "Geral": [
+    80,
+    6.4,
+    2025
+   ],
+   "PS5": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Racing, Driving",
+  "studio": "Codemasters",
+  "main": "13.7",
+  "full": "34.11",
+  "hltb": "137377"
+ },
+ "jotun": {
+  "scores": {
+   "Geral": [
+    79,
+    6.9,
+    2025
+   ],
+   "PS4": [
+    72,
+    null,
+    2025
+   ],
+   "Switch": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2015",
+  "genres": "Top-Down, Action, Adventure",
+  "studio": "Thunder Lotus Games",
+  "main": "5.16",
+  "full": "7.36",
+  "hltb": "30623"
+ },
+ "pacificdrive": {
+  "scores": {
+   "Geral": [
+    79,
+    6.3,
+    2025
+   ],
+   "PS5": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Simulation, Vehicular Combat",
+  "studio": "Ironwood",
+  "main": "21.35",
+  "full": "49.22",
+  "hltb": "113597"
+ },
+ "nba2k25": {
+  "scores": {
+   "Geral": [
+    79,
+    5.4,
+    2025
+   ],
+   "PS5": [
+    79,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Simulation, Sports",
+  "studio": "Visual Concepts",
+  "main": "21.69",
+  "full": "",
+  "hltb": "153436"
+ },
+ "stellaris": {
+  "scores": {
+   "Geral": [
+    78,
+    8.0,
+    2025
+   ],
+   "PS4": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2016",
+  "genres": "Top-Down, Real-Time, Strategy/Tactical",
+  "studio": "Paradox Interactive",
+  "main": "32.53",
+  "full": "457.86",
+  "hltb": "37186"
+ },
+ "nickelodeonallstarbrawl2": {
+  "scores": {
+   "Geral": [
+    77,
+    6.8,
+    2025
+   ],
+   "PS5": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Fighting",
+  "studio": "Ludosity Fair Play Labs",
+  "main": "4.62",
+  "full": "19.76",
+  "hltb": "132131"
+ },
+ "luigismansion2hd": {
+  "scores": {
+   "Geral": [
+    77,
+    7.6,
+    2025
+   ],
+   "Switch": [
+    77,
+    null,
+    2025
+   ]
+  }
+ },
+ "donkeykongcountryreturnshd": {
+  "scores": {
+   "Geral": [
+    77,
+    6.9,
+    2025
+   ],
+   "Switch": [
+    77,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "162318"
+ },
+ "hotwheelsunleashed2turbocharged": {
+  "scores": {
+   "Geral": [
+    77,
+    6.6,
+    2025
+   ],
+   "PS5": [
+    77,
+    null,
+    2025
+   ],
+   "Switch": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Racing, Driving, Sports",
+  "studio": "Milestone",
+  "main": "8.96",
+  "full": "23.14",
+  "hltb": "129536"
+ },
+ "garoumarkofthewolves": {
+  "scores": {
+   "Geral": [
+    77,
+    8.2,
+    2025
+   ]
+  },
+  "year": "2000",
+  "genres": "Fighting",
+  "studio": "SNK",
+  "main": "1.17",
+  "full": "12.13",
+  "hltb": "3846"
+ },
+ "assassinscreedmirage": {
+  "scores": {
+   "Geral": [
+    76,
+    7.0,
+    2025
+   ],
+   "PS5": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Adventure, Open World",
+  "studio": "Ubisoft Bordeaux",
+  "main": "16.06",
+  "full": "30.74",
+  "hltb": "112983"
+ },
+ "sable": {
+  "scores": {
+   "Geral": [
+    76,
+    5.8,
+    2025
+   ],
+   "PS5": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2021",
+  "genres": "Third-Person, Adventure",
+  "studio": "Shedworks",
+  "main": "7.39",
+  "full": "20.78",
+  "hltb": "59371"
+ },
+ "mariovsdonkeykong": {
+  "scores": {
+   "Geral": [
+    76,
+    7.2,
+    2025
+   ],
+   "Switch": [
+    76,
+    null,
+    2025
+   ]
+  },
+  "year": "2004",
+  "genres": "Action, Platform",
+  "studio": "Nintendo Software Technology",
+  "main": "5.18",
+  "full": "11.29",
+  "hltb": "5660"
+ },
+ "easportsfc24": {
+  "scores": {
+   "Geral": [
+    75,
+    2.6,
+    2025
+   ],
+   "PS5": [
+    75,
+    null,
+    2025
+   ],
+   "Switch": [
+    67,
+    null,
+    2025
+   ]
+  }
+ },
+ "thepersistence": {
+  "scores": {
+   "Geral": [
+    75,
+    5.4,
+    2025
+   ],
+   "PS5": [
+    71,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "Virtual Reality, Horror, Roguelike",
+  "studio": "Firesprite",
+  "main": "10.47",
+  "full": "23.01",
+  "hltb": "59868"
+ },
+ "nobodywantstodie": {
+  "scores": {
+   "Geral": [
+    75,
+    7.0,
+    2025
+   ],
+   "PS5": [
+    78,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Adventure",
+  "studio": "Critical Hit Games",
+  "main": "5.75",
+  "full": "8.47",
+  "hltb": "146989"
+ },
+ "aliensdarkdescent": {
+  "scores": {
+   "Geral": [
+    75,
+    7.7,
+    2025
+   ],
+   "PS5": [
+    74,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Real-Time, Action, Adventure, Strategy/Tactical",
+  "studio": "Tindalos Interactive",
+  "main": "25.64",
+  "full": "50.11",
+  "hltb": "110158"
+ },
+ "snipereliteresistance": {
+  "scores": {
+   "Geral": [
+    75,
+    5.4,
+    2025
+   ],
+   "PS5": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2025",
+  "genres": "First-Person, Shooter",
+  "studio": "Rebellion, Wushu Studios",
+  "main": "8.88",
+  "full": "28.45",
+  "hltb": "155646"
+ },
+ "bombrushcyberfunk": {
+  "scores": {
+   "Geral": [
+    75,
+    8.7,
+    2025
+   ],
+   "Switch": [
+    78,
+    null,
+    2025
+   ],
+   "PS5": [
+    83,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Adventure, Platform",
+  "studio": "Team Reptile",
+  "main": "10.13",
+  "full": "23.57",
+  "hltb": "81093"
+ },
+ "warhammer40000boltgun": {
+  "scores": {
+   "Geral": [
+    75,
+    7.6,
+    2025
+   ],
+   "PS5": [
+    73,
+    null,
+    2025
+   ],
+   "Switch": [
+    73,
+    null,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "112972"
+ },
+ "theoutlasttrials": {
+  "scores": {
+   "Geral": [
+    75,
+    7.5,
+    2025
+   ],
+   "PS5": [
+    75,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "First-Person, Survival",
+  "studio": "Red Barrels",
+  "main": "14.35",
+  "full": "76.51",
+  "hltb": "86515"
+ },
+ "warhammer40000darktide": {
+  "scores": {
+   "Geral": [
+    74,
+    5.4,
+    2025
+   ],
+   "PS5": [
+    80,
+    null,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Shooter",
+  "studio": "Fatshark",
+  "main": "28.32",
+  "full": "214.33",
+  "hltb": "87232"
+ },
+ "lego2kdrive": {
+  "scores": {
+   "Geral": [
+    73,
+    5.8,
+    2025
+   ],
+   "PS5": [
+    73,
+    null,
+    2025
+   ],
+   "Switch": [
+    61,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Third-Person, Action, Open World, Racing, Driving",
+  "studio": "Visual Concepts",
+  "main": "7.15",
+  "full": "77.86",
+  "hltb": "125974"
+ },
+ "deadisland2": {
+  "scores": {
+   "Geral": [
+    73,
+    7.3,
+    2025
+   ],
+   "PS5": [
+    73,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "First-Person, Action, Role-Playing",
+  "studio": "Deep Silver Dambuster Studios",
+  "main": "16.16",
+  "full": "39.16",
+  "hltb": "21273"
+ },
+ "metalsluganthology": {
+  "scores": {
+   "Geral": [
+    73,
+    8.3,
+    2025
+   ]
+  }
+ },
+ "meetyourmaker": {
+  "scores": {
+   "Geral": [
+    73,
+    5.6,
+    2025
+   ],
+   "PS5": [
+    73,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "First-Person, Sandbox",
+  "studio": "Behaviour Interactive",
+  "main": "14.6",
+  "full": "54.81",
+  "hltb": "113537"
+ },
+ "robocoproguecity": {
+  "scores": {
+   "Geral": [
+    72,
+    8.1,
+    2025
+   ],
+   "PS5": [
+    72,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Action, Adventure",
+  "studio": "Teyon",
+  "main": "11.9",
+  "full": "16.88",
+  "hltb": "110262"
+ },
+ "thetexaschainsawmassacre": {
+  "scores": {
+   "Geral": [
+    72,
+    6.4,
+    2025
+   ],
+   "PS5": [
+    71,
+    null,
+    2025
+   ]
+  },
+  "year": "1983",
+  "genres": "Side, Scrolling, Action",
+  "studio": "VSS",
+  "main": "0.14",
+  "full": "4.17",
+  "hltb": "36429"
+ },
+ "theelderscrollsonline": {
+  "scores": {
+   "Geral": [
+    71,
+    5.7,
+    2025
+   ]
+  },
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "36968"
+ },
+ "nhl24": {
+  "scores": {
+   "Geral": [
+    71,
+    3.7,
+    2025
+   ],
+   "PS5": [
+    71,
+    null,
+    2025
+   ]
+  }
+ },
+ "legohorizonadventures": {
+  "scores": {
+   "Geral": [
+    70,
+    6.0,
+    2025
+   ],
+   "PS5": [
+    70,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Adventure",
+  "studio": "Guerrilla",
+  "main": "7.06",
+  "full": "16.03",
+  "hltb": "151821"
+ },
+ "undisputed": {
+  "scores": {
+   "Geral": [
+    70,
+    4.9,
+    2025
+   ],
+   "PS5": [
+    70,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Simulation, Sports",
+  "studio": "Steel City Interactive",
+  "main": "15.32",
+  "full": "",
+  "hltb": "124431"
+ },
+ "immortalsofaveum": {
+  "scores": {
+   "Geral": [
+    69,
+    6.1,
+    2025
+   ],
+   "PS5": [
+    69,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "First-Person, Action, Adventure, Shooter",
+  "studio": "Ascendant Studios",
+  "main": "14.27",
+  "full": "31.63",
+  "hltb": "118227"
+ },
+ "seaofthieves": {
+  "scores": {
+   "Geral": [
+    69,
+    5.6,
+    2025
+   ],
+   "PS5": [
+    81,
+    null,
+    2025
+   ]
+  },
+  "year": "2018",
+  "genres": "First-Person, Action, Adventure, Open World",
+  "studio": "Rare",
+  "main": "44.32",
+  "full": "724.82",
+  "hltb": "38053"
+ },
+ "swordartonlinefractureddaydream": {
+  "scores": {
+   "Geral": [
+    68,
+    6.9,
+    2025
+   ],
+   "PS5": [
+    68,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Action, Role-Playing",
+  "studio": "Dimps Corporation",
+  "main": "17.66",
+  "full": "26.2",
+  "hltb": "145874"
+ },
+ "highonlife": {
+  "scores": {
+   "Geral": [
+    67,
+    7.7,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Shooter",
+  "studio": "Squanch Games",
+  "main": "9.2",
+  "full": "21.57",
+  "hltb": "109245"
+ },
+ "payday3": {
+  "scores": {
+   "Geral": [
+    66,
+    3.4,
+    2025
+   ],
+   "PS5": [
+    61,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "First-Person, Action, Shooter, Stealth",
+  "studio": "Starbreeze Studios",
+  "main": "7.36",
+  "full": "79.43",
+  "hltb": "96554"
+ },
+ "harrypotterquidditchchampions": {
+  "scores": {
+   "Geral": [
+    66,
+    5.4,
+    2025
+   ],
+   "PS5": [
+    66,
+    null,
+    2025
+   ]
+  }
+ },
+ "aewfightforever": {
+  "scores": {
+   "Geral": [
+    64,
+    5.2,
+    2025
+   ],
+   "PS5": [
+    64,
+    null,
+    2025
+   ],
+   "Switch": [
+    57,
+    null,
+    2025
+   ]
+  },
+  "year": "2023",
+  "genres": "Sports",
+  "studio": "Yuke's",
+  "main": "4.03",
+  "full": "22.81",
+  "hltb": "129181"
+ },
+ "finalfantasyii": {
+  "scores": {
+   "Geral": [
+    63,
+    6.5,
+    2025
+   ]
+  },
+  "year": "1988",
+  "genres": "Side, Top-Down, Turn-Based, Role-Playing",
+  "studio": "Square",
+  "main": "20.54",
+  "full": "24.91",
+  "hltb": "3495"
+ },
+ "suicidesquadkillthejusticeleague": {
+  "scores": {
+   "Geral": [
+    60,
+    3.4,
+    2025
+   ],
+   "PS5": [
+    60,
+    null,
+    2025
+   ]
+  },
+  "year": "2024",
+  "genres": "Third-Person, Action, Adventure, Shooter",
+  "studio": "Rocksteady Studios",
+  "main": "11.92",
+  "full": "44.29",
+  "hltb": "82067"
+ },
+ "helloneighbor2": {
+  "scores": {
+   "Geral": [
+    59,
+    5.3,
+    2025
+   ]
+  },
+  "year": "2022",
+  "genres": "First-Person, Stealth",
+  "studio": "Eerie Guest, tinyBuild",
+  "main": "4.28",
+  "full": "5.99",
+  "hltb": "87829"
+ },
+ "foamstars": {
+  "scores": {
+   "Geral": [
+    57,
+    6.8,
+    2025
+   ],
+   "PS5": [
+    57,
+    null,
+    2025
+   ]
+  }
+ },
+ "finalfantasyiii": {
+  "year": "2006",
+  "genres": "Turn-Based, Role-Playing",
+  "studio": "Matrix Software",
+  "main": "30.05",
+  "full": "90.6",
+  "hltb": "3497"
+ },
+ "legendofmana": {
+  "year": "1999",
+  "genres": "Action, Role-Playing",
+  "studio": "Square",
+  "main": "17.69",
+  "full": "44.68",
+  "hltb": "5230"
+ },
+ "residentevildirectorscut": {
+  "year": "1997",
+  "genres": "Survival",
+  "studio": "Capcom",
+  "main": "7.21",
+  "full": "14.53",
+  "hltb": "7738"
+ },
+ "talesfromtheborderlands": {
+  "year": "2014",
+  "genres": "Third-Person, Point-And-Click, Adventure",
+  "studio": "Telltale Games",
+  "main": "10.59",
+  "full": "11.59",
+  "hltb": "22804"
+ },
+ "finalfantasyi": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "24006"
+ },
+ "dyinglightthefollowingenhancededition": {
+  "year": "2016",
+  "genres": "First-Person, Action, Horror, Open World, Shooter",
+  "studio": "Techland",
+  "main": "19.88",
+  "full": "80.68",
+  "hltb": "34561"
+ },
+ "kingdomnewlands": {
+  "year": "2016",
+  "genres": "Simulation, Strategy",
+  "studio": "Noio",
+  "main": "10.7",
+  "full": "36.67",
+  "hltb": "39080"
+ },
+ "metroidprime4beyond": {
+  "year": "2025",
+  "genres": "First-Person, Action, Adventure, Shooter",
+  "studio": "Retro Studios",
+  "main": "13.25",
+  "full": "17.61",
+  "hltb": "46437"
+ },
+ "markoftheninjaremastered": {
+  "year": "2018",
+  "genres": "Platform",
+  "studio": "Klei Entertainment",
+  "main": "7.88",
+  "full": "18.07",
+  "hltb": "61352"
+ },
+ "gunhouse": {
+  "year": "2014",
+  "genres": "Side, Puzzle, Strategy/Tactical, Tower Defense",
+  "studio": "Necrosoft Games",
+  "main": "3.68",
+  "full": "",
+  "hltb": "62020"
+ },
+ "cadenceofhyrule": {
+  "year": "2019",
+  "genres": "Top-Down, Action, Music/Rhythm",
+  "studio": "Brace Yourself Games",
+  "main": "5.95",
+  "full": "10.76",
+  "hltb": "65732"
+ },
+ "hollowknightsilksong": {
+  "year": "2025",
+  "genres": "Side, Action, Adventure, Platform",
+  "studio": "Team Cherry",
+  "main": "28.12",
+  "full": "64.26",
+  "hltb": "65945"
+ },
+ "untilyoufall": {
+  "year": "2019",
+  "genres": "Virtual Reality, Action, Roguelike",
+  "studio": "Schell Games",
+  "main": "7.69",
+  "full": "8.99",
+  "hltb": "71584"
+ },
+ "pragmata": {
+  "year": "2026",
+  "genres": "Action, Adventure",
+  "studio": "Capcom",
+  "main": "",
+  "full": "",
+  "hltb": "80101"
+ },
+ "007firstlight": {
+  "year": "2026",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "IO Interactive",
+  "main": "",
+  "full": "",
+  "hltb": "85276"
+ },
+ "fivenightsatfreddyssecuritybreach": {
+  "year": "2021",
+  "genres": "Horror",
+  "studio": "Steel Wool Games",
+  "main": "9.99",
+  "full": "24.44",
+  "hltb": "88797"
+ },
+ "saberepoder": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "90785"
+ },
+ "cairn": {
+  "year": "2020",
+  "genres": "",
+  "studio": "ImMatureTony",
+  "main": "",
+  "full": "",
+  "hltb": "93227"
+ },
+ "wobblylife": {
+  "year": "2020",
+  "genres": "Open World, Sandbox",
+  "studio": "RubberBandGames",
+  "main": "4.06",
+  "full": "25",
+  "hltb": "94401"
+ },
+ "slimerancher2": {
+  "year": "2025",
+  "genres": "First-Person, Adventure, Shooter",
+  "studio": "Monomi Park",
+  "main": "11.32",
+  "full": "40.93",
+  "hltb": "94769"
+ },
+ "huntersarenalegends": {
+  "year": "2020",
+  "genres": "Third-Person, Real-Time",
+  "studio": "Mantisco",
+  "main": "",
+  "full": "36.6",
+  "hltb": "96258"
+ },
+ "bioshockinfinitethecompleteedition": {
+  "year": "2014",
+  "genres": "",
+  "studio": "Irrational Games",
+  "main": "12.08",
+  "full": "39.37",
+  "hltb": "96523"
+ },
+ "warhammer40000spacemarine2": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "101250"
+ },
+ "minathehollower": {
+  "year": "0000",
+  "genres": "Top-Down, Action, Open World",
+  "studio": "Yacht Club Games",
+  "main": "",
+  "full": "",
+  "hltb": "103519"
+ },
+ "grandtheftautovi": {
+  "year": "2026",
+  "genres": "First-Person, Third-Person, Action, Adventure, Open World, Shooter",
+  "studio": "Rockstar North",
+  "main": "",
+  "full": "",
+  "hltb": "104609"
+ },
+ "blackdesert": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "110802"
+ },
+ "controlresonant": {
+  "year": "2026",
+  "genres": "Third-Person, Action, Shooter",
+  "studio": "Remedy",
+  "main": "",
+  "full": "",
+  "hltb": "116190"
+ },
+ "pubgbattlegrounds": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "117514"
+ },
+ "hadesii": {
+  "year": "2025",
+  "genres": "Isometric, Action, Hack And Slash, Roguelike, Role-Playing",
+  "studio": "Supergiant Games",
+  "main": "30.44",
+  "full": "104.34",
+  "hltb": "118218"
+ },
+ "deathstranding2onthebeach": {
+  "year": "2025",
+  "genres": "Third-Person, Action, Open World",
+  "studio": "Kojima Productions",
+  "main": "35.42",
+  "full": "115.68",
+  "hltb": "118225"
+ },
+ "newjoeandmaccavemanninja": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "118905"
+ },
+ "bionicbay": {
+  "year": "2025",
+  "genres": "Platform",
+  "studio": "Psychoflow Studio, Mureena Oy",
+  "main": "7.69",
+  "full": "8.38",
+  "hltb": "123330"
+ },
+ "orbitals": {
+  "year": "2026",
+  "genres": "Action, Adventure",
+  "studio": "Shapefarm",
+  "main": "",
+  "full": "",
+  "hltb": "123732"
+ },
+ "serioussamcollection": {
+  "year": "2020",
+  "genres": "First-Person, Action, Shooter",
+  "studio": "Croteam",
+  "main": "31.5",
+  "full": "72.51",
+  "hltb": "124574"
+ },
+ "metalgearsolidsnakeeater": {
+  "year": "2025",
+  "genres": "Action, Stealth",
+  "studio": "Konami Digital Entertainment",
+  "main": "12.16",
+  "full": "25.78",
+  "hltb": "129234"
+ },
+ "swordofthesea": {
+  "year": "2025",
+  "genres": "Third-Person, Real-Time, Adventure",
+  "studio": "Giant Squid",
+  "main": "2.74",
+  "full": "9.42",
+  "hltb": "129238"
+ },
+ "fatalfurycityofthewolves": {
+  "year": "2025",
+  "genres": "Fighting",
+  "studio": "SNK",
+  "main": "6.22",
+  "full": "23.49",
+  "hltb": "132611"
+ },
+ "fallenlegion": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "135903"
+ },
+ "blueprince": {
+  "year": "2025",
+  "genres": "Adventure, Puzzle",
+  "studio": "Dogubomb",
+  "main": "18.05",
+  "full": "100.43",
+  "hltb": "136426"
+ },
+ "weirdwestdefinitiveedition": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "138690"
+ },
+ "arksurvivalascended": {
+  "year": "2023",
+  "genres": "Action, Adventure, Open World, Role-Playing, Survival",
+  "studio": "Studio Wildcard, Grove Street Games, Instinct Games",
+  "main": "336.69",
+  "full": "750.15",
+  "hltb": "139631"
+ },
+ "thefirstberserkerkhazan": {
+  "year": "2025",
+  "genres": "Action, Adventure, Role-Playing",
+  "studio": "Neople, Action Studio",
+  "main": "34.15",
+  "full": "57.24",
+  "hltb": "141849"
+ },
+ "doomthedarkages": {
+  "year": "2025",
+  "genres": "First-Person, Action, Shooter",
+  "studio": "id Software",
+  "main": "14.21",
+  "full": "24.49",
+  "hltb": "151986"
+ },
+ "clairobscurexpedition33": {
+  "year": "2025",
+  "genres": "Third-Person, Turn-Based, Action, Role-Playing",
+  "studio": "Sandfall Interactive",
+  "main": "29.11",
+  "full": "67.55",
+  "hltb": "152016"
+ },
+ "ninjagaidenragebound": {
+  "year": "2025",
+  "genres": "Action, Adventure",
+  "studio": "The Game Kitchen",
+  "main": "6.05",
+  "full": "14.92",
+  "hltb": "160587"
+ },
+ "onimushawayofthesword": {
+  "year": "2026",
+  "genres": "Action, Adventure",
+  "studio": "Capcom",
+  "main": "",
+  "full": "",
+  "hltb": "160598"
+ },
+ "mariokartworld": {
+  "year": "2025",
+  "genres": "Third-Person, Open World, Racing, Driving",
+  "studio": "Nintendo",
+  "main": "3.89",
+  "full": "50.16",
+  "hltb": "162277"
+ },
+ "minecraftset2": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "163719"
+ },
+ "shinobiartofvengeance": {
+  "year": "2025",
+  "genres": "Action, Platform",
+  "studio": "Lizardcube",
+  "main": "9.4",
+  "full": "17.35",
+  "hltb": "163815"
+ },
+ "saros": {
+  "year": "2026",
+  "genres": "Action, Adventure",
+  "studio": "Housemarque",
+  "main": "",
+  "full": "",
+  "hltb": "163820"
+ },
+ "darwinsparadox": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "163836"
+ },
+ "donkeykongbananza": {
+  "year": "2025",
+  "genres": "Third-Person, Action, Adventure",
+  "studio": "Nintendo",
+  "main": "18.91",
+  "full": "48.77",
+  "hltb": "166252"
+ },
+ "finalfantasytacticstheivalicechronicles": {
+  "year": "2025",
+  "genres": "Turn-Based, Role-Playing, Strategy/Tactical",
+  "studio": "Square Enix",
+  "main": "36.5",
+  "full": "61.5",
+  "hltb": "169173"
+ },
+ "endofabyss": {
+  "year": "2026",
+  "genres": "Action, Adventure",
+  "studio": "Section 9 Interactive",
+  "main": "",
+  "full": "",
+  "hltb": "169253"
+ },
+ "ballxpit": {
+  "year": "2025",
+  "genres": "Top-Down, Real-Time, Scrolling, Action, Arcade, Breakout, Management, Roguelike",
+  "studio": "Kenny Sun",
+  "main": "18.93",
+  "full": "35.56",
+  "hltb": "169298"
+ },
+ "easportsfc26": {
+  "year": "2025",
+  "genres": "Sports",
+  "studio": "Electronic Arts",
+  "main": "29.13",
+  "full": "272.48",
+  "hltb": "171044"
+ },
+ "plantsvszombiesreplanted": {
+  "year": "2025",
+  "genres": "Top-Down, Tower Defense",
+  "studio": "PopCap Games",
+  "main": "4.86",
+  "full": "30.81",
+  "hltb": "171894"
+ },
+ "batmanreturntoarkhamarkhamcity": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "175832"
+ },
+ "starwarsgalacticracer": {
+  "year": "2026",
+  "genres": "Racing, Driving",
+  "studio": "Fuse Games",
+  "main": "",
+  "full": "",
+  "hltb": "178953"
+ },
+ "pikmin1": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "180532"
+ },
+ "mlbtheshow26": {
+  "year": "2026",
+  "genres": "Sports",
+  "studio": "San Diego Studio",
+  "main": "",
+  "full": "",
+  "hltb": "181285"
+ },
+ "castlevaniabelmontscurse": {
+  "year": "",
+  "genres": "",
+  "studio": "",
+  "main": "",
+  "full": "",
+  "hltb": "181977"
+ }
+}

@@ -1,3 +1,4 @@
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=gg18';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -49,7 +50,8 @@ function normalized(game) {
   game = game && typeof game==='object' ? game : {};
   const id = UUID_RE.test(String(game.id||'')) ? String(game.id).toLowerCase() : crypto.randomUUID();
   const platform = pick(game.platform, PLATFORMS, 'PlayStation');
-  return { id, title: text(game.title, 160), platform, console: pick(game.console, CONSOLES, ''), format: pick(game.format, FORMATS, 'digital'), status: pick(game.status, Object.keys(STATUS), 'nao_classificado'), priority: pick(String(game.priority ?? ''), ['','1','2','3'], ''), rating: Math.max(0, Math.min(5, Math.trunc(Number(game.rating)) || 0)), completion: pick(game.completion ?? '', COMPLETIONS, ''), expansions: pick(game.expansions ?? '', EXPANSIONS, ''), disliked: game.disliked===true, returnLater: game.returnLater===true, trophiesEarned: count(game.trophiesEarned), trophiesTotal: count(game.trophiesTotal), trophiesMissing: text(game.trophiesMissing, 300), notes: text(game.notes, 4000), cover: safeCover(text(game.cover, 600)), coverPositionX: coverPosition(game.coverPositionX), coverPositionY: coverPosition(game.coverPositionY), updatedAt: isoDate(game.updatedAt), source: text(game.source || 'manual', 60), deletedAt: isoDate(game.deletedAt) };
+  const score=(v,max)=>v!==''&&v!=null&&Number(v)>=0&&Number(v)<=max?Number(v):null;
+  return { id, critic:score(game.critic,100), audience:score(game.audience,10), title: text(game.title, 160), platform, console: pick(game.console, CONSOLES, ''), format: pick(game.format, FORMATS, 'digital'), status: pick(game.status, Object.keys(STATUS), 'nao_classificado'), priority: pick(String(game.priority ?? ''), ['','1','2','3'], ''), rating: Math.max(0, Math.min(5, Math.trunc(Number(game.rating)) || 0)), completion: pick(game.completion ?? '', COMPLETIONS, ''), expansions: pick(game.expansions ?? '', EXPANSIONS, ''), disliked: game.disliked===true, returnLater: game.returnLater===true, trophiesEarned: count(game.trophiesEarned), trophiesTotal: count(game.trophiesTotal), trophiesMissing: text(game.trophiesMissing, 300), notes: text(game.notes, 4000), cover: safeCover(text(game.cover, 600)), coverPositionX: coverPosition(game.coverPositionX), coverPositionY: coverPosition(game.coverPositionY), updatedAt: isoDate(game.updatedAt), source: text(game.source || 'manual', 60), deletedAt: isoDate(game.deletedAt) };
 }
 function coverPosition(value) { return value === '' || value == null || !Number.isFinite(Number(value)) ? 50 : Math.max(0, Math.min(100, Math.round(Number(value)))); }
 function escapeHtml(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -106,6 +108,7 @@ function coverOf(g) { return safeCover(g.cover || seedCovers.get(g.id)); }
 function formatLabel(g) { return g.format==='fisico'?'Físico':g.format==='digital'?'Digital':'Formato a definir'; }
 function groupStat(groups, test) { return groups.filter(gr=>gr.versions.some(test)).length; }
 const icons = {
+bookmark:'M6 3h12v18l-6-4-6 4z',
   pad:'M8 5h8q4 0 5 5l1.5 7q0 5-5 1l-2-2h-7l-2 2q-5 4-5-1L3 10q1-5 5-5ZM6 11h4M8 9v4m7-1h.3m2-2h.3',
   sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1',
   person:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 6 0 0 1 16 0',
@@ -124,17 +127,23 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 
 let cups=false, selected=0, visibleGroups=[];
 const trophyKey=t=>t.exophase||t.psnprofiles;
-let rank='earned';
-try {
-  if(localStorage.getItem('library-rank')==='lastPlayed')rank='lastPlayed';
-} catch {}
+function hasPlayed(g){
+  const t=trophiesFor(g);
+  return !!(t?.earned>0||ts(t?.lastPlayed)||/[1-9]/.test(t?.playtime||'')||g.trophiesEarned>0||g.rating||g.completion||['jogando','pausado','zerado','abandonado'].includes(g.status));
+}
+let fixed=localStorage.getItem('gg-fixed')??(matchMedia('(prefers-reduced-motion: reduce)').matches?'first':'');
+let timer;
 function rankedGames(active){
-  const candidates=active.filter(g=>trophiesFor(g)?.[rank]);
-  candidates.sort((a,b)=>{
-    const x=trophiesFor(a), y=trophiesFor(b);
-    const recent=ts(y.lastPlayed)-ts(x.lastPlayed);
-    return rank==='earned' ? y.earned-x.earned||recent : recent||y.earned-x.earned;
-  });
+  const candidates=active.filter(g=>safeCover(trophiesFor(g)?.banner));
+  const latest=Math.max(...candidates.map(g=>ts(trophiesFor(g).lastPlayed)));
+  const max=Math.max(1,...candidates.map(g=>trophiesFor(g).earned));
+  function weight(g){
+    const t=trophiesFor(g);
+    return .6*Math.exp((ts(t.lastPlayed)-latest)/(60*864e5))+.4*t.earned/max;
+  }
+  candidates.sort((a,b)=>weight(b)-weight(a));
+  const pin=candidates.find(g=>g.id===fixed);
+  if(pin&&candidates.indexOf(pin)>=6)candidates.splice(5,0,pin);
   const seen=new Set();
   return candidates.filter(g=>{
     const key=trophyKey(trophiesFor(g));
@@ -145,9 +154,16 @@ function rankedGames(active){
 }
 function spotlight(active){
   const picks=rankedGames(active);
-  for(const button of document.querySelectorAll('[data-rank]')){
-    button.setAttribute('aria-pressed',String(button.dataset.rank===rank));
-  }
+  clearInterval(timer);
+  if(fixed)selected=Math.max(0,picks.findIndex(g=>g.id===fixed));
+  const control=$('#rotation');
+  control.onclick=()=>{
+    fixed=fixed?'':picks[selected].id;
+    localStorage.setItem('gg-fixed',fixed);
+    spotlight(active);
+  };
+  control.textContent=fixed?'Retomar rotação':'Fixar jogo';
+  control.setAttribute('aria-pressed',!!fixed);
   $('#feature').hidden=cups||!picks.length;
   if(!picks.length||cups)return;
   const strip=$('#picks');
@@ -164,7 +180,10 @@ function spotlight(active){
     }
     $('#feature-title').textContent=g.title;
     $('#feature-meta').innerHTML=`<b>${consoleFor(g)||g.platform}</b>${t?.playtime?icon('clock')+escapeHtml(t.playtime):''}${t?icon('cup')+t.earned+'/'+t.total+' troféus':''}`;
-    if(rank==='lastPlayed')$('#feature-meta').append(' · '+t.lastPlayed.split('-').reverse().join('/'));
+    clearInterval(timer);
+    if(fixed){fixed=g.id;localStorage.setItem('gg-fixed',fixed)}
+    else timer=setInterval(()=>{if(!document.hidden&&!$('#library').hidden&&!$('dialog[open]'))choose(selected+1)},5000);
+    if(t.lastPlayed)$('#feature-meta').append(' · '+t.lastPlayed.split('-').reverse().join('/'));
     $('#details').onclick=()=>showDetails({primary:g,versions:active.filter(v=>v.platform===g.platform&&titleKey(v.title)===titleKey(g.title))});
     Array.from(strip.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===selected)));
   };
@@ -193,8 +212,9 @@ function showDetails({primary,versions}){
   $('#info-body').innerHTML=(cover?`<img src="${escapeHtml(cover)}" alt="">`:'')+versions.map(v=>{
     const t=trophiesFor(v);
     const meta=[consoleFor(v)||v.platform,formatLabel(v),STATUS[v.status],t?.playtime,v.rating?'★ '+v.rating+'/5':''].filter(Boolean);
-    return `<section><strong>${escapeHtml(meta.join(' · '))}</strong>${trophyHtml(v)}${v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
+    return `<section><strong>${escapeHtml(meta.join(' · '))}</strong>${scoreHtml(v,true)}${trophyHtml(v)}${ownerAccess&&v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
   }).join('');
+  $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary));
   $('#info').showModal();
 }
 function summary(active){
@@ -233,18 +253,18 @@ function updateControls(){
   $('#refine span').textContent=selectedFilters.map(el=>el.selectedOptions[0].text).join(' · ');
 }
 function wireLibrary(){
-  $('.criteria').onclick=e=>{
-    const mode=e.target.closest('[data-rank]')?.dataset.rank;
-    if(!mode||mode===rank)return;
-    rank=mode;
-    selected=0;
-    try {localStorage.setItem('library-rank',rank)} catch {}
-    spotlight(activeGames());
-  };
   $('#scenery').onerror=()=>{$('#scenery').hidden=true};
   $('#games-tab').onclick=()=>switchTab(false);
   $('#cups-tab').onclick=()=>switchTab(true);
-  $('#stats-open').onclick=()=>$('#numbers').showModal();
+  $('#stats-open').onclick=()=>{
+    const box=$('#stats-extra'),active=activeGames();
+    box.innerHTML='<p>'+groupStat(groupGames(active),hasPlayed)+' jogos com atividade</p>'+recommendations();
+    box.onclick=e=>{
+      const g=active.find(g=>g.id===e.target.closest('[data-game]')?.dataset.game);
+      if(g)showDetails({primary:g,versions:[g]});
+    };
+    $('#numbers').showModal();
+  };
   $('#appearance').onclick=()=>$('#look').showModal();
   $('#info-body').onclick=e=>{
     if(e.target.dataset.edit){$('#info').close();openEditor(e.target.dataset.edit)}
@@ -279,6 +299,7 @@ function wireLibrary(){
 }
 function render() {
   const active=activeGames();
+  libraryState(active,hasPlayed,g=>showDetails({primary:g,versions:[g]}));
   updateControls();
   spotlight(active);
   if(cups)summary(active);
@@ -336,6 +357,7 @@ function renderCard({versions, primary:g}, index) {
       <div class="card-body">
         <h3>${escapeHtml(g.title)}</h3>
         <div class="card-meta"><span>${escapeHtml(meta.join(' · '))}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
+        ${scoreHtml(g)}
         ${rows}
       </div>
     </button>${footer}</article>`;
@@ -444,7 +466,7 @@ function openEditor(id=null) {
   $('#delete-button').hidden=!g;
   $('#duplicate-button').hidden=!g;
   $('#editor-error').hidden=true; $('#editor-error').classList.remove('info');
-  for(const name of ['title','platform','console','format','status','priority','completion','expansions','trophiesEarned','trophiesTotal','trophiesMissing','notes','cover']) f.elements[name].value=(name==='cover' ? (g?.cover || seedCovers.get(g?.id) || '') : name==='console' ? (g ? consoleFor(g) : '') : g?.[name])??(name==='platform'?'PlayStation':name==='format'?'digital':name==='status'?'nao_classificado':'');
+  for(const name of ['title','platform','console','format','status','priority','completion','expansions','trophiesEarned','trophiesTotal','trophiesMissing','critic','audience','notes','cover']) f.elements[name].value=(name==='cover' ? (g?.cover || seedCovers.get(g?.id) || '') : name==='console' ? (g ? consoleFor(g) : '') : g?.[name])??(name==='platform'?'PlayStation':name==='format'?'digital':name==='status'?'nao_classificado':'');
   f.elements.disliked.value=g?.disliked?'1':''; f.elements.returnLater.value=g?.returnLater?'1':'';
   rating=g?.rating||0; updatePlatformFields();
   const auto=g?trophiesFor(g):null;
@@ -461,7 +483,7 @@ function duplicateCurrent() {
   currentId=null;
   $('#editor-title').textContent=`Nova versão de ${g.title}`;
   $('#delete-button').hidden=true; $('#duplicate-button').hidden=true; $('#trophy-auto').hidden=true;
-  for(const name of ['console','priority','completion','expansions','trophiesEarned','trophiesTotal','trophiesMissing','notes']) f.elements[name].value='';
+  for(const name of ['console','priority','completion','expansions','trophiesEarned','trophiesTotal','trophiesMissing','critic','audience','notes']) f.elements[name].value='';
   f.elements.status.value='nao_classificado'; f.elements.format.value='outro'; f.elements.disliked.value=''; f.elements.returnLater.value='';
   rating=0; updatePlatformFields();
   $('#editor-error').textContent='Mesmo título e capa copiados. Escolha o console (ou a plataforma) desta versão e salve.';
@@ -530,7 +552,7 @@ async function saveEditor(event) {
   const file=$('#cover-file').files[0]; let cover=f.elements.cover.value.trim();
   if(file) { try { cover=await uploadCover(file,currentId||crypto.randomUUID()); } catch(err){ $('#editor-error').textContent=err.message;$('#editor-error').hidden=false;return; } }
   if(cover&&!safeCover(cover)){ $('#editor-error').textContent='Use uma URL https ou um arquivo dentro de covers/.';$('#editor-error').hidden=false;return; }
-  const game=normalized({...existing,id:existing?.id||crypto.randomUUID(),title,platform:f.elements.platform.value,console:f.elements.console.value,format:f.elements.format.value,status:f.elements.status.value,priority:f.elements.priority.value,rating,completion:f.elements.completion.value,expansions:f.elements.expansions.value,disliked:f.elements.disliked.value==='1',returnLater:f.elements.returnLater.value==='1',trophiesEarned:f.elements.platform.value==='Switch'?'':f.elements.trophiesEarned.value,trophiesTotal:f.elements.platform.value==='Switch'?'':f.elements.trophiesTotal.value,trophiesMissing:f.elements.platform.value==='Switch'?'':f.elements.trophiesMissing.value.trim(),notes:f.elements.notes.value.trim(),cover,coverPositionX:$('#cover-position-x').value,coverPositionY:$('#cover-position-y').value,source:existing?.source||'manual'});
+  const game=normalized({...existing,id:existing?.id||crypto.randomUUID(),title,critic:f.elements.critic.value,audience:f.elements.audience.value,platform:f.elements.platform.value,console:f.elements.console.value,format:f.elements.format.value,status:f.elements.status.value,priority:f.elements.priority.value,rating,completion:f.elements.completion.value,expansions:f.elements.expansions.value,disliked:f.elements.disliked.value==='1',returnLater:f.elements.returnLater.value==='1',trophiesEarned:f.elements.platform.value==='Switch'?'':f.elements.trophiesEarned.value,trophiesTotal:f.elements.platform.value==='Switch'?'':f.elements.trophiesTotal.value,trophiesMissing:f.elements.platform.value==='Switch'?'':f.elements.trophiesMissing.value.trim(),notes:f.elements.notes.value.trim(),cover,coverPositionX:$('#cover-position-x').value,coverPositionY:$('#cover-position-y').value,source:existing?.source||'manual'});
   if(existing)Object.assign(existing,game);else games.push(game);
   stamp(existing||game); $('#editor-dialog').close(); clearPreviewObjectUrl(); render(); showToast('Jogo salvo'); scheduleSync();
 }
@@ -547,6 +569,7 @@ async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy)
 async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=2000',{access:false,headers:{Accept:'application/json'}});if(!Array.isArray(remote)||!remote.length)return;const byId=new Map(remote.map(r=>[r.id,normalized(r.data)]));games=games.map(g=>byId.get(g.id)||g);for(const [id,g] of byId)if(!games.some(x=>x.id===id))games.push(g);render();}catch(err){console.error(err)}}
 async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
 async function boot(){
+  startPortal(()=>{if(games.length)render()});
   const seed=await fetch('data/games.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
   seedCovers=new Map(seed.filter(g=>g.cover).map(g=>[g.id,g.cover]));
   seedConsoles=new Map(seed.filter(g=>g.console).map(g=>[g.id,g.console]));

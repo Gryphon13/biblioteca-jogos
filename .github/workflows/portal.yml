@@ -1,0 +1,45 @@
+name: Atualizar Gryphon Games
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portal.yml', 'scripts/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '12,42 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: gryphon-publication
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    if: github.event.repository.private == false
+    steps:
+      - uses: actions/checkout@v4
+      - name: Recuperar edição anterior
+        run: |
+          if git ls-remote --exit-code origin refs/heads/edicoes; then
+            git fetch --depth=1 origin edicoes
+            git restore --source=FETCH_HEAD data/portal.json data/store.json data/releases.json
+          fi
+      - name: Notícias e vídeos
+        run: python3 scripts/portal.py
+      - name: Agenda e ofertas
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '12')
+        run: |
+          python3 scripts/calendar_games.py || echo "::warning::Agenda mantida"
+          python3 scripts/store.py || echo "::warning::Ofertas mantidas"
+      - name: Publicar somente os dados
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
+            git reset --mixed FETCH_HEAD
+          fi
+          git add data/portal.json data/store.json data/releases.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'Atualiza notícias, vídeos e agenda'
+            git push origin HEAD:refs/heads/edicoes
+          fi

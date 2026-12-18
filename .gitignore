@@ -1,3 +1,4 @@
 .DS_Store
 fotos-consulta/
 *.heic
+__pycache__/
