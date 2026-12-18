@@ -299,28 +299,28 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 }
 
 /* Shared reading layout for news and videos. */
-:root:is([data-section=inicio],[data-section=analises]){
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]){
   --news-ground:#10151f;--news-line:#45506570;--news-surface:#1b2533;
   --news-wash:#29416965;--news-second-wash:transparent;--news-link:#a7d3ff
 }
-:root:is([data-section=inicio],[data-section=analises])[data-theme=light]{
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=light]{
   --news-ground:#f6f8fb;--news-line:#becad6a8;--news-surface:#e9eff6;
   --news-wash:#d3e4f7;--news-link:#15569a
 }
-:root:is([data-section=inicio],[data-section=analises])[data-theme=original]{
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original]{
   --news-ground:#131a17;--news-line:#677a6275;--news-surface:#222e25;
   --news-wash:#3b582ba0;--news-link:#bde891;--selected:#cde9aa;--ink:#1c321b
 }
-:root:is([data-section=inicio],[data-section=analises])[data-theme=console]{
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console]{
   --news-ground:#0b1731;--news-line:#566eb479;--news-surface:#172848;
   --news-wash:#1b4d9894;--news-second-wash:#81304e55;--news-link:#9ccdff;
   --selected:#baddff;--ink:#132c56
 }
-:root:is([data-section=inicio],[data-section=analises]) body{
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) body{
   background:radial-gradient(ellipse 680px 350px at 100% 0%,var(--news-second-wash),transparent),
     radial-gradient(ellipse 1100px 340px at 10% 0%,var(--news-wash),transparent),var(--news-ground)
 }
-:root:is([data-section=inicio],[data-section=analises]) #portal{
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #portal{
   max-width:1240px;margin:0 auto
 }
 .news-edition{
@@ -401,8 +401,8 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 .news-sources a{text-decoration:underline;text-underline-offset:2px}
 .news-row .done{justify-self:start;margin:3px 0 0}
 .saved-stories .news-row{grid-column:1/-1}
-:root:is([data-section=inicio],[data-section=analises]) #news-tools .topics button .symbol{width:14px;height:14px}
-:root:is([data-section=inicio],[data-section=analises]) #news-tools .toolrow{margin-top:21px}
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .topics button .symbol{width:14px;height:14px}
+:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .toolrow{margin-top:21px}
 .video-edition .news-feature-art{aspect-ratio:16/9;max-height:none}
 .video-edition .news-feature h1{font-size:clamp(24px,2.7vw,36px)}
 .video-edition .news-choice-thumb{aspect-ratio:16/9}
@@ -423,10 +423,10 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 .video-row .news-thumb{flex-basis:clamp(110px,13vw,170px)}
 .video-row .news-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
-  :root:is([data-section=inicio],[data-section=analises])[data-theme=original] nav a[aria-current]{
+  :root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original] nav a[aria-current]{
     background:#cde9aa27;color:#dcf4b7
   }
-  :root:is([data-section=inicio],[data-section=analises])[data-theme=console] nav a[aria-current]{
+  :root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console] nav a[aria-current]{
     background:linear-gradient(145deg,#3c8afa61,#bc446345);color:#d8ebff
   }
 }
@@ -449,4 +449,45 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
   .news-row .save,.news-feature .save{width:44px;height:44px}
   .video-row .news-thumb{flex-basis:clamp(75px,25vw,104px)}
   .video-edition .news-feature h1{font-size:clamp(22px,5.7vw,28px)}
+}
+
+/* Agenda and offers use the same reading layout as news and videos. */
+.agenda-list .agenda-day{
+  display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,4fr);
+  align-items:start;gap:8px 20px;margin-top:22px
+}
+.agenda-date{
+  margin:0;padding:12px 0;color:var(--muted);font-size:14px;font-weight:550;
+  border-top:1px solid var(--news-line)
+}
+.agenda-date time span{display:block;color:var(--news-link);font-size:16px;font-weight:700}
+.agenda-row,.offer-row{align-items:center;padding:12px 0}
+.agenda-row .news-link{display:block;padding-block:5px}
+.agenda-row .news-copy h4{
+  margin:0;color:var(--text);font-size:clamp(16px,1.6vw,20px);
+  letter-spacing:-.02em;font-weight:680;line-height:1.22;overflow-wrap:anywhere
+}
+.agenda-row:hover h4{color:var(--news-link)}
+.agenda-row .by,.offer-row .by{margin-top:4px}
+.offer-row .news-link{align-items:center}
+.offer-row .news-thumb{flex-basis:clamp(100px,13vw,166px)}
+.offer-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-top:5px}
+.offer-price strong{font-size:18px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.offer-discount{
+  color:var(--leaf);font-size:12px;font-weight:680;font-variant-numeric:tabular-nums;
+  padding:2px 5px;border-radius:4px;background:color-mix(in srgb,var(--leaf) 12%,transparent);
+  white-space:nowrap
+}
+.offer-history ul{list-style:none;margin:6px 0 0;padding:0}
+.offer-history li{padding-block:2px}
+@media(max-width:760px){
+  #agenda-platform{min-width:0;flex:0 1 49%;max-width:49%;padding-inline:8px}
+  .agenda-list .agenda-day{grid-template-columns:minmax(0,1fr);gap:0;margin-top:18px}
+  .agenda-date{padding:8px 0;color:var(--muted)}
+  .agenda-date time span{display:inline;margin-inline-end:6px;font-size:14px}
+  .agenda-list .agenda-entries .agenda-row:first-child{border-top:0}
+  .agenda-row,.offer-row{padding:8px 0}
+  .agenda-row .news-copy h4{font-size:16px}
+  .offer-row .news-thumb{flex-basis:clamp(74px,24vw,110px)}
+  .offer-price strong{font-size:17px}
 }

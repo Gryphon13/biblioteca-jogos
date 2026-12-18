@@ -1,4 +1,4 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios5';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios6';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
