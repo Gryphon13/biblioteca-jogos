@@ -24,7 +24,7 @@ const modes=['Análises','Notícias','Tutoriais e dicas','Recomendações'];
 const radar=['Ferramentas','Atualizações','Comparativos','Aplicações','Grátis'];
 const archive=['Notícias','Assistir depois','Tutoriais','Jogos e ofertas','Concluídos'];
 let subject='',lens='',prefs={},finished=new Set();
-let agendaPlatform='',offerOrder='discount';
+let agendaPlatform='',agendaHighlight='',offerOrder='discount';
 const platformLabels={
   PS4:'PS4',PS5:'PS5',Switch:'Switch','Switch 2':'Switch 2',
   XBO:'Xbox One','Xbox Series':'Xbox Series',PC:'PC',OSX:'macOS',LIN:'Linux',
@@ -227,8 +227,10 @@ function editorialSummary(item){
 function editorialImage(item, style, lazy=true){
   if(!safe(item.image))return '';
   const showPlay=item.video&&style==='news-feature-art';
+  const wideArt=style==='news-feature-art'&&safe(item.heroImage);
   return `<div class="${style}">
     ${picture(item,lazy)}
+    ${wideArt?`<img class="release-wide-art" src="${wideArt}" alt="" referrerpolicy="no-referrer">`:''}
     ${showPlay?`<span class="video-play" aria-hidden="true">${svg('play')}</span>`:''}
     ${item.video&&item.duration?`<span class="duration">${esc(item.duration)}</span>`:''}
   </div>`;
@@ -267,6 +269,7 @@ function agendaRow(item,showDate=false){
   const heading=showDate?'h3':'h4';
   return `<article class="news-row agenda-row">
     <a class="news-link" href="${safe(item.url)}" ${external}>
+      ${editorialImage(item,'news-thumb')}
       <div class="news-copy">
         <${heading}>${esc(item.title)}</${heading}>
         <small class="by">${esc(platformNames(item.platform).join(' · '))}</small>
@@ -291,10 +294,16 @@ function agendaDay([date,entries],today){
 }
 function upcomingReleases(today){
   const names=new Set(releases.map(item=>key(item.title)));
+  const steamByTitle=new Map((store.games||[]).map(item=>[key(item.title),item]));
   const steam=(store.games||[]).filter(item=>item.date&&!names.has(key(item.title)));
+  const calendar=releases.map(item=>{
+    const art=steamByTitle.get(key(item.title));
+    if(item.image||!safe(art?.image))return item;
+    return {...item,image:art.image,imageSource:'Steam',imagePage:art.url};
+  });
   const accepted=agendaPlatforms[agendaPlatform];
   const recent=filter==='Recentes';
-  return [...releases,...steam]
+  return [...calendar,...steam]
     .filter(item=>(recent?item.date<today:item.date>=today)&&(!accepted||platformNames(item.platform).some(name=>accepted.includes(name))))
     .sort((a,b)=>(recent?b.date.localeCompare(a.date):a.date.localeCompare(b.date))||a.title.localeCompare(b.title,'pt-BR'));
 }
@@ -333,23 +342,54 @@ function currentOffers(){
   return (store.games||[]).filter(item=>item.discount>0&&item.price!=null)
     .sort((a,b)=>compare(a,b)||a.title.localeCompare(b.title,'pt-BR'));
 }
+const releaseKey=item=>item.date+'|'+key(item.title);
+function releaseHighlights(){
+  const today=localDay();
+  const candidates=upcomingReleases(today).filter(item=>safe(item.image));
+  const windowEnd=new Date();
+  windowEnd.setDate(windowEnd.getDate()+35);
+  const near=candidates.filter(item=>item.date<=windowEnd.toLocaleDateString('sv-SE'));
+  const score=item=>(item.heroImage?7:0)+Math.min(5,platformNames(item.platform).length)-(item.imageSource==='Wikipédia'?1:0);
+  near.sort((a,b)=>score(b)-score(a));
+  const picks=[];
+  const seen=new Set();
+  for(const item of [...near,...candidates]){
+    const title=key(item.title);
+    if(seen.has(title))continue;
+    picks.push(item);
+    seen.add(title);
+    if(picks.length===4)break;
+  }
+  return picks;
+}
+function releaseByline(item){
+  return `<small class="by release-byline"><time datetime="${esc(item.date)}">${shortDate(item.date)}</time> · ${esc(platformNames(item.platform).join(' · '))}</small>`;
+}
 function highlightItems(){
+  if(tab==='lancamentos')return query?[]:releaseHighlights();
   if(filter!=='Tudo'||query||source||subject)return [];
   if(tab==='inicio')return hero;
   if(tab==='analises')return videoHero;
   return [];
 }
+function highlightIndex(picks){
+  if(tab==='lancamentos')return Math.max(0,picks.findIndex(item=>releaseKey(item)===agendaHighlight));
+  return tab==='analises'?videoSlide:slide;
+}
 function highlights(){
   const target=$('#lead');
   const picks=highlightItems();
   const video=tab==='analises';
-  const index=video?videoSlide:slide;
+  const agenda=tab==='lancamentos';
+  const index=highlightIndex(picks);
   target.hidden=!picks.length;
   if(target.hidden){target.replaceChildren();return}
   const item=picks[index];
   const showControls=picks.length>1;
-  const heading=video?'Vídeos em destaque':'Destaques';
-  target.innerHTML=`<section class="news-edition${video?' video-edition':''}" aria-label="${heading}">
+  const heading=agenda?'Lançamentos em destaque':video?'Vídeos em destaque':'Destaques';
+  const edition=agenda?' agenda-edition':video?' video-edition':'';
+  const metadata=agenda?releaseByline:byline;
+  target.innerHTML=`<section class="news-edition${edition}" aria-label="${heading}">
     <div class="news-edition-head">
       <h2>${heading}</h2>
       ${showControls ? `<div class="news-stepper" aria-label="Trocar o destaque">
@@ -364,14 +404,14 @@ function highlights(){
         <div class="news-feature-copy">
           <h1>${esc(item.title)}</h1>
           ${editorialSummary(item)}
-          ${byline(item)}
+          ${metadata(item)}
         </div>
       </a>
       ${bookmark(item)}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
       ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
-        <span><strong>${esc(choice.title)}</strong>${byline(choice)}</span>
+        <span><strong>${esc(choice.title)}</strong>${metadata(choice)}</span>
         ${editorialImage(choice,'news-choice-thumb')}
       </button>`).join('')}
     </aside>` : ''}
@@ -395,7 +435,9 @@ function tools(){
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=pageSize();highlights();results()};
   if(agenda)$('#agenda-platform').onchange=event=>{
     agendaPlatform=event.target.value;
+    agendaHighlight='';
     limit=pageSize();
+    highlights();
     results();
   };
   for(const el of document.querySelectorAll('#outlet,#subject'))el.onchange=()=>{
@@ -484,7 +526,8 @@ export function startPortal(refresh){
     const image=event.target;
     if(!image.matches('img'))return;
     image.hidden=true;
-    if(image.parentElement.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb'))image.parentElement.hidden=true;
+    const frame=image.parentElement;
+    if(frame.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])'))frame.hidden=true;
   },true);
   portal.onclick=e=>{
     const button=e.target.closest('button');
@@ -520,18 +563,22 @@ export function startPortal(refresh){
     }else if(d.game)openGame(collection.find(g=>g.id===d.game));
     else if(d.topic){
       filter=d.topic;lens='';limit=pageSize();
+      if(tab==='lancamentos')agendaHighlight='';
       const active=$('#news-tools [data-topic="'+filter+'"]');
       active?.scrollIntoView({block:'nearest',inline:'center'});highlights();
       portal.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b===button));
       results();
     }else if(button.id==='more'){limit+=pageSize();results()}
     else if(d.step||d.slide!=null){
-      const video=tab==='analises';
-      const count=highlightItems().length;
+      const picks=highlightItems();
+      const count=picks.length;
       if(!count)return;
-      const index=video?videoSlide:slide;
+      const index=highlightIndex(picks);
       const next=d.step?(index+Number(d.step)+count)%count:Number(d.slide);
-      if(video)videoSlide=next;
+      const item=picks[next];
+      if(!item)return;
+      if(tab==='lancamentos')agendaHighlight=releaseKey(item);
+      else if(tab==='analises')videoSlide=next;
       else slide=next;
       highlights();
       $('#lead').querySelector(d.step?'[data-step="'+d.step+'"]':'#featured-article')?.focus({preventScroll:true});
@@ -565,7 +612,17 @@ export function startPortal(refresh){
     await Promise.allSettled(['portal','releases','store'].map(async name=>{
       const data=await read(name,remote);
       if(name==='portal')return update(data);
-      if(name==='store')store=data;else releases=data;
+      if(name==='store')store=data;
+      else{
+        const knownArt=new Map(releases.filter(item=>item.image).map(item=>[releaseKey(item),item]));
+        releases=data.map(item=>{
+          const previous=knownArt.get(releaseKey(item));
+          if(!previous||(item.image&&(!previous.heroImage||item.heroImage)))return item;
+          const {image,heroImage,imageSource,imagePage}=previous;
+          return {...item,image,heroImage,imageSource,imagePage};
+        });
+      }
+      if(tab==='lancamentos')highlights();
       if(['ofertas','lancamentos','favoritos'].includes(tab))results();
     }));
   }

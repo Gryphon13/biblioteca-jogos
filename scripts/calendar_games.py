@@ -1,9 +1,118 @@
-"""Read only exact dates, titles and platforms from annual release tables."""
-import re,json,datetime as dt
+"""Read release dates and attach art confirmed for the same game."""
+import concurrent.futures
+import datetime as dt
+import html
+import json
+import os
+import re
+import subprocess
+import unicodedata
 from pathlib import Path
+from urllib.parse import quote, unquote, urlencode, urlsplit
 from portal import get,clean
 
 today=dt.date.today()
+destination=Path('data/releases.json')
+old_games=json.loads(destination.read_text()) if destination.exists() else []
+if os.getenv('GITHUB_ACTIONS'):
+    bundled=json.loads(subprocess.check_output(['git','show','HEAD:data/releases.json']))
+    old_games=bundled+old_games
+
+def title_key(title):
+    title=re.sub(r'\s+\((?:JP|NA|EU|WW|AU|PAL)\)$','',title,flags=re.I)
+    title=re.sub(r'\s+\((?:\d{4} )?video game\)$','',title,flags=re.I)
+    title=unicodedata.normalize('NFKD',title).casefold().replace('&','and').replace('×','x')
+    return ''.join(char for char in title if char.isalnum())
+
+def asset_url(value,domain):
+    parsed=urlsplit(value or '')
+    host=parsed.hostname or ''
+    if parsed.scheme=='https' and (host==domain or host.endswith('.'+domain)):
+        return parsed._replace(query='',fragment='').geturl()
+    return ''
+
+def get_json(base,params):
+    result=subprocess.check_output([
+        'curl','-fsSL','--proto','=https','--max-time','12','--max-filesize','500000',
+        '--user-agent','Gryphon Games release agenda/1.0 (https://github.com/Gryphon13/biblioteca-jogos)',
+        base+'?'+urlencode(params),
+    ])
+    return json.loads(result)
+
+def steam_art(game):
+    title=game['title']
+    term=re.sub(r'\s+\((?:JP|NA|EU|WW|AU|PAL)\)$','',title,flags=re.I)
+    try:
+        results=get_json('https://store.steampowered.com/api/storesearch/',dict(term=term,l='english',cc='br'))
+        item=next((x for x in results.get('items',[]) if x.get('type')=='app' and title_key(x['name'])==title_key(title)),None)
+        if not item:return {}
+        appid=int(item['id'])
+        details=get_json('https://store.steampowered.com/api/appdetails',dict(appids=appid,l='english',cc='br')).get(str(appid),{}).get('data',{})
+        if details and title_key(details.get('name',''))!=title_key(title):return {}
+        image=asset_url(details.get('header_image'),'steamstatic.com') or asset_url(item.get('tiny_image'),'steamstatic.com')
+        hero=next((url for screenshot in details.get('screenshots',[]) if (url:=asset_url(screenshot.get('path_full'),'steamstatic.com'))),'')
+        if not image:return {}
+        return dict(image=image,heroImage=hero,imageSource='Steam',imagePage=f'https://store.steampowered.com/app/{appid}/')
+    except (ValueError,KeyError,subprocess.SubprocessError):
+        return {}
+
+def wiki_art(games):
+    pages={}
+    for game in games:
+        parsed=urlsplit(game['url'])
+        page=unquote(parsed.path.removeprefix('/wiki/')).replace('_',' ')
+        if parsed.netloc=='en.wikipedia.org' and not parsed.fragment and title_key(page)==title_key(game['title']):
+            pages[page]=game
+    names=list(pages)
+    for start in range(0,len(names),35):
+        batch=names[start:start+35]
+        try:
+            payload=get_json('https://en.wikipedia.org/w/api.php',dict(
+                action='query', format='json', formatversion=2, prop='pageimages',
+                piprop='thumbnail', pilicense='any', pilimit=len(batch), pithumbsize=640,
+                titles='|'.join(batch),
+            ))
+        except (ValueError,subprocess.SubprocessError):
+            continue
+        for page in payload.get('query',{}).get('pages',[]):
+            game=pages.get(page['title'])
+            thumb=page.get('thumbnail',{})
+            image=asset_url(thumb.get('source'),'wikimedia.org')
+            if game is not None and image and thumb.get('width',0)>=200:
+                game.update(image=image,imageSource='Wikipédia',
+                            imagePage='https://en.wikipedia.org/wiki/'+quote(page['title'].replace(' ','_')))
+
+def enrich(games):
+    fields=('image','heroImage','imageSource','imagePage','artChecked')
+    previous={}
+    for game in old_games:
+        index=(game['title'],game['platform'])
+        cached=previous.setdefault(index,{})
+        if game.get('image') and (game.get('heroImage') or not cached.get('image')):
+            cached.update({field:game[field] for field in fields if field in game})
+        if game.get('artChecked','')>cached.get('artChecked',''):
+            cached['artChecked']=game['artChecked']
+    for game in games:
+        cached=previous.get((game['title'],game['platform']),{})
+        game.update({field:cached[field] for field in fields if field in cached})
+
+    candidates=[game for game in games if not game.get('heroImage') and
+        (game['date']>=today.isoformat() or not game.get('image')) and
+        game.get('artChecked','')<(today-dt.timedelta(days=7)).isoformat()]
+    candidates.sort(key=lambda game:(
+        abs((dt.date.fromisoformat(game['date'])-today).days)//14,
+        -len(game['platform'].split(',')),
+        game['date'],
+    ))
+    future=[game for game in candidates if game['date']>=today.isoformat()]
+    recent=[game for game in candidates if game['date']<today.isoformat()]
+    batch=future[:16]+recent[:8]
+    with concurrent.futures.ThreadPoolExecutor(4) as executor:
+        for game,art in zip(batch,executor.map(steam_art,batch)):
+            game.update(art)
+            game['artChecked']=today.isoformat()
+    wiki_art([game for game in games if not game.get('image')])
+
 games=[]
 for year in range(today.year,(today+dt.timedelta(days=180)).year+1):
     link=f'https://en.wikipedia.org/wiki/List_of_video_games_released_in_{year}'
@@ -27,7 +136,9 @@ for year in range(today.year,(today+dt.timedelta(days=180)).year+1):
             platform=re.sub(r'\bNS\b','Switch',platform)
             if not re.search(r'PC|Switch|PS[45]|Xbox|iOS|Android|XBO',platform):continue
             target=re.search('href="(https://en.wikipedia.org/wiki/[^"]+)"',cells[0][1])
-            games.append(dict(title=title,date=date.isoformat(),platform=platform,url=target[1] if target else link))
+            games.append(dict(title=title,date=date.isoformat(),platform=platform,url=html.unescape(target[1]) if target else link))
 if games:
-    print(len(games),games[:2])
-    Path('data/releases.json').write_text(json.dumps(games,ensure_ascii=False,indent=1)+'\n')
+    enrich(games)
+    print(f'{len(games)} launches, {sum(bool(x.get("image")) for x in games)} with covers, '
+          f'{sum(bool(x.get("heroImage")) for x in games)} with screenshots')
+    destination.write_text(json.dumps(games,ensure_ascii=False,indent=1)+'\n')
