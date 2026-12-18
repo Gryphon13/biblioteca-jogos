@@ -1,6 +1,14 @@
 {
- "updated": "2026-12-18T16:04:40.435194+00:00",
+ "updated": "2026-12-18T16:14:05.685741+00:00",
  "items": [
+  {
+   "title": "Público dá 84% a Avengers: Doomsday no Rotten Tomatoes",
+   "url": "https://www.eurogamer.pt/publico-da-84-a-avengers-doomsday-no-rotten-tomatoes",
+   "image": "https://assetsio.gnwcdn.com/Avengers-Doomsday.webp?width=690&quality=85&format=jpg&auto=webp",
+   "date": "2026-12-18T16:11:00+00:00",
+   "tags": "",
+   "source": "Eurogamer"
+  },
   {
    "title": "3D Metroidvania Moonblade: The Goddess of the Abyss announced for PC",
    "url": "https://www.gematsu.com/2026/12/3d-metroidvania-moonblade-the-goddess-of-the-abyss-announced-for-pc",
@@ -10,12 +18,36 @@
    "source": "Gematsu"
   },
   {
+   "title": "007 First Light tem sequência confirmada pela IO Interactive e Amazon",
+   "url": "https://www.adrenaline.com.br/games/007-first-light-tem-sequencia-confirmada-pela-io-interactive-e-amazon/",
+   "image": "https://www.adrenaline.com.br/wp-content/uploads/2026/12/007-first-light-sequencia-confirmada-640x400.jpg",
+   "date": "2026-12-18T16:01:58+00:00",
+   "tags": "Games Nintendo Notícias PC Games Playstation Xbox",
+   "source": "Adrenaline"
+  },
+  {
    "title": "Gunnar Zenless Zone Zero Orphie & Magus glasses review - \"Sleek and durable\"",
    "url": "https://www.pocketgamer.com/hardware-reviews/gunnar-zzz-oprphie-magus-glasses/",
    "image": "https://media.pocketgamer.com/artwork/ra-108648-1797600930/gunnar-zenless-zone-zero-orphie-magus-with-banner.jpg",
    "date": "2026-12-18T16:00:00+00:00",
    "tags": "News",
    "source": "Pocket Gamer"
+  },
+  {
+   "title": "SANDISK SSD Optimus GX PRO 8100 é um dos melhores presentes de Natal",
+   "url": "https://br.ign.com/optimus-gx-pro-8100/158685/sandisk-ssd-optimus-gx-pro-8100-e-um-dos-melhores-presentes-de-natal",
+   "image": "https://sm.ign.com/ign_br/screenshot/default/screenshot-2026-12-18-124943_c1kc.png",
+   "date": "2026-12-18T15:57:18+00:00",
+   "tags": "SANDISK SSD Optimus GX PRO 8100 tech Review Tech",
+   "source": "IGN Brasil"
+  },
+  {
+   "title": "Ace Combat 8 ganha demo com fatia considerável no PC e nos consoles",
+   "url": "https://www.adrenaline.com.br/games/ace-combat-8-ganha-demo-com-fatia-consideravel-no-pc-e-nos-consoles/",
+   "image": "https://www.adrenaline.com.br/wp-content/uploads/2026/12/Ace-Combat-8-Demo-640x400.jpg",
+   "date": "2026-12-18T15:54:07+00:00",
+   "tags": "Games Notícias PC Games Playstation Xbox Ace Combat Ace Combat 8 Ace Combat 8 Wings of Theve bandai namco demo demonstração games pc games playstation xbox",
+   "source": "Adrenaline"
   },
   {
    "title": "Chainsaw Man Devil Crush opens pre-registration for this sure-to-be-divisive mobile puzzler",
@@ -94,7 +126,7 @@
    "url": "https://br.ign.com/avengers-doomsday/158632/vingadores-doutor-destino-apresenta-novos-personagens",
    "image": "https://sm.ign.com/ign_br/photo/default/xlb1350-comp-ilm-v0009-1007-resized-1797361034462_y73f.jpg",
    "date": "2026-12-18T15:09:00+00:00",
-   "tags": "Notícias MCU Entertainment Cinema & TV Vingadores: Doutor Destino",
+   "tags": "MCU Cinema & TV Vingadores: Doutor Destino Notícias Entertainment",
    "source": "IGN Brasil"
   },
   {
@@ -150,7 +182,7 @@
    "url": "https://br.ign.com/anime-friends/158674/uma-das-maiores-vozes-dos-animes-estreia-no-brasil-com-show-no-anime-friends-2027",
    "image": "https://sm.ign.com/ign_br/screenshot/default/lisa-loud-portrait-mid_321s.jpg",
    "date": "2026-12-18T14:49:38+00:00",
-   "tags": "Anime Notícias Anime Friends",
+   "tags": "Anime Friends Notícias Anime",
    "source": "IGN Brasil"
   },
   {
@@ -190,7 +222,7 @@
    "url": "https://br.ign.com/the-legend-of-zelda-movie-live-action/158669/nintendo-anuncia-direct-exclusivo-para-revelar-primeiro-trailer-do-live-action-de-the-legend-of-zeld",
    "image": "https://sm.ign.com/ign_br/screenshot/default/legend-of-zelda-movie-update-eh2j_71n5.jpg",
    "date": "2026-12-18T14:37:55+00:00",
-   "tags": "Notícias Live-action de The Legend of Zelda Entertainment Cinema & TV",
+   "tags": "Cinema & TV Notícias Live-action de The Legend of Zelda Entertainment",
    "source": "IGN Brasil"
   },
   {
@@ -302,7 +334,7 @@
    "url": "https://br.ign.com/frieren-e-a-jornada-para-o-alem/158665/frieren-e-a-jornada-para-o-alem-domina-preferencia-dos-fas-brasileiros-e-lidera-rankings-de-2026-e-2",
    "image": "https://sm.ign.com/ign_br/screenshot/default/cozy-game-that-will-give-me-frierens-vibe-v0-232vj5dzezdf1_4wpe.png",
    "date": "2026-12-18T14:01:20+00:00",
-   "tags": "Anime Frieren e a Jornada para o Além Notícias",
+   "tags": "Notícias Anime Frieren e a Jornada para o Além",
    "source": "IGN Brasil"
   },
   {
@@ -406,7 +438,7 @@
    "url": "https://br.ign.com/path-of-exile-2/158641/path-of-exile-2-esta-atualmente-enfrentando-um-problema-grave-que-diablo-resolveu-ha-12-anos",
    "image": "https://sm.ign.com/ign_br/screenshot/default/imagem_25wk.jpg",
    "date": "2026-12-18T13:00:29+00:00",
-   "tags": "Games Notícias Path of Exile 2",
+   "tags": "Games Path of Exile 2 Notícias",
    "source": "IGN Brasil"
   },
   {
@@ -446,7 +478,7 @@
    "url": "https://br.ign.com/playstation-6/158661/quando-sera-lancado-o-ps6-sony-afirma-que-ps5-esta-indo-tao-bem-que-nao-ha-necessidade-de-forcar-uma",
    "image": "https://sm.ign.com/ign_br/news/w/when-will-/when-will-ps6-come-out-sony-says-ps5-is-doing-so-well-it-doe_c6dk.jpg",
    "date": "2026-12-18T12:31:46+00:00",
-   "tags": "Notícias Tech PlayStation 5 PlayStation 6 tech",
+   "tags": "PlayStation 5 tech Notícias PlayStation 6 Tech",
    "source": "IGN Brasil"
   },
   {
@@ -526,7 +558,7 @@
    "url": "https://br.ign.com/the-outlast-trials/158659/the-outlast-trials-october-update-first-look-images-ign-fall-fan-fest-2025",
    "image": "https://sm.ign.com/ign_br/gallery/t/the-outlas/the-outlast-trials-october-update-first-look-images-ign-fall_svfv.jpg",
    "date": "2026-12-18T12:00:51+00:00",
-   "tags": "The Outlast Trials Slideshow",
+   "tags": "Slideshow The Outlast Trials",
    "source": "IGN Brasil"
   },
   {
@@ -534,7 +566,7 @@
    "url": "https://br.ign.com/outlast/158658/filme-de-outlast-esta-em-producao-pela-neon-jt-petty-escrevera-o-roteiro",
    "image": "https://sm.ign.com/ign_br/news/o/outlast-mo/outlast-movie-in-the-works-from-neon-jt-petty-to-write-scrip_gpx5.jpg",
    "date": "2026-12-18T12:00:51+00:00",
-   "tags": "Outlast Notícias Entertainment Cinema & TV Games",
+   "tags": "Outlast Cinema & TV Notícias Games Entertainment",
    "source": "IGN Brasil"
   },
   {
@@ -550,7 +582,7 @@
    "url": "https://br.ign.com/alan-ritchson/158640/ha-21-anos-ele-estreou-em-uma-serie-de-super-herois-hoje-e-uma-das-maiores-estrelas-do-cinema-de-aca",
    "image": "https://sm.ign.com/ign_br/screenshot/default/imagem_489g.jpg",
    "date": "2026-12-18T12:00:31+00:00",
-   "tags": "Notícias Entertainment Cinema & TV Alan Ritchson Smallville",
+   "tags": "Cinema & TV Alan Ritchson Notícias Smallville Entertainment",
    "source": "IGN Brasil"
   },
   {
