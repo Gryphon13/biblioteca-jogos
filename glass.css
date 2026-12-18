@@ -212,3 +212,48 @@ nav .short-name,nav [data-icon],#news-filter,.install{display:none}
   .game-grid:not(.compact) .card-body .scores b{min-width:32px;font-size:13px}
   .game-grid:not(.compact) .card-body .scores small{display:none}
 }
+
+/* Discovery */
+#preferences,.interests-link{margin:16px 0}
+#preferences{width:100%}
+#interests label{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--rim);font-size:15px;font-weight:500;color:var(--text)}
+#interests select{width:110px;background:var(--control-bg);color:var(--text);font-size:16px;padding:10px 12px;border-radius:15px;border:1px solid var(--rim)}
+#sheet-body label+label{margin-top:12px}
+#sheet-body label{color:var(--text)}
+#sheet-body select{margin-top:6px}
+#news-tools .topics{flex-wrap:wrap}
+#news-tools .topics [data-topic="Resumo do dia"]:before{content:'✦ ';color:inherit}
+#news-tools .topics [data-topic="Inteligência artificial"]:not([aria-pressed=true]){background:linear-gradient(130deg,#a681ff50,#328ffc44)}
+#news-tools .topics [data-topic="Informática"]:not([aria-pressed=true]){background:linear-gradient(130deg,#22dce52c,#2f87ff38)}
+.spot-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 24px}
+.spot-videos article{position:relative;isolation:isolate;border-radius:26px;overflow:hidden;box-shadow:var(--shine);background:#0c1733;color:white;border:1px solid var(--rim)}
+.spot-videos a{display:flex;align-items:end;aspect-ratio:16/9;padding:20px;min-height:235px}
+.spot-videos img,.spot-videos a:after{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;z-index:-2}
+.spot-videos a:after{content:'';z-index:-1;background:linear-gradient(transparent 16%,#040b1a4a 40%,#040b1afa)}
+.spot-videos h3{margin:8px 0 0;line-height:1.12;letter-spacing:-.025em;font-size:clamp(19px,2vw,30px);text-wrap:balance}
+.spot-videos a span,.genre,.duration,.done,.radar button{border-radius:28px;padding:7px 13px;display:inline-flex;align-items:center;gap:6px;background:#ffffff16;border:1px solid #ffffff38;font-size:13px;box-shadow:inset 0 1px 2px #fff2;backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%)}
+.spot-videos a span{background:#13233bb0}
+.spot-videos .save{position:absolute;top:12px;right:12px;background:#0c193999;color:white}
+.spot-videos small,.duration{position:absolute;left:16px;top:16px;background:#070f22ba;color:white;border-radius:10px;padding:5px 8px;font-size:12px}
+.movie .art{aspect-ratio:16/9}
+.genre{display:table;margin-bottom:10px;background:#698cfb27;border-color:var(--rim);font-weight:600}
+.done{margin:0 18px 18px;border-color:var(--rim);min-height:44px}
+.done[aria-pressed=true],.radar button[aria-pressed=true]{background:var(--selected);color:var(--ink)}
+.radar{padding:24px;border-radius:25px;margin-bottom:22px;background:radial-gradient(ellipse at 90% 0%,#b07dff57,transparent 65%),radial-gradient(ellipse at 10% 100%,#009dff57,transparent 73%),var(--film)}
+.radar h3{font-size:24px;letter-spacing:-.04em;margin:0 0 16px}
+.radar div{display:flex;flex-wrap:wrap;gap:7px}
+.radar button{border-color:var(--rim);min-height:42px}
+@media(max-width:760px),(max-height:500px) and (pointer:coarse){
+ #subject{display:none}
+ #news-tools .topics{flex-wrap:nowrap;scroll-snap-type:x proximity}
+ #news-tools .topics button{scroll-snap-align:start}
+ #news-tools:has([data-topic="Informática"]) .topics{display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;grid-auto-columns:max-content;gap:6px}
+ .spot-videos{display:flex;overflow:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:12px;margin:0 calc(-1 * var(--gutter)) 16px;padding:0 var(--gutter) 10px;scroll-padding:var(--gutter)}
+ .spot-videos article{flex:0 0 92%;scroll-snap-align:start;border-radius:23px}
+ .spot-videos a{padding:16px;min-height:246px}
+ .spot-videos a span{font-size:12px}
+ .radar{padding:17px}
+ .radar button{padding:8px 12px}
+ .toolrow select{max-width:100%}
+ .toolrow button{flex-shrink:0}
+}

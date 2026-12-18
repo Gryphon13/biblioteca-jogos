@@ -14,10 +14,10 @@
   <title>Gryphon Games</title>
   <meta name="description" content="Notícias de games, análises, lançamentos, ofertas e sua biblioteca.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2387c5ff'/%3E%3Cpath fill='%23152512' d='M16 16h32v32H16zm5 5v9h9v-9zm13 0v9h9v-9zM21 34v9h9v-9zm13 0v9h9v-9z'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css?v=ios1">
-  <script src="boot.js?v=ios1"></script>
-  <script type="module" src="app.js?v=ios1"></script>
-  <link rel="stylesheet" href="glass.css?v=ios1">
+  <link rel="stylesheet" href="styles.css?v=ios2">
+  <script src="boot.js?v=ios2"></script>
+  <script type="module" src="app.js?v=ios2"></script>
+  <link rel="stylesheet" href="glass.css?v=ios2">
 </head>
 <body>
   <div class="app-shell">
@@ -28,12 +28,12 @@
         <span>Gryphon <b>Games</b></span>
       </a>
       <nav aria-label="Navegação">
-        <a href="#inicio"><span data-icon="home"></span><span>Início</span></a><a href="#biblioteca"><span data-icon="pad"></span><span>Biblioteca</span></a><a href="#lancamentos"><span data-icon="calendar"></span><span class="long-name">Lançamentos</span><span class="short-name">Agenda</span></a><a href="#analises"><span data-icon="video"></span><span>Análises</span></a><a href="#ofertas"><span data-icon="tag"></span><span>Ofertas</span></a>
+        <a href="#inicio"><span data-icon="home"></span><span>Início</span></a><a href="#biblioteca"><span data-icon="pad"></span><span>Biblioteca</span></a><a href="#lancamentos"><span data-icon="calendar"></span><span class="long-name">Lançamentos</span><span class="short-name">Agenda</span></a><a href="#analises"><span data-icon="video"></span><span>Vídeos</span></a><a href="#ofertas"><span data-icon="tag"></span><span>Ofertas</span></a>
       </nav>
       <div class="header-actions">
         <span id="sync-status" class="sync-status"></span>
         <a class="glass" href="#favoritos" data-icon="bookmark" aria-label="Favoritos" title="Favoritos"></a>
-        <button id="appearance" class="glass" aria-label="Aparência" title="Aparência" data-icon="sun"></button>
+        <button id="appearance" class="glass" aria-label="Aparência e interesses" title="Aparência e interesses" data-icon="sun"></button>
         <button id="account-button" class="glass"><span data-icon="person"></span><span id="account-label">Entrar para editar</span></button>
         <button id="add-button" class="primary-button" hidden>+ Adicionar jogo</button>
       </div>
@@ -90,12 +90,18 @@
       <div class="dialog-head"><h2 id="info-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
       <div id="info-body"></div>
     </dialog>
-    <dialog class="account-dialog" id="look"><div class="dialog-head"><h2>Aparência</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div class="theme-options">
+    <dialog class="account-dialog" id="look"><div class="dialog-head"><h2>Aparência e interesses</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div class="theme-options">
         <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false"><span class="theme-swatch swatch-dark" aria-hidden="true"></span>Escura</button>
         <button type="button" class="theme-option" data-theme-choice="original" aria-pressed="true"><span class="theme-swatch swatch-original" aria-hidden="true"></span>Original</button>
         <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="false"><span class="theme-swatch swatch-light" aria-hidden="true"></span>Clara</button>
         <button type="button" class="theme-option" data-theme-choice="console" aria-pressed="false"><span class="theme-swatch swatch-console" aria-hidden="true"></span>PS5 + Switch 2</button>
-      </div><details class="install"><summary>Adicionar à Tela de Início</summary><p>No Safari do iPhone, toque em Compartilhar, escolha “Adicionar à Tela de Início” e confirme em “Adicionar”. Se aparecer a opção “Abrir como App da Web”, deixe-a ativada.</p></details></dialog>
+      </div><button id="preferences" class="tool">Meus interesses</button><details class="install"><summary>Adicionar à Tela de Início</summary><p>No Chrome ou Safari do iPhone, toque em Compartilhar, escolha “Adicionar à Tela de Início” e confirme em “Adicionar”. Se aparecer a opção “Abrir como App da Web”, deixe-a ativada.</p></details></dialog>
+    <dialog class="account-dialog" id="tastes" aria-labelledby="taste-label">
+      <div class="dialog-head"><h2 id="taste-label">Meus interesses</h2><form method="dialog"><button class="icon-button" aria-label="Fechar interesses">×</button></form></div>
+      <p>Escolha o que ganha destaque no resumo diário. Em “Para você”, a opção “Mais” inclui assuntos além dos jogos que você já jogou.</p>
+      <div id="interests"></div><p>As escolhas ficam salvas neste aparelho.</p>
+      <form method="dialog"><button class="primary-button">Concluir</button></form>
+    </dialog>
     <dialog class="account-dialog" id="numbers"><div class="dialog-head"><h2>Estatísticas</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div class="stats"><div><b id="stat-total">0</b><span>jogos</span></div><div><b id="stat-playing">0</b><span>jogando</span></div><div><b id="stat-finished">0</b><span>zerados</span></div><div><b id="stat-priority">0</b><span>prioritários</span></div><div><b id="stat-platinum">0</b><span>platinas</span></div></div><div id="stats-extra"></div></dialog>
     <footer class="site-footer"><a href="fontes.html">Fontes, notas e créditos</a> · Capas e dados de jogos: <a href="https://store.steampowered.com/">Steam</a>, <a href="https://www.playstation.com/">PlayStation</a>, <a href="https://psnprofiles.com/Gryphon_13">PSNProfiles</a>, <a href="https://www.exophase.com/" target="_blank" rel="noopener">Exophase</a> e <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.</footer>
   </div>

@@ -1,4 +1,4 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios1';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios2';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -638,14 +638,26 @@ function openSheet(mode){
     const count=visibleGroups.length;
     $('#sheet-done').textContent='Ver '+count+(count===1?' jogo':' jogos');
   }else{
+    $('#sheet-title').textContent=$('#subject')?'Filtrar vídeos':'Filtrar notícias';
     const source=$('#outlet'),select=source.cloneNode(true);
     select.id='mobile-outlet';
     select.value=source.value;
     const label=document.createElement('label');
-    label.textContent='Fonte';
+    label.textContent=source.getAttribute('aria-label');
     label.append(select);
     const choices=$('.topics').cloneNode(true);
-    body.append(label,choices);
+    body.append(label);
+    const subject=$('#subject');
+    if(subject){
+      const copy=subject.cloneNode(true),wrapper=document.createElement('label');
+      copy.id='mobile-subject';copy.value=subject.value;
+      wrapper.textContent='Assunto';wrapper.append(copy);body.append(wrapper);
+      copy.onchange=()=>{
+        $('#subject').value=copy.value;
+        $('#subject').dispatchEvent(new Event('change'));
+      };
+    }
+    body.append(choices);
     $('#sheet-done').textContent='Ver resultados';
     select.onchange=()=>{
       $('#outlet').value=select.value;

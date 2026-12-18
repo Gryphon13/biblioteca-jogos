@@ -15,10 +15,72 @@ const topics={
   Mobile:/mobile|android|ios|iphone|pocket gamer/i,
   'Cinema e TV':/filme|serie|anime|cinema|movie|netflix|hbo|live.action|\btv\b|animacao/i
 };
-const sections={inicio:'Últimas notícias',analises:'Análises e vídeos',favoritos:'Favoritos',lancamentos:'Lançamentos',ofertas:'Ofertas na Steam'};
+const sections={inicio:'Últimas notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Lançamentos',ofertas:'Ofertas na Steam'};
 let items=[],releases=[],store={},saved=[],hero=[],slide=0,tab='inicio',filter='Tudo',query='',source='',limit=12,updated;
 let played=[],collection=[],catalog={},openGame;
 try{saved=JSON.parse(localStorage.getItem('gg-saved')||'[]')}catch{}
+const fields=['Jogos','Tecnologia','Informática','Apple','Inteligência artificial','Cinema e TV','Promoções'];
+const modes=['Análises','Notícias','Tutoriais e dicas','Recomendações'];
+const radar=['Ferramentas','Atualizações','Comparativos','Aplicações','Grátis'];
+const archive=['Notícias','Assistir depois','Tutoriais','Jogos e ofertas','Concluídos'];
+let subject='',lens='',prefs={},finished=new Set();
+try{
+  prefs=JSON.parse(localStorage.getItem('gg-interest')||'{}')||{};
+  finished=new Set(JSON.parse(localStorage.getItem('gg-finished')||'[]'));
+}catch{}
+const techSources=['Tecnoblog','Canaltech Notícias','The Verge','Ars Technica','Canaltech','ViktorKav','Filipe Deschamps','Loop Infinito','MacMagazine','Adrenaline','Adrenaline Hardware','TechPowerUp','Tom’s Hardware'];
+const aiSources=['OpenAI','Anthropic','Google DeepMind','TechCrunch','MIT Technology Review','Matt Wolfe'];
+function classify(x){
+  const title=norm(x.title),s=x.source,t=title+' '+norm(x.tags||'');
+  const ai=aiSources.includes(s)||/\b(ai|ia|llm|gpt\w*|grok|chatgpt|gemini|claude|deepseek|nano banana|minimax|openai|codex|copilot|anthropic|deepmind|midjourney|perplexity|qwen|ollama|agentes? de ia|machine learning|inteligencia artificial|artificial intelligence)\b/.test(t);
+  const apple=['MacMagazine','Loop Infinito'].includes(s)||/\b(iphone\w*|apple|ios|mac|macbook\w*|macos|ipad|imac|airpods)\b/.test(t);
+  const hw=['Adrenaline Hardware','TechPowerUp','Tom’s Hardware','Adrenaline','Digital Foundry'].includes(s)||/\b(informatica|notebook\w*|laptops?|computador\w*|computer\w*|desktop\w*|macbook\w*|mac mini|imac|mac studio|processador\w*|processor\w*|cpu\w*|gpu\w*|gddr\d*|ddr\d*|dimm|ssd\w*|nvme|ram|dram|sdram|memoria\w*|memory|hardware|placa\w* (de video|mae)|graphics card\w*|motherboard\w*|ryzen|intel|amd|nvidia|radeon|geforce|rtx\w*|core ultra|pc gamer|cooler\w*|chipset\w*|thunderbolt|monitores?|teclado\w*|mouse)\b/.test(t);
+  const tech=hw||apple||techSources.includes(s)||/\b(android|samsung|galaxy|xiaomi|celular\w*|smartphone\w*|windows|linux|smartwatch\w*|tablet\w*|pixel|motorola|software|technology|tecnologia)\b/.test(t);
+  const games=(!techSources.includes(s)&&!aiSources.includes(s))||/\b(jogos?|games?|gaming|gamer|steam|switch|playstation|ps5|xbox|nintendo|rpg|videogames?)\b/.test(t);
+  const flags=[games,tech,hw,apple,ai,topics['Cinema e TV'].test(t),/oferta|promocao|desconto|sale\b|deal\b|discount|preco baixo/.test(t)];
+  const categories=fields.filter((_,i)=>flags[i]);
+  const kind=/noticias|resumao|news|hoje|anuncia|atualizacao|novidades|lancou|semana|evento|anunciou|acaba de|acabou de|chegou|revelou|updates?\b/.test(title)?modes[1]:
+    /melhores|recomend|top \d|\b\d+ (jogos|games|coisas|ways|tools)|imperdiv|best |vale a pena comprar|alternativas/.test(title)?modes[3]:
+    /tutorial|como |passo a passo|guia| dicas|how to|tips|aprenda|configur|instal|usando|truques|guide/.test(title)?modes[2]:
+    /review|analise|testamos|teste|critica|compar| vs |benchmark|vale a pena|before you buy/.test(title)?modes[0]:
+    s==='ViktorKav'&&/testar|padrão|padrao|fato e ficcao|aguenta|custo|milhao de tokens/.test(title)?modes[0]:s==='ViktorKav'?modes[2]:['Nautilus','Digital Foundry','Gameranx','Adrenaline'].includes(s)?modes[0]:modes[1];
+  const facets=[/tool|ferrament|app\b|chatgpt|claude|codex|gemini|copilot|editor|browser|navegador|agente|assistente/,/atualiza|update|novo|nova|model|release|introduc|launch|lanca|anunci|chega|upgrade|rolls out|gpt \d/,/compar| vs |versus|melhor|benchmar|test|alternativa|better|against|best /,/como |how |uso|usando|usou|cria|automat|programa|build|using|aprenda|tutorial|design|codigo|code|produtividade/,/gratui|gratis|\bfree\b|open source|sem custo/];
+  return {...x,categories,kind,facets:radar.filter((_,i)=>facets[i].test(title)||i===3&&x.video&&kind===modes[2])};
+}
+function preference(x){
+  return x.categories.reduce((sum,f)=>sum+Number(prefs[f]||0),0);
+}
+function configure(){
+  const box=$('#interests');
+  box.innerHTML=fields.map(f=>`<label>${f}<select aria-label="${f}"><option value="0">Normal</option><option value="1">Mais</option><option value="-1">Menos</option></select></label>`).join('');
+  box.querySelectorAll('select').forEach((el,i)=>{
+    el.value=prefs[fields[i]]||'0';
+    el.onchange=()=>{
+      prefs[fields[i]]=Number(el.value);
+      localStorage.setItem('gg-interest',JSON.stringify(prefs));
+      if(tab==='inicio')results();
+    };
+  });
+  $('#preferences').onclick=()=>$('#tastes').showModal();
+}
+function personal(list){
+  return list.flatMap(x=>{
+    const game=played.find(g=>related(x,g));
+    const interest=x.categories.find(f=>prefs[f]>0&&f!=='Jogos'&&!x.categories.includes('Jogos'));
+    if(!game&&!interest)return [];
+    return [{...x,reason:game?'Você jogou '+game.title:'Seu interesse · '+interest}];
+  }).sort((a,b)=>preference(b)-preference(a));
+}
+function digest(list){
+  const lastDay=list.filter(x=>Date.now()-Date.parse(x.date)<=86400000&&Date.parse(x.date)<=Date.now());
+  const value=x=>new Set([x,...x.more].map(y=>y.source)).size*3+preference(x)+(isPt(x)?1:0)+(Date.parse(x.date)-Date.now())/43200000;
+  return lastDay.sort((a,b)=>value(b)-value(a)).slice(0,6);
+}
+function videoRail(list){
+  const picks=['ViktorKav','Nautilus'].map(name=>list.find(x=>x.source===name)).filter(Boolean);
+  if(!picks.length)return '';
+  return `<div class="spot-videos">${picks.map(x=>`<article><a href="${safe(x.url)}" ${external}>${picture(x,false)}<div><span>${svg('play')} ${esc(x.source)} · ${esc(x.kind)}</span><h3>${esc(x.title)}</h3>${x.duration?'<small>'+esc(x.duration)+'</small>':''}</div></a>${bookmark(x)}</article>`).join('')}</div>`;
+}
 function read(name,remote=false){
   const base=remote?'https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/':'';
   return fetch(base+'data/'+name+'.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(15000)}).then(r=>{
@@ -67,7 +129,7 @@ export function libraryState(games,hasPlayed,show){
   if(tab==='inicio'&&filter==='Para você')results();
 }
 const isReview=x=>x.source==='GameSpot Reviews'||/review|análise|analisamos|crítica|vale a pena/i.test(x.title);
-const isPt=x=>['Outer Space','Eurogamer','IGN Brasil','Adrenaline','Omelete','Xbox Wire','PlayStation Blog','Nautilus'].includes(x.source);
+const isPt=x=>['Outer Space','Eurogamer','IGN Brasil','Adrenaline Games','Tecnoblog','Adrenaline Hardware','Canaltech Notícias','MacMagazine','Omelete','Xbox Wire','PlayStation Blog','Nautilus'].includes(x.source);
 function newsGroups(list){
   const groups=[];
   for(const x of list){
@@ -98,9 +160,12 @@ function byline(x){
 }
 function card(x){
   if(x.platform)return release(x);
-  return `<article class="story pane">
-    <a href="${safe(x.url)}" ${external}><div class="art" ${x.image?'':'hidden'}>${picture(x)}${x.video?'<span class="watch">'+svg('play')+'</span>':''}</div>
-    <div class="copy">${byline(x)}${x.reason?'<small class="reason">Você jogou '+esc(x.reason)+'</small>':''}<h3>${esc(x.title)}</h3></div></a>${bookmark(x)}
+  const mark=bookmark(x);
+  const done=finished.has(x.url);
+  return `<article class="story pane ${x.video?'movie':''}">
+    <a href="${safe(x.url)}" ${external}><div class="art" ${x.image?'':'hidden'}>${picture(x)}${x.duration?'<span class="duration">'+esc(x.duration)+'</span>':''}${x.video?'<span class="watch">'+svg('play')+'</span>':''}</div>
+    <div class="copy">${x.video?'<span class="genre">'+esc(x.kind)+'</span>':''}${byline(x)}${x.reason?'<small class="reason">'+esc(x.reason)+'</small>':''}<h3>${esc(x.title)}</h3></div></a>${mark}
+    ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(b=>b.url===x.url&&b.title===x.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':x.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
     ${x.more?.length?`<details><summary>Mais ${x.more.length} fontes</summary>${x.more.map(a=>`<a href="${safe(a.url)}" ${external}>${esc(a.source)} ↗</a>`).join(' • ')}</details>`:''}
   </article>`;
 }
@@ -119,7 +184,7 @@ function release(x){
 }
 function highlights(){
   const target=$('#lead');
-  target.hidden=tab!=='inicio'||!hero.length||filter==='Para você';
+  target.hidden=tab!=='inicio'||!hero.length||filter!=='Tudo';
   if(target.hidden){target.replaceChildren();return}
   const x=hero[slide];
   target.innerHTML=`<article class="headline pane">
@@ -133,14 +198,19 @@ function highlights(){
   </article>`;
 }
 function tools(){
-  const tags=tab==='inicio'?['Tudo','Para você',...Object.keys(topics)]:tab==='analises'?['Tudo','Nautilus','Reviews','Vídeos','Artigos']:tab==='lancamentos'?['Próximos','Recentes',...Object.keys(topics).slice(0,-1)]:[];
-  const sources=[...new Set(items.filter(x=>tab==='analises'?x.video||isReview(x):true).map(x=>x.source))].sort();
+  const tags=tab==='inicio'?['Tudo','Para você','Resumo do dia','Tecnologia','Informática','Inteligência artificial','Apple','Jogos',...Object.keys(topics),'Promoções','Análises']:tab==='analises'?['Tudo',...modes]:tab==='favoritos'?['Tudo',...archive]:tab==='lancamentos'?['Próximos','Recentes',...Object.keys(topics).slice(0,-1)]:[];
+  const sources=[...new Set(items.filter(x=>tab==='analises'?x.video:!x.video).map(x=>x.source))].sort();
+  const video=tab==='analises';
+  const select=(id,label,placeholder,values,value)=>`<select id="${id}" aria-label="${label}"><option value="">${placeholder}</option>${values.map(a=>`<option ${value===a?'selected':''}>${esc(a)}</option>`).join('')}</select>`;
   $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
-    ${['inicio','analises'].includes(tab)?`<select id="outlet" aria-label="Fonte"><option value="">Todas as fontes</option>${sources.map(a=>`<option>${esc(a)}</option>`).join('')}</select><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
+    ${['inicio','analises'].includes(tab)?select('outlet',video?'Canal':'Fonte',video?'Todos os canais':'Todas as fontes',sources,source)+(video?select('subject','Assunto','Todos os assuntos',fields,subject):'')+'<button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros'+(source||subject?' •':'')+'</button>':''}</div>
     <div class="topics">${tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${t}</button>`).join('')}</div>`;
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=12;results()};
-  if($('#outlet'))$('#outlet').onchange=e=>{source=e.target.value;$('#news-filter').textContent=source?'Filtros •':'Filtros';limit=12;results()};
+  for(const el of document.querySelectorAll('#news-tools select'))el.onchange=()=>{
+    source=$('#outlet').value;subject=$('#subject')?.value||'';
+    $('#news-filter').textContent=source||subject?'Filtros •':'Filtros';limit=12;results();
+  };
 }
 export function recommendations(){
   const likes=played.filter(g=>g.rating>=4||g.status==='jogando'||g.completion);
@@ -158,35 +228,47 @@ function results(){
     list=[...releases,...(store.games||[]).filter(x=>x.date&&!names.has(key(x.title)))].filter(x=>filter==='Recentes'?x.date<today:x.date>=today&&(!topics[filter]||topics[filter].test(x.platform)))
       .sort((a,b)=>(filter==='Recentes'?-1:1)*a.date.localeCompare(b.date));
   }else if(tab==='ofertas')list=(store.games||[]).filter(x=>x.discount&&x.price!=null).sort((a,b)=>b.discount-a.discount);
-  else if(tab==='favoritos')list=saved.map(a=>store.games?.find(x=>x.url===a.url)||a);
+  else if(tab==='favoritos')list=saved.map(a=>store.games?.find(x=>x.url===a.url)||(a.platform?a:classify(a))).filter(x=>{
+    if(filter==='Tudo')return true;
+    if(filter==='Concluídos')return finished.has(x.url);
+    if(finished.has(x.url))return false;
+    if(filter==='Jogos e ofertas')return x.platform;
+    if(filter==='Tutoriais')return x.video&&x.kind===modes[2];
+    return filter==='Notícias'?!x.platform&&!x.video:x.video;
+  });
   else{
     list=items.filter(x=>(!source||x.source===source)&&norm(x.title+' '+x.source).includes(query));
     if(tab==='analises'){
-      list=list.filter(x=>filter==='Nautilus'?x.source==='Nautilus':filter==='Reviews'?isReview(x):filter==='Vídeos'?x.video:filter==='Artigos'?!x.video&&isReview(x):x.video||isReview(x));
+      list=list.filter(x=>x.video&&(filter==='Tudo'||x.kind===filter)&&(!subject||x.categories.includes(subject)));
     }else{
-      if(filter==='Para você'){
-        list=list.flatMap(x=>{
-          const game=played.find(g=>related(x,g));
-          return game?[{...x,reason:game.title}]:[];
-        });
-      }else list=list.filter(x=>(source||!x.video)&&(!topics[filter]||topics[filter].test(norm(x.title+' '+x.source+' '+x.tags))));
+      if(filter==='Para você')list=personal(list);
+      else list=list.filter(x=>!x.video&&(filter==='Análises'?isReview(x):fields.includes(filter)?x.categories.includes(filter):!topics[filter]||topics[filter].test(norm(x.title+' '+x.source+' '+(x.tags||'')))));
+      if(filter==='Inteligência artificial'&&lens)list=list.filter(x=>x.facets.includes(lens));
       list=newsGroups(list);
+      if(filter==='Resumo do dia')list=digest(list);
     }
   }
-  if(!['inicio','analises'].includes(tab))list=list.filter(x=>norm(x.title+' '+x.platform).includes(query));
-  const pin=tab==='analises'&&filter==='Tudo'&&!source&&!query?list.find(x=>x.source==='Nautilus'):null;
-  if(pin)list=[pin,...list.filter(x=>x!==pin)];
+  if(!['inicio','analises'].includes(tab))list=list.filter(x=>norm(x.title+' '+(x.platform||'')).includes(query));
+  let intro='';
+  if(tab==='analises'&&filter==='Tudo'&&!source&&!subject&&!query){
+    intro=videoRail(list);
+    const picks=['ViktorKav','Nautilus'].map(name=>list.find(x=>x.source===name));
+    list=list.filter(x=>!picks.includes(x));
+  }
+  if(filter==='Inteligência artificial')intro=`<section class="radar pane"><h3>✦ Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${k||'Todas'}</button>`).join('')}</div></section>`;
+  if(filter==='Para você')intro='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   const feed=$('#feed');
-  const note=tab==='favoritos'?'Salvos neste aparelho':tab==='ofertas'?'Preços em reais · '+(store.updated||''):tab==='lancamentos'?'Datas previstas, sujeitas a alteração':filter==='Para você'?'Relacionadas aos jogos que você já jogou':updated?'Atualizado em '+stamp(updated):'';
-  feed.innerHTML=`<div class="fresh">${esc(note)}</div>
+  const note=tab==='favoritos'?'Salvos neste aparelho':tab==='ofertas'?'Preços em reais · '+(store.updated||''):tab==='lancamentos'?'Datas previstas, sujeitas a alteração':filter==='Para você'?'Seus jogos e interesses em destaque':filter==='Resumo do dia'?'Últimas 24 horas · por cobertura, interesses e atualidade':tab==='analises'?[subject,source].filter(Boolean).join(' · ')||'Seleção de vídeos':updated?'Atualizado em '+stamp(updated):'';
+  feed.innerHTML=`<div class="fresh">${esc(note)}</div>${intro}
     <div class="stories">${list.slice(0,limit).map(card).join('')}</div>
-    ${!list.length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
+    ${!list.length&&!intro.includes('spot-videos')?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
     ${limit<list.length?'<button id="more" class="tool">Mostrar mais</button>':''}
     `;
 }
 
 export function startPortal(refresh){
   const portal=$('#portal');
+  configure();
   function route(){
     const hash=location.hash.slice(1);
     tab=Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
@@ -196,7 +278,7 @@ export function startPortal(refresh){
       if(a.hash==='#'+tab&&!a.matches('.brand'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
-    query=source='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=12;
+    query=source=subject=lens='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=12;
     if(!portal.hidden){tools();results();highlights()}
     window.scrollTo(0,0);
   }
@@ -206,9 +288,18 @@ export function startPortal(refresh){
     const button=e.target.closest('button');
     if(!button)return;
     const d=button.dataset;
+    if(button.id==='edit-interests')return $('#tastes').showModal();
+    if(d.lens!=null){lens=d.lens;limit=12;return results()}
+    if(d.finish!=null){
+      const url=buttons[d.finish].url;
+      if(finished.has(url))finished.delete(url);else finished.add(url);
+      localStorage.setItem('gg-finished',JSON.stringify([...finished]));
+      return results();
+    }
     if(d.save!=null){
       const x=buttons[d.save],on=!marked(x);
       saved=on?[{...x,more:undefined,words:undefined},...saved]:saved.filter(a=>a.url!==x.url||a.title!==x.title);
+      if(!on){finished.delete(x.url);localStorage.setItem('gg-finished',JSON.stringify([...finished]))}
       localStorage.setItem('gg-saved',JSON.stringify(saved));
       if(tab==='favoritos')return results();
       portal.querySelectorAll('[data-save]').forEach(b=>{
@@ -219,7 +310,9 @@ export function startPortal(refresh){
       });
     }else if(d.game)openGame(collection.find(g=>g.id===d.game));
     else if(d.topic){
-      filter=d.topic;limit=12;highlights();
+      filter=d.topic;lens='';limit=12;
+      const active=$('#news-tools [data-topic="'+filter+'"]');
+      active?.scrollIntoView({block:'nearest',inline:'center'});highlights();
       portal.querySelectorAll('[data-topic]').forEach(b=>b.setAttribute('aria-pressed',b===button));
       results();
     }else if(button.id==='more'){limit+=12;results()}
@@ -231,9 +324,12 @@ export function startPortal(refresh){
   };
   function update(data){
     if(updated&&data.updated<=updated)return;
-    items=data.items;updated=data.updated;
+
+    items=data.items.map(classify);updated=data.updated;
     const pt=items.filter(x=>x.image&&!x.video&&isPt(x)&&x.title.length<115&&!/promoção|desconto|ofertas/i.test(x.title));
-    hero=newsGroups(pt).slice(0,5);slide=0;
+    const picks=newsGroups(pt);
+    const games=picks.filter(x=>x.categories.includes('Jogos')&&!x.categories.includes('Cinema e TV')).slice(0,3);
+    hero=[...new Set([...games,...picks])].slice(0,5);slide=0;
     if(!portal.hidden){
       const input=$('#find-news'), value=input?.value||'';
       if(!input?.matches(':focus')){

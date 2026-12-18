@@ -4,6 +4,7 @@ import datetime as dt
 import email.utils
 import html
 import json
+import os
 import re
 import subprocess
 import sys
@@ -30,9 +31,42 @@ feeds = {
     'Digital Foundry':'https://www.youtube.com/feeds/videos.xml?channel_id=UC9PBzalIcEQCsiIkq36PyUA',
     'GameSpot Reviews':'https://www.gamespot.com/feeds/reviews/'
 }
+channels = {
+    'ViktorKav':'UCTHZK1x5rW-fv_VYieYhYPQ',
+    'Canaltech':'UC_bXJnsgwOqEPA_-6N6faKw',
+    'Adrenaline':'UCGH4Wx-WL10iB4ZAdewkuDw',
+    'Loop Infinito':'UCCbD39MVnMsTLGxsHLnOKlg',
+    'Filipe Deschamps':'UCU5JicSrEM5A63jkJ2QvGYw',
+    'The Enemy':'UCHCcdjkFeWndu5UixT1xswQ',
+    'Gameranx':'UCNvzD7Z-g64bPXxGzaQaa4g',
+    'Matt Wolfe':'UChpleBmo18P08aKCIgti38g'
+}
+feeds['Adrenaline Games']=feeds.pop('Adrenaline')
+feeds.update({
+    'Canaltech Notícias':'https://canaltech.com.br/rss/',
+    'Tecnoblog':'https://tecnoblog.net/feed/',
+    'Adrenaline Hardware':'https://www.adrenaline.com.br/hardware/feed/',
+    'MacMagazine':'https://macmagazine.com.br/feed/',
+    'The Verge':'https://www.theverge.com/rss/index.xml',
+    'Ars Technica':'https://feeds.arstechnica.com/arstechnica/index',
+    'TechPowerUp':'https://www.techpowerup.com/rss/news',
+    'Tom’s Hardware':'https://www.tomshardware.com/feeds/all',
+    'MIT Technology Review':'https://www.technologyreview.com/topic/artificial-intelligence/feed/',
+    'TechCrunch':'https://techcrunch.com/category/artificial-intelligence/feed/',
+    'OpenAI':'https://openai.com/news/rss.xml',
+    'Google DeepMind':'https://deepmind.google/blog/rss.xml',
+    'Anthropic':'https://www.anthropic.com/news',
+})
+feeds.update({name:'https://www.youtube.com/feeds/videos.xml?channel_id='+cid for name,cid in channels.items()})
 base = Path('data/portal.json')
 old = json.loads(base.read_text()) if base.exists() else {}
 prior = {a['url']:a for a in old.get('items',[])}
+# The publishing job restores the last edition over the checkout. Seed new
+# sources even when their feed cannot be reached on the first scheduled run.
+if __name__=='__main__' and os.getenv('GITHUB_ACTIONS'):
+    seed=json.loads(subprocess.check_output(['git','show','HEAD:data/portal.json']))
+    for item in seed['items']:
+        prior.setdefault(item['url'],item)
 now = dt.datetime.now(dt.timezone.utc)
 def get(u):
     return subprocess.check_output(['curl','-fsSL','--proto','=https','--max-filesize','5000000','--max-time','20','--retry','1',u]).decode('utf8','replace')
@@ -48,7 +82,21 @@ def feed(source):
     rows=[]
     try:
         raw=get(feeds[source])
-        if source=='Omelete':
+        if source=='Anthropic':
+            for block in raw.split('<time>')[1:]:
+                date=block.split('</time>')[0]
+                link=re.search(r'<a[^>]+(?:tileLink|details-title)[^>]+href="(/news/[^"]+)"[^>]*>(.*?)</a>',block,re.S)
+                if not link or any(a['url'].endswith(link[1]) for a in rows):continue
+                title=clean(link[2].split('</h3>')[0])
+                if not title:continue
+                rows.append(dict(title=title,url='https://www.anthropic.com'+link[1],date=dt.datetime.strptime(date,'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()))
+                if len(rows)>=16:break
+        elif source=='The Verge':
+            for item in ET.fromstring(raw).findall('{*}entry')[:16]:
+                link=item.find('{*}link').get('href')
+                images=re.findall(r'<img[^>]+src="(https://[^"]+)',item.findtext('{*}content',''))
+                rows.append(dict(title=clean(item.findtext('{*}title')),url=link,date=item.findtext('{*}published'),image=html.unescape(images[0]) if images else ''))
+        elif source=='Omelete':
             for path,body in re.findall(r'<a\s[^>]*?href="(/(?:games|filmes|series-tv|mangas-animes)/[^"]+)"([^>]*>.*?)</a>',raw,re.S):
                 link='https://www.omelete.com.br'+path
                 title=clean(attr(body,'alt') or attr(body,'title'))
@@ -61,17 +109,23 @@ def feed(source):
                     rows.append(dict(headline=True,title=clean(meta.get('og:title') or title),url=link,image=meta.get('og:image',''),date=date))
                 if len(rows)>=8:break
         elif 'youtube.com' in feeds[source]:
+            durations={}
+            try:
+                page=get('https://www.youtube.com/channel/'+feeds[source].split('=')[-1]+'/videos')
+                for duration,video in re.findall(r'thumbnailBadgeViewModel":\{"text":"([0-9:]+)"[^}]{0,220}?"animationActivationTargetId":"([\w-]{11})"',page):
+                    durations[video]=duration
+            except Exception:pass
             for item in ET.fromstring(raw).findall('{*}entry'):
                 vid=item.findtext('{*}videoId')
                 rows.append(dict(title=clean(item.findtext('{*}title')),url='https://www.youtube.com/watch?v='+vid,
-                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published'),video=True))
+                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published'),video=True,duration=durations.get(vid,'')))
         else:
             for item in ET.fromstring(raw).findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
                 title=clean(item.findtext('title'))
                 if not link.startswith('https://') or not title or re.search(r'/descontos/|/deals/|/guides/',link):continue
                 date=email.utils.parsedate_to_datetime(item.findtext('pubDate')).isoformat()
-                images=[i.get('url') for i in item if i.tag.split('}')[-1] in ('content','enclosure','thumbnail') and i.get('url','').startswith('https://') and 'video' not in i.get('type','')]
+                images=[i.get('url') for i in item if i.tag.split('}')[-1] in ('content','enclosure','thumbnail') and i.get('url','').startswith('https://') and ('image' in i.get('type','image') or i.get('medium')=='image') and 'video' not in i.get('type','')]
                 body=' '.join(i.text or '' for i in item if i.tag.split('}')[-1] in ('description','encoded'))
                 images.extend(re.findall(r'<img[^>]*?src="(https://[^"]+)',body))
                 image=next((i for i in images if 'tracking' not in i and 'pixel.' not in i and 'gravatar' not in i),'')
@@ -99,7 +153,12 @@ if __name__=='__main__':
     with futures.ThreadPoolExecutor(6) as pool:
         fresh=[item for batch in pool.map(feed,feeds) for item in batch]
     if len(fresh)<10:sys.exit('No usable refresh')
-    prior.update({a['url']:a for a in fresh})
+    for a in prior.values():
+        if a['source']=='Adrenaline' and not a.get('video'):a['source']='Adrenaline Games'
+    for a in fresh:
+        if a.get('video') and not a.get('duration'):
+            a['duration']=prior.get(a['url'],{}).get('duration','')
+        prior[a['url']]=a
     items=[]
     for source in feeds:
         group=sorted((a for a in prior.values() if a['source']==source),key=lambda x:x['date'],reverse=True)
