@@ -1295,13 +1295,13 @@
   "platform": "PC, OSX, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Terror · Fuzzy Ghost",
-  "summary": "RENT MONEY IS DEAD MONEY and your landlord is expecting payment IN FULL. Puzzle your way out of a maze of DEPRAVED…",
-  "studio": "Fuzzy Ghost",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2168480/542a23c09beda39ec33cb575f2d59446dcb2815a/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2168480/7a6219c6bb20189f6e6852f452dc135a7d75db53/ss_7a6219c6bb20189f6e6852f452dc135a7d75db53.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2168480/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "RENT MONEY IS DEAD MONEY and your landlord is expecting payment IN FULL. Puzzle your way out of a maze of DEPRAVED…",
+  "studio": "Fuzzy Ghost"
  },
  {
   "title": "Lelu",
@@ -2004,12 +2004,12 @@
   "url": "https://en.wikipedia.org/wiki/Witchfire",
   "context": "FPS · The Astronauts",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3156770/3e222a764e93b6f5c10d114a8a82d71f221a7cd9/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3156770/b1b119b739b485c0ab0d6778712a622639107d17/ss_b1b119b739b485c0ab0d6778712a622639107d17.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3156770/",
+  "artChecked": "2026-12-19",
   "summary": "Witchfire é um sombrio RPG de tiro em primeira pessoa no qual você joga como um pecador impiedoso que se transforma em…",
-  "studio": "The Astronauts",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3156770/b1b119b739b485c0ab0d6778712a622639107d17/ss_b1b119b739b485c0ab0d6778712a622639107d17.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "The Astronauts"
  },
  {
   "title": "Yu-Gi-Oh! Tag Force GX",
@@ -2201,8 +2201,8 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Hyrule_Warriors:_Age_of_Calamity",
   "context": "Hack and slash · Omega Force",
-  "summary": "Hyrule Warriors: Age of Calamity is a 2020 hack and slash game developed by Koei Tecmo's Omega Force and published by Nintendo…",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Hyrule Warriors: Age of Calamity is a 2020 hack and slash game developed by Koei Tecmo's Omega Force and published by Nintendo…"
  },
  {
   "title": "Seeker Eye (JP)",
@@ -2228,12 +2228,12 @@
   "url": "https://en.wikipedia.org/wiki/Ys_VIII:_Lacrimosa_of_Dana",
   "context": "RPG de ação · Nihon Falcom",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/579180/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/579180/ss_b9edf7c7049f10b352eb5104893c87bebd06ace4.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/579180/",
+  "artChecked": "2026-12-19",
   "summary": "Ys returns with a brand new adventure for the first time in 8 years! Adol awakens shipwrecked and stranded on a cursed…",
-  "studio": "Nihon Falcom",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/579180/ss_b9edf7c7049f10b352eb5104893c87bebd06ace4.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "Nihon Falcom"
  },
  {
   "title": "Konosuba: Prosperity to This Beloved Town! (JP)",
@@ -2263,12 +2263,12 @@
   "url": "https://en.wikipedia.org/wiki/State_of_Decay_3",
   "context": "Survival · Undead Labs",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340720/45dc128cbf1d0498c8ca15663d60aafbf33690e6/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340720/10fed4b9bfb0c458d8b5b545c6598cea1bf13eff/ss_10fed4b9bfb0c458d8b5b545c6598cea1bf13eff.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1340720/",
+  "artChecked": "2026-12-19",
   "summary": "Jogue como uma comunidade de sobreviventes, construa seus assentamentos com amigos e destrua zumbis em State of Decay 3, o novo título…",
-  "studio": "Undead Labs",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340720/10fed4b9bfb0c458d8b5b545c6598cea1bf13eff/ss_10fed4b9bfb0c458d8b5b545c6598cea1bf13eff.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "Undead Labs"
  },
  {
   "title": "Acornia: Mirror Worlds",
@@ -2289,13 +2289,13 @@
   "platform": "PC, LIN, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Cassette_Beasts",
   "context": "RPG · Bytten Studio",
-  "summary": "Grave, lute e funda-se com mais de 250 criaturas neste RPG de aventura e coleção de monstros. Ambientado na Londres do ano…",
-  "studio": "Bytten Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3802140/e0be1cf638b8e24fcc65092980f1ff6ffca636fc/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3802140/8d91905f84c77c1588db86a19209762a69c1ac88/ss_8d91905f84c77c1588db86a19209762a69c1ac88.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3802140/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Grave, lute e funda-se com mais de 250 criaturas neste RPG de aventura e coleção de monstros. Ambientado na Londres do ano…",
+  "studio": "Bytten Studio"
  },
  {
   "title": "Eternal Anima",
@@ -2319,8 +2319,8 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/6/6a/Kirby_and_the_World_Beyond_banner.png",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Kirby_and_the_World_Beyond",
-  "summary": "Kirby and the World Beyond is an upcoming platform video game developed by HAL Laboratory and published by Nintendo for the Nintendo…",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Kirby and the World Beyond is an upcoming platform video game developed by HAL Laboratory and published by Nintendo for the Nintendo…"
  },
  {
   "title": "Next: The Portopia Serial Murder Case (JP)",
@@ -2328,8 +2328,8 @@
   "platform": "PC, Switch, Switch 2",
   "url": "https://en.wikipedia.org/wiki/The_Portopia_Serial_Murder_Case",
   "context": "Aventura · G-Mode , room6",
-  "summary": "The Portopia Serial Murder Case is a 1983 adventure game designed by Yuji Horii and published by Enix. It was first released…",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "The Portopia Serial Murder Case is a 1983 adventure game designed by Yuji Horii and published by Enix. It was first released…"
  },
  {
   "title": "Shin-chan: Me and the Professor on Summer Vacation",
@@ -2339,8 +2339,8 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c4/Shin-chan_Me_and_the_Professor_on_Summer_Vacation.png",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Shin-chan%3A_Me_and_the_Professor_on_Summer_Vacation",
-  "summary": "Shin-chan: Me and the Professor on Summer Vacation – The Endless Seven-Day Journey is a 2021 adventure game developed by Neos, Millennium…",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Shin-chan: Me and the Professor on Summer Vacation – The Endless Seven-Day Journey is a 2021 adventure game developed by Neos, Millennium…"
  },
  {
   "title": "Trine 6: Together in Time",
@@ -2348,13 +2348,13 @@
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Trine_(video_game)",
   "context": "Puzzle-platformer · Frozenbyte",
-  "summary": "Trine 6: Together in Time é um jogo de plataforma e quebra-cabeças cooperativo para 1–4 jogadores. Engenho, ritmo e união para resolver…",
-  "studio": "Frozenbyte",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2932260/dc0f3dfe24ec2e83b5cf40680c29bc5034798534/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2932260/6dfd90aa81278294f26830cf9df699e982439032/ss_6dfd90aa81278294f26830cf9df699e982439032.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2932260/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Trine 6: Together in Time é um jogo de plataforma e quebra-cabeças cooperativo para 1–4 jogadores. Engenho, ritmo e união para resolver…",
+  "studio": "Frozenbyte"
  },
  {
   "title": "Windblown",
@@ -2363,12 +2363,12 @@
   "url": "https://en.wikipedia.org/wiki/Windblown",
   "context": "Ação, Roguelike · Motion Twin",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1911610/ae70171c0e4537eef2a01ed8d79fe0aa8f3435d9/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1911610/d795fa848e4a224dcd6c7e8157bfd028b1986d1a/ss_d795fa848e4a224dcd6c7e8157bfd028b1986d1a.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1911610/",
+  "artChecked": "2026-12-19",
   "summary": "ARREMETA, DESVIE e DESTRUA entre ilhas celestes despedaçadas pelo Vórtice neste roguelite dos mesmos criadores de Dead Cells. Sozinho ou em esquadrões…",
-  "studio": "Motion Twin",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1911610/d795fa848e4a224dcd6c7e8157bfd028b1986d1a/ss_d795fa848e4a224dcd6c7e8157bfd028b1986d1a.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "Motion Twin"
  },
  {
   "title": "Wo Long 2: Wings of Ember",
@@ -2377,12 +2377,12 @@
   "url": "https://en.wikipedia.org/wiki/Wo_Long_2:_Wings_of_Ember",
   "context": "RPG de ação, Hack and slash · Team Ninja",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/7e7746ce07e19dc3a0e7f9b08546b9ffb9cbefd0/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/0dc72c0122f2df39b1b1732980cdd83feb4fc216/ss_0dc72c0122f2df39b1b1732980cdd83feb4fc216.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4507990/",
+  "artChecked": "2026-12-19",
   "summary": "Nascida das chamas, uma Fênix ascende. Um RPG de ação e fantasia sombria no período dos Três Reinos da Equipe NINJA. Use…",
-  "studio": "KOEI TECMO GAMES CO., LTD.",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4507990/0dc72c0122f2df39b1b1732980cdd83feb4fc216/ss_0dc72c0122f2df39b1b1732980cdd83feb4fc216.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "KOEI TECMO GAMES CO., LTD."
  },
  {
   "title": "Gundam Rogue Orbit",
@@ -2404,12 +2404,12 @@
   "url": "https://en.wikipedia.org/wiki/Clutch_(video_game)",
   "context": "Ação, Corrida · Maverick Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/c1d668f5c568850683c01d5e5a7a19d0e1d8bbbb/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/63dd97a281574608d50f8348c53ff62ba7672da5/ss_63dd97a281574608d50f8348c53ff62ba7672da5.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3061930/",
+  "artChecked": "2026-12-19",
   "summary": "CLUTCH é um jogo de ação e direção cinematográfico em mundo aberto, no qual os mundos das corridas de rua profissionais e…",
-  "studio": "Maverick Games",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3061930/63dd97a281574608d50f8348c53ff62ba7672da5/ss_63dd97a281574608d50f8348c53ff62ba7672da5.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "studio": "Maverick Games"
  },
  {
   "title": "Petal Runner",
@@ -2430,10 +2430,13 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Aliens:_Fireteam_Elite_2",
   "context": "Tiro em terceira pessoa · Cold Iron Studios",
-  "image": "https://upload.wikimedia.org/wikipedia/en/5/5b/Alien_Fireteam_Elite_2_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Aliens%3A_Fireteam_Elite_2",
-  "summary": "Aliens: Fireteam Elite 2 is a third-person shooter developed by Cold Iron Studios and published by Daybreak Game Company. A sequel to…"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3448650/9b3d808b5a39c572dc13ced8024e8085bd306805/header.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3448650/",
+  "summary": "Isto não é uma missão de salvamento, é uma luta pela sobrevivência. Os xenomorfos vagueiam pelos corredores, fazem emboscadas nas sombras e…",
+  "studio": "Cold Iron Studios",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3448650/48e10e0c714479155fd3de7916fb70d666599bac/ss_48e10e0c714479155fd3de7916fb70d666599bac.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Grave Seasons",
@@ -2467,13 +2470,13 @@
   "platform": "PC, OSX, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Into_the_Dead:_Our_Darkest_Days",
   "context": "Survival · PikPok",
-  "summary": "Um survival horror de rolagem lateral no Texas de 1980. Lidere um grupo desesperado de sobreviventes do apocalipse zumbi de abrigo em…",
-  "studio": "PikPok",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2239710/fb7c16387e98b120d5bec82b8f70aa15771c8b8e/header_brazilian.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2239710/727fc286865daafcfc1192b6b34b3be15ed698a8/ss_727fc286865daafcfc1192b6b34b3be15ed698a8.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2239710/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Um survival horror de rolagem lateral no Texas de 1980. Lidere um grupo desesperado de sobreviventes do apocalipse zumbi de abrigo em…",
+  "studio": "PikPok"
  },
  {
   "title": "Shadow of the Road",
@@ -2559,8 +2562,8 @@
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Nobunaga's_Ambition",
   "context": "TBT · Kou Shibusawa",
-  "summary": "Nobunaga's Ambition (信長の野望, Nobunaga no Yabō) is a series of turn-based grand strategy role-playing simulation video games developed and published by Koei…",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Nobunaga's Ambition (信長の野望, Nobunaga no Yabō) is a series of turn-based grand strategy role-playing simulation video games developed and published by Koei…"
  },
  {
   "title": "Humankind 2",
@@ -2571,7 +2574,8 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/5/50/Humankind_2_cover_art.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Humankind_2",
-  "summary": "Humankind 2 is a 4X turn-based strategy video game currently in development by Amplitude Studios. A sequel to Humankind (2021), the game…"
+  "summary": "Humankind 2 is a 4X turn-based strategy video game currently in development by Amplitude Studios. A sequel to Humankind (2021), the game…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "007 First Light",
@@ -2579,17 +2583,21 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/007_First_Light",
   "context": "Action-adventure · IO Interactive",
-  "image": "https://upload.wikimedia.org/wikipedia/en/2/2b/007_First_Light_%282026%29_cover.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/007_First_Light",
-  "summary": "007 First Light is a 2026 action-adventure video game developed and published by IO Interactive. Based on the James Bond franchise, it…"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/02b4d5a10e71ab41ed0258064800f9414852e90d/header_alt_assets_6.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3768760/",
+  "summary": "Conquiste o número. 007 First Light é um emocionante jogo de espionagem, ação e aventura desenvolvido pela IO Interactive. Acompanhe a jornada…",
+  "studio": "IO Interactive A/S",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3768760/ef374e5e4ede8c71f32d455652bc00f2fa7c035e/ss_ef374e5e4ede8c71f32d455652bc00f2fa7c035e.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Anime Rilakkuma Goyururi Chara Cross (JP)",
   "date": "2027-03-18",
   "platform": "Switch, Switch 2",
   "url": "https://en.wikipedia.org/wiki/Rilakkuma#Games",
-  "context": "Quebra-cabeça · Imagineer"
+  "context": "Quebra-cabeça · Imagineer",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "The Apothecary Diaries: The False Imperial Brother",
@@ -2613,21 +2621,24 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/b/b4/The_Duskbloods_logo.png",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/The_Duskbloods",
-  "summary": "The Duskbloods is an upcoming multiplayer action game developed by FromSoftware and published by Nintendo for the Nintendo Switch 2. Directed by…"
+  "summary": "The Duskbloods is an upcoming multiplayer action game developed by FromSoftware and published by Nintendo for the Nintendo Switch 2. Directed by…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Earth Defense Force 6.2: Invaders from Another World (JP)",
   "date": "2027-03-18",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6",
-  "context": "Tiro em terceira pessoa · Sandlot"
+  "context": "Tiro em terceira pessoa · Sandlot",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Senxin Aleste (JP)",
   "date": "2027-03-18",
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
-  "context": "Tiro com rolagem vertical · M2"
+  "context": "Tiro com rolagem vertical · M2",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Wandering Sword",
@@ -2661,7 +2672,8 @@
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Resident_Evil_Requiem",
   "context": "Survival horror · Capcom",
-  "summary": "Resident Evil Requiem is a 2026 survival horror game developed and published by Capcom. It is the ninth main game in the…"
+  "summary": "Resident Evil Requiem is a 2026 survival horror game developed and published by Capcom. It is the ninth main game in the…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Baptiste",
@@ -2681,7 +2693,8 @@
   "date": "2027-03-25",
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Girls_und_Panzer#Games",
-  "context": "Ação · D3 Publisher"
+  "context": "Ação · D3 Publisher",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Gungrave G.O.R.E: Blood Heat",
@@ -2689,7 +2702,13 @@
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Gungrave_G.O.R.E",
   "context": "Tiro em terceira pessoa · Studio IGGYMOB",
-  "summary": "Gungrave G.O.R.E (Gunslinger of REsurrection) is a 2022 third-person shooter video game developed by Studio IGGYMOB and published by Prime Matter. It…"
+  "summary": "Totalmente reconstruído com o Unreal Engine 5, GUNGRAVE G.O.R.E BLOOD HEAT oferece visuais impressionantes e um sistema de ação evoluído. Experimente a…",
+  "studio": "IGGYMOB",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4039300/717c933e636daac44c3994d5b99ff327637ba7d0/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4039300/c8f0556a540012ed60a00f369ff52ed442de803a/ss_c8f0556a540012ed60a00f369ff52ed442de803a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4039300/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Mr. Records",
@@ -2709,7 +2728,8 @@
   "date": "2027-03-25",
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
-  "context": "Visual novel · ASa-Project"
+  "context": "Visual novel · ASa-Project",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "ReVamp",
@@ -2729,21 +2749,24 @@
   "date": "2027-03-25",
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
-  "context": "Aventura, Terror · viv"
+  "context": "Aventura, Terror · viv",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Sentimental Graffiti Re (JP)",
   "date": "2027-03-25",
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/Sentimental_Graffiti_Re",
-  "context": "Simulação de encontros · Entergram"
+  "context": "Simulação de encontros · Entergram",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 3 [ a ]",
   "date": "2027-03-25",
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
-  "context": "Sunsoft"
+  "context": "Sunsoft",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Super Battle Golf",
@@ -2751,10 +2774,13 @@
   "platform": "Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Super_Battle_Golf",
   "context": "Sports (golf) · Brimstone",
-  "image": "https://upload.wikimedia.org/wikipedia/en/e/e8/Super_Battle_Golf_cover.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Super_Battle_Golf",
-  "summary": "Super Battle Golf is a 2026 multiplayer golf video game developed by Brimstone and published by Oro Interactive. It was released on…"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4069520/447743c3a9b7b178f7e71676d3a334766aee739c/header_alt_assets_3.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4069520/",
+  "summary": "Um jogo de golfe online para 1 a 8 pessoas onde todos jogam ao mesmo tempo. Dê tacadas, tiros e rasteiras, vale…",
+  "studio": "Brimstone",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4069520/a5a795c4e9219e61e01737e267fef7e9aadbe4da/ss_a5a795c4e9219e61e01737e267fef7e9aadbe4da.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Toxic Crusaders",
@@ -2791,7 +2817,8 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/6/69/Spyro_A_Realm_Beyond_key_art.webp",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Spyro%3A_A_Realm_Beyond",
-  "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…"
+  "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Exodus",
