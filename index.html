@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://openlibrary.org https://raw.githubusercontent.com https://yasqxdskeawmpexwwmjj.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com; worker-src 'self'; manifest-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https://openlibrary.org https://raw.githubusercontent.com https://yasqxdskeawmpexwwmjj.supabase.co; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com; worker-src 'self'; manifest-src 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#11151f">
@@ -14,11 +14,12 @@
   <title>Universo Gryphon</title>
   <meta name="description" content="O que o Gryphon anda jogando, lendo, ouvindo e assistindo. Notícias, coleções e indicações da comunidade.">
   <link rel="icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=ios13">
-  <script src="boot.js?v=ios13"></script>
-  <script type="module" src="app.js?v=ios13"></script>
-  <link rel="stylesheet" href="glass.css?v=ios13">
-  <link rel="stylesheet" href="universo.css?v=ios13">
+  <link rel="stylesheet" href="styles.css?v=ios14">
+  <script src="boot.js?v=ios14"></script>
+  <script type="module" src="app.js?v=ios14"></script>
+  <link rel="stylesheet" href="glass.css?v=ios14">
+  <link rel="stylesheet" href="universo.css?v=ios14">
+  <link rel="stylesheet" href="contraponto.css?v=ios14">
 </head>
 <body>
   <div class="app-shell">
@@ -31,8 +32,9 @@
       <nav aria-label="Navegação"><a href="#inicio"><span data-icon="home"></span><span>Início</span></a>
 <a href="#games"><span data-icon="pad"></span><span>Games</span></a>
 <a href="#colecoes"><span data-icon="books"></span><span>Coleções</span></a>
-<a href="#analises"><span data-icon="video"></span><span>Vídeos</span></a>
-<a href="#comunidade"><span data-icon="chat"></span><span>Indicações</span></a></nav>
+<a href="#contraponto" class="cp-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 21 18 7M6 18c-1-4 0-7 4-11 3-3 7-4 11-4 0 4-1 8-5 12l-4 1 1 2-7 1Z"/></svg><span>Contraponto</span></a>
+<a href="#analises" class="cp-wide"><span data-icon="video"></span><span>Vídeos</span></a>
+<a href="#comunidade" class="cp-wide"><span data-icon="chat"></span><span>Indicações</span></a><button type="button" id="cp-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button></nav>
       <div class="header-actions">
         <span id="sync-status" class="sync-status"></span>
         <a class="glass" href="#favoritos" data-icon="bookmark" aria-label="Favoritos" title="Favoritos"></a>
@@ -46,6 +48,7 @@
       <div id="universe" hidden></div>
       <section id="portal" aria-label="Universo Gryphon">
         <div id="choice"></div>
+        <div id="cp-call"></div>
         <div id="lead"></div>
         <div id="news-tools"></div>
         <div id="feed"></div>
@@ -87,6 +90,10 @@
       <div id="empty-state" class="empty-state" hidden><h3>Nenhum jogo encontrado</h3><button class="reset ghost-button">Limpar busca e filtros</button></div>
       </div>
     </main>
+    <dialog id="cp-menu" class="account-dialog" aria-label="Mais seções">
+      <div class="dialog-head"><h2>Mais</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
+      <div class="cp-menu-grid"><a href="#analises">Vídeos</a><a href="#comunidade">Indicações</a><a href="#favoritos">Favoritos</a><a href="#escolhas">Escolhas</a><a href="#sobre">Sobre o projeto</a><button data-open="appearance">Preferências</button><button data-open="account-button">Minha conta</button></div>
+    </dialog>
     <dialog id="ug-modal" class="account-dialog" aria-labelledby="ug-title"><div class="dialog-head"><h2 id="ug-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div id="ug-body"></div></dialog>
     <dialog id="sheet" class="account-dialog" aria-labelledby="sheet-title">
       <div class="dialog-head"><h2 id="sheet-title">Filtros</h2><form method="dialog"><button class="icon-button" aria-label="Fechar filtros">×</button></form></div>

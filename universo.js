@@ -1,5 +1,6 @@
-import {label,tintSelect} from './classificacoes.js?v=ios13';
-import {gallery} from './midia.js?v=ios13';
+import {label,tintSelect} from './classificacoes.js?v=ios14';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios14';
+import {gallery} from './midia.js?v=ios14';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -48,6 +49,7 @@ async function getAll(path){
 }
 export async function updateUniverse(){
   const seq=++generation;
+  loadColumn();
   const owner=isAdmin();
   if(!owner){
     works=works.filter(w=>w.published);
@@ -142,6 +144,7 @@ function artwork(w,lazy=true){
   return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}"`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
 }
 export function homeChoice(){
+  columnCall(screen==='inicio');
   const box=$('#choice');
   if(screen!=='inicio'){box.replaceChildren();return}
   const pick=picks.find(p=>byId(p.work_id)?.published)||initial;
@@ -163,7 +166,8 @@ function tabs(items){
 export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','escolhas','comunidade','painel'];
-  screen=[...pages,...portal].includes(hash)?hash:'inicio';
+  leaveColumn();
+  screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
   const isCollection=Object.hasOwn(collectionTabs,screen);
   const menu=$('#ug-links');
@@ -213,6 +217,7 @@ function entries(){
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='contraponto'){renderColumn();return}
   let html='';
   if(screen==='games'){
     html=heading('Games','Independentes')+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
@@ -453,7 +458,7 @@ function panel(){
   const pending=posts.filter(p=>!p.approved_at);
   const drafts=works.filter(w=>!w.published);
   const filter=drafts.filter(w=>!listing||w.kind===listing);
-  return `${heading('Área privada','Curadoria')}
+  return `${heading('Área privada','Curadoria')}<a class="ug-link" href="#contraponto/curadoria">Contraponto · Rascunhos e comentários →</a>
     <div class="ug-actions"><button class="tool" data-edit-work="">Nova ficha</button><button class="tool" data-pick="">Trocar escolha</button></div>
     <h2>Para aprovar · ${pending.length}</h2>
     ${pending.map(p=>`<article class="ug-review"><small>${esc(p.kind)} · ${esc(p.alias)} · ${p.score?'★ '+p.score+'/5':'Indicação'}</small><h3>${esc(p.title)}</h3>
@@ -552,6 +557,7 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  setupColumn({...context,isAdmin,getAll,request,openWork,findWorks:()=>works.filter(w=>w.published&&w.collected)});
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
@@ -581,6 +587,7 @@ export function setupUniverse(context){
   if(!location.hash.includes('access_token'))updateUniverse();
 }
 export function resumeParticipation(){
+  if(returnToColumn())return;
   const raw=localStorage.getItem('ug-return');
   if(!raw||!app.user())return;
   localStorage.removeItem('ug-return');

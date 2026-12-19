@@ -1,6 +1,6 @@
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios13';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios13';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios13';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios14';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios14';
+import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios14';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -629,7 +629,7 @@ export function startPortal(refresh){
     if(!image.matches('img'))return;
     image.hidden=true;
     const frame=image.parentElement;
-    if(frame.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])'))frame.hidden=true;
+    if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])'))frame.hidden=true;
   },true);
   portal.onclick=e=>{
     const button=e.target.closest('button');
