@@ -14,12 +14,13 @@
   <title>Universo Gryphon</title>
   <meta name="description" content="O que o Gryphon anda jogando, lendo, ouvindo e assistindo. Notícias, coleções e indicações da comunidade.">
   <link rel="icon" href="icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=ios16">
-  <script src="boot.js?v=ios16"></script>
-  <script type="module" src="app.js?v=ios16"></script>
-  <link rel="stylesheet" href="glass.css?v=ios16">
-  <link rel="stylesheet" href="universo.css?v=ios16">
-  <link rel="stylesheet" href="contraponto.css?v=ios16">
+  <link rel="stylesheet" href="styles.css?v=ios17">
+  <script src="boot.js?v=ios17"></script>
+  <script type="module" src="rolagem.js?v=ios17"></script>
+  <script type="module" src="app.js?v=ios17"></script>
+  <link rel="stylesheet" href="glass.css?v=ios17">
+  <link rel="stylesheet" href="universo.css?v=ios17">
+  <link rel="stylesheet" href="contraponto.css?v=ios17">
 </head>
 <body>
   <div class="app-shell">
@@ -34,7 +35,7 @@
 <a href="#colecoes"><span data-icon="books"></span><span>Coleções</span></a>
 <a href="#contraponto" class="cp-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 21 18 7M6 18c-1-4 0-7 4-11 3-3 7-4 11-4 0 4-1 8-5 12l-4 1 1 2-7 1Z"/></svg><span>Contraponto</span></a>
 <a href="#analises" class="cp-wide"><span data-icon="video"></span><span>Vídeos</span></a>
-<a href="#comunidade" class="cp-wide"><span data-icon="chat"></span><span>Indicações</span></a><button type="button" id="cp-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button></nav>
+<a href="#indica" class="cp-wide"><span data-icon="chat"></span><span>Indicações</span></a><button type="button" id="cp-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button></nav>
       <div class="header-actions">
         <span id="sync-status" class="sync-status"></span>
         <a class="glass" href="#favoritos" data-icon="bookmark" aria-label="Favoritos" title="Favoritos"></a>
@@ -43,7 +44,7 @@
         <button id="add-button" class="primary-button" hidden>+ Adicionar jogo</button>
       </div>
     </header>
-    <main>
+    <main id="site-main">
       <div id="ug-links" hidden></div>
       <div id="universe" hidden></div>
       <section id="portal" aria-label="Universo Gryphon">
@@ -92,7 +93,7 @@
     </main>
     <dialog id="cp-menu" class="account-dialog" aria-label="Mais seções">
       <div class="dialog-head"><h2>Mais</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
-      <div class="cp-menu-grid"><a href="#analises">Vídeos</a><a href="#comunidade">Indicações</a><a href="#favoritos">Favoritos</a><a href="#escolhas">Escolhas</a><a href="#sobre">Sobre o projeto</a><a class="ug-channel" href="https://www.youtube.com/@clasouzagames" target="_blank" rel="noopener noreferrer">YouTube</a><button data-open="appearance">Preferências</button><button data-open="account-button">Minha conta</button></div>
+      <div class="cp-menu-grid"><a href="#analises">Vídeos</a><a href="#indica">Gryphon indica</a><a href="#comunidade">Comunidade</a><a href="#favoritos">Favoritos</a><a href="#escolhas">Escolhas</a><a href="#sobre">Sobre o projeto</a><a class="ug-channel" href="https://www.youtube.com/@clasouzagames" target="_blank" rel="noopener noreferrer">YouTube</a><button data-open="appearance">Preferências</button><button data-open="account-button">Minha conta</button></div>
     </dialog>
     <dialog id="ug-modal" class="account-dialog" aria-labelledby="ug-title"><div class="dialog-head"><h2 id="ug-title"></h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div id="ug-body"></div></dialog>
     <dialog id="sheet" class="account-dialog" aria-labelledby="sheet-title">
@@ -117,7 +118,7 @@
       <form method="dialog"><button class="primary-button">Concluir</button></form>
     </dialog>
     <dialog class="account-dialog" id="numbers"><div class="dialog-head"><h2>Estatísticas</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div><div class="stats"><div><b id="stat-total">0</b><span>jogos</span></div><div><b id="stat-playing">0</b><span>jogando</span></div><div><b id="stat-finished">0</b><span>zerados</span></div><div><b id="stat-priority">0</b><span>prioritários</span></div><div><b id="stat-platinum">0</b><span>platinas</span></div></div><div id="stats-extra"></div></dialog>
-    <footer class="site-footer"><a class="ug-channel" href="https://www.youtube.com/@clasouzagames" target="_blank" rel="noopener noreferrer">Clã Souza Games no YouTube</a><br><a href="#sobre">Sobre o Universo Gryphon</a> · <a href="#escolhas">Escolhas do Gryphon</a> · <a href="#comunidade">Indicações</a><br><a href="fontes.html">Fontes, notas e créditos</a> · Capas e dados de jogos: <a href="https://store.steampowered.com/">Steam</a>, <a href="https://www.playstation.com/">PlayStation</a>, <a href="https://psnprofiles.com/Gryphon_13">PSNProfiles</a>, <a href="https://www.exophase.com/" target="_blank" rel="noopener">Exophase</a> e <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.</footer>
+    <footer class="site-footer"><a class="ug-channel" href="https://www.youtube.com/@clasouzagames" target="_blank" rel="noopener noreferrer">Clã Souza Games no YouTube</a><br><a href="#sobre">Sobre o Universo Gryphon</a> · <a href="#escolhas">Escolhas do Gryphon</a> · <a href="#indica">Gryphon indica</a> · <a href="#comunidade">Comunidade</a><br><a href="fontes.html">Fontes, notas e créditos</a> · Capas e dados de jogos: <a href="https://store.steampowered.com/">Steam</a>, <a href="https://www.playstation.com/">PlayStation</a>, <a href="https://psnprofiles.com/Gryphon_13">PSNProfiles</a>, <a href="https://www.exophase.com/" target="_blank" rel="noopener">Exophase</a> e <a href="https://rawg.io/" target="_blank" rel="noopener">RAWG</a>.</footer>
   </div>
   <dialog id="editor-dialog" class="editor-dialog"><form id="editor-form" method="dialog"><div class="dialog-head"><div><span class="eyebrow">DETALHES DO JOGO</span><h2 id="editor-title">Editar jogo</h2></div><button class="icon-button" type="button" id="close-editor" aria-label="Fechar">×</button></div><div class="form-grid"><label class="span-2">Título<input name="title" required maxlength="160"></label><label>Plataforma<select name="platform" required><option>PlayStation</option><option>Switch</option></select></label><input type="hidden" name="console"><input type="hidden" name="format"><input type="hidden" name="status"><input type="hidden" name="priority"><input type="hidden" name="completion"><input type="hidden" name="expansions"><input type="hidden" name="disliked"><input type="hidden" name="returnLater"><div id="editor-chips" class="span-2 chip-form"></div><fieldset id="trophy-fields" class="span-2 trophy-fields"><legend>Troféus da PlayStation</legend><p id="trophy-auto" class="span-2 trophy-auto" hidden></p><label>Obtidos<input name="trophiesEarned" type="number" min="0" inputmode="numeric"></label><label>Total<input name="trophiesTotal" type="number" min="0" inputmode="numeric"></label><label class="span-2">Troféus que faltam<input name="trophiesMissing" maxlength="300"></label></fieldset><label>Metacritic · Crítica<input type="number" name="critic" min="0" max="100" placeholder="0 a 100"></label><label>Metacritic · Jogadores<input type="number" name="audience" min="0" max="10" step="0.1" placeholder="0 a 10"></label><label class="span-2">Anotações<textarea name="notes" rows="4" placeholder="O que achou, onde parou, o que falta fazer..."></textarea></label><label class="span-2">Link da capa ou caminho em covers/<input name="cover" type="text" placeholder="covers/minha-capa.jpg ou https://..."></label><label class="span-2">Enviar capa do aparelho<input id="cover-file" type="file" accept="image/png,image/jpeg,image/webp"></label><div class="span-2 cover-help">Capas enviadas pelo site sincronizam após a conexão da conta. Você também pode colocar uma imagem na pasta <code>covers</code> e informar o nome acima.</div></div><div id="editor-error" class="form-error" role="alert" hidden></div><div class="dialog-actions"><div><button id="delete-button" class="danger-button" type="button">Excluir</button><button id="duplicate-button" class="ghost-button" type="button" title="Cria outro card com o mesmo título e capa, para outro console ou plataforma">Criar outra versão</button></div><div><button id="cancel-editor" class="ghost-button" type="button">Cancelar</button><button class="primary-button" type="submit">Salvar jogo</button></div></div></form></dialog>
   <dialog id="account-dialog" class="account-dialog"><div class="dialog-head"><div><span class="eyebrow">UNIVERSO GRYPHON</span><h2>Minha conta</h2></div><button id="close-account" class="icon-button" type="button" aria-label="Fechar">×</button></div><p id="account-explanation">Entre com seu e-mail para salvar alterações na nuvem.</p><form id="login-form"><label>E-mail<input id="login-email" type="email" required autocomplete="email" placeholder="voce@exemplo.com"></label><button class="primary-button" type="submit">Enviar link de acesso</button></form><form id="otp-form" hidden><label>Código do e-mail<input id="login-otp" type="text" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]{6,10}" maxlength="10"></label><button class="primary-button">Confirmar código</button><button type="button" id="change-email" class="ghost-button">Usar outro e-mail ou reenviar</button></form><a class="ug-link" href="#sobre" id="ug-about">Sobre o Universo Gryphon →</a><button class="tool" id="manage" hidden>Curadoria e aprovações</button><div id="backup-actions" class="backup-actions" hidden><strong>Backup</strong><p>Baixe uma cópia completa da biblioteca. O JSON guarda tudo; a planilha abre no Excel ou Numbers. Guarde o arquivo em um lugar seu (por exemplo, iCloud ou Google Drive).</p><div><button id="export-json" class="ghost-button" type="button">Baixar backup (JSON)</button><button id="export-csv" class="ghost-button" type="button">Baixar planilha (CSV)</button></div></div><button id="logout-button" class="ghost-button" type="button" hidden>Sair da conta</button><p id="account-message" class="account-message" role="status"></p></dialog>

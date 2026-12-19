@@ -1,6 +1,6 @@
-import {label,tintSelect} from './classificacoes.js?v=ios16';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios16';
-import {gallery} from './midia.js?v=ios16';
+import {label,tintSelect} from './classificacoes.js?v=ios17';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios17';
+import {gallery} from './midia.js?v=ios17';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -166,7 +166,7 @@ function tabs(items){
 }
 export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
-  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','escolhas','comunidade','painel'];
+  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','painel'];
   leaveColumn();
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
@@ -177,7 +177,7 @@ export function routeUniverse(hash){
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
   genre=mediaType=query=category=listing='';
   paint();homeChoice();
-  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:isGames?'games':isCollection?'colecoes':screen};
+  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
 function row(w,extra='',classification=''){
   const credit=esc(w.creator||(classification?'':w.kind))+extra;
@@ -194,6 +194,7 @@ function collectionRow(w){
   return row(w,rating,`<small class="ug-genres">${classification}</small>`);
 }
 function collection(){
+  if(screen==='indica')return works.filter(w=>w.recommended&&w.published&&(!mediaType||mediaType===w.kind));
   const group=screen==='mesa'?['Board game']:screen==='livros'?reading:['LP'];
   return works.filter(w=>w.collected&&w.published&&group.includes(w.kind)&&(!mediaType||w.kind===mediaType));
 }
@@ -204,8 +205,8 @@ function genreOptions(){
 }
 function collectionFilters(){
   return `<div class="ug-collection-tools">
-    ${screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
-    <select id="ug-genre" aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
+    ${screen==='indica'?`<select id="ug-type" aria-label="Tipo de indicação"><option value="">Todos os tipos</option>${options([...new Set(works.filter(w=>w.published&&w.recommended).map(w=>w.kind))],mediaType)}</select>`:screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
+    <select id="ug-genre" ${screen==='indica'&&!genre&& !collection().some(w=>w.genres?.length)?'hidden':''} aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
     <button class="ug-direct" id="ug-clear" ${query||genre||mediaType?'':'hidden'}>Limpar filtros</button></div>`;
 }
 function entries(){
@@ -213,6 +214,7 @@ function entries(){
   const list=collection().filter(w=>(!genre||w.genres?.includes(genre))&&
     norm([w.title,w.creator,...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
   if(!list.length&&(query||genre||mediaType))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
+  if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(w=>row({...w,creator:w.creator|| (w.link?.includes('crunchyroll.com/')?'Crunchyroll':'')},w.watched?' · Já assisti':'',`<small>${label(w.kind)}${w.description?' · '+esc(w.description.slice(0,125)):''}${reviews(w.id).length?' · '+communityScore(w.id):''}</small>`)).join('');
   return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
 function paint(){
@@ -234,7 +236,14 @@ function paint(){
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
     html=heading('Arquivo','Escolhas do Gryphon')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Esta é a primeira escolha do Gryphon.</p>':'');
-  }else if(screen==='comunidade')html=community();
+  }else if(screen==='comunidade'||screen==='indica'){
+    const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Gryphon indica',comunidade:'Da comunidade',escolhas:'Escolhas anteriores'})}</div>`;
+    html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Gryphon indica')}
+      <input class="ug-search" aria-label="Buscar indicação" placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
+      <p>Obras que quero compartilhar, entre as que já conheço e as que estão na minha lista.</p>
+      ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button>':''}
+      ${collectionFilters()}<div class="ug-rows ug-recs">${entries()}</div>`);
+  }
   else if(screen==='painel')html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
   else{
     html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
@@ -269,7 +278,7 @@ function paint(){
     search.oninput=update;
     if($('#ug-type'))$('#ug-type').onchange=e=>{
       mediaType=e.target.value;
-      $('#ug-genre').innerHTML=genreOptions();update();
+      $('#ug-genre').innerHTML=genreOptions();$('#ug-genre').hidden=screen==='indica'&&!collection().some(w=>w.genres?.length);update();
     };
     if($('#ug-genre'))$('#ug-genre').onchange=e=>{genre=e.target.value;update()};
     if($('#ug-clear'))$('#ug-clear').onclick=()=>{query=genre=mediaType='';paint();$('#universe .ug-search').focus({preventScroll:true})};
@@ -365,7 +374,7 @@ function openWork(id){
     ${listen(w)}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
-    ${link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
+    ${link(w.link,w.link?.includes('crunchyroll.com/')?'Ver na Crunchyroll':w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
   $('#ug-body').dataset.work=id;
@@ -484,6 +493,7 @@ function coverURL(str){
   return str.trim();
 }
 function edit(w={}){
+  if(!w.id&&screen==='indica')w={kind:'Anime',recommended:true,collected:false};
   modal(w.id?'Revisar ficha':'Nova ficha',`<form class="ug-form">
     <label>Tipo<select name="kind">${options(['LP','Indie',...kinds],w.kind)}</select></label>
     ${input('title','Título',w.title,'required maxlength="240"')}
@@ -497,6 +507,8 @@ function edit(w={}){
     <label>Edições · uma por linha<textarea name="editions" placeholder="Ano, editora ou selo, formato, código">${esc(w.editions?.join('\n'))}</textarea></label>
     ${input('rating','Nota do Gryphon',w.rating,'type="number" min="1" max="5"')}
     <label><input type="checkbox" name="collected" ${w.collected!==false?'checked':''}> Faz parte do acervo</label>
+    <label><input type="checkbox" name="recommended" ${w.recommended?'checked':''}> Exibir em Gryphon indica</label>
+    <label><input type="checkbox" name="watched" ${w.watched?'checked':''}> Já assisti (anime, filme ou série)</label>
     <label><input type="checkbox" name="published" ${w.published?'checked':''}> Confirmo a ficha para publicação</label>
     ${submit('Salvar ficha')}</form>`);
   $('#ug-covers').onclick=async e=>{
@@ -519,7 +531,7 @@ function edit(w={}){
   formAction(async data=>{
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
     const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),rating:Number(data.rating)||null,
-      editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected};
+      editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected,recommended:!!data.recommended,watched:!!data.watched&&['Anime','Filme','Série'].includes(data.kind)};
     if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
     else await request('works','POST',payload);
     await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');

@@ -22,7 +22,7 @@ const services = {
   tidal:['TIDAL','https://tidal.com/search?q=',/^(?:www\.|listen\.)?tidal\.com$/],
   apple:['Apple Music','https://music.apple.com/br/search?term=',/^music\.apple\.com$/]
 };
-let app, articles=[], comments=[], loaded=false, failed=false, generation=0;
+let app, desk=[], articles=[], comments=[], loaded=false, failed=false, generation=0;
 let currentView='', editor, observer, stopReading, pendingReturn;
 const isOwner = () => app.isAdmin();
 const published = () => articles.filter(a=>a.status==='published');
@@ -101,16 +101,87 @@ function minutes(data){
   const words=[data.expanded||data.original,data.extra,data.transcript].filter(Boolean).join(' ').trim().split(/\s+/);
   return Math.max(1,Math.ceil(words.length/200))+' min';
 }
+const draftFor=id=>desk.find(a=>a.id===id);
+const ready=a=>!a.conflict&&['review','draft'].includes(a.status)&&a.content.original?.trim()&&(!(instagram(a.content)||a.content.track)||(a.content.track?.trim()&&videoId(a.content.youtube)));
+const subLink=a=>'https://fabiosouzagyp.substack.com/publish/'+(a.substack_id?'post/'+a.substack_id:'posts/drafts');
+function deskPanel(list){
+  const missing=list.filter(a=>!a.content.track||!videoId(a.content.youtube)).length;
+  const conflicts=list.filter(a=>a.conflict).length;
+  return `<div class="cp-desk"><div><strong>Central editorial</strong><p>${list.length} ensaios · ${missing} sem trilha completa · ${conflicts} em conflito</p></div>
+    <button class="tool" data-cp="retry">Atualizar</button>
+    <button class="cp-primary" data-cp="batch" disabled>Aprovar selecionados</button></div>`;
+}
+function workTools(a){
+  const current=get(a.id)?.status==='published';
+  return `<div class="cp-work">
+    ${ready(a)?`<label><input type="checkbox" data-batch="${a.id}"> Selecionar</label>`:''}
+    <a class="tool" href="#contraponto/editar/${a.id}">${a.conflict?'Resolver conflito':'Editar'}</a>
+    <a href="#contraponto/versoes/${a.id}">Versões</a>
+    <a href="${subLink(a)}" ${external}>Substack ↗</a>
+    <small>${a.conflict?'Duas versões':a.synced_revision===a.revision?'Obsidian sincronizado':'Aguardando o Mac'}${current&&a.status!=='published'?' · Revisão privada':''}</small></div>`;
+}
+async function approve(items){
+  if(!items.length||!items.every(ready))throw Error();
+  const n=await app.request('rpc/cp_approve','POST',{items:items.map(({id,revision})=>({id,revision}))});
+  if(n!==items.length)throw Error();
+}
+async function savePrivate(row,content,status='draft',resolve=false){
+  const payload={status,content};
+  if(row.conflict&&!resolve)throw Error('Conflito');
+  if(resolve){payload.conflict=null;payload.resolved=row.conflict.stamp}
+  const result=await app.api('/rest/v1/'+(row.id?'cp_desk?id=eq.'+row.id+'&revision=eq.'+row.revision:'cp_articles'),{
+    method:row.id?'PATCH':'POST',headers:{Prefer:'return=representation'},
+    body:JSON.stringify(row.id?payload:{...payload,id:crypto.randomUUID()})
+  });
+  if(!result.length)throw Error('Versão desatualizada');
+  return result[0];
+}
+function comparison(a,b,left,right){
+  return Object.keys(fields).filter(k=>(a[k]||'')!==(b[k]||'')).map(k=>`<h3>${fields[k]}</h3><div class="cp-compare"><div><strong>${left}</strong><p>${esc(a[k]||'—')}</p></div><div><strong>${right}</strong><p>${esc(b[k]||'—')}</p></div></div>`).join('')||'<p>O conteúdo é igual nas duas versões.</p>';
+}
+async function versions(a){
+  const hash=location.hash;
+  root().innerHTML='<p role="status">Carregando versões…</p>';
+  const past=await app.getAll('cp_history?select=*&id=eq.'+a.id+'&order=revision.desc');
+  if(!isOwner()||location.hash!==hash)return;
+  const live=get(a.id);
+  if(live?.status==='published')past.unshift({...live,changed_at:live.updated_at,live:true});
+  root().innerHTML=`<section class="cp-shell"><a href="#contraponto/curadoria">‹ Curadoria</a><h1>${esc(a.content.title)}</h1>
+    <p>Versão atual · ${a.revision}</p>
+    ${past.length?`<select id="cp-past" aria-label="Comparar com">${past.map((r,i)=>`<option value="${i}">${r.live?'No ar':'Versão '+r.revision} · ${new Date(r.changed_at).toLocaleString('pt-BR')}</option>`).join('')}</select>
+    <div id="cp-diff"></div>${a.conflict?'':'<button class="tool" id="cp-restore">Abrir esta versão no editor</button>'}`:'Ainda não há versões anteriores.'}</section>`;
+  if(!past.length)return;
+  const select=$('#cp-past');
+  select.onchange=()=>$('#cp-diff').innerHTML=comparison(past[select.value].content,a.content,'Anterior','Atual');
+  select.onchange();
+  if($('#cp-restore'))$('#cp-restore').onclick=()=>{history.pushState(null,'','#contraponto/editar/'+a.id);currentView=location.hash;editArticle({...a,content:past[select.value].content})};
+}
+async function copyPost(d){
+  const wrap=document.createElement('div');
+  const add=(tag,value)=>{if(value){const el=document.createElement(tag);el.textContent=value;wrap.append(el)}};
+  add('h1',d.title);add('p',d.subtitle);
+  if(d.track){add('p','Sugestão de escuta · '+[d.composer,trackName(d)].filter(Boolean).join(' — '));
+    const links=document.createElement('p');links.innerHTML=musicLinks(d);wrap.append(links)}
+  const body=d.expanded||[d.transcript||d.original,d.extra].filter(Boolean).join('\n\n');
+  for(const p of body.split(/\n+/))add('p',p);
+  if(d.note){add('h3','Nota de escuta');add('p',d.note)}
+  if(url(d.source))add('p',url(d.source));
+  const plain=[...wrap.children].map(e=>e.querySelector('a')?[...e.querySelectorAll('a')].map(l=>l.href).join('\n'):e.textContent).join('\n\n');
+  if(window.ClipboardItem&&navigator.clipboard.write){
+    await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([wrap.innerHTML],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);
+  }else await navigator.clipboard.writeText(plain);
+  app.toast('Texto e links copiados. Confira imagens e player no Substack.');
+}
 function rowCard(row,admin=false,tracks=false){
   const d=row.content;
   const info=admin?[statusNames[row.status],instagram(d)&&!videoId(d.youtube)?'Conferir trilha':''].filter(Boolean).join(' · '):dateLabel(d.date||row.published_at);
   const main=tracks?trackName(d):d.title;
   const sub=tracks?d.title:d.subtitle||d.transcript||d.original;
   return `<article class="cp-row">
-    <a href="${linkTo(row)}">${artwork(row)}
+    <a href="${admin?'#contraponto/revisar/'+row.id:linkTo(row)}">${artwork(row)}
       <div><small>${esc(info)} · ${minutes(d)}</small><h2>${esc(main)}</h2>
       <p>${esc(sub?.slice(0,200))}</p><small>${esc(d.tags)}${!tracks&&d.track?'　♫ '+esc(trackName(d)):''}</small></div>
-    </a>${admin?`<a class="tool" href="#contraponto/editar/${row.id}">Editar</a>`:''}</article>`;
+    </a>${admin?workTools(row):''}</article>`;
 }
 export function columnCall(home){
   const box=$('#cp-call');
@@ -126,17 +197,18 @@ export async function loadColumn(){
   const seq=++generation;
   const owner=isOwner();
   if(!owner){
-    articles=published();
+    desk=[];articles=published();
     comments=comments.filter(c=>c.approved&&get(c.article));
     if(active()&&currentView){leaveColumn();renderColumn()}
   }
   try{
     const result=await Promise.all([
       app.getAll('cp_articles?select=*&order=published_at.desc.nullslast,id'),
-      app.getAll('cp_comments?select=id,article,alias,message,created_at,approved,reply&order=created_at,id')
+      app.getAll('cp_comments?select=id,article,alias,message,created_at,approved,reply&order=created_at,id'),
+      owner?app.getAll('cp_desk?select=*&order=id'):[]
     ]);
     if(seq!==generation||owner!==isOwner())return;
-    [articles,comments]=result;
+    [articles,comments,desk]=result;
     failed=false;
   }catch{
     if(seq!==generation)return;
@@ -153,7 +225,7 @@ function tabs(view){
 }
 function archive(view){
   const admin=view==='curadoria', tracks=view==='trilhas';
-  let list=admin?[...articles].sort((a,b)=>(a.content.date||'').localeCompare(b.content.date||'')):published();
+  let list=admin?[...desk].sort((a,b)=>(a.content.date||'').localeCompare(b.content.date||'')):published();
   if(tracks)list=list.filter(row=>row.content.track);
   if(view==='salvos')list=list.filter(row=>saved(row.id));
   const topics=[...new Set(list.flatMap(row=>tags(row.content.tags)))].sort((a,b)=>a.localeCompare(b,'pt'));
@@ -161,7 +233,7 @@ function archive(view){
   root().innerHTML=`<div class="cp-shell"><header class="cp-mast"><h1>Contraponto</h1>
     <p>Psicanálise, arte e cultura <i>·</i> por Fábio Souza</p></header>${tabs(view)}
     ${failed?'<p role="alert">Falha ao carregar a coluna. <button data-cp="retry">Tentar novamente</button></p>':''}
-    ${view==='autor'?author():`${admin?`<div class="cp-actions">
+    ${view==='autor'?author():`${admin?`${deskPanel(list)}<div class="cp-actions">
       <a class="tool" href="#contraponto/editar/novo">Novo ensaio</a>
       <label class="tool">Importar Markdown<input id="cp-import" hidden type="file" accept=".md,.markdown,text/markdown"></label>
       <a href="https://fabiosouzagyp.substack.com/publish/posts/drafts" ${external}>Rascunhos no Substack ↗</a>
@@ -179,6 +251,11 @@ function archive(view){
     if(!list.length)empty=tracks?'As trilhas acompanham os ensaios publicados.':view==='salvos'?'Seus ensaios salvos neste aparelho aparecerão aqui.':'O primeiro ensaio está em preparação.';
     $('#cp-rows').innerHTML=matches.length?matches.map(a=>rowCard(a,admin,tracks)).join(''):`<p class="cp-empty">${empty}</p>${!list.length&&view==='ensaios'?author():''}`;
     observeImages($('#cp-rows'));
+    if(admin){
+      const batch=$('[data-cp="batch"]');
+      const update=()=>{const n=root().querySelectorAll('[data-batch]:checked').length;batch.disabled=!n;batch.textContent=n?'Aprovar e publicar ('+n+')':'Aprovar selecionados'};
+      $('#cp-rows').onchange=update;update();
+    }
   };
   $('.cp-filters')?.addEventListener('input',display);
   display();
@@ -188,7 +265,7 @@ function archive(view){
       if(!file)return;
       const imported=fromMarkdown(await file.text(),file.name);
       if(!active()||!isOwner()||!e.target.isConnected)return;
-      const prior=articles.find(a=>imported.source&&a.content.source===imported.source);
+      const prior=desk.find(a=>imported.source&&a.content.source===imported.source);
       if(prior&&!confirm('Abrir o arquivo como revisão de “'+prior.content.title+'”? Confira o resultado antes de salvar.'))return;
       let content={...prior?.content,...imported};
       if(prior&&instagram(prior.content)){
@@ -312,7 +389,7 @@ function readArticle(row,preview=false){
     <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}</h1>
     ${d.subtitle?`<p>${esc(d.subtitle)}</p>`:''}
     <small>Fábio Souza　·　${dateLabel(d.date||row.published_at)}　·　${minutes(d)} de leitura</small></header>
-    ${gallery(row)}${music(d)}
+    ${d.transcript&&d.images>1?music(d)+gallery(row):gallery(row)+music(d)}
     <button hidden data-cp="resume" class="tool">Retomar leitura</button>
     <article class="cp-page">${d.expanded?prose(d.expanded)+`<details><summary>Consultar versão original</summary>${text}</details>`:text}</article>
     <div class="cp-actions">${origin?`<a href="${esc(origin)}" ${external}>Publicação original ↗</a>`:''}
@@ -377,7 +454,11 @@ function editArticle(row){
   const group=keys=>keys.split(' ').map(field).join('');
   root().innerHTML=`<section class="cp-shell cp-editor"><a href="#contraponto/curadoria">‹ Curadoria</a>
     <h1>${row.id?'Editar ensaio':'Novo ensaio'}</h1>
+    ${row.conflict?`<div class="cp-conflict"><h2>Alterações simultâneas</h2><p>Compare e escolha a base da revisão. Você poderá ajustar o texto depois.</p>
+      ${comparison(data,row.conflict.content,'Site','Obsidian')}
+      <div class="cp-actions"><button data-cp="site">Manter site</button><button data-cp="mac">Usar Obsidian</button></div></div>`:''}
     <form class="ug-form" id="cp-form">
+    <fieldset class="cp-private" ${row.conflict?'disabled':''}>
     ${group('title subtitle tags date original')}
     <details ${data.transcript||data.extra?'open':''}><summary>Transcrição, créditos e versão ampliada</summary>
     ${group('transcript extra expanded quote references source cover gallery')}</details>
@@ -387,12 +468,14 @@ function editArticle(row){
     <p>Busque a interpretação e cole abaixo os links que conferiu.</p>
     <div id="cp-find" class="cp-links"></div>${field('youtube')}<div id="cp-player"></div>
     ${group('spotify tidal apple note')}</fieldset>
-    <p role="status"></p>
+    </fieldset><p role="status"></p>
     <div class="cp-actions"><button class="tool" type="button" data-cp="preview">Prévia</button>
     <button type="button" data-cp="export">Exportar .md</button>
-    ${row.status!=='published'?'<button class="tool" name="draft">Salvar rascunho</button><button name="review">Enviar para revisão</button>':''}
-    <button class="cp-primary" name="published">${row.status==='published'?'Atualizar publicação':'Aprovar e publicar'}</button>
-    ${row.id?'<button name="archived">Arquivar</button>':''}</div></form></section>`;
+    <button type="button" data-cp="copy">Copiar para Substack</button>
+    <a href="${subLink(row)}" ${external}>Abrir Substack ↗</a>
+    ${row.conflict?'':`<button class="tool" name="draft">Salvar rascunho</button><button name="review">Enviar para revisão</button>
+    <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
+    ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
   const update=()=>{
     const d=formData();
@@ -410,6 +493,7 @@ function editArticle(row){
     e.preventDefault();
     if(form.dataset.busy)return;
     const status=e.submitter?.name||'draft';
+    if(row.conflict)return;
     const content=formData();
     const msg=form.querySelector('[role=status]');
     msg.textContent='';
@@ -426,12 +510,18 @@ function editArticle(row){
     if(status==='archived'&&!confirm('Arquivar este ensaio e ocultá-lo do site?'))return;
     form.dataset.busy='true';
     try{
-      const id=row.id||crypto.randomUUID();
       if(!await app.ensureSession()||!isOwner())throw Error();
-      const result=await app.api('/rest/v1/cp_articles'+(row.id?'?id=eq.'+id+'&revision=eq.'+row.revision:''),{
-        method:row.id?'PATCH':'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,status,content})
-      });
-      if(!result.length){msg.textContent='A ficha mudou em outra aba. Exporte esta versão antes de recarregar.';return}
+      let id=row.id;
+      if(status==='archived'){
+        await app.request('rpc/cp_shelve','POST',{item:id,version:row.revision});
+      }else{
+        const saved=await savePrivate(row,content,status==='review'?'review':'draft');
+        id=saved.id;
+        if(status==='published'){
+          editor={...row,...saved};row=editor;
+          await approve([saved]);
+        }
+      }
       editor=null;
       await loadColumn();
       location.hash=status==='published'?'contraponto/ler/'+id:'contraponto/curadoria';
@@ -457,8 +547,10 @@ export function renderColumn(force=false){
   currentView=location.hash;
   const [,view='ensaios',id]=location.hash.split('/');
   if(!loaded){root().innerHTML='<p role="status">Carregando Contraponto…</p>';return}
-  if(view==='ler'&&get(id))readArticle(get(id));
-  else if(isOwner()&&view==='editar'&&(get(id)||id==='novo'))editArticle(get(id)||{content:{}});
+  if(view==='ler'&&get(id)?.status==='published')readArticle(get(id));
+  else if(isOwner()&&['ler','revisar'].includes(view)&&draftFor(id))readArticle({...draftFor(id),status:'draft'});
+  else if(isOwner()&&view==='versoes'&&draftFor(id))versions(draftFor(id)).catch(()=>app.toast('Não foi possível comparar as versões.'));
+  else if(isOwner()&&view==='editar'&&(draftFor(id)||id==='novo'))editArticle(draftFor(id)||{content:{}});
   else if(isOwner()&&view==='comentarios')moderate();
   else if(['autor','ensaios','trilhas','salvos'].includes(view)||(isOwner()&&view==='curadoria'))archive(view);
   else root().innerHTML=`<div class="cp-shell"><a href="#contraponto">‹ Contraponto</a><p>${view==='ler'?'Ensaio indisponível.':'Área de curadoria.'}</p><button class="tool" data-login>Entrar</button></div>`;
@@ -478,6 +570,18 @@ async function action(button){
     $('#cp-active-player').replaceChildren($('#cp-'+key).content.cloneNode(true));return;
   }
   if(key==='retry')return loadColumn();
+  if(key==='copy'&&isOwner())return copyPost(formData());
+  if(key==='batch'&&isOwner()){
+    const selected=[...root().querySelectorAll('[data-batch]:checked')].map(b=>draftFor(b.dataset.batch));
+    if(!selected.length||!confirm('Publicar no Universo Gryphon os ensaios abaixo? O Substack ficará inalterado.\n\n'+selected.map(a=>'• '+a.content.title).join('\n')))return;
+    try{await approve(selected);app.toast('Publicação concluída.')}catch{app.toast('Nada publicado. Confira as versões e trilhas.')}
+    return loadColumn();
+  }
+  if(['site','mac'].includes(key)&&editor?.conflict&&isOwner()){
+    if(!confirm('Salvar a versão escolhida como rascunho privado?'))return;
+    await savePrivate(editor,key==='mac'?editor.conflict.content:editor.content,'draft',true);
+    editor=null;return loadColumn();
+  }
   if(key==='login'){
     sessionStorage.setItem('cp-return',row.id);
     $('#account-button').click();return;
