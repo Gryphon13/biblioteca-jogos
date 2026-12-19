@@ -1,6 +1,6 @@
-import {label,tintSelect} from './classificacoes.js?v=ios18';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios18';
-import {gallery} from './midia.js?v=ios18';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios19';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios19';
+import {gallery} from './midia.js?v=ios19';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -133,7 +133,7 @@ async function togglePin(key){
 function coverChoices(w){
   const primary=art(w.cover);
   if(!w.published)return [primary].filter(Boolean);
-  if(w.kind==='LP')return [primary,art(w.reference_cover)].filter(Boolean);
+  if(w.kind==='LP'||(reading.includes(w.kind)&&art(w.reference_cover)))return [primary,art(w.reference_cover)].filter(Boolean);
   if(!reading.includes(w.kind))return [primary].filter(Boolean);
   const isbn=(w.editions||[]).join(' ').match(/\bISBN\s+(\d{9}[\dX])\b/i)?.[1];
   if(!isbn||primary&&!primary.startsWith('https://covers.openlibrary.org/b/isbn/'+isbn+'-'))return [primary].filter(Boolean);
@@ -141,8 +141,8 @@ function coverChoices(w){
 }
 function artwork(w,lazy=true){
   const [img,backup]=coverChoices(w);
-  const ref=w.kind==='LP'&&!w.cover&&img;
-  return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}"`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
+  const ref=!!w.reference_cover&&!w.cover&&img;
+  return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}" ${w.reference_cover?'data-reference':''}`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
 }
 export function homeChoice(){
   columnCall(screen==='inicio');
@@ -216,7 +216,7 @@ function recommendation(w){
   const line=[label(w.kind),year,...tags.map(label)].filter(Boolean);
   if(!year&&w.creator)line.push(esc(w.creator));
   const stats=[state&&label(state),scores(w)].filter(Boolean).join(' · ');
-  const service=w.services?.length?esc(w.services.join(' · ')):'';
+  const service=w.services?.length?w.services.map(serviceLabel).join(' · '):'';
   return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
     <span class="ug-rec-copy"><strong>${esc(w.title)}</strong>
     <small class="ug-genres">${line.join(' · ')}</small>
@@ -227,7 +227,7 @@ function recommendation(w){
 function streaming(w){
   const search='https://www.justwatch.com/br/busca?q='+encodeURIComponent(w.title.startsWith('Samurai X:')?'Rurouni Kenshin':w.title);
   const catalog=w.watch_url||search;
-  const services=w.services?.length?w.services.map(esc).join(' · '):'Sem oferta confirmada para esta versão no Brasil.';
+  const services=w.services?.length?w.services.map(serviceLabel).join(' · '):'Sem oferta confirmada para esta versão no Brasil.';
   const updated=w.services_date?`<small>Consulta em ${date(w.services_date+'T12:00:00')}. O catálogo pode mudar.</small>`:'';
   return `<section class="ug-watch"><h3>Onde assistir · Brasil</h3><p>${services}</p>
     <div class="ug-actions">${w.link?.includes('crunchyroll.com/')?link(w.link,'Abrir na Crunchyroll'):''}
@@ -337,7 +337,7 @@ function paint(){
   }
   const search=$('#universe .ug-between .ug-search');
   if(search){
-    const tintFilters=()=>{tintSelect($('#ug-type'));tintSelect($('#ug-genre'));tintSelect($('#ug-state'))};
+    const tintFilters=()=>{tintSelect($('#ug-type'));tintSelect($('#ug-genre'));tintSelect($('#ug-state'));tintSelect($('#ug-service'))};
     tintFilters();
     const update=()=>{
       tintFilters();
@@ -452,7 +452,7 @@ function openWork(id){
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
-    ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
+    ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
   if(isAdmin()&&onScreen(w.kind)){
     bindViewing();
@@ -584,7 +584,7 @@ function edit(w={}){
     ${input('creator','Artista, autor ou estúdio',w.creator)}
     ${input('genres',w.kind==='Board game'?'Mecânicas separadas por vírgula':'Gêneros separados por vírgula',(w.genres||[]).join(', '),'maxlength="240"')}
     ${input('cover','Capa da edição (URL ou ISBN)',w.cover)}
-    ${w.kind==='LP'?input('reference_cover','Capa de referência (URL)',w.reference_cover,'type="url" pattern="https://.+"'):''}
+    ${w.kind==='LP'||reading.includes(w.kind)?input('reference_cover','Capa de referência (URL)',w.reference_cover,'type="url" pattern="https://.+"'):''}
     <button type="button" class="tool" id="ug-covers">Buscar título na Open Library</button><div id="ug-cover-results"></div>
     ${input('link','Link externo',w.link,'type="url" pattern="https://.+"')}
     <label>Descrição<textarea name="description">${esc(w.description)}</textarea></label>
@@ -685,7 +685,7 @@ export function setupUniverse(context){
     if(img.dataset.backup){
       const url=img.dataset.backup;
       delete img.dataset.backup;
-      if(img.parentElement.matches('.record'))img.parentElement.insertAdjacentHTML('beforeend','<small class="reference">Referência</small>');
+      if(img.hasAttribute('data-reference'))img.parentElement.insertAdjacentHTML('beforeend','<small class="reference">Referência</small>');
       img.src=url;
     }else img.remove();
   }

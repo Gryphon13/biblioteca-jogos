@@ -1,6 +1,6 @@
 // Text only. Keep a label's meaning and color independent of the current list order.
 const groups={
-  blue:['Assistindo','Shonen','Space opera','PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
+  blue:['Direito','Assistindo','Shonen','Space opera','PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
   green:['Já assisti','Esportes','Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
   red:['Artes marciais','Guerra','Switch','Switch 2','Nintendo','Rock','Ação','Terror','Eliminação de jogadores','Batata quente'],
   pc:['PC','Apple','macOS'],
@@ -15,6 +15,19 @@ const groups={
 };
 const key=value=>String(value).trim().toLowerCase();
 const tones=new Map(Object.entries(groups).flatMap(([tone,labels])=>labels.map(label=>[key(label),tone])));
+const streaming=new Map(Object.entries({
+  netflix:'red',youtube:'red',crunchyroll:'orange','disney+':'indigo','hbo max':'lilac',
+  'prime video':'cyan','amazon video':'cyan','apple tv':'pc','apple tv+':'pc',
+  'pluto tv':'amber',oldflix:'red',looke:'blue',netmovies:'orange',artiflix:'mint'
+}));
+const providerName=value=>String(value).split(' (')[0];
+const providerTone=value=>streaming.get(key(providerName(value)));
+export function serviceLabel(value){
+  const name=providerName(value);
+  const tone=providerTone(name);
+  if(!tone)return escapeText(value);
+  return `<bdi data-hue="${tone}">${escapeText(name)}</bdi>${escapeText(String(value).slice(name.length))}`;
+}
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 export function label(value){
   const tone=tones.get(key(value))||'indigo';
@@ -22,7 +35,7 @@ export function label(value){
 }
 export function tintSelect(select){
   if(!select)return;
-  const tone=tones.get(key(select.value));
+  const tone=select.id==='ug-service'?providerTone(select.value):tones.get(key(select.value));
   if(tone)select.dataset.hue=tone;
   else delete select.dataset.hue;
 }
