@@ -1,0 +1,115 @@
+// O mesmo desenho serve para a prévia e para o PNG. Sem fontes ou imagens externas.
+export const money=item=>(item.currency==='USD'?'US$ ':'R$ ')+(item.price/100).toFixed(2).replace('.',',');
+export const shortDate=date=>date.slice(5,10).split('-').reverse().join('/');
+export const deadline=iso=>new Date(iso).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às').replace(':','h');
+function landscape(c,h){
+  const g=c.createLinearGradient(0,0,0,h);
+  ['#070e27','#142258','#2256b5','#54c5df','#15327e','#08152f'].forEach((v,i)=>g.addColorStop([0,.23,.43,.58,.75,1][i],v));
+  c.fillStyle=g;c.fillRect(0,0,1080,h);
+  let seed=179;
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+  for(let i=0;i<160;i++){
+    const x=Math.floor(rand()*216)*5,y=Math.floor(rand()*h*.1)*5;
+    c.fillStyle='rgba(216,255,255,'+(.25+rand()*.7)+')';
+    c.fillRect(x,y,4,4);
+    if(i%17===0){c.fillRect(x-6,y,16,4);c.fillRect(x,y-6,4,16)}
+  }
+  const moon=h*.40;
+  const glow=c.createRadialGradient(835,moon,56,835,moon,275);
+  glow.addColorStop(0,'#adfffba0');glow.addColorStop(1,'#49ecd700');
+  c.fillStyle=glow;c.fillRect(480,0,600,h);
+  c.fillStyle='#cbffff';
+  for(let y=-96;y<=96;y+=6){
+    const half=6*Math.round(Math.sqrt(96*96-y*y)/6);
+    c.fillRect(834-half,moon+y,half*2,6);
+  }
+  for(let i=0;i<4;i++){
+    const baseline=h*(.48+i*.112);
+    const color=['#3681ba','#235293','#122e67','#091935'][i];
+    for(let x=0;x<1080;x+=6){
+      const m=Math.abs(x-700)/700;
+      const height=baseline+Math.sin(x/83+i*5)*36+Math.sin(x/29+i*2)*10-100*m+rand()*10;
+      c.fillStyle=color;
+      const y=6*Math.floor(height/6);
+      c.fillRect(x,y,6,h-y+1);
+      if(i>1&&rand()<.31){
+        const size=2+Math.floor(rand()*m*7);
+        for(let j=0;j<5;j++)c.fillRect(x-j*size,y-(6-j)*size*2-3,size*(j*2+1),size*3);
+      }
+    }
+  }
+  const fade=c.createLinearGradient(0,0,740,0);
+  fade.addColorStop(0,'#071631f0');fade.addColorStop(.64,'#071631a0');fade.addColorStop(1,'#07163100');
+  c.fillStyle=fade;c.fillRect(0,0,1080,h);
+  const mist=c.createLinearGradient(0,h*.74,0,h);
+  mist.addColorStop(0,'#08152f00');mist.addColorStop(1,'#08152f');
+  c.fillStyle=mist;c.fillRect(0,h*.74,1080,h*.26+2);
+}
+export function draw(canvas,data,story=false,page=0,image=null){
+  const h=story?1920:1350,top=story?205:0;
+  canvas.width=1080;canvas.height=h;
+  const c=canvas.getContext('2d');
+  c.fillStyle='#08152f';c.fillRect(0,0,1080,h);
+  if(!page)landscape(c,top+590);
+  c.translate(0,top);
+  const mint='#80f4e1',ice='#b2c5e7';
+  function text(str,x,y,size,width,color='#ffffff',weight=700,right=false){
+    c.font=weight+' '+size+'px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+    c.fillStyle=color;c.textAlign=right?'right':'left';
+    c.fillText(str,x,y,width);
+  }
+  function wrap(str,x,y,width,size,max=2,color='#ffffff'){
+    let lines;
+    do{
+      c.font='700 '+size+'px -apple-system, BlinkMacSystemFont, Arial, sans-serif';
+      lines=[''];
+      for(const word of str.split(/\s+/)){
+        const line=lines.length-1,next=(lines[line]+' '+word).trim();
+        if(lines[line]&&c.measureText(next).width>width)lines.push(word);
+        else lines[line]=next;
+      }
+      if(lines.length<=max||size<=24)break;
+      size-=2;
+    }while(true);
+    const step=size*1.1;
+    lines.slice(0,max).forEach((line,i)=>text(line,x,y+size*.34+(i-(Math.min(lines.length,max)-1)/2)*step,size,width,color));
+  }
+  c.save();c.translate(66,62);c.scale(1.52,1.52);c.fillStyle=mint;
+  c.fill(new Path2D('M1 5l22 8 8-5 13 5 3 8-9-3-8 6 8 1-5 12-11 7-9-10 10 3 5-7-12 2-9-8 16 2-18-9 16 2L1 5Z M5 4h25l-8 5z'));
+  c.fillStyle='#162344';c.fill(new Path2D('m28 14 8-1-4 4z'));c.restore();
+  text('Universo Gryphon',157,111,38,520);
+  if(page&&image){
+    const item=data.items[page-1];
+    const title=item.title.replace(/^The Plucky Squire \((.*)\)$/,'$1');
+    text(data.kind,1010,109,34,475,ice,600,true);
+    c.drawImage(image,0,151,1080,608);
+    const shade=c.createLinearGradient(0,650,0,760);
+    shade.addColorStop(0,'#08152f00');shade.addColorStop(1,'#08152f');
+    c.fillStyle=shade;c.fillRect(0,650,1080,110);
+    text(String(page).padStart(2,'0')+' / '+String(data.items.length).padStart(2,'0')+'     '+item.platform+'   ·   '+item.shop,68,801,32,565,mint);
+    text('Metacritic   '+item.score+'/100',1012,801,32,394,ice,600,true);
+    wrap(title,66,906,940,67,2);
+    wrap(item.line,69,1072,934,42,4,'#deebff');
+    c.fillStyle='rgba(174,205,255,.28)';c.fillRect(68,1191,944,2);
+    text(money(item),66,1283,68,400,mint);
+    text('−'+item.discount+'%',1010,1250,40,310,'#fff',700,true);
+    text(data.until?'Até '+deadline(data.until)+' · Brasília':'Consulta em '+shortDate(data.date),1010,1300,30,565,ice,500,true);
+    return;
+  }
+  text(data.kind.toLocaleUpperCase('pt-BR'),70,207,30,625,mint);
+  wrap(data.headline,66,321,647,82,3);
+  text(data.subtitle,70,473,34,915,'#d5e7ff',600);
+  const gap=675/data.items.length;
+  data.items.forEach((item,i)=>{
+    const y=523+gap*(i+.5);
+    c.fillStyle='rgba(174,205,255,.22)';c.fillRect(68,y-gap/2,944,2);
+    text(String(i+1).padStart(2,'0'),69,y+12,31,54,mint,600);
+    const tag=item.price!=null?money(item):item.tag||'';
+    const title=item.title.replace(/^The Plucky Squire \((.*)\)$/,'$1');
+    wrap(title,149,y,tag?595:845,data.items.length===1?72:43,data.items.length===1?5:2);
+    if(tag)text(tag,1011,y+16,46,242,mint,700,true);
+  });
+  c.fillStyle='rgba(174,205,255,.25)';c.fillRect(68,1198,944,2);
+  text('@universo.gryphon',68,1270,32,355);
+  text(data.until?'Até '+deadline(data.until)+' · Brasília':data.footer||'Seleção de '+shortDate(data.date),1012,1270,30,565,ice,500,true);
+}

@@ -6,6 +6,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from portal import get
@@ -24,15 +26,58 @@ def deal(key, title, platform, url, image, price, base, currency='BRL', member=F
                 price=price, original=base, currency=currency, member=bool(member), until=until,
                 discount=min(100 if not price else 99,round(100*(base-price)/base)) if base else 0)
 
+def campaigns(home, host, pattern, parse):
+    raw=get(home)
+    paths=list(dict.fromkeys(re.findall(pattern,raw)))[:18]
+    yield from parse(raw)
+    def load(path):
+        try:return list(parse(get(host+path)))
+        except Exception as error:
+            print('Campanha indisponível',path,str(error)[:80],flush=True)
+            return []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for batch in pool.map(load,paths):
+            yield from batch
+
+def steam_sales():
+    # A busca brasileira inclui dezenas de milhares de resultados. Limitar a leitura.
+    for start in range(0,1000,100):
+        if start:time.sleep(1)
+        data=json.loads(get(f'https://store.steampowered.com/search/results/?query&start={start}&count=100&specials=1&cc=br&l=brazilian&infinite=1&category1=998'))
+        for key,body in re.findall(r'<a\s+href="https://store.steampowered.com/app/(\d+)/[^"]+"(.*?)</a>',data['results_html'],re.S):
+            title=re.search(r'<span class="title">([^<]+)</span>',body)
+            image=re.search(r'<img src="(https://[^"]+)"',body)
+            amounts=re.findall(r'class="discount_(?:original|final)_price">R\$\s*([\d.]+,\d\d)<',body)
+            if not title or len(amounts)!=2:continue
+            base,price=[int(re.sub(r'\D','',a)) for a in amounts]
+            if not 0<price<base:continue
+            yield deal(key,html.unescape(title[1]),'PC','https://store.steampowered.com/app/'+key+'/',
+                       image[1] if image else '',price,base)
+        if start+100>=data['total_count']:break
+
+def steam_catalog(featured):
+    items={}
+    try:items={r['id']:r for r in featured()}
+    except Exception as error:print('Destaques Steam',str(error)[:90])
+    try:
+        for row in steam_sales():
+            items.setdefault(row['id'],{}).update(row)
+    except Exception as error:print('Busca Steam',str(error)[:90])
+    return items.values()
+
 def xbox():
-    raw=get('https://www.xbox.com/pt-BR/promotions/sales/sales-and-specials')
+    host='https://www.xbox.com'
+    yield from campaigns(host+'/pt-BR/promotions/sales/sales-and-specials',host+'/pt-BR',
+                         r'href="https://www.xbox.com(/games/browse/[\w.-]+)"',xbox_page)
+
+def xbox_page(raw):
     data=json.JSONDecoder().raw_decode(raw.split('window.__PRELOADED_STATE__ = ')[1])[0]
     urls={link.split('?')[0].split('/')[-1].upper():link.split('?')[0] for link in
           re.findall(r'href="(https://www.xbox.com/pt-[Bb][Rr]/games/store/[^"]+)"',raw)}
-    for item in objects(data['content']):
+    for item in objects(data.get('content') or data.get('core2') or {}):
         if not item.get('productId') or item.get('productKind')!='Game':continue
         key=item['productId']
-        for variant in item.get('specificPrices',{}).get('purchaseable',[]):
+        for variant in sorted(item.get('specificPrices',{}).get('purchaseable',[]),key=lambda v:v.get('eligibilityInfo',{}).get('eligibility')!='None'):
             if variant.get('currency')!='BRL' or not variant.get('discountPercentage'):continue
             end=variant.get('endDateUtc','')
             if end:end=dt.datetime.strptime(end,'%m/%d/%Y %H:%M:%S').replace(tzinfo=UTC).isoformat()
@@ -43,7 +88,11 @@ def xbox():
             break
 
 def nintendo():
-    raw=get('https://www.nintendo.com/pt-br/store/sales-and-deals/')
+    host='https://www.nintendo.com'
+    yield from campaigns(host+'/pt-br/store/sales-and-deals/',host,
+                         r'href="(/pt-br/store/sales-and-deals/[\w-]+/)"',nintendo_page)
+
+def nintendo_page(raw):
     data=json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',raw,re.S)[1])
     for item in objects(data):
         prices=item.get('prices') or {}
@@ -56,7 +105,11 @@ def nintendo():
                    round(prices['finalPrice']*100),round(prices['regularPrice']*100),member=item.get('requiresSubscription'))
 
 def humble():
-    raw=get('https://www.humblebundle.com/store').replace('\\"','"')
+    host='https://www.humblebundle.com'
+    yield from campaigns(host+'/store',host,r'href="(/store/promo/[\w-]+)"',humble_page)
+
+def humble_page(raw):
+    raw=raw.replace('\\"','"')
     for m in re.finditer(r'\{"id":"[\w-]+","productKey":',raw):
         try:item=json.JSONDecoder().raw_decode(raw,m.start())[0]
         except ValueError:continue
@@ -107,7 +160,7 @@ def refresh(steam):
                 data=bundled
     now=dt.datetime.now(UTC)
     today=now.date().isoformat()
-    shops={'Steam':steam,'PS Store':playstation,'Xbox':xbox,'Nintendo':nintendo,'Humble':humble}
+    shops={'Steam':lambda:steam_catalog(steam),'PS Store':playstation,'Xbox':xbox,'Nintendo':nintendo,'Humble':humble}
     history=data.get('history',{})
     last=data.get('checked',{})
     games=[]
@@ -121,6 +174,7 @@ def refresh(steam):
                     row['id']=shop+':'+row['id']
                 row.update(shop=shop,department='Games')
                 row.setdefault('currency','BRL')
+                if row.get('member') and row['id'] in current:continue
                 current[row['id']]=row
             if not current:raise ValueError('vitrine vazia')
             rows=list(current.values())
@@ -139,5 +193,5 @@ def refresh(steam):
         rate=json.loads(get('https://economia.awesomeapi.com.br/last/USD-BRL'))['USDBRL']
         data['usd']={'value':float(rate['bid']),'date':rate['create_date'][:10]}
     except Exception:print('Câmbio indisponível')
-    data.update(games=games,history=history,checked=last,updated=max(last.values(),default=data['updated']))
+    data.update(catalog=2,games=games,history=history,checked=last,updated=max(last.values(),default=data['updated']))
     file.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')

@@ -1,7 +1,7 @@
-import {startVisits,trackOpen} from './audiencia.js?v=ios24';
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios24';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios24';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios24';
+import {startVisits,trackOpen} from './audiencia.js?v=ios25';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios25';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios25';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios25';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';

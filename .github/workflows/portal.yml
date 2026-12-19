@@ -14,7 +14,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     if: github.event.repository.private == false
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +23,9 @@ jobs:
           if git ls-remote --exit-code origin refs/heads/edicoes; then
             git fetch --depth=1 origin edicoes
             git restore --source=FETCH_HEAD data/portal.json data/store.json data/releases.json
+            if git cat-file -e FETCH_HEAD:data/xbox.json 2>/dev/null; then
+              git restore --source=FETCH_HEAD data/xbox.json
+            fi
             if git cat-file -e FETCH_HEAD:data/psn.json 2>/dev/null; then
               git restore --source=FETCH_HEAD data/psn.json
             fi
@@ -30,7 +33,7 @@ jobs:
       - name: Notícias e vídeos
         run: python3 scripts/portal.py
       - name: Agenda e ofertas
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '12')
+        if: github.event_name != 'schedule' || startsWith(github.event.schedule, '12')
         run: |
           python3 scripts/calendar_games.py || echo "::warning::Agenda mantida"
           python3 scripts/store.py || echo "::warning::Ofertas mantidas"
@@ -40,6 +43,12 @@ jobs:
           if [[ "${{ github.event_name }}" == workflow_dispatch || $(date -u +%H) =~ ^(00|06|12|18)$ ]]; then
             (python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' && timeout 14m python3 scripts/psn.py) || echo "::warning::Mantendo o último catálogo completo da PSN"
           fi
+      - name: Ofertas paginadas Xbox
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '12')
+        run: |
+          if [[ "${{ github.event_name }}" == workflow_dispatch || $(date -u +%H) =~ ^(00|06|12|18)$ ]]; then
+            timeout 10m python3 scripts/xbox.py || echo "::warning::Mantendo o último catálogo Xbox"
+          fi
       - name: Publicar somente os dados
         run: |
           git config user.name 'github-actions[bot]'
@@ -47,7 +56,7 @@ jobs:
           if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
             git reset --mixed FETCH_HEAD
           fi
-          git add data/psn.json data/portal.json data/store.json data/releases.json
+          git add data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
           if ! git diff --cached --quiet; then
             git commit -m 'Atualiza notícias, vídeos e agenda'
             git push origin HEAD:refs/heads/edicoes

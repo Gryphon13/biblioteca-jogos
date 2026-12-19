@@ -1,7 +1,8 @@
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios24';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios24';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios24';
-import {gallery} from './midia.js?v=ios24';
+import {mountStudio} from './divulgacao.js?v=ios25';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios25';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios25';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios25';
+import {gallery} from './midia.js?v=ios25';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -56,7 +57,7 @@ export async function updateUniverse(){
   if(!owner){
     works=works.filter(w=>w.published);
     posts=posts.filter(p=>p.approved_at);
-    if(screen==='painel'&&!app.user())paint();
+    if(['painel','divulgacao'].includes(screen))paint();
   }
   try{
     const data=await Promise.all([getAll('works?select=*&order=title,id'),getAll('picks?select=*&order=picked_at.desc,id'),
@@ -167,7 +168,7 @@ function tabs(items){
 }
 export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
-  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel'];
+  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
@@ -331,6 +332,10 @@ function renderContact(root){
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='divulgacao'&&isAdmin()){
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,works:()=>works.filter(w=>w.published),games:allGames});
+    return;
+  }
   if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}
   let html='';
@@ -361,7 +366,7 @@ function paint(){
       ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button>':''}
       ${collectionFilters()}<div class="ug-rows ug-recs">${entries()}</div>`);
   }
-  else if(screen==='painel')html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
+  else if(['painel','divulgacao'].includes(screen))html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
   else{
     html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
       <input class="ug-search" aria-label="Buscar na coleção" placeholder="Buscar na coleção" type="search" value="${esc(query)}"></div>
@@ -607,7 +612,7 @@ function panel(){
   const pending=posts.filter(p=>!p.approved_at);
   const drafts=works.filter(w=>!w.published);
   const filter=drafts.filter(w=>!listing||w.kind===listing);
-  return `${heading('Área privada','Curadoria')}<a class="ug-link" href="#contraponto/curadoria">Contraponto · Rascunhos e comentários →</a>
+  return `${heading('Área privada','Curadoria')}<p><a class="ug-link" href="#divulgacao">Central de divulgação →</a></p><a class="ug-link" href="#contraponto/curadoria">Contraponto · Rascunhos e comentários →</a>
     <div class="ug-actions"><button class="tool" data-edit-work="">Nova ficha</button><button class="tool" data-pick="">Trocar escolha</button></div>
     ${audiencePanel}
     <h2>Para aprovar · ${pending.length}</h2>
