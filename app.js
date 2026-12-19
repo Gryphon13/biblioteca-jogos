@@ -1,5 +1,6 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios11';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios11';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios12';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios12';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios12';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -69,7 +70,7 @@ function trophyHtml(game, label='') {
   const pct=Math.round(t.earned/t.total*100);
   const types=t.auto?[['platinum','P'],['gold','O'],['silver','Pr'],['bronze','B']].filter(([k])=>t.auto.totalByType[k]).map(([k,l])=>`<span class="trophy-type ${k}" title="${({platinum:'Platina',gold:'Ouro',silver:'Prata',bronze:'Bronze'})[k]}: ${t.auto.earnedByType[k]} de ${t.auto.totalByType[k]}">${l} ${t.auto.earnedByType[k]}/${t.auto.totalByType[k]}</span>`).join(''):'';
   const plat=t.auto?.earnedByType.platinum>0;
-  return `<div class="trophy-row${plat?' has-platinum':''}"><div class="trophy-head"><span>${icon("cup")} ${label?`<em>${escapeHtml(label)}</em> `:''}${t.earned}/${t.total} troféus</span><b>${plat?'Platinado':pct+'%'}</b></div><div class="trophy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${types?`<div class="trophy-types">${types}</div>`:''}</div>`;
+  return `<div class="trophy-row${plat?' has-platinum':''}"><div class="trophy-head"><span>${icon("cup")} ${label?`<em>${colorLabel(label)}</em> `:''}${t.earned}/${t.total} troféus</span><b>${plat?'Platinado':pct+'%'}</b></div><div class="trophy-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></div>${types?`<div class="trophy-types">${types}</div>`:''}</div>`;
 }
 function consoleFor(game) { return game.console || (!game.updatedAt && seedConsoles.get(game.id)) || ''; }
 function initials(title) { return title.split(/\s+/).filter(w => !/^(the|of|a|de|do|da|e)$/i.test(w)).slice(0,2).map(w => w[0]).join('').toUpperCase(); }
@@ -187,7 +188,7 @@ function spotlight(active){
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('#scenery').animate([{opacity:.25},{opacity:1}],{duration:350});
     }
     $('#feature-title').textContent=g.title;
-    $('#feature-meta').innerHTML=`<b>${consoleFor(g)||g.platform}</b>${t?.playtime?icon('clock')+escapeHtml(t.playtime):''}${t?icon('cup')+t.earned+'/'+t.total+' troféus':''}`;
+    $('#feature-meta').innerHTML=`<b>${colorLabel(consoleFor(g)||g.platform)}</b>${t?.playtime?icon('clock')+escapeHtml(t.playtime):''}${t?icon('cup')+t.earned+'/'+t.total+' troféus':''}`;
     clearInterval(timer);
     if(fixed){fixed=g.id;localStorage.setItem('gg-fixed',fixed)}
     else timer=setInterval(()=>{if(!document.hidden&&!$('#library').hidden&&!$('dialog[open]'))choose(selected+1)},5000);
@@ -219,8 +220,8 @@ function showDetails({primary,versions}){
   const cover=coverOf(primary)||coverOf(versions.find(coverOf)||primary);
   $('#info-body').innerHTML=(cover?`<img src="${escapeHtml(cover)}" alt="">`:'')+versions.map(v=>{
     const t=trophiesFor(v);
-    const meta=[consoleFor(v)||v.platform,formatLabel(v),STATUS[v.status],t?.playtime,v.rating?'Gryphon ★ '+v.rating+'/5':''].filter(Boolean);
-    return `<section><strong>${escapeHtml(meta.join(' · '))}</strong>${scoreHtml(v,true)}${trophyHtml(v)}${ownerAccess&&v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
+    const meta=[formatLabel(v),STATUS[v.status],t?.playtime,v.rating?'Gryphon ★ '+v.rating+'/5':''].filter(Boolean);
+    return `<section><strong>${colorLabel(consoleFor(v)||v.platform)} · ${escapeHtml(meta.join(' · '))}</strong>${scoreHtml(v,true)}${trophyHtml(v)}${ownerAccess&&v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
   }).join('');
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary));
   discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
@@ -321,6 +322,7 @@ function render() {
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
   const search=titleKey($('#search').value);
+  tintSelect($('#platform-filter'));tintSelect($('#console-filter'));
   const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
   const list=active.filter(g=>(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
   const groups=groupGames(list);
@@ -355,7 +357,7 @@ function renderCard({versions, primary:g}, index) {
   const multi=versions.length>1;
   const coverGame=versions.find(v=>v===g&&coverOf(v))||versions.find(coverOf)||g, cover=coverOf(coverGame);
   const generation=consoleFor(g), consoleOptions=g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita'];
-  const platforms=[...new Set(versions.map(v=>consoleFor(v)||v.platform))].join(' / ');
+  const platforms=[...new Set(versions.map(v=>consoleFor(v)||v.platform))].map(colorLabel).join(' / ');
   const progress=trophyProgress(g);
   const seen=new Set();
   const rows=cups?versions.map(v=>{
@@ -364,7 +366,7 @@ function renderCard({versions, primary:g}, index) {
     seen.add(key);
     return trophyHtml(v,multi?(t?.platforms||consoleFor(v)):'');
   }).join(''):'';
-  const meta=[platforms,g.status!=='nao_classificado'?STATUS[g.status]:'',g.rating?'★ '+g.rating:''].filter(Boolean);
+  const meta=[g.status!=='nao_classificado'?STATUS[g.status]:'',g.rating?'★ '+g.rating:''].filter(Boolean);
   const footer=!ownerAccess?'':multi
     ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span><div>${versions.map(v=>`<button type="button" data-edit="${escapeHtml(v.id)}">Editar ${escapeHtml(consoleFor(v)||'versão')}</button>`).join('')}</div></div>`
     : `<div class="card-footer"><select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
@@ -377,7 +379,7 @@ function renderCard({versions, primary:g}, index) {
       </div>
       <div class="card-body">
         <h3>${escapeHtml(g.title)}</h3>
-        <div class="card-meta"><span>${escapeHtml(meta.join(' · '))}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
+        <div class="card-meta"><span>${platforms}${meta.length?' · '+escapeHtml(meta.join(' · ')):''}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
         ${scoreHtml(g)}
         ${rows}
       </div>
@@ -697,6 +699,7 @@ function openSheet(mode){
         const input=$('#'+original.id);
         input.value=copy.value;
         input.dispatchEvent(new Event('change'));
+        if(original.id==='subject')tintSelect(copy);
       };
     }
     $('#sheet-done').textContent='Ver resultados';

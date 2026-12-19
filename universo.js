@@ -1,4 +1,5 @@
-import {gallery} from './midia.js?v=ios11';
+import {label,tintSelect} from './classificacoes.js?v=ios12';
+import {gallery} from './midia.js?v=ios12';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -11,7 +12,7 @@ const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}</
 const kinds=['Game','Música','Livro','HQ','Mangá','Board game','RPG de mesa','Anime','Filme','Série'];
 const collectionTabs={biblioteca:'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games'};
 const gameTabs={games:'Indies','games-biblioteca':'Biblioteca',lancamentos:'Agenda',ofertas:'Ofertas'};
-const album={id:'lp-10315855',kind:'LP',creator:'Tool',title:'Lateralus',cover:'covers/lateralus.jpg',rating:4,link:'https://www.discogs.com/release/10315855',editions:['2011 · 2xLP, Album, Ltd, Pic, RE · Zomba · 0614223116013'],description:'Álbum de 2001 · 13 faixas · 1 h 16 min',published:true,collected:true};
+const album={id:'lp-10315855',kind:'LP',genres:['Metal progressivo'],creator:'Tool',title:'Lateralus',cover:'covers/lateralus.jpg',rating:4,link:'https://www.discogs.com/release/10315855',editions:['2011 · 2xLP, Album, Ltd, Pic, RE · Zomba · 0614223116013'],description:'Álbum de 2001 · 13 faixas · 1 h 16 min',published:true,collected:true};
 const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cover:'covers/no-dawn.webp',link:'https://store.steampowered.com/app/5745740/No_Dawn/',published:true};
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
@@ -173,9 +174,19 @@ export function routeUniverse(hash){
   paint();homeChoice();
   return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:isGames?'games':isCollection?'colecoes':screen};
 }
-function row(w,extra=''){
+function row(w,extra='',classification=''){
+  const credit=esc(w.creator||(classification?'':w.kind))+extra;
   return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
-    <span><strong>${esc(w.title)}</strong><small>${esc(w.creator||w.kind)}${extra}</small></span><b aria-hidden="true">›</b></button>`;
+    <span><strong>${esc(w.title)}</strong>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></button>`;
+}
+function collectionRow(w){
+  const tags=w.genres||[];
+  const visible=genre?[genre,...tags.filter(t=>t!==genre)]:tags;
+  const labels=visible.slice(0,2);
+  if(reading.includes(w.kind))labels.unshift(w.kind);
+  const rating=w.rating?(w.creator?' · ':'')+'★ '+w.rating+'/5':'';
+  const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
+  return row(w,rating,`<small class="ug-genres">${classification}</small>`);
 }
 function collection(){
   const group=screen==='mesa'?['Board game']:screen==='livros'?reading:['LP'];
@@ -184,13 +195,12 @@ function collection(){
 function genreOptions(){
   const genres=[...new Set(collection().flatMap(w=>w.genres||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   if(!genres.includes(genre))genre='';
-  return '<option value="">Todos os gêneros</option>'+genres.map(g=>`<option ${genre===g?'selected':''}>${esc(g)}</option>`).join('');
+  return `<option value="">${screen==='mesa'?'Todas as mecânicas':'Todos os gêneros'}</option>`+genres.map(g=>`<option ${genre===g?'selected':''}>${esc(g)}</option>`).join('');
 }
 function collectionFilters(){
-  if(screen==='mesa')return '';
   return `<div class="ug-collection-tools">
     ${screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
-    <select id="ug-genre" aria-label="Gênero">${genreOptions()}</select>
+    <select id="ug-genre" aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
     <button class="ug-direct" id="ug-clear" ${query||genre||mediaType?'':'hidden'}>Limpar filtros</button></div>`;
 }
 function entries(){
@@ -198,7 +208,7 @@ function entries(){
   const list=collection().filter(w=>(!genre||w.genres?.includes(genre))&&
     norm([w.title,w.creator,...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
   if(!list.length&&(query||genre||mediaType))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
-  return list.length?list.map(w=>row(w,(w.rating?' · ★ '+w.rating+'/5':'')+(w.genres?.length?`<small class="ug-genres">${w.genres.map(esc).join(' · ')}</small>`:''))).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
+  return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
 function paint(){
   if(!screen||$('#universe').hidden)return;
@@ -241,7 +251,10 @@ function paint(){
   }
   const search=$('#universe .ug-between .ug-search');
   if(search){
+    const tintFilters=()=>{tintSelect($('#ug-type'));tintSelect($('#ug-genre'))};
+    tintFilters();
     const update=()=>{
+      tintFilters();
       query=search.value;
       if($('#ug-clear'))$('#ug-clear').hidden=!(query||genre||mediaType);
       $('.ug-rows').innerHTML=entries();
@@ -338,14 +351,14 @@ function openWork(id){
   const game=w.id===indie.id;
   const editions=(w.editions||[]).filter(Boolean);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
-    <div><span class="ug-overline">${esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
+    <div><span class="ug-overline">${reading.includes(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     <p>${esc(w.description)}</p>${w.rating?`<strong>Gryphon · ★ ${w.rating}/5</strong>`:''}</div></div>
-    ${w.genres?.length?`<p class="ug-genres">${w.genres.map(esc).join(' · ')}</p>`:''}
+    ${w.genres?.length?`<p class="ug-genres">${w.genres.map(label).join(' · ')}</p>`:''}
     ${w.kind==='LP'&&w.reference_cover&&!w.cover?'<p><small>Capa de referência do álbum. A arte da prensagem do acervo pode variar.</small></p>':''}
     ${listen(w)}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
-    ${link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':'Saiba mais')}</div>
+    ${link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
   $('#ug-body').dataset.work=id;
@@ -468,7 +481,7 @@ function edit(w={}){
     <label>Tipo<select name="kind">${options(['LP','Indie',...kinds],w.kind)}</select></label>
     ${input('title','Título',w.title,'required maxlength="240"')}
     ${input('creator','Artista, autor ou estúdio',w.creator)}
-    ${input('genres','Gêneros separados por vírgula',(w.genres||[]).join(', '),'maxlength="240"')}
+    ${input('genres',w.kind==='Board game'?'Mecânicas separadas por vírgula':'Gêneros separados por vírgula',(w.genres||[]).join(', '),'maxlength="240"')}
     ${input('cover','Capa da edição (URL ou ISBN)',w.cover)}
     ${w.kind==='LP'?input('reference_cover','Capa de referência (URL)',w.reference_cover,'type="url" pattern="https://.+"'):''}
     <button type="button" class="tool" id="ug-covers">Buscar título na Open Library</button><div id="ug-cover-results"></div>

@@ -195,3 +195,52 @@ button.ug-direct{text-align:left;padding:0}
   .ug-shops button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:12px;border-color:transparent}
   .ug-shops span{font-size:11px}
 }
+
+/* Classification ink. The game banner stays dark in every theme. */
+:root,#feature-meta{
+  --label-blue:#89c2ff;
+  --label-green:#78dda1;
+  --label-red:#ff9194;
+  --label-pc:#ffffff;
+  --label-cyan:#6cdddf;
+  --label-lilac:#c7abff;
+  --label-amber:#f4c271;
+  --label-pink:#ff9fd0;
+  --label-orange:#ffa77f;
+  --label-mint:#70dfc5;
+  --label-indigo:#adbaff;
+  --label-lime:#c1dd83;
+}
+:root[data-theme=light]{
+  --label-blue:#144f9f;
+  --label-green:#106733;
+  --label-red:#b02036;
+  --label-pc:#293447;
+  --label-cyan:#006268;
+  --label-lilac:#6540a7;
+  --label-amber:#854900;
+  --label-pink:#9d2465;
+  --label-orange:#9f3910;
+  --label-mint:#066455;
+  --label-indigo:#424fa7;
+  --label-lime:#4a630f;
+}
+[data-hue="blue"]{--label-color:var(--label-blue)}
+[data-hue="green"]{--label-color:var(--label-green)}
+[data-hue="red"]{--label-color:var(--label-red)}
+[data-hue="pc"]{--label-color:var(--label-pc)}
+[data-hue="cyan"]{--label-color:var(--label-cyan)}
+[data-hue="lilac"]{--label-color:var(--label-lilac)}
+[data-hue="amber"]{--label-color:var(--label-amber)}
+[data-hue="pink"]{--label-color:var(--label-pink)}
+[data-hue="orange"]{--label-color:var(--label-orange)}
+[data-hue="mint"]{--label-color:var(--label-mint)}
+[data-hue="indigo"]{--label-color:var(--label-indigo)}
+[data-hue="lime"]{--label-color:var(--label-lime)}
+bdi[data-hue],:is(#universe,#news-tools,#sheet-body,#filters) select[data-hue]{color:var(--label-color);font-weight:600}
+select[data-hue] option{color:var(--text);background:var(--panel)}
+.topics [aria-pressed=true] bdi[data-hue]{color:inherit}
+.topics [data-topic]:has(bdi) .symbol,#interests label span:has(bdi) .symbol{color:inherit}
+.card-meta>span:first-child{display:inline;overflow-wrap:anywhere}
+.ug-genres{line-height:1.55;text-wrap:pretty}
+.by bdi[data-hue],.card-meta bdi[data-hue]{white-space:nowrap}

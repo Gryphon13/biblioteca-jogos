@@ -1,5 +1,6 @@
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios11';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios11';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios12';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios12';
+import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios12';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -10,11 +11,11 @@ const paths={bookmark:'M6 3h12v18l-6-4-6 4z',arrow:'M5 12h14m-6-6 6 6-6 6',play:
 const svg=k=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`;
 const external='target="_blank" rel="noopener noreferrer"';
 const topics={
-  PlayStation:/playstation|\bps[345]\b|ps plus/i,
-  Nintendo:/nintendo|switch|zelda|pokemon|mario/i,
+  PlayStation:/playstation|\bps[345n]\b|ps plus|ps vita|ps store/i,
+  Nintendo:/nintendo|\bswitch\b|zelda|pokemon|\bmario\b/i,
   Xbox:/xbox|game pass/i,
   PC:/\bpc\b|steam|windows|nvidia|geforce/i,
-  Mobile:/mobile|android|ios|iphone|pocket gamer/i,
+  Mobile:/\bmobile\b|android|\bios\b|iphone|pocket gamer/i,
   'Cinema e TV':/filme|serie|anime|cinema|movie|netflix|hbo|live.action|\btv\b|animacao/i
 };
 const sections={inicio:'Últimas notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda de lançamentos',ofertas:'Ofertas'};
@@ -112,7 +113,7 @@ function symbol(label){
 }
 function configure(refresh){
   const box=$('#interests');
-  box.innerHTML=fields.map(f=>`<label><span>${symbol(f)}${f}</span><select aria-label="${f}"><option value="0">Normal</option><option value="1">Mais</option><option value="-1">Menos</option></select></label>`).join('');
+  box.innerHTML=fields.map(f=>`<label><span>${symbol(f)}${label(f)}</span><select aria-label="${f}"><option value="0">Normal</option><option value="1">Mais</option><option value="-1">Menos</option></select></label>`).join('');
   box.querySelectorAll('select').forEach((el,i)=>{
     el.value=prefs[fields[i]]||'0';
     el.onchange=()=>{
@@ -222,7 +223,9 @@ function picture(x,lazy=true){
   return `<img src="${safe(x.image)}" alt="" ${lazy?'loading="lazy"':''} referrerpolicy="no-referrer">`;
 }
 function byline(x){
-  return `<small class="by">${x.area?esc(x.area)+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
+  const section=fields.includes(filter)?filter:'';
+  const labels=storyLabels(x,section,subject).map(label);
+  return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
 }
 function card(x){
   if(!x.platform&&!x.shop)return editorialRow(x);
@@ -287,7 +290,7 @@ function agendaRow(item,showDate=false){
       <div class="news-copy">
         <${heading}>${esc(item.title)}</${heading}>
         ${editorialSummary(item)}
-        <small class="by">${esc(platformNames(item.platform).join(' · '))}</small>
+        <small class="by">${platformNames(item.platform).map(label).join(' · ')}</small>
         ${showDate&&item.date?`<time class="by" datetime="${esc(item.date)}">${shortDate(item.date)}</time>`:''}
       </div>
     </a>
@@ -396,7 +399,7 @@ function releaseHighlights(){
   return picks;
 }
 function releaseByline(item){
-  return `<small class="by release-byline"><time datetime="${esc(item.date)}">${shortDate(item.date)}</time> · ${esc(platformNames(item.platform).join(' · '))}</small>`;
+  return `<small class="by release-byline"><time datetime="${esc(item.date)}">${shortDate(item.date)}</time> · ${platformNames(item.platform).map(label).join(' · ')}</small>`;
 }
 function matchingStories(){
     let list=items.filter(x=>!!x.video===(tab==='analises')&&(!source||x.source===source)&&
@@ -504,13 +507,15 @@ function tools(){
     select('outlet',video?'Canal':'Fonte',video?'Todos os canais':'Todas as fontes',sources,source):'';
   const topicsMarkup=offers
     ? Object.entries(offerOrders).map(([order,label])=>`<button data-offer-order="${order}" aria-pressed="${offerOrder===order}">${label}</button>`).join('')
-    : tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${symbol(t)}${t}</button>`).join('');
+    : tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${symbol(t)}${media&&t!=='Tudo'?label(t):t}</button>`).join('');
   $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:platformSelect}</div>
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}`;
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=pageSize();highlights();results()};
+  tintSelect($('#agenda-platform'));tintSelect($('#subject'));
   if(agenda)$('#agenda-platform').onchange=event=>{
+    tintSelect(event.target);
     agendaPlatform=event.target.value;
     agendaHighlight='';
     limit=pageSize();
@@ -522,6 +527,7 @@ function tools(){
     const count=()=>$('#news-filter').textContent=(offers?'Lojas e filtros':'Filtros')+([subject,source,format,platform,priceRange,department].some(Boolean)?' •':'');
     count();
     for(const el of document.querySelectorAll('.ug-filters select'))el.onchange=()=>{
+      tintSelect($('#subject'));
       source=read('outlet');subject=read('subject');format=read('format');
       department=read('department');platform=read('platform');priceRange=read('price-range');lens='';
       slide=videoSlide=0;count();limit=12;results();
