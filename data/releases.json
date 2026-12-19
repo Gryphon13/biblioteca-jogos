@@ -1,140 +1,5 @@
 [
  {
-  "title": "Aeterna Lucis",
-  "date": "2026-12-03",
-  "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Aeterna_Lucis"
- },
- {
-  "title": "Apple Crumble",
-  "date": "2026-12-03",
-  "platform": "PC, OSX, LIN",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Cronos: Lazarus",
-  "date": "2026-12-03",
-  "platform": "PC, OSX, LIN, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Cronos:_The_New_Dawn#Release"
- },
- {
-  "title": "The Dark Queen of Mortholme",
-  "date": "2026-12-03",
-  "platform": "Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Dinghai: The Ocean Pillar",
-  "date": "2026-12-03",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Dragon Quest Monsters: The Withered World",
-  "date": "2026-12-03",
-  "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Dragon_Quest_Monsters:_The_Withered_World"
- },
- {
-  "title": "Dumpster Gang",
-  "date": "2026-12-03",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Edge of Memories",
-  "date": "2026-12-03",
-  "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Edge_of_Eternity_(video_game)"
- },
- {
-  "title": "Eriksholm: The Stolen Dream",
-  "date": "2026-12-03",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Eriksholm:_The_Stolen_Dream",
-  "image": "https://upload.wikimedia.org/wikipedia/en/8/88/Eriksholm_%E2%80%94_The_Stolen_Dream_cover_art.png",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Eriksholm%3A_The_Stolen_Dream"
- },
- {
-  "title": "Fall Up",
-  "date": "2026-12-03",
-  "platform": "PC, Switch, Switch 2, PS4, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "FreeStyle football 2",
-  "date": "2026-12-03",
-  "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "HUNGER",
-  "date": "2026-12-03",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Million Depth",
-  "date": "2026-12-03",
-  "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Million_Depth"
- },
- {
-  "title": "Rayman Legends Retold",
-  "date": "2026-12-03",
-  "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Rayman_Legends_Retold",
-  "image": "https://upload.wikimedia.org/wikipedia/en/6/6e/Rayman_Legends_Retold_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Rayman_Legends_Retold"
- },
- {
-  "title": "SOMBRAS: negative frames",
-  "date": "2026-12-03",
-  "platform": "PC, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Thief: The Dark Project Remastered",
-  "date": "2026-12-03",
-  "platform": "PC, Switch, Switch 2, PS4, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Thief:_The_Dark_Project_Remastered"
- },
- {
-  "title": "THYSIASTERY",
-  "date": "2026-12-03",
-  "platform": "Switch, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Waltz and Jam",
-  "date": "2026-12-03",
-  "platform": "PC, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
- },
- {
-  "title": "Warhammer 40,000: Dawn of War IV",
-  "date": "2026-12-03",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dawn_of_War_IV",
-  "image": "https://upload.wikimedia.org/wikipedia/en/1/1b/Dawn_of_War_4_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Warhammer_40%2C000%3A_Dawn_of_War_IV"
- },
- {
-  "title": "Xenoblade Chronicles 3 – Nintendo Switch 2 Edition",
-  "date": "2026-12-03",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Xenoblade_Chronicles_3_–_Nintendo_Switch_2_Edition"
- },
- {
-  "title": "Zero Hour",
-  "date": "2026-12-03",
-  "platform": "PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Zero_Hour_(video_game)"
- },
- {
   "title": "Monster Hunter Wilds",
   "date": "2026-12-04",
   "platform": "Switch 2",
@@ -404,7 +269,12 @@
   "title": "Angelian Trigger (JP)",
   "date": "2026-12-10",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428830/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428830/ss_86cc34e547852a8ad181973f12f7b4beee9ffed1.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3428830/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Arctic Eggs",
@@ -426,7 +296,12 @@
   "title": "Mercenaries Grace (JP)",
   "date": "2026-12-10",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Mercenaries_Saga_Chronicles"
+  "url": "https://en.wikipedia.org/wiki/Mercenaries_Saga_Chronicles",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5150750/fb405c38052bb7c115d503eac31a2dd75caf6f0d/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5150750/61fe61a2ca493f1f8427a951b0708290e3e3a9fc/ss_61fe61a2ca493f1f8427a951b0708290e3e3a9fc.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/5150750/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Ninja Baseball League-Man: Bases Loaded",
@@ -461,13 +336,19 @@
   "title": "Ravenswatch - Nintendo Switch 2 Edition (WW)",
   "date": "2026-12-10",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Sugar Lies",
   "date": "2026-12-10",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4839490/2a666c7001e1ffaffb89e924f5ba9e09c9d31dc4/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4839490/837746f7a50ad7c64e1e9b075bcc8cb43065c54c/ss_837746f7a50ad7c64e1e9b075bcc8cb43065c54c.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4839490/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Super Yanoman Collection [ r ] (JP)",
@@ -502,7 +383,12 @@
   "title": "Tinker Islands",
   "date": "2026-12-10",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4230380/f02fa5c440023a985de7bf36b0203d7f7f18c70c/header_alt_assets_0.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4230380/851a29162ec8f83b8f1e682b6e0c4e52bf01c7df/ss_851a29162ec8f83b8f1e682b6e0c4e52bf01c7df.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4230380/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Hollow Knight: Silksong – Sea of Sorrow",
@@ -567,19 +453,30 @@
   "title": "Commandos: Origins Deluxe Edition",
   "date": "2026-12-15",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Commandos:_Origins"
+  "url": "https://en.wikipedia.org/wiki/Commandos:_Origins",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Crushed Nuts",
   "date": "2026-12-15",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/dfdb4da568b07a7ebad7554ac4b937deee69fcfd/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/b299ba700f0e2e098fa9372452af6eba3135cdc9/ss_b299ba700f0e2e098fa9372452af6eba3135cdc9.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3431310/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Elements Destiny",
   "date": "2026-12-15",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee/ss_3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1635500/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Hubert",
@@ -729,7 +626,12 @@
   "title": "Everholm",
   "date": "2027-01-28",
   "platform": "Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2312520/f4b4c972bf580a72a92c8bba600037dc2694cfd6/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2312520/ss_958beaa11573d5198c219c02283a218ac8c128fe.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2312520/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Bad House",
@@ -869,37 +771,50 @@
   "platform": "PC, PS5, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Ananta_(video_game)",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4814120/72a93e44443ca5a6178cad227d4889de6d84c160/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4814120/372a7277b44fbcd1697d048b9630f57e6fa1a22b/ss_372a7277b44fbcd1697d048b9630f57e6fa1a22b.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4814120/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4814120/372a7277b44fbcd1697d048b9630f57e6fa1a22b/ss_372a7277b44fbcd1697d048b9630f57e6fa1a22b.1920x1080.jpg",
   "artChecked": "2026-12-18"
  },
  {
   "title": "Fitness Boxing : Touken Ranbu – Shutsujin! Exercise Honmaru (JP)",
   "date": "2027-01-15",
   "platform": "Switch, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Fitness_Boxing"
+  "url": "https://en.wikipedia.org/wiki/Fitness_Boxing",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Stranger Than Heaven",
   "date": "2027-01-15",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Stranger_Than_Heaven",
-  "image": "https://upload.wikimedia.org/wikipedia/en/4/4a/Stranger_Than_Heaven_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Stranger_Than_Heaven"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/3e40b76faf9a3eafb4397dd51308eb2e48ac3660/header.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4260840/",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/f65464e2f5e566b75133e70b66835eaa1426b346/ss_f65464e2f5e566b75133e70b66835eaa1426b346.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "TankRat",
   "date": "2027-01-15",
   "platform": "PC, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/2c6d522ef6026113b561b60000c813d7e2df6a93/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/fedeca3385bfedd2a8b5900bad882fcaf47ef15b/ss_fedeca3385bfedd2a8b5900bad882fcaf47ef15b.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1637460/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Arisen Force: Vonimir",
   "date": "2027-01-18",
   "platform": "PC, Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2359660/fd5c435f612c1feec1c89a00732236ba727befda/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2359660/f83e3b77601c89e0e0832e320a9d78d4b43743d9/ss_f83e3b77601c89e0e0832e320a9d78d4b43743d9.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2359660/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Cook, Serve, Delicious! : Re-Mustard!",
@@ -934,7 +849,12 @@
   "title": "Nitro Kid",
   "date": "2027-01-19",
   "platform": "Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/ss_00c7af029c7fab142091774f7313e01dfc89fff2.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1709050/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Teach my Little Sister How to Drive",
@@ -947,9 +867,11 @@
   "date": "2027-01-19",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Titan_Quest_II",
-  "image": "https://upload.wikimedia.org/wikipedia/en/8/86/Titan_Quest_2_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Titan_Quest_II"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1154030/",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/810475ff9a2f935b7b2d10b53e521e46e7226301/ss_810475ff9a2f935b7b2d10b53e521e46e7226301.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Cats in the Shell",
@@ -961,13 +883,19 @@
   "title": "Storyteller: Special Edition",
   "date": "2027-01-20",
   "platform": "Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Storyteller_(video_game)"
+  "url": "https://en.wikipedia.org/wiki/Storyteller_(video_game)",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Usual June",
   "date": "2027-01-20",
   "platform": "PC, OSX, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2702430/f5861a31e05de5499d9f392fa9a37732eed2783f/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2702430/0b90ab8b4aa127393027353cfa119b35b727f271/ss_0b90ab8b4aa127393027353cfa119b35b727f271.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2702430/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Arizona Sunshine",
@@ -975,9 +903,9 @@
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Arizona_Sunshine",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/efdd952517dca2bbe84428c381d023ce71cc3c1d/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb/ss_a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4308420/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb/ss_a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb.1920x1080.jpg",
   "artChecked": "2026-12-18"
  },
  {
@@ -1002,13 +930,23 @@
   "title": "Demon Tides",
   "date": "2027-01-21",
   "platform": "Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Demon_Tides"
+  "url": "https://en.wikipedia.org/wiki/Demon_Tides",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585890/3a852b4d723bb9ef49f38a65dec253d89bf9d030/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585890/ss_f64e5b360422d5beb1c525a078b36a5cb2c8ee83.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2585890/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "DevilConnection",
   "date": "2027-01-21",
   "platform": "Switch, iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/3b45741626fe8f309364959f7a070f898034db93/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/5d13ac67df1ca055abbfc80494adb1ddab88e232/ss_5d13ac67df1ca055abbfc80494adb1ddab88e232.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3054820/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Dungeons & Dragons: Long Rest Tavern",
@@ -1037,7 +975,12 @@
   "title": "Lelu",
   "date": "2027-01-21",
   "platform": "PC, Switch 2, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3131340/410cb27b311a21b4a613e4f26aa44fc3171b58e8/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3131340/0a89a41653fbba366dffe7746bd733e2db101eba/ss_0a89a41653fbba366dffe7746bd733e2db101eba.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3131340/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Panzer Dragoon II Zwei : Remake",
@@ -1141,13 +1084,23 @@
   "title": "Caladrius 2/Dark Element",
   "date": "2027-01-27",
   "platform": "PC, Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/Caladrius_(video_game)"
+  "url": "https://en.wikipedia.org/wiki/Caladrius_(video_game)",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/156e83c3370aeeffb5df17351028662c32f92c25/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/357e92db98e22e94de299649069e123b06987f1c/ss_357e92db98e22e94de299649069e123b06987f1c.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/5571930/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Hollow Home",
   "date": "2027-01-27",
   "platform": "PC, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2362070/b3aec386f03c609bf4e615602efb386aabc6f35c/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2362070/ss_aec859de72223b95d6cb81805f2be0434bd3aff7.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2362070/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Prison Of Husks",
@@ -1188,7 +1141,12 @@
   "title": "Ever After Again: A Stories Adventure",
   "date": "2027-01-28",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Ever_After_Again:_A_Stories_Adventure"
+  "url": "https://en.wikipedia.org/wiki/Ever_After_Again:_A_Stories_Adventure",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4185200/1e102b2a3efcd76ffc5a1a5a495e105a3c9127ab/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4185200/88d5734992d8716cf682c9c62cdb42e949375bb1/ss_88d5734992d8716cf682c9c62cdb42e949375bb1.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4185200/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Fate/Extra Record",
@@ -1262,9 +1220,11 @@
   "date": "2027-01-28",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Tropico_7",
-  "image": "https://upload.wikimedia.org/wikipedia/en/8/82/Tropico_7_cover.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Tropico_7"
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/cfa41f10c2e878497d77e100f9be08224eb686b9/header.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1853440/",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/24a0885266c62f8796e3d7f26e6d79decd501792/ss_24a0885266c62f8796e3d7f26e6d79decd501792.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Until Dawn 2",
@@ -1290,9 +1250,9 @@
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Witchbrook",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/957b7e61bf8cb5e91f5dce21403a4288d78fb7b7/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/ca1a6bde9054ef78cd5c557dcf011d77cfbf6411/ss_ca1a6bde9054ef78cd5c557dcf011d77cfbf6411.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1846700/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/ca1a6bde9054ef78cd5c557dcf011d77cfbf6411/ss_ca1a6bde9054ef78cd5c557dcf011d77cfbf6411.1920x1080.jpg",
   "artChecked": "2026-12-18"
  },
  {
