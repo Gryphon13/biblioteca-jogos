@@ -1,6 +1,6 @@
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios23';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios23';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios23';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios24';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios24';
+import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios24';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -339,14 +339,32 @@ const ranges={'Grátis':0,'Até R$ 25':2500,'Até R$ 50':5000,'Até R$ 100':1000
 const brl=x=>x.currency==='USD'?x.price*(store.usd?.value||Infinity):x.price;
 const money=(x,c)=>x.currency==='USD'?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'}).format(c/100):formatPrice(c);
 const dealLabel=x=>x.price===0?'Grátis':money(x,x.price)+(x.currency==='USD'&&store.usd?.value?' ≈ '+formatPrice(brl(x)):'');
+// The paginated catalog is only downloaded when browsing offers or saved items.
+let psn=null,loadingPSN=false,psnTried=false;
+const offerTerms=new WeakMap();
+function offerSearch(item){
+  if(!offerTerms.has(item))offerTerms.set(item,norm(item.title+' '+platformNames(item.platform).join(' '))+' '+key(item.title));
+  return offerTerms.get(item);
+}
 function available(){
   return (store.games||[]).filter(item=>item.discount>0&&item.price!=null&&(!item.until||Date.parse(item.until)>Date.now()));
 }
+let liveURLs,offersByTitle;
+function indexOffers(){
+  liveURLs=new Set();
+  offersByTitle=new Map();
+  for(const item of available()){
+    liveURLs.add(item.url);
+    const title=key(item.title);
+    if(!offersByTitle.has(title))offersByTitle.set(title,[]);
+    offersByTitle.get(title).push(item);
+  }
+}
 function offerRow(item){
   const shop=item.shop||'Steam';
-  const expired=!available().some(x=>x.url===item.url);
+  const expired=!liveURLs.has(item.url);
   const owned=(!item.department||item.department==='Games')&&collection.some(g=>key(g.title)===key(item.title)&&(!g.platform||platformNames(g.platform).some(p=>item.platform==='PlayStation'?/^(PS|PlayStation)/.test(p):p===item.platform)));
-  const other=available().filter(x=>x.shop!==shop&&key(x.title)===key(item.title)&&x.department===item.department);
+  const other=(offersByTitle.get(key(item.title))||[]).filter(x=>x.shop!==shop&&x.department===item.department);
   const details=[expired?'Oferta arquivada':'',item.member?'Para assinantes':'',owned?'Na biblioteca':'',item.until?'Até '+stamp(item.until):''].filter(Boolean).map(esc);
   const info=[label(shop==='Xbox'?'Xbox Store':shop),...platformNames(item.platform).map(label),...details].join(' · ');
   const history=store.history?.[item.id]||[];
@@ -371,12 +389,15 @@ function offerRow(item){
     </details>`:''}
   </article>`;
 }
+function eligibleOffer(x,shop){
+  return (!department||x.department===department)&&(!shop||x.shop===shop)&&(!platform||x.platform===platform)&&
+    (!priceRange||(priceRange==='Assinantes'?x.member:brl(x)<=ranges[priceRange]));
+}
 function currentOffers(shop=source){
   const compare=offerOrder==='price'
     ? (a,b)=>brl(a)-brl(b)||b.discount-a.discount
     : (a,b)=>b.discount-a.discount||brl(a)-brl(b);
-  return available().filter(x=>(!department||x.department===department)&&(!shop||x.shop===shop)&&(!platform||x.platform===platform)&&
-    (!priceRange||(priceRange==='Assinantes'?x.member:brl(x)<=ranges[priceRange])))
+  return available().filter(x=>eligibleOffer(x,shop))
     .sort((a,b)=>compare(a,b)||a.title.localeCompare(b.title,'pt-BR'));
 }
 const releaseKey=item=>item.date+'|'+key(item.title);
@@ -546,6 +567,7 @@ export function recommendations(){
 }
 function results(){
   let list;
+  if(tab==='ofertas'||tab==='favoritos')indexOffers();
   const today=localDay();
   if(tab==='lancamentos'){
     list=upcomingReleases(today);
@@ -566,19 +588,23 @@ function results(){
     if(!source&&!format)list=alternate(list);
     highlights();
   }
-  if(!['inicio','analises'].includes(tab))list=list.filter(x=>norm(x.title+' '+platformNames(x.platform).join(' ')).includes(query));
+  if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query));
   let intro='';
   if(filter==='Mesa'&&(!subject||subject==='RPG'))intro='<a class="ug-direct" href="https://www.instagram.com/druidaciborgue/" '+external+'>RPG · Druida Ciborgue no Instagram ↗</a>';
   if(subject==='Inteligência artificial')intro=`<section class="radar pane"><h3>${symbol('Inteligência artificial')}Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${symbol(k||'Todas')}${k||'Todas'}</button>`).join('')}</div></section>`;
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   if(tab==='ofertas'){
-    const eligible=currentOffers('').filter(x=>norm(x.title+' '+platformNames(x.platform).join(' ')).includes(query));
+    const eligible=available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query)));
     const options=['',...shops];
     intro=`<div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
       const count=k?eligible.filter(x=>x.shop===k).length:eligible.length;
       return `<button data-shop="${k}" aria-pressed="${k===source}">${k?label(k==='PS Store'?'PSN':k):'Todas'} <span>${count}</span></button>`;
     }).join('')}</div>`;
     if(source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
+  }
+  if(tab==='ofertas'&&(!source||source==='PS Store')){
+    const status=loadingPSN?'Carregando o catálogo da PSN…':psn?'PSN · '+shortDate(psn.checked)+' · Jogos, edições e extras':'PSN · Apenas destaques disponíveis';
+    intro+='<p class="news-sources">'+status+' · <a '+external+' href="https://store.playstation.com/pt-br/category/3f772501-f6f8-49b7-abac-874a88ca4897/1">Conferir na loja ↗</a></p>';
   }
   const feed=$('#feed');
   const shopOffset=feed.querySelector('.ug-shops')?.scrollLeft||0;
@@ -606,6 +632,29 @@ export function startPortal(refresh){
     videoHero=pickVideos(items);slide=videoSlide=0;
     if(!portal.hidden){highlights();results()}
   });
+  let baseStore={};
+  function mergeStore(){
+    store=psn?{...baseStore,games:[...(baseStore.games||[]).filter(g=>g.shop!=='PS Store'),...psn.games],
+      history:{...baseStore.history,...psn.history},checked:{...baseStore.checked,'PS Store':psn.checked}}:baseStore;
+    connectFeed(items,store);
+  }
+  async function loadPSN(){
+    if(loadingPSN||psnTried)return;
+    loadingPSN=true;
+    for(const remote of [true,false]){
+      try{
+        const data=await read('psn',remote);
+        const age=Date.now()-Date.parse(data.checked+'T00:00:00Z');
+        if(!data.games?.length||!Number.isFinite(age)||age>72*3600000)continue;
+        psn=data;
+        mergeStore();
+        break;
+      }catch{/* The smaller store snapshot remains available offline. */}
+    }
+    loadingPSN=false;
+    psnTried=!!psn;
+    if(tab==='ofertas'||tab==='favoritos')results();
+  }
   function route(){
     const hash=location.hash.slice(1);
     const current=routeUniverse(hash);
@@ -620,6 +669,7 @@ export function startPortal(refresh){
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
     query=source=subject=lens=format=platform=department=priceRange='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=pageSize();
+    if(tab==='ofertas'||tab==='favoritos')loadPSN();
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
     window.scrollTo(0,0);
   }
@@ -737,8 +787,8 @@ export function startPortal(refresh){
       const data=await read(name,remote);
       if(name==='portal')return update(data);
       if(name==='store'){
-        if(!data.checked&&store.checked||data.updated<store.updated)return;
-        store=data;connectFeed(items,store);
+        if(!data.checked&&baseStore.checked||data.updated<baseStore.updated)return;
+        baseStore=data;mergeStore();
       }
       else{
         const knownArt=new Map(releases.filter(item=>item.image).map(item=>[releaseKey(item),item]));

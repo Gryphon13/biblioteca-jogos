@@ -1,7 +1,7 @@
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios23';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios23';
-import {audiencePanel,bindAudience,privacyControl} from './audiencia.js?v=ios23';
-import {gallery} from './midia.js?v=ios23';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios24';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios24';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios24';
+import {gallery} from './midia.js?v=ios24';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -70,7 +70,7 @@ export async function updateUniverse(){
   }
   paint();refreshNews?.();
   const active=$('#ug-body').dataset.work;
-  if(active&&$('#ug-modal').open&&byId(active))openWork(active);
+  if(active&&$('#ug-modal').open&&byId(active))openWork(active,false);
   if($('#info').open)$('#info .ug-talk')?.refresh?.();
 }
 function modal(title,html){
@@ -346,7 +346,7 @@ function paint(){
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
-        <p>Contamos as seções abertas, a origem das visitas e o país quando disponível. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <p>Contamos visitas por horário, origem e país quando disponível, páginas vistas, aberturas de textos e fichas e cliques nos links do No Dawn. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
         <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
         <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;
@@ -478,7 +478,7 @@ function explore(id,title){
       ${search('Mesa','https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=',world[4])}
     </div>`:''}`;
 }
-function openWork(id){
+function openWork(id,count=true){
   const w=findWork(id);
   if(!w)return;
   $('#info').close();
@@ -487,6 +487,10 @@ function openWork(id){
     if(game){close();app.openGame(game);return}
   }
   const game=w.id===indie.id;
+  if(count&&w.published){
+    if(game)trackOpen('indie','ficha');
+    else if(w.kind==='LP'||reading.includes(w.kind)||['Board game','RPG de mesa'].includes(w.kind))trackOpen('work',w.id);
+  }
   const editions=(w.editions||[]).filter(Boolean);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>

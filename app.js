@@ -1,7 +1,7 @@
-import {startVisits} from './audiencia.js?v=ios23';
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios23';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios23';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios23';
+import {startVisits,trackOpen} from './audiencia.js?v=ios24';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios24';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios24';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios24';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -227,6 +227,7 @@ function showDetails({primary,versions}){
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary));
   discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
   $('#info').showModal();
+  trackOpen('game',primary.id);
   $('#info').scrollTop=0;
 }
 function summary(active){

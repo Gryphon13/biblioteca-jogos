@@ -7,11 +7,18 @@ const pages={
 const sources={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook',youtube:'YouTube',
   substack:'Substack',google:'Google',busca:'Outras buscas','no-dawn':'Divulgação de No Dawn',
   direto:'Direto ou sem origem',outros:'Outros sites',app:'Tela de início'};
+const placements={'ig-bio':'Bio do Universo Gryphon','ig-pessoal':'Story pessoal','ig-profissional':'Story profissional','ig-gryphon':'Story do Universo Gryphon'};
 const key='ug-ultima-visita',optout='ug-sem-metricas';
 const protectedBrowser=()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
 const disabled=()=>{try{return protectedBrowser()||localStorage.getItem(optout)==='1'}catch{return true}};
 export function sourceOf(search,referrer,standalone){
-  const src=new URLSearchParams(search).get('utm_source')?.toLowerCase();
+  const params=new URLSearchParams(search);
+  const src=params.get('utm_source')?.toLowerCase();
+  if(src==='instagram'){
+    const tag=params.get('utm_content');
+    if(tag==='link_in_bio')return 'ig-bio';
+    if(Object.hasOwn(placements,tag))return tag;
+  }
   if(Object.hasOwn(sources,src))return src;
   if(standalone)return 'app';
   if(!referrer)return 'direto';
@@ -36,12 +43,44 @@ export function pageOf(hash){
   if(/^contraponto\/(ensaios|trilhas|salvos|autor|ler\/[\w-]+)$/.test(id))return 'contraponto';
   return Object.hasOwn(pages,id)?id:null;
 }
+let sendOpen,articleHash='';
+export function trackOpen(kind,id){
+  if(id&&sendOpen)sendOpen(kind,id);
+}
 export function startVisits({api,owner}){
   if(location.origin!=='https://gryphon13.github.io'||location.pathname!=='/biblioteca-jogos/')return;
   let lastHash, lastTime=0, arrival=true;
+  const send=(rpc,body)=>api('/rest/v1/rpc/'+rpc,{method:'POST',access:false,keepalive:true,referrerPolicy:'no-referrer',
+    body:JSON.stringify(body)}).catch(()=>{});
+  sendOpen=(kind_key,item_key)=>{
+    if(disabled()||owner()||document.visibilityState!=='visible')return;
+    send('ug_open',{kind_key,item_key});
+  };
+  function article(){
+    const hash=location.hash;
+    const id=hash.match(/^#contraponto\/ler\/([\w-]+)$/)?.[1];
+    if(!id||document.querySelector('.cp-reader')?.dataset.publicArticle!==id)return;
+    if(hash===articleHash||document.visibilityState!=='visible')return;
+    articleHash=hash;
+    trackOpen('article',id);
+  }
+  document.addEventListener('ug-article',article);
+  function outbound(e){
+    if(e.type==='auxclick'&&e.button!==1)return;
+    const a=e.target.closest('a[href]');
+    if(!a)return;
+    const {hostname,pathname}=a;
+    if(hostname==='store.steampowered.com'&&/^\/app\/5745740(?:\/|$)/.test(pathname))trackOpen('indie','steam');
+    else if(['nodawntcg.com','www.nodawntcg.com'].includes(hostname))trackOpen('indie','site');
+    else if(a.closest('.ug-gallery')&&hostname==='www.youtube.com')trackOpen('indie','trailer');
+  }
+  document.addEventListener('click',outbound,true);
+  document.addEventListener('auxclick',outbound,true);
   function count(){
     if(document.visibilityState!=='visible'||disabled()||owner())return;
     const hash=location.hash,section_key=pageOf(hash);
+    if(hash!==articleHash)articleHash='';
+    article();
     if(hash===lastHash)return;
     lastHash=hash;
     if(!section_key)return;
@@ -52,8 +91,7 @@ export function startVisits({api,owner}){
       navigator.standalone||matchMedia('(display-mode: standalone)').matches):null;
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
-    api('/rest/v1/rpc/ug_count',{method:'POST',access:false,keepalive:true,referrerPolicy:'no-referrer',
-      body:JSON.stringify({section_key,first_source})}).catch(()=>{});
+    send('ug_count',{section_key,first_source});
   }
   window.addEventListener('hashchange',count);
   document.addEventListener('visibilitychange',count);
@@ -71,24 +109,64 @@ function country(code){
   if(code==='??'||!/^[A-Z]{2}$/.test(code))return 'Não informado';
   try{return new Intl.DisplayNames('pt-BR',{type:'region'}).of(code)}catch{return code}
 }
-function render(rows){
-  const list=m=>rows.filter(r=>r.metric===m);
-  const sum=m=>list(m).reduce((n,r)=>n+Number(r.hits),0);
-  const visits=sum('origin'),views=sum('page');
-  const top=(m,title,labels,total)=>{
-    const items=list(m);
-    if(!items.length||m==='country'&&items.every(i=>i.bucket==='??'))return '';
-    return `<section><h3>${title}</h3>${items.map(({bucket,hits})=>{
-      const percentage=Number(hits)*100/total;
-      const name=m==='country'?country(bucket):labels[bucket]||'Outros';
-      return `<div class="aud-row"><span>${name}</span><b>${fmt(Number(hits))}</b><small>${fmt(Math.round(percentage))}%</small>
-        <div><i style="width:${percentage}%"></i></div></div>`;
-    }).join('')}</section>`;
+
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const short=day=>day.slice(5).split('-').reverse().join('/');
+const sum=(rows,field='hits')=>rows.reduce((n,row)=>n+Number(row[field]),0);
+function bars(title,rows,total=sum(rows)){
+  const row=({label,hits})=>{
+    const percent=total?100*hits/total:0;
+    return `<div class="aud-row"><span>${esc(label)}</span><b>${fmt(hits)}</b><small>${Math.round(percent)}%</small>
+      <div><i style="width:${percent}%"></i></div></div>`;
   };
-  return `<div class="aud-totals"><div><b>${fmt(visits)}</b>Visitas</div><div><b>${fmt(views)}</b>Páginas vistas</div></div>
-    ${views?`<div class="aud-columns">${top('page','Seções por visualizações',pages,views)}
-    ${top('origin','Origem das visitas',sources,visits)}${top('country','País das visitas',null,visits)}</div>`:'<p>Sem acessos registrados neste período.</p>'}
-    <small>Uma visita começa na primeira página da aba ou após 30 minutos sem abrir outra seção. A mesma pessoa pode fazer várias visitas. Os dias seguem o horário de Brasília. Sua navegação com a conta de curadoria fica de fora.</small>`;
+  return `<section><h3>${title}</h3>${rows.length?rows.slice(0,5).map(row).join(''):'<small>Sem registros neste período.</small>'}
+    ${rows.length>5?`<details><summary>Mais ${rows.length-5}</summary>${rows.slice(5).map(row).join('')}</details>`:''}</section>`;
+}
+function chart(title,points,hourly=false){
+  const max=Math.max(1,...points.map(x=>x.value));
+  const peak=points.filter(x=>x.value===max);
+  const note=peak.length?`<small>Pico de ${fmt(max)} ${max===1?'visita':'visitas'} · ${peak.slice(0,3).map(x=>x.name).join(', ')}${peak.length>3?' e mais '+(peak.length-3):''}</small>`:'';
+  return `<section class="aud-chart"><h3>${title}</h3>${note}
+    <div tabindex="0" role="group" aria-label="${title}">${points.map(({name,value})=>`<div${hourly&&value===max?' data-peak':''}>
+    <b>${value==null?'–':fmt(value)}</b><i style="height:${Math.round(78*(value||0)/max)}px"></i><small>${name}</small></div>`).join('')}</div></section>`;
+}
+export function renderAudience({totals,daily,items,since,details_since}){
+  const detail=metric=>(items||[]).filter(r=>r.metric===metric);
+  const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
+    hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
+  const n=daily.length/2, previous=daily.slice(0,n), current=daily.slice(n);
+  const period=({1:'ontem',7:'7 dias anteriores',30:'30 dias anteriores',90:'90 dias anteriores'})[n];
+  const comparable=since&&previous[0].day>=since;
+  function tile(title,field){
+    const count=sum(current,field),base=sum(previous,field);
+    const delta=base?((count-base)*100/base).toLocaleString('pt-BR',{maximumFractionDigits:1,signDisplay:'exceptZero'})+'%':count?'+'+fmt(count):'0';
+    return `<div>${title}<b>${fmt(count)}</b><small>${comparable?`${delta} · ${fmt(base)} antes`:'Sem período anterior completo'}</small></div>`;
+  }
+  const hours=new Map(detail('hour').map(r=>[r.label,r.hits]));
+  const timed=sum(detail('hour'));
+  const instagram=detail('placement').map(r=>({label:placements[r.label],hits:r.hits}));
+  const general=(totals||[]).find(r=>r.metric==='origin'&&r.bucket==='instagram')?.hits||0;
+  if(general>sum(instagram))instagram.push({label:'Instagram sem identificação do link',hits:general-sum(instagram)});
+  const indie=Object.fromEntries(detail('indie').map(r=>[r.label,r.hits]));
+  const actions={ficha:'Ficha do jogo',steam:'Abrir a Steam',site:'Site oficial',trailer:'Trailer'};
+  const ranking={article:'Contraponto',game:'Jogos',album:'LPs',book:'Livros, HQs e mangás',board:'Jogos de mesa'};
+  const range=rows=>rows.length===1?short(rows[0].day):short(rows[0].day)+' a '+short(rows.at(-1).day);
+  return `<p class="aud-period">${range(current)} · Comparação com ${period} (${range(previous)})</p>
+    <div class="aud-totals">${tile('Visitas','visits')}${tile('Páginas vistas','views')}</div>
+    ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
+    ${timed?chart('Visitas por horário · Brasília',Array.from({length:24},(_,i)=>{
+      const h=String(i).padStart(2,'0');return {name:h+'h',value:hours.get(h)||0};
+    }),true):'<p>O gráfico por horário aparecerá na próxima visita registrada.</p>'}
+    <small>Deslize os gráficos para ver mais. ${timed?fmt(timed)+' de '+fmt(sum(current,'visits'))+' visitas com horário. ':''}${n>1?'O traço indica dias sem histórico. ':''}O dia de hoje ainda está em andamento.</small>
+    <div class="aud-columns">${bars('Seções por visualizações',grouped('page',pages))}
+    ${bars('Origem das visitas',grouped('origin',sources))}${bars('País das visitas',grouped('country'))}
+    ${bars('Instagram por link',instagram.sort((a,b)=>b.hits-a.hits))}</div>
+    <section class="aud-dawn"><h3>No Dawn · Cliques</h3>
+    <div>${Object.entries(actions).map(([key,label])=>`<span>${label}<b>${fmt(indie[key]||0)}</b></span>`).join('')}</div>
+    <small>A Steam registra as adições à lista de desejos. Aqui contamos os cliques para abrir a loja.</small></section>
+    <h3>Textos e fichas mais abertos</h3><small>${details_since?'Detalhamento a partir de '+short(details_since)+'. ':''}Uma abertura não garante a leitura até o fim.</small>
+    <div class="aud-columns">${Object.entries(ranking).map(([key,title])=>bars(title,detail(key))).join('')}</div>
+    <small>Contamos uma visita por aba e uma nova após 30 minutos sem mudar de seção. A mesma pessoa pode voltar. A navegação da curadoria fica de fora. Dias e horas seguem o horário de Brasília.</small>`;
 }
 export function bindAudience(box,app){
   const period=box.querySelector('select'),result=box.querySelector('[role=status]');
@@ -98,21 +176,49 @@ export function bindAudience(box,app){
     result.textContent='Consultando acessos…';
     try{
       if(!await app.ensureSession()||!app.owner())throw Error();
-      const data=await app.api('/rest/v1/rpc/ug_report',{method:'POST',body:JSON.stringify({days:Number(period.value)})});
-      if(current===request&&box.isConnected&&app.owner())result.innerHTML=render(data);
+      const data=await app.api('/rest/v1/rpc/ug_dashboard',{method:'POST',body:JSON.stringify({days:Number(period.value)})});
+      if(current===request&&box.isConnected&&app.owner()){
+        result.innerHTML=renderAudience(data);
+        result.querySelectorAll('.aud-chart>div').forEach(el=>{
+          const peak=el.querySelector('[data-peak]');
+          el.scrollLeft=peak?peak.offsetLeft-(el.clientWidth-peak.offsetWidth)/2:el.scrollWidth;
+        });
+      }
     }catch{if(current===request)result.textContent='Não foi possível consultar os acessos. Confira sua conta e tente atualizar.'}
   }
   box.ontoggle=()=>{if(box.open)load()};
-  box.querySelectorAll('input[readonly]').forEach(input=>input.onclick=()=>input.select());
+  const destination=box.querySelector('[data-destination]');
+  destination.onchange=()=>{
+    for(const input of box.querySelectorAll('[data-campaign]')){
+      input.value=campaign(input.dataset.campaign,destination.value);
+    }
+  };
+  for(const input of box.querySelectorAll('input[readonly]')){
+    input.onclick=()=>input.select();
+    input.nextElementSibling.onclick=async()=>{
+      try{await navigator.clipboard.writeText(input.value);app.toast('Link copiado')}
+      catch{input.focus();input.select();app.toast('Link selecionado. Toque em Copiar.')}
+    };
+  }
   period.onchange=load;
-  box.querySelector('button').onclick=load;
+  box.querySelector('[data-refresh-audience]').onclick=load;
+}
+export function campaign(id,destination){
+  const ig=Object.hasOwn(placements,id);
+  const tag=ig?'instagram&utm_content='+(id==='ig-bio'?'link_in_bio':id):id;
+  const section=destination|| (id==='no-dawn'?'#games':id==='ig-profissional'?'#contraponto':'');
+  return 'https://gryphon13.github.io/biblioteca-jogos/?utm_source='+tag+section;
 }
 export const audiencePanel=`<details id="ug-audience"><summary>Acessos ao site</summary>
   <div class="ug-actions"><select aria-label="Período dos acessos"><option value="1">Hoje</option>
     <option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
-    <button type="button" class="tool">Atualizar</button></div>
-  <div role="status"></div>
-  <details><summary>Links para divulgar</summary><p>Copie cada link no canal indicado para reconhecer a origem da visita mesmo quando o aplicativo não a informa.</p>
-    ${['instagram','whatsapp','facebook','no-dawn','substack','youtube'].map(id=>`<label>${sources[id]}<input readonly value="https://gryphon13.github.io/biblioteca-jogos/?utm_source=${id}${id==='no-dawn'?'#games':''}"></label>`).join('')}
+    <button type="button" class="tool" data-refresh-audience>Atualizar</button></div>
+  <details class="aud-links"><summary>Links para divulgar</summary><p>Escolha a página de destino e copie o link do canal onde vai postar.</p>
+    <label for="aud-destino">Destino</label><select id="aud-destino" data-destination>
+      <option value="">Padrão de cada canal</option>
+      ${Object.entries(pages).filter(([k])=>!['favoritos','comunidade'].includes(k)).map(([k,name])=>`<option value="#${k}">${name}</option>`).join('')}
+    </select>
+    ${[...Object.keys(placements),'whatsapp','facebook','no-dawn','substack','youtube'].map(id=>`<label for="aud-${id}">${placements[id]||sources[id]}</label><div><input id="aud-${id}" data-campaign="${id}" readonly value="${esc(campaign(id))}"><button type="button" class="tool" aria-label="Copiar link · ${placements[id]||sources[id]}">Copiar</button></div>`).join('')}
   </details>
+  <div role="status"></div>
 </details>`;

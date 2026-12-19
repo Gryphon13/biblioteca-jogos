@@ -412,6 +412,10 @@ function readArticle(row,preview=false){
     <button data-cp="share">Compartilhar</button>${d.quote?'<button data-cp="quote">Copiar citação</button>':''}`}</div>
     ${author(true)}${connections(row)}${draft?'':conversation(row)}
   </div>`;
+  if(!draft){
+    root().querySelector('.cp-reader').dataset.publicArticle=row.id;
+    document.dispatchEvent(new Event('ug-article'));
+  }
   attachReader(row,preview);
 }
 function moderate(){
