@@ -1,4 +1,5 @@
 """Build the public news snapshot. No credentials or personal data needed."""
+from editorias import sources
 import concurrent.futures as futures
 import datetime as dt
 import email.utils
@@ -59,6 +60,7 @@ feeds.update({
     'Anthropic':'https://www.anthropic.com/news',
 })
 feeds.update({name:'https://www.youtube.com/feeds/videos.xml?channel_id='+cid for name,cid in channels.items()})
+feeds.update({k:v['url'] for k,v in sources.items()})
 base = Path('data/portal.json')
 old = json.loads(base.read_text()) if base.exists() else {}
 prior = {a['url']:a for a in old.get('items',[])}
@@ -146,7 +148,7 @@ def article_meta(u):
 def feed(source):
     rows=[]
     try:
-        raw=get(feeds[source])
+        raw=get(feeds[source]).lstrip(' \ufeff\r\n\t')
         if source=='Anthropic':
             for block in raw.split('<time>')[1:]:
                 date=block.split('</time>')[0]
@@ -157,26 +159,35 @@ def feed(source):
                 if not title:continue
                 rows.append(dict(title=title,url='https://www.anthropic.com'+link[1],date=dt.datetime.strptime(date,'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat(),summary=excerpt(description,title)))
                 if len(rows)>=16:break
-        elif source=='The Verge':
+        elif source=='D&D Beyond':
+            for block in raw.split('<div class="post-excerpt">')[1:16]:
+                link=re.search(r'post-excerpt__title">\s*<a href="(.*?)">(.*?)</a>',block,re.S)
+                epoch=attr(block,'data-epoch')
+                if not link or not epoch:continue
+                image=re.search(r'(?:url\(|src=")(https://www.dndbeyond.com/[^\s")]+)',block)
+                rows.append(dict(title=clean(link[2]),url=link[1].replace('http:','https:'),image=image[1] if image else '',date=dt.datetime.fromtimestamp(int(epoch),dt.timezone.utc).isoformat()))
+        elif source=='DC':
+            for path,date,name in re.findall(r'href="(/blog/(\d{4}-\d\d-\d\d)/[^"]+)"[^>]+aria-label="([^"]+)"',raw)[:14]:
+                rows.append(dict(title=clean(name),url='https://www.dc.com'+path,date=date+'T00:00:00Z'))
+        elif source=='CONCERTO':
+            for block in raw.split('class="views-row"')[1:]:
+                title=re.search(r'<a href="(/noticias/[^"]+)"[^>]*>([^<]+)</a>',block)
+                date=re.search(r'content-date">([\d/]+)',block)
+                image=re.search(r'src="(/sites/[^"]+)"',block)
+                if not title or not date:continue
+                rows.append(dict(title=clean(title[2]),url='https://www.concerto.com.br'+title[1],image='https://www.concerto.com.br'+image[1] if image else '',date=dt.datetime.strptime(date[1],'%d/%m/%Y').isoformat()+'Z'))
+        elif source in ('The Verge','Apple Newsroom'):
             for item in ET.fromstring(raw).findall('{*}entry')[:16]:
                 link=item.find('{*}link').get('href')
                 content=item.findtext('{*}content','')
                 images=re.findall(r'<img[^>]+src="(https://[^"]+)',content)
                 title=clean(item.findtext('{*}title'))
-                rows.append(dict(title=title,url=link,date=item.findtext('{*}published'),image=html.unescape(images[0]) if images else '',summary=excerpt(item.findtext('{*}summary') or content,title)))
+                rows.append(dict(title=title,url=link,date=item.findtext('{*}published') or item.findtext('{*}updated'),image=html.unescape(images[0]) if images else '',summary=excerpt(item.findtext('{*}summary') or content,title)))
         elif source=='Omelete':
-            for path,body in re.findall(r'<a\s[^>]*?href="(/(?:games|filmes|series-tv|mangas-animes)/[^"]+)"([^>]*>.*?)</a>',raw,re.S):
-                link='https://www.omelete.com.br'+path
-                title=clean(attr(body,'alt') or attr(body,'title'))
-                if not title or any(a['url']==link for a in rows):continue
-                if link in prior and prior[link].get('headline') and 'summary' in prior[link]:rows.append(prior[link])
-                else:
-                    meta=article_meta(link)
-                    date=meta.get('article:published_time')
-                    if not date:continue
-                    title=clean(meta.get('og:title') or title)
-                    rows.append(dict(headline=True,title=title,url=link,image=meta.get('og:image',''),date=date,summary=excerpt(meta.get('og:description'),title)))
-                if len(rows)>=8:break
+            for entry in ET.fromstring(raw).findall('{*}url')[:30]:
+                link=entry.findtext('{*}loc','')
+                if not link.startswith('https://www.omelete.com.br/'):continue
+                rows.append(dict(url=link,title=clean(entry.findtext('.//{*}title')),image=entry.findtext('{*}image/{*}loc',''),date=entry.findtext('.//{*}publication_date')))
         elif 'youtube.com' in feeds[source]:
             durations={}
             try:
@@ -189,14 +200,23 @@ def feed(source):
                 title=clean(item.findtext('{*}title'))
                 description=item.findtext('{*}group/{*}description')
                 rows.append(dict(title=title,url='https://www.youtube.com/watch?v='+vid,
-                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published'),
+                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published') or item.findtext('{*}updated'),
                     video=True,duration=durations.get(vid,''),summary=video_excerpt(description,title)))
         else:
             for item in ET.fromstring(raw).findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
                 title=clean(item.findtext('title'))
                 if not link.startswith('https://') or not title or re.search(r'/descontos/|/deals/|/guides/',link):continue
-                date=email.utils.parsedate_to_datetime(item.findtext('pubDate')).isoformat()
+                try:date=email.utils.parsedate_to_datetime(item.findtext('pubDate')).isoformat()
+                except (TypeError,ValueError):
+                    if source not in ('Analog Planet','Stereophile'):continue
+                    date=dt.datetime.strptime(item.findtext('pubDate'),'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()
+                if 'news.google.com/' in link:
+                    title=title.rsplit(' - ',1)[0]
+                    if title.lower()=='untitled' or title.startswith(('- ','Fórum |')):continue
+                    if re.search(r'política de privacidade|termos de uso|leilão|compre agora|frete grátis|loja oficial',title,re.I):continue
+                    rows.append(dict(title=title,url=link,date=date))
+                    continue
                 images=[i.get('url') for i in item if i.tag.split('}')[-1] in ('content','enclosure','thumbnail') and i.get('url','').startswith('https://') and ('image' in i.get('type','image') or i.get('medium')=='image') and 'video' not in i.get('type','')]
                 body=' '.join(i.text or '' for i in item if i.tag.split('}')[-1] in ('description','encoded'))
                 images.extend(re.findall(r'<img[^>]*?src="(https://[^"]+)',body))
@@ -219,15 +239,22 @@ def feed(source):
     for a in rows:
         try:
             date=dt.datetime.fromisoformat(a['date'].replace('Z','+00:00')).astimezone(dt.timezone.utc)
-            if date>now+dt.timedelta(minutes=15):continue
+            if date>now+dt.timedelta(minutes=15) or not a.get('title') or not a.get('url','').startswith('https://'):continue
+            if source in sources:
+                a.update({k:v for k,v in sources[source].items() if k!='url' and v})
+                if source=='Omelete':
+                    section=a['url'].split('/')[3]
+                    a['area']={'games':'Games','musica':'Música','quadrinhos':'Leituras'}.get(section,'Tela')
+                    a['topic']={'filmes':'Cinema','series-tv':'Séries','mangas-animes':'Animes','quadrinhos':'HQs'}.get(section,'')
+            if source in ('PlayStation Blog','Xbox Wire','OpenAI','Google DeepMind','Anthropic'):a['official']=True
             a.update(source=source,date=date.isoformat())
             valid.append(a)
-        except (ValueError,TypeError):pass
+        except (ValueError,TypeError,AttributeError):pass
     print(source,len(valid),flush=True)
     return valid
 
 if __name__=='__main__':
-    with futures.ThreadPoolExecutor(6) as pool:
+    with futures.ThreadPoolExecutor(8) as pool:
         fresh=[item for batch in pool.map(feed,feeds) for item in batch]
     if len(fresh)<10:sys.exit('No usable refresh')
     for a in prior.values():
@@ -241,7 +268,15 @@ if __name__=='__main__':
     items=[]
     for source in feeds:
         group=sorted((a for a in prior.values() if a['source']==source),key=lambda x:x['date'],reverse=True)
-        items.extend(group[:22])
+        group=[a for a in group if a['title'].lower()!='untitled' and not a['title'].startswith(('- ','Fórum |')) and a['date']>=(now-dt.timedelta(days=120)).isoformat()]
+        unique={}
+        for a in group:
+            title=a['title'].casefold()
+            if 'news.google.com/' in a['url'] and re.search(r'^busca:|archive - page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
+            if source=='EN World' and re.search(r' thread$|describe your last|^it.s time to vote',title):continue
+            unique.setdefault(title,a)
+        group=list(unique.values())
+        items.extend(group[:10 if source in sources else 18])
     items.sort(key=lambda x:x['date'],reverse=True)
     if items!=old.get('items'):
-        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items),ensure_ascii=False,indent=1)+'\n')
+        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items),ensure_ascii=False,separators=(',',':'))+'\n')

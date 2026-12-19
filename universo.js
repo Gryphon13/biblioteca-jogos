@@ -1,3 +1,4 @@
+import {gallery} from './midia.js?v=ios10';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -9,7 +10,7 @@ const options=(list,chosen)=>list.map(k=>`<option ${k===chosen?'selected':''}>${
 const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}</h1></div>`;
 const kinds=['Game','Música','Livro','HQ','Mangá','Board game','RPG de mesa','Anime','Filme','Série'];
 const collectionTabs={biblioteca:'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games'};
-const gameTabs={games:'Indies',biblioteca:'Biblioteca',lancamentos:'Agenda',ofertas:'Ofertas'};
+const gameTabs={games:'Indies','games-biblioteca':'Biblioteca',lancamentos:'Agenda',ofertas:'Ofertas'};
 const album={id:'lp-10315855',kind:'LP',creator:'Tool',title:'Lateralus',cover:'covers/lateralus.jpg',rating:4,link:'https://www.discogs.com/release/10315855',editions:['2011 · 2xLP, Album, Ltd, Pic, RE · Zomba · 0614223116013'],description:'Álbum de 2001 · 13 faixas · 1 h 16 min',published:true,collected:true};
 const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cover:'covers/no-dawn.webp',link:'https://store.steampowered.com/app/5745740/No_Dawn/',published:true};
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
@@ -104,7 +105,7 @@ export function newsPin(item){
 }
 export function selectNews(recent){
   const used=new Set(),picked=[];
-  const topic=x=>['Cinema e TV','Inteligência artificial','Apple','Informática','Tecnologia','Jogos'].find(k=>x.categories?.includes(k))||x.source;
+  const topic=x=>x.area||x.source;
   for(const p of [...pins,...recent]){
     const x=recent.find(i=>i.url===p.url)||{...p,more:[]};
     if(picked.some(y=>y.url===x.url||y.more.some(z=>z.url===x.url)||x.more.some(z=>z.url===y.url))||(!p.pinned_at&&used.has(topic(x))))continue;
@@ -148,17 +149,17 @@ function tabs(items){
 }
 export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
-  const pages=['games','biblioteca','colecoes','livros','mesa','sobre','escolhas','comunidade','painel'];
+  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','escolhas','comunidade','painel'];
   screen=[...pages,...portal].includes(hash)?hash:'inicio';
-  const isGames=Object.hasOwn(gameTabs,screen)&&screen!=='biblioteca';
+  const isGames=Object.hasOwn(gameTabs,screen);
   const isCollection=Object.hasOwn(collectionTabs,screen);
   const menu=$('#ug-links');
   menu.hidden=!isGames&&!isCollection;
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
-  $('#universe').hidden=portal.includes(screen)||screen==='biblioteca';
+  $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
   query=category=listing='';
   paint();homeChoice();
-  return {portal:portal.includes(screen),section:screen,nav:isGames?'games':isCollection?'colecoes':screen};
+  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:isGames?'games':isCollection?'colecoes':screen};
 }
 function row(w,extra=''){
   return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
@@ -175,9 +176,9 @@ function paint(){
   let html='';
   if(screen==='games'){
     html=heading('Games','Independentes')+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
-      ${artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
+      ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
       <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>O primeiro jogo desta seleção é o projeto de um amigo meu. <em>— Gryphon</em></p>':''}
-      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>`).join('');
+      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>`).join('');
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
@@ -211,19 +212,93 @@ function paint(){
   const search=$('#universe .ug-between .ug-search');
   if(search)search.oninput=()=>{query=search.value;$('.ug-rows').innerHTML=entries()};
 }
+const tracks=['The Grudge','Eon Blue Apocalypse','The Patient','Mantra','Schism','Parabol','Parabola','Ticks & Leeches','Lateralus','Disposition','Reflection','Triad','Faaip De Oiad'];
+function listen(w){
+  if(w.kind!=='LP')return '';
+  const exact=w.id===album.id;
+  const query=encodeURIComponent([w.creator,w.title].filter(Boolean).join(' '));
+  const services=[
+    ['TIDAL','https://tidal.com/album/lateralus/114330485','https://tidal.com/search?q='],
+    ['Spotify','https://open.spotify.com/album/5l5m1hnH4punS1GQXgEi3T','https://open.spotify.com/search/'],
+    ['Apple Music','https://music.apple.com/br/album/lateralus/1474185412','https://music.apple.com/br/search?term='],
+    ['YouTube Music','https://music.youtube.com/playlist?list=OLAK5uy_lGJLMX42JRmpbF-DFZrUBLL7ymhQ9AiCY','https://music.youtube.com/search?q=']
+  ];
+  return `<h3>${exact?'Ouvir o álbum':'Buscar o álbum'}</h3><div class="ug-actions">${services.map(([label,href,search])=>link(exact?href:search+query,label)).join('')}</div>
+    ${exact?`<details class="ug-tracks"><summary>13 faixas · 2001</summary><ol>${tracks.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></details>`:''}`;
+}
+let feed=[],offers=[];
+export function connectFeed(items,store){
+  feed=items;
+  offers=(store.games||[]).filter(x=>x.discount>0);
+  document.querySelectorAll('dialog[open] .ug-explore').forEach(el=>el.refresh());
+}
+const worlds=[
+  [/\b(duna|dune)\b/,'Duna','Dune Frank Herbert','Dune Hans Zimmer','Dune'],
+  [/\b(lord of the rings|senhor dos aneis|hobbit|middle earth)\b/,'Terra-média','Lord of the Rings Tolkien','Lord of the Rings Howard Shore','Lord of the Rings'],
+  [/\b(batman|gotham|arkham)\b/,'Batman','Batman','The Batman Michael Giacchino','Batman'],
+  [/\b(witcher|bruxo geralt)\b/,'The Witcher','The Witcher Sapkowski','The Witcher soundtrack','The Witcher'],
+  [/\b(game of thrones|guerra dos tronos|song of ice and fire)\b/,'Game of Thrones','George R R Martin Game of Thrones','Game of Thrones Ramin Djawadi','Game of Thrones'],
+  [/\bthe last of us\b/,'The Last of Us','The Last of Us American Dreams','The Last of Us Gustavo Santaolalla','The Last of Us'],
+  [/\bstar wars\b/,'Star Wars','Star Wars','Star Wars John Williams','Star Wars'],
+  [/\b(dungeons dragons|baldur s gate)\b/,'Dungeons & Dragons','Dungeons Dragons','Baldurs Gate 3 soundtrack','Dungeons & Dragons']
+];
+export function collectionLink(title){
+  const text=' '+norm(title)+' ';
+  const world=worlds.find(([pattern])=>pattern.test(text));
+  const valid=works.filter(w=>w.published&&(w.collected||w.kind==='Indie'));
+  const match=valid.find(w=>{
+    const name=norm(w.title);
+    return name.length>=6&&text.includes(' '+name+' ');
+  })||world&&valid.find(w=>world[0].test(norm(w.title)));
+  return match?`<button data-work="${esc(match.id)}" class="ug-direct">${match.kind==='Indie'?'Independente':'Acervo'} · ${esc(match.title)} ›</button>`:'';
+}
+function explore(id,title){
+  const world=worlds.find(([pattern])=>pattern.test(norm(title)));
+  const phrase=norm(title);
+  const match=name=>world?world[0].test(norm(name)):phrase.length>=4&&(' '+norm(name)+' ').includes(' '+phrase+' ');
+  const unique=new Set([phrase]);
+  const matches=[...works.filter(w=>w.published&&w.collected),...allGames()].filter(w=>{
+    if(w.id===id||!match(w.title)||unique.has(norm(w.title)))return false;
+    unique.add(norm(w.title));return true;
+  });
+  const kinds=new Set();
+  const first=matches.filter(w=>{
+    if(kinds.has(w.kind))return false;
+    kinds.add(w.kind);return true;
+  });
+  const related=[...new Set([...first,...matches])].slice(0,4);
+  const items=feed.filter(x=>match(x.title));
+  const media=[...items.filter(x=>!x.video).slice(0,3),...items.filter(x=>x.video).slice(0,2)];
+  const deals=offers.filter(x=>match(x.title)&&(!x.until||Date.parse(x.until)>Date.now())).slice(0,3);
+  if(!world&&!related.length&&!media.length&&!deals.length)return '';
+  const search=(label,base,q)=>link(base+encodeURIComponent(q),label);
+  return `<h3>Explore também${world?' · '+world[1]:''}</h3>
+    ${related.map(w=>row(w)).join('')}
+    ${media.map(x=>link(x.url,(x.video?'Vídeo':'Notícia')+' · '+x.source+' · '+x.title)).join('')}
+    ${deals.map(x=>link(x.url,'Oferta · '+x.shop+' · '+x.title+' · −'+x.discount+'%')).join('')}
+    ${world?`<small>Buscar em outros catálogos</small><div class="ug-actions">
+      ${search('Livros','https://openlibrary.org/search?q=',world[2])}
+      ${search('Tela','https://www.themoviedb.org/search?query=',world[4])}
+      ${search('Trilha sonora','https://tidal.com/search?q=',world[3])}
+      ${search('Games','https://store.steampowered.com/search/?term=',world[4])}
+      ${search('Mesa','https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=',world[4])}
+    </div>`:''}`;
+}
 function openWork(id){
   const w=findWork(id);
   if(!w)return;
+  $('#info').close();
   if(w.kind==='Game'){
     const game=w.game||app.games().find(g=>gameKey(w.title)===gameKey(g.title));
     if(game){close();app.openGame(game);return}
   }
-  const lp=w.id===album.id,game=w.id===indie.id;
+  const game=w.id===indie.id;
   const editions=(w.editions||[]).filter(Boolean);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
     <div><span class="ug-overline">${esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     <p>${esc(w.description)}</p>${w.rating?`<strong>Gryphon · ★ ${w.rating}/5</strong>`:''}</div></div>
-    <div class="ug-actions">${lp?link('https://open.spotify.com/album/5l5m1hnH4punS1GQXgEi3T','Spotify')+link('https://music.apple.com/br/album/lateralus/1474185412','Apple Music'):''}
+    ${listen(w)}
+    <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
     ${link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':'Saiba mais')}</div>
     ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
@@ -254,6 +329,11 @@ export function discussion(parent,id,title,kind){
       await saved('Nova escolha publicada.');location.hash='inicio';
     });
   };
+  const extra=document.createElement('section');
+  extra.className='ug-explore';
+  extra.refresh=()=>extra.innerHTML=explore(id,title);
+  extra.refresh();
+  section.prepend(extra);
   section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};
   parent.append(section);
 }

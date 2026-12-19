@@ -1,0 +1,68 @@
+"""Catálogo público. Tema, subtema, canal ou URL e identificação de fontes oficiais."""
+from urllib.parse import quote_plus
+
+sources = {}
+def add(area, topic, entries, official=False):
+    for name, url in entries.items():
+        if url.startswith('site:'):
+            query = quote_plus(url+' when:45d')
+            english = name in {'JazzTimes','DownBeat','Gramophone','Classic FM','Discogs','The Vinyl Factory','Marvel','Paizo','AMD','Intel'}
+            locale = 'hl=en-US&gl=US&ceid=US%3Aen' if english else 'hl=pt-BR&gl=BR&ceid=BR%3Apt-419'
+            url = f'https://news.google.com/rss/search?q={query}&{locale}'
+        elif url.startswith('UC'):
+            url = 'https://www.youtube.com/feeds/videos.xml?channel_id='+url
+        sources[name] = dict(url=url, area=area, topic=topic, official=official)
+
+add('Música','',{
+    'Rolling Stone Brasil':'https://rollingstone.com.br/feed/',
+    'Rolling Stone':'https://www.rollingstone.com/music/feed/',
+    'Consequence':'https://consequence.net/category/music/feed/',
+    'Pitchfork':'https://pitchfork.com/feed/feed-news/rss',
+    'Rick Beato':'UCJquYOG5EL82sKTfH9aMA9Q','KEXP':'UC3I2GFN_F8WudD_2jUZbojA',
+    'Pitchfork TV':'UC7kI8WjpCfFoMSNDuRh_4lA','Rolling Stone TV':'UCucs1ej22g6huKteRqO8mRA'})
+add('Música','Rock',{'Loudwire':'https://loudwire.com/feed/','Professor of Rock':'UCOwSCdQi9YRIVq6H2iX3qWg'})
+add('Música','Metal',{'Blabbermouth':'https://blabbermouth.net/feed','Metallica':'UCbulh9WdLtEXiooRcYK7SWw'})
+add('Música','Jazz',{'The Jazz Library':'UCuA8vYqCPCDSpvO2KRrKG1w','JazzTimes':'site:jazztimes.com','DownBeat':'site:downbeat.com/news'})
+add('Música','Clássica',{'CONCERTO':'https://www.concerto.com.br/noticias','Gramophone':'site:gramophone.co.uk/news',
+    'Classic FM':'site:classicfm.com/music-news','Inside the Score':'UC4ihNhN8iN9QPg2XTxiiPJw',
+    'London Symphony Orchestra':'UCY1yTIi-DaxPbNtLCnwAM1g','Deutsche Grammophon':'UC34DbNyD_0t8tnOc5V38Big','Sony Classical':'UCxt3ESHv8W9Lavl3zfBkkzQ'})
+add('Música','Vinil',{'The Vinyl Factory':'site:thevinylfactory.com/news','Discogs':'site:discogs.com/digs',
+    'Discogs TV':'UCIJC0XjREJDO7ZTb9Nx7zfw','The Vinyl Factory TV':'UCAPAxpEmPFwCrnE6xv5XoGA'})
+add('Música','Áudio e Hi-Fi',{'What Hi-Fi?':'https://www.whathifi.com/feeds/all','Stereophile':'https://www.stereophile.com/rss.xml',
+    'Darko Audio':'UCQIcXQ2n0sa-7CD0NtqnrrA','Audiophiliac':'UC9wBmplRUhaCi-aNrkfgeTg'})
+add('Leituras','Livros',{'Quatro Cinco Um':'https://quatrocincoum.com.br/feed/','PublishNews':'https://www.publishnews.com.br/rss',
+    'Ler Antes de Morrer':'UCTubbc8ei3JfOBbicSJYPfQ'})
+add('Leituras','Livros',{'Antofágica':'UCV_Oh99yIfe7GqGN_HZ0OVQ','Companhia das Letras':'UCIvTDL8pbiiWZ821cWvmTsg',
+    'Blog da Companhia':'site:blogdacompanhia.com.br','Grupo Record':'site:record.com.br/blog'},True)
+add('Leituras','HQs',{'Universo HQ':'https://universohq.com/feed/','Geekness':'UCmGdvrPLNsKHWIgS5LzDT-w','Pipoca & Nanquim':'UCcq1Xu3SKcwE1CpzGi-N68g'})
+add('Leituras','HQs',{'Marvel':'site:marvel.com/articles/comics','DC':'https://www.dc.com/blog','Panini':'site:panini.com.br/blog'},True)
+add('Leituras','Mangás',{'Biblioteca Brasileira de Mangás':'https://blogbbm.com/feed/'})
+add('Leituras','Mangás',{'JBC':'https://editorajbc.com.br/feed/','NewPOP':'https://www.newpop.com.br/feed/'},True)
+add('Tela','Animes',{'Crunchyroll':'site:www.crunchyroll.com/pt-br/news','Anime News Network':'https://www.animenewsnetwork.com/news/rss.xml',
+    'MyAnimeList':'https://myanimelist.net/rss/news.xml','Crunchyroll Brasil':'UCVc-JLY3Db6-O48y7TS4N7Q','Gigguk':'UC7dF9qfBMXrSlaaFFDvV_Yg'})
+add('Tela','Cinema',{'Variety':'https://variety.com/v/film/feed/','AdoroCinema':'site:adorocinema.com/noticias/filmes',
+    'Cinema com Rapadura':'UC5mEURPPFUXM3uPaWDTwppg','EntrePlanos':'UCHMxO1Y1LXdbWiEakd97ueg'})
+add('Tela','Séries',{'Deadline':'https://deadline.com/v/tv/feed/'})
+add('Tela','',{'Omelete':'https://www.omelete.com.br/sitemap-news.xml','Collider':'https://collider.com/feed/',
+    'PeeWee':'UCIcHP-sXyFAWEzr26kFkuBw','Omelete TV':'UCaSAM5kna2KyX-uVLSGr8PQ','Marvel Entertainment':'UCvC4D8onUfXzvjTOM-dBfEA'})
+add('Mesa','Board games',{'Ludopedia':'site:ludopedia.com.br/topico/ (lançamento OR análise OR novidades OR anuncia)',
+    'BoardGameGeek':'UC3kCMqa1tEnlPyt0fvFUS0A','Tabletop Gaming News':'https://www.tabletopgamingnews.com/feed/',
+    'Covil dos Jogos':'UC2X22MnKPeLn2fxl-eVnrTA','The Dice Tower':'UCiwBbXQlljGjKtKhcdMliRA','Shut Up & Sit Down':'UCyRhIGDUKdIOw07Pd8pHxCw'})
+add('Mesa','Board games',{'Devir':'https://devir.com.br/feed/','Devir TV':'UCtCdBRZDibbHLPOODwrCDfg',
+    'Galápagos':'site:galapagosjogos.com.br/blogs','Meeple BR':'site:meeplebr.com/blog'},True)
+add('Mesa','RPG',{'Formação Fireball':'UCbBZVgrtHSVtU1rAt2Dv60Q','Critical Role':'UCpXBGqwsBkpvcYjsJBQ7LEQ',
+    'EN World':'https://www.enworld.org/forums/news.2/index.rss'})
+add('Mesa','RPG',{'Jambô':'site:jamboeditora.com.br (Tormenta OR RPG) -loja','Jambô Editora':'UCs5YmJw0bNinbxBjNjTjZ_w','Paizo':'site:paizo.com/community/blog'},True)
+add('Mesa','D&D',{'D&D Beyond':'https://www.dndbeyond.com/posts','Dungeons & Dragons':'UCi-PULMg2eD_v5AO0PlW4sg'},True)
+add('Mesa','Magic',{'Wizards of the Coast':'site:magic.wizards.com/pt-br/news','Magic: The Gathering':'UC8ZGymAvfP97qJabgqUkz4A'},True)
+add('Mesa','TCG',{'Pokémon':'site:pokemon.com/br/noticias-do-pokemon cartas'},True)
+add('Mesa','TCG',{'LigaMagic TV':'UCvkesy3VULcyjZ2r4me6_7A'})
+add('Games','Nintendo',{'Nintendo':'site:www.nintendo.com/pt-br/whatsnew'},True)
+add('Tecnologia','Apple',{'Apple Newsroom':'https://www.apple.com/br/newsroom/rss-feed.rss'},True)
+add('Tecnologia','Hardware',{'NVIDIA':'site:blogs.nvidia.com.br/blog','Intel':'site:newsroom.intel.com','AMD':'site:amd.com/en/newsroom/press-releases',
+    'NVIDIA GeForce':'UCL-g3eGJi1omSDSz48AML-g','Intel TV':'UCk7SjrXVXAj8m8BLgzh6dGA','AMD TV':'UCHQDjDDW8w2RieO-IuqYlyg'},True)
+
+add('Música','Vinil',{'Analog Planet':'https://www.analogplanet.com/rss.xml'})
+add('Tela','Animes',{'JBox':'https://www.jbox.com.br/feed/'})
+add('Leituras','Mangás',{'JBC TV':'UCmnVIrdupwCopmiK03H5pLA','VIZ Media':'UCV1da9peoqEwqr45bpTJsbQ'},True)
+add('Leituras','Mangás',{'Big Bang Mangás':'UCc9eCNZHjeX-9KnBfYYPcLg'})

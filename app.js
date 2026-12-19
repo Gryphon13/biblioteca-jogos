@@ -1,5 +1,5 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios9';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios9';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios10';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios10';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -647,37 +647,21 @@ function openSheet(mode){
     const count=visibleGroups.length;
     $('#sheet-done').textContent='Ver '+count+(count===1?' jogo':' jogos');
   }else{
-    $('#sheet-title').textContent=$('#subject')?'Filtrar vídeos':'Filtrar notícias';
-    const source=$('#outlet'),select=source.cloneNode(true);
-    select.id='mobile-outlet';
-    select.value=source.value;
-    const label=document.createElement('label');
-    label.textContent=source.getAttribute('aria-label');
-    label.append(select);
-    const choices=$('.topics').cloneNode(true);
-    body.append(label);
-    const subject=$('#subject');
-    if(subject){
-      const copy=subject.cloneNode(true),wrapper=document.createElement('label');
-      copy.id='mobile-subject';copy.value=subject.value;
-      wrapper.textContent='Assunto';wrapper.append(copy);body.append(wrapper);
+    $('#sheet-title').textContent='Filtrar '+$('#news-tools h2').textContent.toLowerCase();
+    for(const original of document.querySelectorAll('.ug-filters select')){
+      const copy=original.cloneNode(true),label=document.createElement('label');
+      copy.id='mobile-'+original.id;
+      copy.value=original.value;
+      label.textContent=original.getAttribute('aria-label');
+      label.append(copy);
+      body.append(label);
       copy.onchange=()=>{
-        $('#subject').value=copy.value;
-        $('#subject').dispatchEvent(new Event('change'));
+        const input=$('#'+original.id);
+        input.value=copy.value;
+        input.dispatchEvent(new Event('change'));
       };
     }
-    body.append(choices);
     $('#sheet-done').textContent='Ver resultados';
-    select.onchange=()=>{
-      $('#outlet').value=select.value;
-      $('#outlet').dispatchEvent(new Event('change'));
-    };
-    choices.onclick=e=>{
-      const choice=e.target.closest('[data-topic]');
-      if(!choice)return;
-      $('#news-tools [data-topic="'+choice.dataset.topic+'"]').click();
-      choices.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===choice));
-    };
   }
   trigger.setAttribute('aria-expanded','true');
   sheet.onclose=()=>{
