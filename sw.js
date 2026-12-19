@@ -1,6 +1,6 @@
 // Only the public app shell and bundled snapshots, never auth URLs or account data.
-const version='gryphon-ios7';
-const assets=['./','index.html','styles.css?v=ios7','glass.css?v=ios7','boot.js?v=ios7','app.js?v=ios7','portal.js?v=ios7',
+const version='gryphon-ios8';
+const assets=['./','index.html','styles.css?v=ios8','glass.css?v=ios8','boot.js?v=ios8','app.js?v=ios8','portal.js?v=ios8','universo.js?v=ios8','universo.css?v=ios8','covers/lateralus.jpg','covers/no-dawn.webp',
   'data/games.json','data/catalog.json','data/trophies.json?v=20261217b','data/store.json','data/releases.json','data/portal.json',
   'manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fontes.html'];
 const allowed=new Set(assets.map(path=>new URL(path,self.registration.scope).href));

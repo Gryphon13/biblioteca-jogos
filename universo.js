@@ -1,0 +1,425 @@
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const date=d=>new Date(d).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'});
+const url=u=>/^https:\/\/[^\s]+$/i.test(u)?esc(u):'';
+const art=u=>/^covers\/[\w.-]+\.(jpg|webp|png)$/i.test(u)?u:url(u);
+const link=(href,label)=>url(href)?`<a class="ug-link" href="${url(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
+const options=(list,chosen)=>list.map(k=>`<option ${k===chosen?'selected':''}>${esc(k)}</option>`).join('');
+const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}</h1></div>`;
+const kinds=['Game','Música','Livro','HQ','Mangá','Board game','RPG de mesa','Anime','Filme','Série'];
+const collectionTabs={biblioteca:'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games'};
+const gameTabs={games:'Indies',biblioteca:'Biblioteca',lancamentos:'Agenda',ofertas:'Ofertas'};
+const album={id:'lp-10315855',kind:'LP',creator:'Tool',title:'Lateralus',cover:'covers/lateralus.jpg',rating:4,link:'https://www.discogs.com/release/10315855',editions:['2011 · 2xLP, Album, Ltd, Pic, RE · Zomba · 0614223116013'],description:'Álbum de 2001 · 13 faixas · 1 h 16 min',published:true,collected:true};
+const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cover:'covers/no-dawn.webp',link:'https://store.steampowered.com/app/5745740/No_Dawn/',published:true};
+const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
+const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
+let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
+let generation=0,category='',listing='',order='recent',query='';
+const byId=id=>works.find(w=>w.id===id);
+const isAdmin=()=>app.owner()&&!!app.user();
+export const gameKey=t=>'game:'+norm(t);
+const allGames=()=>app.games().map(g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),game:g}));
+const findWork=id=>byId(id)||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
+const reviews=id=>posts.filter(p=>p.target===id&&p.entry==='review'&&p.approved_at);
+function summary(id){
+  const list=reviews(id);
+  return {votes:list.length,mean:list.length?list.reduce((v,r)=>v+r.score,0)/list.length:0};
+}
+function communityScore(id){
+  const {votes,mean}=summary(id);
+  return votes?`★ ${mean.toLocaleString('pt-BR',{maximumFractionDigits:1})} de 5 · ${votes} ${votes===1?'voto':'votos'}`:'Ainda sem avaliações';
+}
+async function request(path,method='GET',body){
+  if(method!=='GET'&&!await app.ensureSession())throw Error('Entre novamente para continuar.');
+  return app.api('/rest/v1/'+path,{method,body:body&&JSON.stringify(body),access:method!=='GET'||isAdmin()});
+}
+async function getAll(path){
+  const rows=[];
+  for(;;){
+    const batch=await request(path+'&limit=500&offset='+rows.length);
+    rows.push(...batch);
+    if(batch.length<500)return rows;
+  }
+}
+export async function updateUniverse(){
+  const seq=++generation;
+  const owner=isAdmin();
+  if(!owner){
+    works=works.filter(w=>w.published);
+    posts=posts.filter(p=>p.approved_at);
+    if(screen==='painel'&&!app.user())paint();
+  }
+  try{
+    const data=await Promise.all([getAll('works?select=*&order=title,id'),getAll('picks?select=*&order=picked_at.desc,id'),
+      request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id')]);
+    if(generation!==seq||owner!==isAdmin())return;
+    [works,picks,pins,posts]=data;
+    offline=false;
+  }catch{
+    if(generation!==seq)return;
+    offline=true;
+  }
+  paint();refreshNews?.();
+  const active=$('#ug-body').dataset.work;
+  if(active&&$('#ug-modal').open&&byId(active))openWork(active);
+  if($('#info').open)$('#info .ug-talk')?.refresh?.();
+}
+function modal(title,html){
+  delete $('#ug-body').dataset.work;
+  $('#ug-title').textContent=title;
+  $('#ug-body').innerHTML=html;
+  if(!$('#ug-modal').open)$('#ug-modal').showModal();
+  $('#ug-modal').scrollTop=0;
+}
+const close=()=>$('#ug-modal').close();
+function formAction(fn){
+  const form=$('#ug-body form');
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const button=form.querySelector('[type=submit]');
+    button.disabled=true;
+    try{await fn(Object.fromEntries(new FormData(form)),form)}
+    catch(err){form.querySelector('[role=status]').textContent=errorText(err)}
+    finally{button.disabled=false}
+  };
+}
+function errorText(err){
+  if(/works_distinct/.test(err.message))return 'Já existe uma ficha para essa obra. Acrescente a edição nela.';
+  if(/Limite de envios|Confirme seu e-mail|Entre novamente/.test(err.message))return err.message;
+  return 'Não foi possível salvar. Confira os campos, a conexão e a sua conta.';
+}
+async function saved(message){
+  close();$('#info').close();
+  await updateUniverse();
+  app.toast(message);
+}
+export function bindNews(fn){refreshNews=fn}
+const pinItems=new Map();
+export function newsPin(item){
+  if(!isAdmin()||item.video||!url(item.url))return '';
+  const on=pins.some(p=>p.url===item.url);
+  pinItems.set(item.url,item);
+  return `<button class="ug-pin" data-pin="${esc(item.url)}">${on?'Desafixar':'Fixar na seleção'}</button>`;
+}
+export function selectNews(recent){
+  const used=new Set(),picked=[];
+  const topic=x=>['Cinema e TV','Inteligência artificial','Apple','Informática','Tecnologia','Jogos'].find(k=>x.categories?.includes(k))||x.source;
+  for(const p of [...pins,...recent]){
+    const x=recent.find(i=>i.url===p.url)||{...p,more:[]};
+    if(picked.some(y=>y.url===x.url||y.more.some(z=>z.url===x.url)||x.more.some(z=>z.url===y.url))||(!p.pinned_at&&used.has(topic(x))))continue;
+    picked.push(x);used.add(topic(x));
+    if(picked.length===4)break;
+  }
+  return picked;
+}
+async function togglePin(key){
+  const item=pinItems.get(key);
+  if(pins.some(p=>p.url===key))await request('pinned_news?url=eq.'+encodeURIComponent(key),'DELETE');
+  else{
+    if(pins.length>=4)return app.toast('Desafixe uma das quatro notícias no painel.');
+    const {url,title,source,image,date,summary}=item;
+    await request('pinned_news','POST',{url,title,source,image,date,summary});
+  }
+  await updateUniverse();
+}
+function artwork(w,lazy=true){
+  const img=art(w.cover);
+  return `<span class="ug-art ${w.kind==='LP'?'record':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer">`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span></span>`;
+}
+export function homeChoice(){
+  const box=$('#choice');
+  if(screen!=='inicio'){box.replaceChildren();return}
+  const pick=picks.find(p=>byId(p.work_id)?.published)||initial;
+  const w=byId(pick.work_id)||album;
+  box.innerHTML=`<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Escolha do Gryphon">
+    ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
+    <div class="ug-copy">
+      <div class="ug-overline"><i></i> Escolha do Gryphon</div>
+      <h1>${esc(w.title)}</h1><div class="ug-credit">${esc([w.creator,w.kind==='LP'?'Álbum':w.kind].filter(Boolean).join('  ·  '))}</div>
+      <blockquote>“${esc(pick.quote)}” <cite>— Gryphon</cite></blockquote>
+      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Escolhas anteriores</a></div>
+    </div>
+    <button class="ug-sleeve" data-work="${w.id}" aria-label="Abrir ${esc(w.title)}">${artwork(w,false)}</button>
+  </section>`;
+}
+function tabs(items){
+  return Object.entries(items).map(([k,v])=>`<a href="#${k}" ${screen===k?'aria-current="page"':''}>${v}</a>`).join('');
+}
+export function routeUniverse(hash){
+  const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
+  const pages=['games','biblioteca','colecoes','livros','mesa','sobre','escolhas','comunidade','painel'];
+  screen=[...pages,...portal].includes(hash)?hash:'inicio';
+  const isGames=Object.hasOwn(gameTabs,screen)&&screen!=='biblioteca';
+  const isCollection=Object.hasOwn(collectionTabs,screen);
+  const menu=$('#ug-links');
+  menu.hidden=!isGames&&!isCollection;
+  menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
+  $('#universe').hidden=portal.includes(screen)||screen==='biblioteca';
+  query=category=listing='';
+  paint();homeChoice();
+  return {portal:portal.includes(screen),section:screen,nav:isGames?'games':isCollection?'colecoes':screen};
+}
+function row(w,extra=''){
+  return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
+    <span><strong>${esc(w.title)}</strong><small>${esc(w.creator||w.kind)}${extra}</small></span><b aria-hidden="true">›</b></button>`;
+}
+function entries(){
+  const group=screen==='mesa'?['Board game']:screen==='livros'?['Livro','HQ','Mangá']:['LP'];
+  const list=works.filter(w=>w.collected&&w.published&&group.includes(w.kind)&&norm(w.title+' '+w.creator).includes(norm(query)));
+  return list.length?list.map(w=>row(w,w.rating?' · ★ '+w.rating+'/5':'')).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
+}
+function paint(){
+  if(!screen||$('#universe').hidden)return;
+  const root=$('#universe');
+  let html='';
+  if(screen==='games'){
+    html=heading('Games','Independentes')+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
+      ${artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
+      <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>O primeiro jogo desta seleção é o projeto de um amigo meu. <em>— Gryphon</em></p>':''}
+      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>`).join('');
+  }else if(screen==='sobre'){
+    html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
+      <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
+      <p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
+      <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a></article>`;
+  }else if(screen==='escolhas'){
+    const published=picks.filter(p=>byId(p.work_id)?.published);
+    html=heading('Arquivo','Escolhas do Gryphon')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Esta é a primeira escolha do Gryphon.</p>':'');
+  }else if(screen==='comunidade')html=community();
+  else if(screen==='painel')html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
+  else{
+    html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
+      <input class="ug-search" aria-label="Buscar na coleção" placeholder="Buscar na coleção" type="search" value="${esc(query)}"></div>
+      <div class="ug-rows">${entries()}</div>`;
+  }
+  root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
+  const search=$('.ug-search');
+  if(search)search.oninput=()=>{query=search.value;$('.ug-rows').innerHTML=entries()};
+}
+function openWork(id){
+  const w=findWork(id);
+  if(!w)return;
+  if(w.kind==='Game'){
+    const game=w.game||app.games().find(g=>gameKey(w.title)===gameKey(g.title));
+    if(game){close();app.openGame(game);return}
+  }
+  const lp=w.id===album.id,game=w.id===indie.id;
+  const editions=(w.editions||[]).filter(Boolean);
+  modal(w.title,`<div class="ug-detail">${artwork(w)}
+    <div><span class="ug-overline">${esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
+    <p>${esc(w.description)}</p>${w.rating?`<strong>Gryphon · ★ ${w.rating}/5</strong>`:''}</div></div>
+    <div class="ug-actions">${lp?link('https://open.spotify.com/album/5l5m1hnH4punS1GQXgEi3T','Spotify')+link('https://music.apple.com/br/album/lateralus/1474185412','Apple Music'):''}
+    ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
+    ${link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':'Saiba mais')}</div>
+    ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
+    ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
+  $('#ug-body').dataset.work=id;
+  discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
+}
+export function discussion(parent,id,title,kind){
+  const section=document.createElement('div');
+  section.className='ug-talk';
+  section.innerHTML=`<h3>Comunidade</h3><p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
+    ${isAdmin()&&kind==='Game'?'<button class="tool" data-game-pick>Destacar na capa</button>':''}
+    ${reviews(id).map(r=>`<article><strong>${esc(r.alias)} · ★ ${r.score}/5</strong><small>${date(r.approved_at)}</small><p>${esc(r.message)}</p></article>`).join('')}`;
+  section.querySelector('[data-review]').onclick=()=>contribute({id,title,kind});
+  const pickGame=section.querySelector('[data-game-pick]');
+  if(pickGame)pickGame.onclick=()=>{
+    const g=allGames().find(g=>g.id===id);
+    if(!g)return;
+    const existing=works.find(w=>w.published&&w.kind==='Game'&&gameKey(w.title)===id);
+    if(existing)return choose(existing.id);
+    modal('Escolha do Gryphon',`<form class="ug-form"><strong>${esc(g.title)}</strong>
+      <label>Frase da escolha<textarea name="quote" required maxlength="350"></textarea></label>
+      ${submit('Publicar na capa')}</form>`);
+    formAction(async data=>{
+      const work_id=crypto.randomUUID();
+      await request('works','POST',{id:work_id,title:g.title,kind:'Game',cover:g.cover||'',published:true,collected:false});
+      await request('picks','POST',{work_id,quote:data.quote});
+      await saved('Nova escolha publicada.');location.hash='inicio';
+    });
+  };
+  section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};
+  parent.append(section);
+}
+function community(){
+  const list=posts.filter(p=>p.entry==='suggestion'&&p.approved_at&&(!category||category===p.kind));
+  const rated=list.filter(p=>summary(p.target).votes>=3).sort((a,b)=>summary(b.target).mean-summary(a.target).mean);
+  if(!rated.length)order='recent';
+  return `<div class="ug-between">${heading('Comunidade','Indicações')}<button data-suggest class="primary-button">Indicar uma obra</button></div>
+  <div class="ug-actions"><select aria-label="Filtrar indicações" id="ug-category"><option value="">Todos os temas</option>${options(kinds,category)}</select>
+  ${rated.length?`<select aria-label="Ordenar indicações" id="ug-order"><option value="recent">Recentes</option><option value="rating" ${order==='rating'?'selected':''}>Mais bem avaliadas · 3+ votos</option></select>`:''}</div>
+  ${!list.length?'<p>Qual obra merece ser descoberta? Indique um título e conte em uma frase por que vale a pena. As indicações passam pelo Gryphon antes de aparecer aqui.</p>':''}
+  ${(order==='rating'?rated:list).map(p=>{
+    const w=findWork(p.target);
+    return `<article class="ug-post">${artwork(w||p)}<div><small>${esc(p.kind)} · ${date(p.approved_at)}</small><h2>${esc(p.title)}</h2>
+    <p>“${esc(p.message)}” — ${esc(p.alias)}</p><small>${communityScore(p.target)}</small><div class="ug-actions"><button class="tool" data-post="${p.id}">${w?'Ver ficha':'Ver avaliações'}</button>${link(p.link,'Referência')}</div></div></article>`;
+  }).join('')}`;
+}
+function match(kind,title){
+  if(!title)return;
+  const same=w=>w.published&&norm(w.title)===norm(title);
+  const hits=works.filter(w=>same(w)&&(w.kind===kind||(kind==='Música'&&w.kind==='LP')||(kind==='Game'&&w.kind==='Indie')));
+  if(hits.length===1&&kind!=='Game')return hits[0];
+  if(kind==='Game')return allGames().find(w=>w.id===gameKey(title))||hits[0];
+}
+const submit=label=>`<p role="status"></p><button class="primary-button" type="submit">${label}</button>`;
+const input=(name,label,value='',attrs='')=>`<label>${label}<input name="${name}" value="${esc(value)}" ${attrs}></label>`;
+function contribute(work){
+  if(!app.user()){
+    localStorage.setItem('ug-return',JSON.stringify({when:Date.now(),screen,work:work||null}));
+    $('#account-button').click();return;
+  }
+  modal(work?'Avaliar e comentar':'Indicar uma obra',`<form class="ug-form">
+    ${work?`<strong>${esc(work.title)}</strong><label>Sua nota<select required name="score"><option value="">Escolha de 1 a 5</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n} de 5</option>`).join('')}</select></label>`:
+     `<label>Tema<select name="kind">${options(kinds,category)}</select></label>
+      ${input('title','Título','','required maxlength="240"')}<div id="ug-match"></div>
+      ${input('link','Link opcional','','type="url" placeholder="https://" maxlength="800" pattern="https://.+"')}`}
+    <label>${work?'Seu comentário':'Por que vale a pena?'}<textarea name="message" required minlength="${work?1:8}" maxlength="${work?800:240}" rows="3"></textarea></label>
+    ${input('alias','Apelido público (opcional)','','maxlength="36" placeholder="Anônimo" autocomplete="off" pattern="[^@]+"')}
+    <small>Sem apelido, a publicação aparece como Anônimo. Seu e-mail fica privado. O Gryphon aprova cada envio antes de publicar.${work?' Uma nova avaliação substitui a anterior após aprovação.':''}</small>
+    ${submit('Enviar para aprovação')}</form>`);
+  if(!work){
+    const form=$('#ug-body form');
+    form.oninput=()=>{
+      const w=match(form.elements.kind.value,form.elements.title.value);
+      $('#ug-match').innerHTML=w?`<div class="ug-row">${artwork(w)}<span>${esc(w.title)}<small>${esc(w.creator||w.kind)} · Ficha encontrada</small></span></div>`:'';
+    };
+  }
+  formAction(async data=>{
+    const title=(work?.title||data.title).trim(),kind=work?.kind||data.kind;
+    const target=work?.id||match(kind,title)?.id||'suggest:'+kind+':'+norm(title);
+    if(!title||data.message.trim().length<(work?1:8))return $('#ug-body [role=status]').textContent='Confira o título e escreva uma frase completa.';
+    await request('contributions','POST',{entry:work?'review':'suggestion',target,title,kind,
+      alias:data.alias.trim()||'Anônimo',score:Number(data.score)||null,message:data.message.trim(),link:data.link||''});
+    await saved('Enviado para aprovação.');
+  });
+}
+function panel(){
+  const pending=posts.filter(p=>!p.approved_at);
+  const drafts=works.filter(w=>!w.published);
+  const filter=drafts.filter(w=>!listing||w.kind===listing);
+  return `${heading('Área privada','Curadoria')}
+    <div class="ug-actions"><button class="tool" data-edit-work="">Nova ficha</button><button class="tool" data-pick="">Trocar escolha</button></div>
+    <h2>Para aprovar · ${pending.length}</h2>
+    ${pending.map(p=>`<article class="ug-review"><small>${esc(p.kind)} · ${esc(p.alias)} · ${p.score?'★ '+p.score+'/5':'Indicação'}</small><h3>${esc(p.title)}</h3>
+      <p>${esc(p.message)}</p>${p.link?`<p>${esc(p.link)}</p>`:''}
+      ${p.entry==='suggestion'?input('art','Capa opcional (URL ou ISBN)',p.cover,`id="cover-${p.id}"`):''}
+      <div class="ug-actions"><button class="tool" data-approve="${p.id}">Aprovar</button><button data-discard="${p.id}">Recusar</button></div></article>`).join('')}
+    <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
+    <h2>Notícias fixadas · ${pins.length}</h2>${pins.map(p=>`<p>${esc(p.title)} <button class="tool" data-pin="${esc(p.url)}">Desafixar</button></p>`).join('')}
+    <h2>Acervo a confirmar · ${drafts.length}</h2><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
+    ${filter.map(w=>`<article class="ug-review"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
+      <div class="ug-actions"><button class="tool" data-confirm-work="${w.id}">Confirmar e publicar</button>
+      <button data-edit-work="${w.id}">Revisar</button><button data-remove-work="${w.id}">Descartar</button></div></article>`).join('')}
+    <details><summary>Editar fichas publicadas</summary>${works.filter(w=>w.published).map(w=>`<p><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
+}
+function coverURL(str){
+  const code=str.trim().replace(/[- ]/g,'');
+  if(/^(?:\d{9}[\dX]|\d{13})$/i.test(code))return 'https://covers.openlibrary.org/b/isbn/'+code+'-L.jpg?default=false';
+  if(str.trim()&&!art(str.trim()))throw Error('Capa inválida');
+  return str.trim();
+}
+function edit(w={}){
+  modal(w.id?'Revisar ficha':'Nova ficha',`<form class="ug-form">
+    <label>Tipo<select name="kind">${options(['LP','Indie',...kinds],w.kind)}</select></label>
+    ${input('title','Título',w.title,'required maxlength="240"')}
+    ${input('creator','Artista, autor ou estúdio',w.creator)}
+    ${input('cover','Capa (URL ou ISBN)',w.cover)}
+    <button type="button" class="tool" id="ug-covers">Buscar título na Open Library</button><div id="ug-cover-results"></div>
+    ${input('link','Link externo',w.link,'type="url" pattern="https://.+"')}
+    <label>Descrição<textarea name="description">${esc(w.description)}</textarea></label>
+    <label>Edições · uma por linha<textarea name="editions" placeholder="Ano, editora ou selo, formato, código">${esc(w.editions?.join('\n'))}</textarea></label>
+    ${input('rating','Nota do Gryphon',w.rating,'type="number" min="1" max="5"')}
+    <label><input type="checkbox" name="collected" ${w.collected!==false?'checked':''}> Faz parte do acervo</label>
+    <label><input type="checkbox" name="published" ${w.published?'checked':''}> Confirmo a ficha para publicação</label>
+    ${submit('Salvar ficha')}</form>`);
+  $('#ug-covers').onclick=async e=>{
+    const button=e.currentTarget,form=button.form,box=$('#ug-cover-results');
+    const title=form.elements.title.value.trim();
+    if(!title)return;
+    button.disabled=true;box.textContent='Buscando capas…';
+    try{
+      const response=await fetch('https://openlibrary.org/search.json?fields=title,author_name,cover_i&limit=8&title='+encodeURIComponent(title),{referrerPolicy:'no-referrer'});
+      const hits=(await response.json()).docs.filter(x=>Number.isSafeInteger(x.cover_i));
+      box.innerHTML=hits.map(x=>`<button type="button" class="ug-row"><img width="54" alt="" src="https://covers.openlibrary.org/b/id/${x.cover_i}-M.jpg"><span>${esc(x.title)}<small>${esc(x.author_name?.join(', '))}</small></span></button>`).join('')||'Sem capa correspondente. Use uma URL ou ISBN.';
+      box.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{
+        form.elements.cover.value='https://covers.openlibrary.org/b/id/'+hits[i].cover_i+'-L.jpg';
+        if(!form.elements.creator.value)form.elements.creator.value=hits[i].author_name?.join(', ')||'';
+        box.textContent='Capa escolhida. Confira a edição antes de salvar.';
+      });
+    }catch{box.textContent='Busca indisponível. Você pode usar uma URL ou ISBN.'}
+    finally{button.disabled=false}
+  };
+  formAction(async data=>{
+    const payload={...data,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),rating:Number(data.rating)||null,
+      editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected};
+    if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
+    else await request('works','POST',payload);
+    await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');
+  });
+}
+function choose(id){
+  const list=works.filter(w=>w.published);
+  modal('Escolha do Gryphon',`<form class="ug-form"><label>Ficha<select name="work_id">${list.map(w=>`<option value="${w.id}" ${w.id===id?'selected':''}>${esc(w.title)} · ${esc(w.creator||w.kind)}</option>`).join('')}</select></label>
+    <label>Frase da escolha<textarea name="quote" required maxlength="350"></textarea></label>
+    <small>A escolha atual vai para o arquivo. Para escolher um jogo da biblioteca, abra a ficha dele e use “Destacar na capa”.</small>${submit('Publicar na capa')}</form>`);
+  formAction(async data=>{await request('picks','POST',data);await saved('Nova escolha publicada.');location.hash='inicio'});
+}
+async function click(button){
+  const d=button.dataset;
+  if(d.login!=null)return $('#account-button').click();
+  if(d.work)return openWork(d.work);
+  if(d.suggest!=null)return contribute();
+  if(d.post){
+    const p=posts.find(x=>x.id===d.post);
+    if(findWork(p.target))return openWork(p.target);
+    modal(p.title,`<p>${esc(p.message)} — ${esc(p.alias)}</p>${link(p.link,'Referência')}`);
+    return discussion($('#ug-body'),p.target,p.title,p.kind);
+  }
+  if(!isAdmin())return;
+  if(d.pin)return togglePin(d.pin);
+  if(d.editWork!=null)return edit(byId(d.editWork));
+  if(d.pick!=null)return choose(d.pick);
+  if(d.confirmWork)await request('works?id=eq.'+d.confirmWork,'PATCH',{published:true});
+  else if(d.removeWork&&confirm('Descartar este rascunho?'))await request('works?published=eq.false&id=eq.'+d.removeWork,'DELETE');
+  else if(d.discard&&confirm('Excluir esta contribuição?'))await request('contributions?id=eq.'+d.discard,'DELETE');
+  else if(d.approve){
+    const p=posts.find(x=>x.id===d.approve);
+    const target=p.entry==='suggestion'?match(p.kind,p.title)?.id||p.target:p.target;
+    await request('contributions?id=eq.'+p.id,'PATCH',{approved_at:new Date().toISOString(),target,cover:coverURL($('#cover-'+p.id)?.value||'')});
+  }else return;
+  await saved('Alteração salva.');
+}
+export function setupUniverse(context){
+  app=context;
+  $('#ug-about').onclick=()=>$('#account-dialog').close();
+  $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    if(!b)return;
+    b.disabled=true;
+    click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});
+  });
+  document.addEventListener('change',e=>{
+    if(e.target.id==='ug-category')category=e.target.value;
+    else if(e.target.id==='ug-order')order=e.target.value;
+    else if(e.target.id==='ug-listing')listing=e.target.value;
+    else return;
+    paint();
+  });
+  document.addEventListener('error',e=>{if(e.target.matches?.('.ug-art img,.ug-haze'))e.target.remove()},true);
+  if(!location.hash.includes('access_token'))updateUniverse();
+}
+export function resumeParticipation(){
+  const raw=localStorage.getItem('ug-return');
+  if(!raw||!app.user())return;
+  localStorage.removeItem('ug-return');
+  try{
+    const state=JSON.parse(raw);
+    if(Date.now()-state.when>3600000)return;
+    if(/^[a-z]+$/.test(state.screen))location.hash=state.screen;
+    contribute(state.work);
+  }catch{}
+}

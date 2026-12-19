@@ -1,4 +1,8 @@
-# Segurança — revisão OWASP Top 10 (2021)
+# Universo Gryphon
+
+A versão atual aplica `universo.sql` sobre `supabase.sql`. Visitantes leem `game_cards` sem anotações privadas. O cadastro exige confirmação de e-mail para participar. A conta proprietária aprova publicações e edita fichas. A API de contribuições omite o identificador do autor, inclusive quando há apelido. Cada conta tem um voto aprovado por obra. A proteção de dados da versão atual não remove registros do histórico anterior do Git.
+
+## Histórico da revisão OWASP Top 10 (2021) da versão anterior
 
 Revisão feita em 29/09/2026 sobre o site (GitHub Pages) e o back-end (Supabase: Postgres + Auth + Storage).
 

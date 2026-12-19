@@ -1,3 +1,4 @@
+import {routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios8';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -249,7 +250,7 @@ function editorialRow(item){
         ${item.reason ? `<small class="reason">${esc(item.reason)}</small>` : ''}
       </div>
     </a>
-    ${mark}
+    ${mark}${tab==='inicio'?newsPin(item):''}
     ${alternateSources}
     ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(x=>x.url===item.url&&x.title===item.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':item.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
   </article>`;
@@ -407,7 +408,7 @@ function highlights(){
           ${metadata(item)}
         </div>
       </a>
-      ${bookmark(item)}
+      ${bookmark(item)}${tab==='inicio'?newsPin(item):''}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
       ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
@@ -509,12 +510,13 @@ export function startPortal(refresh){
   configure();
   function route(){
     const hash=location.hash.slice(1);
+    const current=routeUniverse(hash);
     tab=Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
-    document.documentElement.dataset.section=tab;
-    portal.hidden=tab==='biblioteca';
-    $('#library').hidden=!portal.hidden;
+    document.documentElement.dataset.section=current.section;
+    portal.hidden=!current.portal;
+    $('#library').hidden=tab!=='biblioteca';
     document.querySelectorAll('.topbar a').forEach(a=>{
-      if(a.hash==='#'+tab&&!a.matches('.brand'))a.setAttribute('aria-current','page');
+      if(a.hash==='#'+current.nav&&!a.matches('.brand'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');
     });
     query=source=subject=lens='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=pageSize();
@@ -590,12 +592,7 @@ export function startPortal(refresh){
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
     items=data.items.map(item=>classify({...item,summary:item.summary??oldSummaries.get(item.url)}));
     updated=data.updated;
-    const candidates=items.filter(item=>item.image&&!item.video&&!item.categories.includes('Promoções'));
-    const recent=newsGroups(candidates.slice(0,30));
-    const games=recent.filter(item=>item.categories.includes('Jogos')&&!item.categories.includes('Cinema e TV'));
-    const activeUrl=hero[slide]?.url;
-    hero=[...new Set([games[0],...recent].filter(Boolean))].slice(0,4);
-    slide=Math.max(0,hero.findIndex(item=>item.url===activeUrl));
+    refreshSelection();
     const activeVideoUrl=videoHero[videoSlide]?.url;
     videoHero=pickVideos(items);
     videoSlide=Math.max(0,videoHero.findIndex(item=>item.url===activeVideoUrl));
@@ -608,6 +605,15 @@ export function startPortal(refresh){
       highlights();results();
     }
   }
+  function refreshSelection(){
+    const candidates=items.filter(item=>item.image&&!item.video&&!item.categories.includes('Promoções'));
+    const recent=newsGroups(candidates.slice(0,30));
+
+    const activeUrl=hero[slide]?.url;
+    hero=selectNews(recent);
+    slide=Math.max(0,hero.findIndex(item=>item.url===activeUrl));
+  }
+  bindNews(()=>{refreshSelection();if(!portal.hidden&&tab==='inicio'){homeChoice();highlights();results()}});
   async function load(remote){
     await Promise.allSettled(['portal','releases','store'].map(async name=>{
       const data=await read(name,remote);

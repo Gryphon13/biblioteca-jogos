@@ -1,4 +1,10 @@
-# Minha biblioteca de jogos
+# Universo Gryphon
+
+Na home, a escolha fica fixa até ser trocada. As anteriores ficam em **Escolhas do Gryphon**. Em **Games**, use Indies, Biblioteca, Agenda e Ofertas. Em **Coleções**, escolha Jogos, LPs, Leituras ou Board games.
+
+Entre na conta proprietária e abra **Curadoria e aprovações** para revisar rascunhos, cadastrar obras, trocar a escolha, aprovar ou remover contribuições. Para inserir uma edição, edite a ficha existente e acrescente uma linha em Edições. Para fixar uma notícia, use o botão junto da manchete. As indicações ganham a opção de classificação por nota quando alguma obra atinge três votos aprovados.
+
+## Biblioteca de jogos
 
 Site estático para GitHub Pages. O catálogo inicial reúne os títulos que consegui identificar com segurança razoável nas fotos. Cada jogo em cada plataforma é um registro independente. Revise os títulos, acrescente os ausentes e ajuste o formato físico/digital: uma foto da biblioteca da PSN não comprova, sozinha, qual licença é sua.
 
@@ -14,7 +20,7 @@ Abra a pasta com um servidor local. Clicar diretamente no arquivo HTML pode impe
 4. Em **Authentication → URL Configuration**, informe a URL final do GitHub Pages em **Site URL** e **Redirect URLs**. O link de acesso por e-mail precisa voltar para essa URL.
 5. Publique no GitHub Pages. Entre pelo botão **Sincronizar**. A primeira conexão envia o catálogo inicial e suas alterações locais para sua conta.
 
-Visitantes usam a visualização pública, sem botões de edição, e veem as alterações salvas pelo proprietário (status, notas, anotações). Somente a conta proprietária pode alterar e sincronizar esta biblioteca: o banco só aceita escrita dessa conta e novos cadastros estão bloqueados. As capas enviadas usam um bucket público e ficam acessíveis por link; não envie fotos privadas inteiras. As fotos originais em `fotos-consulta` não precisam ser publicadas. Antes de criar o repositório público, mova essa pasta para fora do repositório ou mantenha-a ignorada pelo Git.
+No Universo Gryphon, aplique também `universo.sql` após a configuração original. A conta proprietária edita o acervo em **Minha conta → Curadoria e aprovações**. Visitantes recebem fichas sem anotações privadas. Contas com e-mail confirmado enviam sugestões e avaliações para aprovação. Configure o envio de e-mail do Supabase para destinatários externos antes de divulgar. As capas enviadas usam um bucket público e ficam acessíveis por link; não envie fotos privadas inteiras. As fotos originais em `fotos-consulta` não precisam ser publicadas. Antes de criar o repositório público, mova essa pasta para fora do repositório ou mantenha-a ignorada pelo Git.
 
 ## Publicar no GitHub Pages
 
