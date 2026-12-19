@@ -11,7 +11,7 @@ const fields = {
   title:'Título', subtitle:'Subtítulo', tags:'Temas separados por vírgulas', date:'Data original',
   original:'Texto original', transcript:'Transcrição do carrossel', extra:'Complemento do autor e créditos',
   expanded:'Versão ampliada', quote:'Citação para compartilhar', references:'Obras em diálogo · uma por linha',
-  source:'Publicação original', cover:'Imagem de capa (URL)', gallery:'Outras imagens · uma URL por linha',
+  source:'Publicação original', substack_url:'Link público do ensaio no Substack', cover:'Imagem de capa (URL)', gallery:'Outras imagens · uma URL por linha',
   track:'Música ou movimento', artist:'Intérprete', composer:'Compositor', album:'Álbum',
   orchestra:'Orquestra', conductor:'Regente', year:'Ano da gravação', start:'Início em segundos',
   youtube:'YouTube', spotify:'Spotify', tidal:'TIDAL', apple:'Apple Music', note:'Nota de escuta'
@@ -38,6 +38,18 @@ function url(value, service){
     if(u.protocol!=='https:' || u.username || u.password || (service&&!services[service][2].test(u.hostname)))return '';
     return u.href;
   }catch{return ''}
+}
+function publicPost(value){
+  const link=url(value);
+  return /^https:\/\/fabiosouzagyp\.substack\.com\/p\/[a-z0-9_-]+\/?$/i.test(link)?link:'';
+}
+function articleBody(d){
+  if(d.expanded)return d.expanded;
+  const marker=/\(continua no primeiro coment[aá]rio\)/i;
+  if(d.extra?.trim()&&marker.test(d.original)){
+    return [d.transcript,d.original.replace(marker,()=>d.extra)].filter(Boolean).join('\n\n');
+  }
+  return [d.transcript,d.original,d.extra].filter(Boolean).join('\n\n');
 }
 function videoId(value){
   if(!url(value,'youtube'))return '';
@@ -98,7 +110,7 @@ function observeImages(container){
   for(const img of container.querySelectorAll('img[data-cp-photo]:not([src])'))observer.observe(img);
 }
 function minutes(data){
-  const words=[data.expanded||data.original,data.extra,data.transcript].filter(Boolean).join(' ').trim().split(/\s+/);
+  const words=articleBody(data).trim().split(/\s+/);
   return Math.max(1,Math.ceil(words.length/200))+' min';
 }
 const draftFor=id=>desk.find(a=>a.id===id);
@@ -162,7 +174,7 @@ async function copyPost(d){
   add('h1',d.title);add('p',d.subtitle);
   if(d.track){add('p','Sugestão de escuta · '+[d.composer,trackName(d)].filter(Boolean).join(' — '));
     const links=document.createElement('p');links.innerHTML=musicLinks(d);wrap.append(links)}
-  const body=d.expanded||[d.transcript||d.original,d.extra].filter(Boolean).join('\n\n');
+  const body=articleBody(d);
   for(const p of body.split(/\n+/))add('p',p);
   if(d.note){add('h3','Nota de escuta');add('p',d.note)}
   if(url(d.source))add('p',url(d.source));
@@ -372,7 +384,9 @@ function attachReader(row,preview){
 function readArticle(row,preview=false){
   const d=row.content, draft=row.status!=='published'||preview;
   const origin=url(d.source);
-  const text=prose(d.transcript)+prose(d.original)+prose(d.extra);
+  const substack=publicPost(d.substack_url);
+  const text=articleBody(d);
+  const original=d.expanded?articleBody({...d,expanded:''}):'';
   const editLink=preview?'<button data-cp="back">Voltar à edição</button>':isOwner()?`<a href="#contraponto/editar/${row.id}">Editar</a>`:'';
   root().innerHTML=`<div class="cp-shell cp-reader">
     ${draft?'<div class="cp-kicker">Prévia privada</div>':''}
@@ -391,8 +405,9 @@ function readArticle(row,preview=false){
     <small>Fábio Souza　·　${dateLabel(d.date||row.published_at)}　·　${minutes(d)} de leitura</small></header>
     ${d.transcript&&d.images>1?music(d)+gallery(row):gallery(row)+music(d)}
     <button hidden data-cp="resume" class="tool">Retomar leitura</button>
-    <article class="cp-page">${d.expanded?prose(d.expanded)+`<details><summary>Consultar versão original</summary>${text}</details>`:text}</article>
+    <article class="cp-page">${prose(text)}${original&&original!==text?`<details><summary>Consultar versão original</summary>${prose(original)}</details>`:''}</article>
     <div class="cp-actions">${origin?`<a href="${esc(origin)}" ${external}>Publicação original ↗</a>`:''}
+    ${substack?`<a href="${esc(substack)}" ${external}>Ler no Substack ↗</a>`:''}
     ${draft?'':`<button data-cp="save">${saved(row.id)?'Remover dos salvos':'Salvar para ler'}</button>
     <button data-cp="share">Compartilhar</button>${d.quote?'<button data-cp="quote">Copiar citação</button>':''}`}</div>
     ${author(true)}${connections(row)}${draft?'':conversation(row)}
@@ -445,7 +460,7 @@ function editArticle(row){
   const field=key=>{
     const value=esc(data[key]);
     const fixed=row.id&&instagram(data)&&['original','source'].includes(key)?'readonly':'';
-    const inputType=key==='date'?'date':key==='start'?'number':Object.hasOwn(services,key)||['source','cover'].includes(key)?'url':'text';
+    const inputType=key==='date'?'date':key==='start'?'number':Object.hasOwn(services,key)||['source','substack_url','cover'].includes(key)?'url':'text';
     const multiline=['original','transcript','expanded','extra','references','note','gallery'].includes(key);
     const control=multiline?`<textarea name="${key}" rows="${key==='original'?12:4}" ${fixed}>${value}</textarea>`:
       `<input type="${inputType}" name="${key}" value="${value}" ${fixed} ${key==='title'?'required maxlength="300"':''}>`;
@@ -461,7 +476,7 @@ function editArticle(row){
     <fieldset class="cp-private" ${row.conflict?'disabled':''}>
     ${group('title subtitle tags date original')}
     <details ${data.transcript||data.extra?'open':''}><summary>Transcrição, créditos e versão ampliada</summary>
-    ${group('transcript extra expanded quote references source cover gallery')}</details>
+    ${group('transcript extra expanded quote references source substack_url cover gallery')}</details>
     <fieldset><legend>Trilha de leitura</legend>
     ${group('track artist composer album')}
     <details><summary>Detalhes da gravação</summary>${group('orchestra conductor year start')}</details>
@@ -500,6 +515,7 @@ function editArticle(row){
     for(const key of Object.keys(services)){
       if(content[key]&&!url(content[key],key)){msg.textContent='Confira o link de '+fields[key]+'.';return}
     }
+    if(content.substack_url&&!publicPost(content.substack_url)){msg.textContent='Use o link público do ensaio em fabiosouzagyp.substack.com/p/.';return}
     if(status==='published'){
       if(!content.original.trim()){msg.textContent='Inclua o texto antes de publicar.';return}
       if((instagram(content)||content.track||content.youtube)&&(!content.track.trim()||!videoId(content.youtube))){

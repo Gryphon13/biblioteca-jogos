@@ -1,6 +1,6 @@
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios19';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios19';
-import {gallery} from './midia.js?v=ios19';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios20';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios20';
+import {gallery} from './midia.js?v=ios20';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -184,6 +184,7 @@ function row(w,extra='',classification=''){
   return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
     <span><strong>${esc(w.title)}</strong>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></button>`;
 }
+const hasSynopsis=w=>(reading.includes(w.kind)||w.kind==='Board game')&&!!w.description?.trim();
 function collectionRow(w){
   const tags=w.genres||[];
   const visible=genre?[genre,...tags.filter(t=>t!==genre)]:tags;
@@ -191,7 +192,8 @@ function collectionRow(w){
   if(reading.includes(w.kind))labels.unshift(w.kind);
   const rating=w.rating?(w.creator?' · ':'')+'★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
-  return row(w,rating,`<small class="ug-genres">${classification}</small>`);
+  const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${preview}`);
 }
 const watchStates=['Já assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -441,8 +443,9 @@ function openWork(id){
   const editions=(w.editions||[]).filter(Boolean);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
-    <p>${esc(w.description)}</p>${watchState(w)?label(watchState(w)):''}
+    ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
     <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
     ${w.personal_note?`<p><strong>Gryphon</strong> · ${esc(w.personal_note)}</p>`:''}
     ${isAdmin()&&onScreen(w.kind)?`<form class="ug-form ug-viewing">${viewingFields(w)}${submit('Salvar classificação')}</form>`:''}
     ${onScreen(w.kind)?streaming(w):''}

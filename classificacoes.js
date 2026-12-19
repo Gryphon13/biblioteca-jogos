@@ -16,9 +16,11 @@ const groups={
 const key=value=>String(value).trim().toLowerCase();
 const tones=new Map(Object.entries(groups).flatMap(([tone,labels])=>labels.map(label=>[key(label),tone])));
 const streaming=new Map(Object.entries({
-  netflix:'red',youtube:'red',crunchyroll:'orange','disney+':'indigo','hbo max':'lilac',
-  'prime video':'cyan','amazon video':'cyan','apple tv':'pc','apple tv+':'pc',
-  'pluto tv':'amber',oldflix:'red',looke:'blue',netmovies:'orange',artiflix:'mint'
+  netflix:'netflix',youtube:'youtube','youtube premium':'youtube',crunchyroll:'crunchyroll',
+  'disney+':'cyan','hbo max':'hbo',hbo:'hbo',max:'hbo',
+  'prime video':'prime','amazon video':'prime',amazon:'prime','amazon prime video':'prime',
+  'apple tv':'pc','apple tv+':'pc','pluto tv':'lime',oldflix:'pink',
+  looke:'indigo',netmovies:'lilac',artiflix:'mint'
 }));
 const providerName=value=>String(value).split(' (')[0];
 const providerTone=value=>streaming.get(key(providerName(value)));

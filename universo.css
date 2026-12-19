@@ -45,6 +45,9 @@
 .ug-search{border-radius:26px}
 .ug-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:48px}
 .ug-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;text-align:left;gap:18px;align-items:center;width:100%;padding:15px 4px;border-top:1px solid var(--ug-rule)}
+.ug-excerpt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:7px;font-size:14px;line-height:1.43;color:var(--muted);font-weight:400}
+.ug-summary h3{margin:0 0 6px}
+.ug-summary p{margin:0 0 12px;line-height:1.55;white-space:pre-line}
 .ug-row:hover strong{color:var(--accent)}
 .ug-row strong{font-size:18px;letter-spacing:-.025em;line-height:1.18}
 .ug-row small,.ug-talk small{display:block;margin-top:5px}
@@ -226,6 +229,17 @@ button.ug-direct{text-align:left;padding:0}
   --label-indigo:#424fa7;
   --label-lime:#4a630f;
 }
+/* Streaming text on glass. Keep platform colors independent of genre labels. */
+[data-hue="netflix"]{--label-color:#ff4554}
+[data-hue="youtube"]{--label-color:#ff4545}
+[data-hue="crunchyroll"]{--label-color:#ff922e}
+[data-hue="prime"]{--label-color:#63cfff}
+[data-hue="hbo"]{--label-color:#7397ff}
+:root[data-theme=light] [data-hue="netflix"]{--label-color:#b00019}
+:root[data-theme=light] [data-hue="youtube"]{--label-color:#bf1000}
+:root[data-theme=light] [data-hue="crunchyroll"]{--label-color:#9f4100}
+:root[data-theme=light] [data-hue="prime"]{--label-color:#006398}
+:root[data-theme=light] [data-hue="hbo"]{--label-color:#143e9e}
 [data-hue="blue"]{--label-color:var(--label-blue)}
 [data-hue="green"]{--label-color:var(--label-green)}
 [data-hue="red"]{--label-color:var(--label-red)}
