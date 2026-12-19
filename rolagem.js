@@ -6,13 +6,18 @@ rail.hidden=true;
 rail.innerHTML='<div role="scrollbar" tabindex="0" aria-label="Rolagem rápida da página" aria-controls="site-main" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span><output aria-hidden="true"></output></div>';
 document.body.append(rail);
 const grip=rail.firstChild;
+const contrast=matchMedia('(forced-colors: active)');
+contrast.addEventListener?.('change',refresh);
 let drag=null,scheduled=false,range=0,travel=0;
 function layout(){
   scheduled=false;
   const h=doc.clientHeight;
   range=Math.max(0,doc.scrollHeight-h);
-  rail.hidden=range<h*.35||!!document.querySelector('dialog[open]')||(window.visualViewport && window.visualViewport.scale>1.05);
-  if(rail.hidden){release();return}
+  // Leave native scrolling available until the custom thumb is usable.
+  const active=h>280 && range>h*(rail.hidden ? .35 : .25) && !document.querySelector('dialog[open]')
+    && (window.visualViewport?.scale??1)<=1.05 && !contrast.matches;
+  rail.hidden=!active;
+  if(!active){doc.classList.remove('fast-scroll');release();return}
   const height=rail.clientHeight;
   const size=Math.max(48,Math.min(height*.32,height*h/(range+h)));
   travel=Math.max(1,height-size);
@@ -22,6 +27,7 @@ function layout(){
   const value=Math.round(ratio*100);
   grip.setAttribute('aria-valuenow',value);
   grip.lastChild.textContent=value+'%';
+  doc.classList.toggle('fast-scroll',height>48);
 }
 function refresh(){if(!scheduled){scheduled=true;requestAnimationFrame(layout)}}
 function release(){drag=null;rail.classList.remove('held');doc.classList.remove('scrubbing')}

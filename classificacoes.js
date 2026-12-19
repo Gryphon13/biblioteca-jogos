@@ -1,17 +1,17 @@
 // Text only. Keep a label's meaning and color independent of the current list order.
 const groups={
-  blue:['PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
-  green:['Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
-  red:['Switch','Switch 2','Nintendo','Rock','Ação','Terror','Eliminação de jogadores','Batata quente'],
+  blue:['Assistindo','Shonen','Space opera','PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
+  green:['Já assisti','Esportes','Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
+  red:['Artes marciais','Guerra','Switch','Switch 2','Nintendo','Rock','Ação','Terror','Eliminação de jogadores','Batata quente'],
   pc:['PC','Apple','macOS'],
-  cyan:['Steam','Tecnologia','Hardware','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
-  lilac:['Música','Inteligência artificial','Metal progressivo','Psicanálise','Fantasia','Deck building','Clássica','Ordens simultâneas','Legado'],
-  amber:['Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
-  pink:['Tela','Cinema','Séries','Animes','Pop','Poesia','Mangá','Mangás','Narração de histórias','Humor'],
-  orange:['Humble','Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
-  mint:['Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],
-  indigo:['Games','Game','Rock progressivo','Metal','Policial','Suspense','Filosofia','Votação','Campanha','Trilha sonora'],
-  lime:['Áudio e Hi-Fi','Infantil','Arte','Técnico','Não ficção','Infantojuvenil','Maioria de área','Contratos','Jogo em equipe']
+  cyan:['Série','Isekai','Documentário','Steam','Tecnologia','Hardware','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
+  lilac:['Quero assistir','Sobrenatural','Música','Inteligência artificial','Metal progressivo','Psicanálise','Fantasia','Deck building','Clássica','Ordens simultâneas','Legado'],
+  amber:['Interrompi','Samurai','Histórico','Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
+  pink:['Anime','Romance','Comédia','Tela','Cinema','Séries','Animes','Pop','Poesia','Mangá','Mangás','Narração de histórias','Humor'],
+  orange:['Distopia','Western','Humble','Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
+  mint:['Animação','Musical','Mistério','Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],
+  indigo:['Filme','Seinen','Fantasia sombria','Games','Game','Rock progressivo','Metal','Policial','Suspense','Filosofia','Votação','Campanha','Trilha sonora'],
+  lime:['Donghua','Psicológico','Áudio e Hi-Fi','Infantil','Arte','Técnico','Não ficção','Infantojuvenil','Maioria de área','Contratos','Jogo em equipe']
 };
 const key=value=>String(value).trim().toLowerCase();
 const tones=new Map(Object.entries(groups).flatMap(([tone,labels])=>labels.map(label=>[key(label),tone])));

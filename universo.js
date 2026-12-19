@@ -1,6 +1,6 @@
-import {label,tintSelect} from './classificacoes.js?v=ios17';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios17';
-import {gallery} from './midia.js?v=ios17';
+import {label,tintSelect} from './classificacoes.js?v=ios18';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios18';
+import {gallery} from './midia.js?v=ios18';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -19,7 +19,7 @@ const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cove
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
 let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
-let genre='',mediaType='';
+let genre='',mediaType='',viewFilter='',provider='';
 const reading=['Livro','HQ','Mangá'];
 let draftQuery='',generation=0,category='',listing='',order='recent',query='';
 const byId=id=>works.find(w=>w.id===id);
@@ -175,7 +175,7 @@ export function routeUniverse(hash){
   menu.hidden=!isGames&&!isCollection;
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
-  genre=mediaType=query=category=listing='';
+  viewFilter=provider=genre=mediaType=query=category=listing='';
   paint();homeChoice();
   return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
@@ -193,6 +193,68 @@ function collectionRow(w){
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   return row(w,rating,`<small class="ug-genres">${classification}</small>`);
 }
+const watchStates=['Já assisti','Assistindo','Quero assistir','Interrompi'];
+const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
+const watchState=w=>w.watch_status||(w.watched?watchStates[0]:'');
+const scoreName=w=>w.score_url?.includes('myanimelist.net/')?'MyAnimeList':w.score_url?.includes('crunchyroll.com/')?'Crunchyroll':'IMDb';
+function scores(w,detail=false){
+  const result=[];
+  if(w.rating)result.push(`Gryphon ★ ${w.rating}/5`);
+  if(w.external_score&&w.score_url){
+    const name=scoreName(w);
+    const s=name+' '+Number(w.external_score).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2})+(name==='Crunchyroll'?'/5':'/10');
+    result.push(detail?link(w.score_url,s):s);
+  }
+  if(!detail&&reviews(w.id).length)result.push('Comunidade '+communityScore(w.id));
+  return result.join(' · ');
+}
+function recommendation(w){
+  const genres=w.genres||[];
+  const tags=(genre?[genre,...genres.filter(g=>g!==genre)]:genres).slice(0,2);
+  const state=watchState(w);
+  const year=w.creator?.match(/^\d{4}\b/)?.[0];
+  const line=[label(w.kind),year,...tags.map(label)].filter(Boolean);
+  if(!year&&w.creator)line.push(esc(w.creator));
+  const stats=[state&&label(state),scores(w)].filter(Boolean).join(' · ');
+  const service=w.services?.length?esc(w.services.join(' · ')):'';
+  return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
+    <span class="ug-rec-copy"><strong>${esc(w.title)}</strong>
+    <small class="ug-genres">${line.join(' · ')}</small>
+    ${w.description?`<span class="ug-synopsis">${esc(w.description)}</span>`:''}
+    ${stats?`<small>${stats}</small>`:''}
+    ${onScreen(w.kind)?`<small class="ug-platform">${service||'Onde assistir'} ›</small>`:''}</span></button>`;
+}
+function streaming(w){
+  const search='https://www.justwatch.com/br/busca?q='+encodeURIComponent(w.title.startsWith('Samurai X:')?'Rurouni Kenshin':w.title);
+  const catalog=w.watch_url||search;
+  const services=w.services?.length?w.services.map(esc).join(' · '):'Sem oferta confirmada para esta versão no Brasil.';
+  const updated=w.services_date?`<small>Consulta em ${date(w.services_date+'T12:00:00')}. O catálogo pode mudar.</small>`:'';
+  return `<section class="ug-watch"><h3>Onde assistir · Brasil</h3><p>${services}</p>
+    <div class="ug-actions">${w.link?.includes('crunchyroll.com/')?link(w.link,'Abrir na Crunchyroll'):''}
+    ${link(catalog,w.watch_url?'Ver opções no JustWatch':'Buscar no JustWatch')}</div>${updated}</section>`;
+}
+function viewingFields(w){
+  return `<label data-screen>Minha classificação<select name="watch_status"><option value="">Sem classificação</option>${options(watchStates,watchState(w))}</select></label>
+    <fieldset class="ug-stars"><legend>Nota do Gryphon</legend>
+      ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${w.rating===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
+      <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>
+    <label data-screen>Comentário do Gryphon · público e opcional<textarea name="personal_note" rows="2" maxlength="400">${esc(w.personal_note)}</textarea></label>`;
+}
+function bindViewing(){
+  const form=$('#ug-body form'),{kind,watch_status:state}=form.elements;
+  const update=()=>{
+    form.querySelectorAll('[data-screen]').forEach(el=>el.hidden=!!kind&&!onScreen(kind.value));
+    tintSelect(state);
+  };
+  form.querySelector('[data-unrate]').onclick=()=>{form.querySelectorAll('[name=rating]').forEach(el=>el.checked=false)};
+  if(kind)kind.onchange=update;
+  state.onchange=update;
+  update();
+}
+function viewingData(data,kind){
+  const status=onScreen(kind)&&data.watch_status||null;
+  return {rating:Number(data.rating)||null,watched:status===watchStates[0],watch_status:status,personal_note:onScreen(kind)?data.personal_note.trim():''};
+}
 function collection(){
   if(screen==='indica')return works.filter(w=>w.recommended&&w.published&&(!mediaType||mediaType===w.kind));
   const group=screen==='mesa'?['Board game']:screen==='livros'?reading:['LP'];
@@ -203,18 +265,26 @@ function genreOptions(){
   if(!genres.includes(genre))genre='';
   return `<option value="">${screen==='mesa'?'Todas as mecânicas':'Todos os gêneros'}</option>`+genres.map(g=>`<option ${genre===g?'selected':''}>${esc(g)}</option>`).join('');
 }
+function serviceOptions(){
+  const names=[...new Set(collection().flatMap(w=>w.services||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(!names.includes(provider))provider='';
+  return '<option value="">Onde assistir</option>'+options(names,provider);
+}
 function collectionFilters(){
   return `<div class="ug-collection-tools">
     ${screen==='indica'?`<select id="ug-type" aria-label="Tipo de indicação"><option value="">Todos os tipos</option>${options([...new Set(works.filter(w=>w.published&&w.recommended).map(w=>w.kind))],mediaType)}</select>`:screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
     <select id="ug-genre" ${screen==='indica'&&!genre&& !collection().some(w=>w.genres?.length)?'hidden':''} aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
-    <button class="ug-direct" id="ug-clear" ${query||genre||mediaType?'':'hidden'}>Limpar filtros</button></div>`;
+    ${screen==='indica'?`<select id="ug-state" aria-label="Classificação do Gryphon"><option value="">Todos os status</option>${options([...watchStates,'Sem classificação'],viewFilter)}</select>
+    <select id="ug-service" aria-label="Onde assistir no Brasil">${serviceOptions()}</select>`:''}
+    <button class="ug-direct" id="ug-clear" ${query||genre||mediaType||viewFilter||provider?'':'hidden'}>Limpar filtros</button></div>`;
 }
 function entries(){
   const needle=norm(query);
   const list=collection().filter(w=>(!genre||w.genres?.includes(genre))&&
-    norm([w.title,w.creator,...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
-  if(!list.length&&(query||genre||mediaType))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
-  if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(w=>row({...w,creator:w.creator|| (w.link?.includes('crunchyroll.com/')?'Crunchyroll':'')},w.watched?' · Já assisti':'',`<small>${label(w.kind)}${w.description?' · '+esc(w.description.slice(0,125)):''}${reviews(w.id).length?' · '+communityScore(w.id):''}</small>`)).join('');
+    (!viewFilter||(watchState(w)||'Sem classificação')===viewFilter)&&(!provider||w.services?.includes(provider))&&
+    norm([w.title,w.creator,...(w.services||[]),...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
+  if(!list.length&&(query||genre||mediaType||viewFilter||provider))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
+  if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(recommendation).join('');
   return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
 function paint(){
@@ -267,21 +337,24 @@ function paint(){
   }
   const search=$('#universe .ug-between .ug-search');
   if(search){
-    const tintFilters=()=>{tintSelect($('#ug-type'));tintSelect($('#ug-genre'))};
+    const tintFilters=()=>{tintSelect($('#ug-type'));tintSelect($('#ug-genre'));tintSelect($('#ug-state'))};
     tintFilters();
     const update=()=>{
       tintFilters();
       query=search.value;
-      if($('#ug-clear'))$('#ug-clear').hidden=!(query||genre||mediaType);
+      if($('#ug-clear'))$('#ug-clear').hidden=!(query||genre||mediaType||viewFilter||provider);
       $('.ug-rows').innerHTML=entries();
     };
     search.oninput=update;
     if($('#ug-type'))$('#ug-type').onchange=e=>{
       mediaType=e.target.value;
+      if($('#ug-service'))$('#ug-service').innerHTML=serviceOptions();
       $('#ug-genre').innerHTML=genreOptions();$('#ug-genre').hidden=screen==='indica'&&!collection().some(w=>w.genres?.length);update();
     };
+    if($('#ug-state'))$('#ug-state').onchange=e=>{viewFilter=e.target.value;update()};
+    if($('#ug-service'))$('#ug-service').onchange=e=>{provider=e.target.value;update()};
     if($('#ug-genre'))$('#ug-genre').onchange=e=>{genre=e.target.value;update()};
-    if($('#ug-clear'))$('#ug-clear').onclick=()=>{query=genre=mediaType='';paint();$('#universe .ug-search').focus({preventScroll:true})};
+    if($('#ug-clear'))$('#ug-clear').onclick=()=>{query=genre=mediaType=viewFilter=provider='';paint();$('#universe .ug-search').focus({preventScroll:true})};
   }
 }
 const tracks=['The Grudge','Eon Blue Apocalypse','The Patient','Mantra','Schism','Parabol','Parabola','Ticks & Leeches','Lateralus','Disposition','Reflection','Triad','Faaip De Oiad'];
@@ -367,16 +440,27 @@ function openWork(id){
   const game=w.id===indie.id;
   const editions=(w.editions||[]).filter(Boolean);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
-    <div><span class="ug-overline">${reading.includes(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
-    <p>${esc(w.description)}</p>${w.rating?`<strong>Gryphon · ★ ${w.rating}/5</strong>`:''}</div></div>
+    <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
+    <p>${esc(w.description)}</p>${watchState(w)?label(watchState(w)):''}
+    <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    ${w.personal_note?`<p><strong>Gryphon</strong> · ${esc(w.personal_note)}</p>`:''}
+    ${isAdmin()&&onScreen(w.kind)?`<form class="ug-form ug-viewing">${viewingFields(w)}${submit('Salvar classificação')}</form>`:''}
+    ${onScreen(w.kind)?streaming(w):''}
     ${w.genres?.length?`<p class="ug-genres">${w.genres.map(label).join(' · ')}</p>`:''}
     ${w.kind==='LP'&&w.reference_cover&&!w.cover?'<p><small>Capa de referência do álbum. A arte da prensagem do acervo pode variar.</small></p>':''}
     ${listen(w)}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
-    ${link(w.link,w.link?.includes('crunchyroll.com/')?'Ver na Crunchyroll':w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
+    ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${editions.length?`<h3>Edições do acervo</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
+  if(isAdmin()&&onScreen(w.kind)){
+    bindViewing();
+    formAction(async data=>{
+      await request('works?id=eq.'+w.id,'PATCH',viewingData(data,w.kind));
+      await saved('Classificação salva.');
+    });
+  }
   $('#ug-body').dataset.work=id;
   discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
 }
@@ -504,13 +588,15 @@ function edit(w={}){
     <button type="button" class="tool" id="ug-covers">Buscar título na Open Library</button><div id="ug-cover-results"></div>
     ${input('link','Link externo',w.link,'type="url" pattern="https://.+"')}
     <label>Descrição<textarea name="description">${esc(w.description)}</textarea></label>
+    <label data-screen>Onde assistir no Brasil · separe por vírgulas<input name="services" maxlength="360" value="${esc(w.services?.join(', '))}"></label>
+    <label data-screen>Link de disponibilidade no JustWatch<input type="url" pattern="https://www[.]justwatch[.]com/br/.+" name="watch_url" value="${esc(w.watch_url)}"></label>
     <label>Edições · uma por linha<textarea name="editions" placeholder="Ano, editora ou selo, formato, código">${esc(w.editions?.join('\n'))}</textarea></label>
-    ${input('rating','Nota do Gryphon',w.rating,'type="number" min="1" max="5"')}
+    ${viewingFields(w)}
     <label><input type="checkbox" name="collected" ${w.collected!==false?'checked':''}> Faz parte do acervo</label>
     <label><input type="checkbox" name="recommended" ${w.recommended?'checked':''}> Exibir em Gryphon indica</label>
-    <label><input type="checkbox" name="watched" ${w.watched?'checked':''}> Já assisti (anime, filme ou série)</label>
     <label><input type="checkbox" name="published" ${w.published?'checked':''}> Confirmo a ficha para publicação</label>
     ${submit('Salvar ficha')}</form>`);
+  bindViewing();
   $('#ug-covers').onclick=async e=>{
     const button=e.currentTarget,form=button.form,box=$('#ug-cover-results');
     const title=form.elements.title.value.trim();
@@ -530,8 +616,15 @@ function edit(w={}){
   };
   formAction(async data=>{
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
-    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),rating:Number(data.rating)||null,
-      editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected,recommended:!!data.recommended,watched:!!data.watched&&['Anime','Filme','Série'].includes(data.kind)};
+    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),...viewingData(data,data.kind),
+      editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected,recommended:!!data.recommended};
+    const services=onScreen(data.kind)?[...new Set(data.services.split(',').map(s=>s.trim()).filter(Boolean))]:[];
+    const watch_url=onScreen(data.kind)&&data.watch_url.trim()||null;
+    payload.services=services;
+    payload.watch_url=watch_url;
+    if(services.join()!==(w.services||[]).join()||watch_url!==(w.watch_url||null)){
+      payload.services_date=services.length||watch_url?new Date().toISOString().slice(0,10):null;
+    }
     if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
     else await request('works','POST',payload);
     await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');
