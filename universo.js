@@ -1,6 +1,6 @@
-import {label,tintSelect} from './classificacoes.js?v=ios15';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios15';
-import {gallery} from './midia.js?v=ios15';
+import {label,tintSelect} from './classificacoes.js?v=ios16';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios16';
+import {gallery} from './midia.js?v=ios16';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -9,6 +9,7 @@ const url=u=>/^https:\/\/[^\s]+$/i.test(u)?esc(u):'';
 const art=u=>/^covers\/[\w.-]+\.(jpg|webp|png)$/i.test(u)?u:url(u);
 const link=(href,label)=>url(href)?`<a class="ug-link" href="${url(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 const options=(list,chosen)=>list.map(k=>`<option ${k===chosen?'selected':''}>${esc(k)}</option>`).join('');
+const channelLink=()=>$('.site-footer .ug-channel').outerHTML;
 const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}</h1></div>`;
 const kinds=['Game','Música','Livro','HQ','Mangá','Board game','RPG de mesa','Anime','Filme','Série'];
 const collectionTabs={biblioteca:'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games'};
@@ -220,7 +221,7 @@ function paint(){
   if(screen==='contraponto'){renderColumn();return}
   let html='';
   if(screen==='games'){
-    html=heading('Games','Independentes')+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
+    html=`<div class="ug-between ug-game-heading">${heading('Games','Independentes')}${channelLink()}</div>`+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
       ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
       <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>O primeiro jogo desta seleção é o projeto de um amigo meu. <em>— Gryphon</em></p>':''}
       <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>`).join('');
@@ -228,6 +229,7 @@ function paint(){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
       <p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
+      <p>${channelLink()}</p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);

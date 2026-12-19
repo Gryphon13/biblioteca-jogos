@@ -1,6 +1,6 @@
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios15';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios15';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios15';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios16';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios16';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios16';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
