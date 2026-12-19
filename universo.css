@@ -354,3 +354,8 @@ html.fast-scroll::-webkit-scrollbar,html.fast-scroll body::-webkit-scrollbar{dis
   #ug-contact textarea{height:112px}
   #ug-contact button{scroll-margin-bottom:108px}
 }
+.ug-social{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px}
+.site-footer .ug-social{justify-content:center}
+a.ug-instagram,.site-footer a.ug-instagram{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:var(--text)}
+a.ug-instagram::before{content:"";width:20px;height:20px;flex:none;border-radius:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cg fill='none' stroke='white' stroke-width='1.65'%3E%3Crect x='3.5' y='3.5' width='15' height='15' rx='4.4'/%3E%3Ccircle cx='11' cy='11' r='3.55'/%3E%3C/g%3E%3Ccircle cx='15.6' cy='6.6' r='1' fill='white'/%3E%3C/svg%3E") center/contain no-repeat,linear-gradient(35deg,#ffb130,#ea285c 45%,#8f2edb 82%,#505be0)}
+a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
