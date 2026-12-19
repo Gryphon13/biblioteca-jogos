@@ -1,6 +1,6 @@
 // Only the public app shell and bundled snapshots, never auth URLs or account data.
-const version='gryphon-ios20';
-const assets=['./','index.html','styles.css?v=ios20','glass.css?v=ios20','boot.js?v=ios20','app.js?v=ios20','rolagem.js?v=ios20','portal.js?v=ios20','universo.js?v=ios20','editorial.js?v=ios20','classificacoes.js?v=ios20','midia.js?v=ios20','universo.css?v=ios20','contraponto.js?v=ios20','contraponto.css?v=ios20','covers/contraponto-autor.jpg','covers/lateralus.jpg','covers/no-dawn.webp',
+const version='gryphon-ios21';
+const assets=['./','index.html','styles.css?v=ios21','glass.css?v=ios21','boot.js?v=ios21','app.js?v=ios21','audiencia.js?v=ios21','rolagem.js?v=ios21','portal.js?v=ios21','universo.js?v=ios21','editorial.js?v=ios21','classificacoes.js?v=ios21','midia.js?v=ios21','universo.css?v=ios21','contraponto.js?v=ios21','contraponto.css?v=ios21','covers/contraponto-autor.jpg','covers/lateralus.jpg','covers/no-dawn.webp',
   'data/games.json','data/catalog.json','data/trophies.json?v=20261217b','data/store.json','data/releases.json','data/portal.json',
   'manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fontes.html'];
 const allowed=new Set(assets.map(path=>new URL(path,self.registration.scope).href));

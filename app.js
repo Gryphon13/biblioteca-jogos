@@ -1,6 +1,7 @@
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios20';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios20';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios20';
+import {startVisits} from './audiencia.js?v=ios21';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios21';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios21';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios21';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -667,7 +668,9 @@ async function boot(){
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
   $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'usuário'}. Suas alterações sincronizam entre aparelhos.`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
-  render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
+  render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
+  startVisits({api,owner:()=>ownerAccess});
+  render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
 }
 applyTheme(document.documentElement.dataset.theme, false);
 document.querySelector('.theme-options').addEventListener('click', event => {

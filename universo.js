@@ -1,6 +1,7 @@
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios20';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios20';
-import {gallery} from './midia.js?v=ios20';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios21';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios21';
+import {audiencePanel,bindAudience,privacyControl} from './audiencia.js?v=ios21';
+import {gallery} from './midia.js?v=ios21';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -304,7 +305,12 @@ function paint(){
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
       <p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
       <p>${channelLink()}</p>
-      <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a></article>`;
+      <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
+      <details><summary>Privacidade e acessos</summary>
+        <p>Contamos as seções abertas, a origem das visitas e o país quando disponível. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
+        <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
+      </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
     html=heading('Arquivo','Escolhas do Gryphon')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Esta é a primeira escolha do Gryphon.</p>':'');
@@ -323,6 +329,8 @@ function paint(){
       ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
+  if($('#ug-audience')&&isAdmin())bindAudience($('#ug-audience'),app);
+  if($('#ug-opt-out'))privacyControl($('#ug-opt-out'));
   const draftSearch=$('#ug-draft-search');
   if(draftSearch){
     draftSearch.oninput=()=>{
@@ -558,6 +566,7 @@ function panel(){
   const filter=drafts.filter(w=>!listing||w.kind===listing);
   return `${heading('Área privada','Curadoria')}<a class="ug-link" href="#contraponto/curadoria">Contraponto · Rascunhos e comentários →</a>
     <div class="ug-actions"><button class="tool" data-edit-work="">Nova ficha</button><button class="tool" data-pick="">Trocar escolha</button></div>
+    ${audiencePanel}
     <h2>Para aprovar · ${pending.length}</h2>
     ${pending.map(p=>`<article class="ug-review"><small>${esc(p.kind)} · ${esc(p.alias)} · ${p.score?'★ '+p.score+'/5':'Indicação'}</small><h3>${esc(p.title)}</h3>
       <p>${esc(p.message)}</p>${p.link?`<p>${esc(p.link)}</p>`:''}
