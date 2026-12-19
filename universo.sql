@@ -40,6 +40,7 @@ create table public.works (
   title text not null check(length(trim(title)) between 1 and 240),
   creator text not null default '', cover text not null default '', link text not null default '',
   editions text[] not null default '{}', rating smallint check(rating between 1 and 5),
+  genres text[] not null default '{}', reference_cover text not null default '',
   description text not null default '', published boolean not null default false,
   collected boolean not null default true
 );

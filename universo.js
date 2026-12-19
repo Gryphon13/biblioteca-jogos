@@ -1,4 +1,4 @@
-import {gallery} from './midia.js?v=ios10';
+import {gallery} from './midia.js?v=ios11';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -16,6 +16,8 @@ const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cove
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
 let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
+let genre='',mediaType='';
+const reading=['Livro','HQ','Mangá'];
 let draftQuery='',generation=0,category='',listing='',order='recent',query='';
 const byId=id=>works.find(w=>w.id===id);
 const isAdmin=()=>app.owner()&&!!app.user();
@@ -124,9 +126,19 @@ async function togglePin(key){
   }
   await updateUniverse();
 }
+function coverChoices(w){
+  const primary=art(w.cover);
+  if(!w.published)return [primary].filter(Boolean);
+  if(w.kind==='LP')return [primary,art(w.reference_cover)].filter(Boolean);
+  if(!reading.includes(w.kind))return [primary].filter(Boolean);
+  const isbn=(w.editions||[]).join(' ').match(/\bISBN\s+(\d{9}[\dX])\b/i)?.[1];
+  if(!isbn||primary&&!primary.startsWith('https://covers.openlibrary.org/b/isbn/'+isbn+'-'))return [primary].filter(Boolean);
+  return ['https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg',primary].filter(Boolean);
+}
 function artwork(w,lazy=true){
-  const img=art(w.cover);
-  return `<span class="ug-art ${w.kind==='LP'?'record':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer">`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span></span>`;
+  const [img,backup]=coverChoices(w);
+  const ref=w.kind==='LP'&&!w.cover&&img;
+  return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}"`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
 }
 export function homeChoice(){
   const box=$('#choice');
@@ -157,7 +169,7 @@ export function routeUniverse(hash){
   menu.hidden=!isGames&&!isCollection;
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
-  query=category=listing='';
+  genre=mediaType=query=category=listing='';
   paint();homeChoice();
   return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:isGames?'games':isCollection?'colecoes':screen};
 }
@@ -165,10 +177,28 @@ function row(w,extra=''){
   return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
     <span><strong>${esc(w.title)}</strong><small>${esc(w.creator||w.kind)}${extra}</small></span><b aria-hidden="true">›</b></button>`;
 }
+function collection(){
+  const group=screen==='mesa'?['Board game']:screen==='livros'?reading:['LP'];
+  return works.filter(w=>w.collected&&w.published&&group.includes(w.kind)&&(!mediaType||w.kind===mediaType));
+}
+function genreOptions(){
+  const genres=[...new Set(collection().flatMap(w=>w.genres||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(!genres.includes(genre))genre='';
+  return '<option value="">Todos os gêneros</option>'+genres.map(g=>`<option ${genre===g?'selected':''}>${esc(g)}</option>`).join('');
+}
+function collectionFilters(){
+  if(screen==='mesa')return '';
+  return `<div class="ug-collection-tools">
+    ${screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
+    <select id="ug-genre" aria-label="Gênero">${genreOptions()}</select>
+    <button class="ug-direct" id="ug-clear" ${query||genre||mediaType?'':'hidden'}>Limpar filtros</button></div>`;
+}
 function entries(){
-  const group=screen==='mesa'?['Board game']:screen==='livros'?['Livro','HQ','Mangá']:['LP'];
-  const list=works.filter(w=>w.collected&&w.published&&group.includes(w.kind)&&norm(w.title+' '+w.creator).includes(norm(query)));
-  return list.length?list.map(w=>row(w,w.rating?' · ★ '+w.rating+'/5':'')).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
+  const needle=norm(query);
+  const list=collection().filter(w=>(!genre||w.genres?.includes(genre))&&
+    norm([w.title,w.creator,...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
+  if(!list.length&&(query||genre||mediaType))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
+  return list.length?list.map(w=>row(w,(w.rating?' · ★ '+w.rating+'/5':'')+(w.genres?.length?`<small class="ug-genres">${w.genres.map(esc).join(' · ')}</small>`:''))).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
 function paint(){
   if(!screen||$('#universe').hidden)return;
@@ -192,7 +222,7 @@ function paint(){
   else{
     html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
       <input class="ug-search" aria-label="Buscar na coleção" placeholder="Buscar na coleção" type="search" value="${esc(query)}"></div>
-      <div class="ug-rows">${entries()}</div>`;
+      ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
   const draftSearch=$('#ug-draft-search');
@@ -210,7 +240,20 @@ function paint(){
     draftSearch.oninput();
   }
   const search=$('#universe .ug-between .ug-search');
-  if(search)search.oninput=()=>{query=search.value;$('.ug-rows').innerHTML=entries()};
+  if(search){
+    const update=()=>{
+      query=search.value;
+      if($('#ug-clear'))$('#ug-clear').hidden=!(query||genre||mediaType);
+      $('.ug-rows').innerHTML=entries();
+    };
+    search.oninput=update;
+    if($('#ug-type'))$('#ug-type').onchange=e=>{
+      mediaType=e.target.value;
+      $('#ug-genre').innerHTML=genreOptions();update();
+    };
+    if($('#ug-genre'))$('#ug-genre').onchange=e=>{genre=e.target.value;update()};
+    if($('#ug-clear'))$('#ug-clear').onclick=()=>{query=genre=mediaType='';paint();$('#universe .ug-search').focus({preventScroll:true})};
+  }
 }
 const tracks=['The Grudge','Eon Blue Apocalypse','The Patient','Mantra','Schism','Parabol','Parabola','Ticks & Leeches','Lateralus','Disposition','Reflection','Triad','Faaip De Oiad'];
 function listen(w){
@@ -297,6 +340,8 @@ function openWork(id){
   modal(w.title,`<div class="ug-detail">${artwork(w)}
     <div><span class="ug-overline">${esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     <p>${esc(w.description)}</p>${w.rating?`<strong>Gryphon · ★ ${w.rating}/5</strong>`:''}</div></div>
+    ${w.genres?.length?`<p class="ug-genres">${w.genres.map(esc).join(' · ')}</p>`:''}
+    ${w.kind==='LP'&&w.reference_cover&&!w.cover?'<p><small>Capa de referência do álbum. A arte da prensagem do acervo pode variar.</small></p>':''}
     ${listen(w)}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
@@ -423,7 +468,9 @@ function edit(w={}){
     <label>Tipo<select name="kind">${options(['LP','Indie',...kinds],w.kind)}</select></label>
     ${input('title','Título',w.title,'required maxlength="240"')}
     ${input('creator','Artista, autor ou estúdio',w.creator)}
-    ${input('cover','Capa (URL ou ISBN)',w.cover)}
+    ${input('genres','Gêneros separados por vírgula',(w.genres||[]).join(', '),'maxlength="240"')}
+    ${input('cover','Capa da edição (URL ou ISBN)',w.cover)}
+    ${w.kind==='LP'?input('reference_cover','Capa de referência (URL)',w.reference_cover,'type="url" pattern="https://.+"'):''}
     <button type="button" class="tool" id="ug-covers">Buscar título na Open Library</button><div id="ug-cover-results"></div>
     ${input('link','Link externo',w.link,'type="url" pattern="https://.+"')}
     <label>Descrição<textarea name="description">${esc(w.description)}</textarea></label>
@@ -450,7 +497,8 @@ function edit(w={}){
     finally{button.disabled=false}
   };
   formAction(async data=>{
-    const payload={...data,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),rating:Number(data.rating)||null,
+    const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
+    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),rating:Number(data.rating)||null,
       editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected};
     if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
     else await request('works','POST',payload);
@@ -506,7 +554,17 @@ export function setupUniverse(context){
     else return;
     paint();
   });
-  document.addEventListener('error',e=>{if(e.target.matches?.('.ug-art img,.ug-haze'))e.target.remove()},true);
+  function fallback(img){
+    if(!img.matches?.('.ug-art img,.ug-haze'))return;
+    if(img.dataset.backup){
+      const url=img.dataset.backup;
+      delete img.dataset.backup;
+      if(img.parentElement.matches('.record'))img.parentElement.insertAdjacentHTML('beforeend','<small class="reference">Referência</small>');
+      img.src=url;
+    }else img.remove();
+  }
+  document.addEventListener('error',e=>fallback(e.target),true);
+  document.addEventListener('load',e=>{if(e.target.naturalWidth<=2)fallback(e.target)},true);
   if(!location.hash.includes('access_token'))updateUniverse();
 }
 export function resumeParticipation(){
@@ -516,7 +574,7 @@ export function resumeParticipation(){
   try{
     const state=JSON.parse(raw);
     if(Date.now()-state.when>3600000)return;
-    if(/^[a-z]+$/.test(state.screen))location.hash=state.screen;
+    if(/^[a-z-]+$/.test(state.screen))location.hash=state.screen;
     contribute(state.work);
   }catch{}
 }

@@ -1,5 +1,5 @@
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios10';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios10';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios11';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios11';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -584,8 +584,44 @@ function apiHeaders(access=true){const h={'apikey':config.publishableKey,'Conten
 async function api(path,options={}){const response=await fetch(config.supabaseUrl+path,{...options,headers:{...apiHeaders(options.access!==false),...(options.headers||{})}});const text=await response.text();let data;try{data=text?JSON.parse(text):null}catch{data=text}if(!response.ok)throw new Error(data?.msg||data?.error_description||data?.message||`Erro ${response.status}`);return data;}
 function saveSession(value){session=value;ownerAccess=false;document.documentElement.dataset.access='visitor';if(value)localStorage.setItem(SESSION_KEY,JSON.stringify(value));else localStorage.removeItem(SESSION_KEY);render();}
 async function ensureSession(){if(!session)return false;if(Date.now() < (session.expires_at||0)*1000-60000)return true;try{const data=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token}),access:false});saveSession({...data,expires_at:Math.floor(Date.now()/1000)+data.expires_in});await verifyOwner();return !!session}catch{saveSession(null);return false}}
-async function sendMagicLink(event){event.preventDefault();if(!configured){$('#account-message').textContent='A sincronização ainda precisa ser conectada pelo proprietário do site.';return}const email=$('#login-email').value.trim();const submit=$('#login-form button');submit.disabled=true;$('#account-message').textContent='Enviando link…';try{const redirect=encodeURIComponent(location.origin+location.pathname);await api(`/auth/v1/otp?redirect_to=${redirect}`,{method:'POST',body:JSON.stringify({email,create_user:!!config.communityEmail}),access:false});$('#account-message').textContent=`Enviamos um link para ${email}. Abra o e-mail neste aparelho.`;}catch(err){$('#account-message').textContent=/signup|not allowed|cadastros/i.test(err.message)?'O cadastro está indisponível. Confira o endereço ou tente mais tarde.':/failed to fetch|network|erro 5\d\d/i.test(err.message)?'Não foi possível conectar ao serviço de login agora. Aguarde um momento e tente novamente.':err.message}finally{submit.disabled=false}}
-async function handleAuthRedirect(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(!hash.has('access_token'))return;const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token'),expires_in=Number(hash.get('expires_in')||3600);if(access_token&&refresh_token){const user=await api('/auth/v1/user',{headers:{Authorization:`Bearer ${access_token}`}}).catch(()=>null);saveSession({access_token,refresh_token,expires_at:Math.floor(Date.now()/1000)+expires_in,user});await verifyOwner();history.replaceState({},'',location.pathname+location.search);showToast('Conta conectada');}}
+function showCodeForm(on){
+  $('#login-form').hidden=on||!!session||!configured;
+  $('#otp-form').hidden=!on;
+  $('#login-otp').value='';
+}
+async function sendMagicLink(event){
+  event.preventDefault();
+  if(!configured)return;
+  const email=$('#login-email').value.trim(),submit=$('#login-form button'),message=$('#account-message');
+  submit.disabled=true;message.textContent='Enviando link…';
+  try{
+    const redirect=encodeURIComponent(location.origin+location.pathname);
+    await api(`/auth/v1/otp?redirect_to=${redirect}`,{method:'POST',body:JSON.stringify({email,create_user:!!config.communityEmail}),access:false});
+    showCodeForm(true);
+    message.textContent=`Confira ${email}. Abra o link ou digite o código desta mensagem. Confira também o spam.`;
+  }catch(err){
+    message.textContent=/rate|seconds|too many|429/i.test(err.message)?'Aguarde um pouco antes de pedir outro e-mail.':'Não foi possível enviar o acesso. Confira o endereço e tente novamente em alguns minutos.';
+  }finally{submit.disabled=false}
+}
+async function confirmCode(event){
+  event.preventDefault();
+  const submit=$('#otp-form button'),message=$('#account-message');
+  submit.disabled=true;message.textContent='Confirmando…';
+  try{
+    const data=await api('/auth/v1/verify',{method:'POST',access:false,body:JSON.stringify({
+      type:'email',email:$('#login-email').value.trim(),token:$('#login-otp').value.trim()
+    })});
+    if(!data?.user||!data.access_token)throw Error();
+    saveSession({...data,expires_at:Math.floor(Date.now()/1000)+data.expires_in});
+    await verifyOwner();
+    $('#account-dialog').close();
+    showCodeForm(false);
+    if(ownerAccess)sync();
+    await updateUniverse();resumeParticipation();showToast('E-mail confirmado');
+  }catch{message.textContent='O código não foi confirmado. Confira se usou o último e-mail e tente novamente.'}
+  finally{submit.disabled=false}
+}
+async function handleAuthRedirect(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.has('error')){history.replaceState({},'',location.pathname);showToast('Link inválido ou expirado. Solicite outro em Entrar.');return}if(!hash.has('access_token'))return;const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token'),expires_in=Number(hash.get('expires_in')||3600);if(access_token&&refresh_token){const user=await api('/auth/v1/user',{headers:{Authorization:`Bearer ${access_token}`}}).catch(()=>null);saveSession({access_token,refresh_token,expires_at:Math.floor(Date.now()/1000)+expires_in,user});await verifyOwner();history.replaceState({},'',location.pathname+location.search);showToast('Conta conectada');}}
 async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>=ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();render();$('#sync-status').textContent='Sincronizado agora';lastSyncAt=Date.now();}catch(err){$('#sync-status').textContent='Sem conexão · salvo aqui';console.error(err)}finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}}
 async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=await api('/rest/v1/game_cards?select=id,data,updated_at&limit=2000',{access:false,headers:{Accept:'application/json'}});if(!Array.isArray(remote)||!remote.length)return;const byId=new Map(remote.map(r=>[r.id,normalized(r.data)]));games=games.map(g=>byId.get(g.id)||g);for(const [id,g] of byId)if(!games.some(x=>x.id===id))games.push(g);render();}catch(err){console.error(err)}}
 async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
@@ -625,7 +661,9 @@ async function boot(){
   $('#triage-prev').onclick=()=>moveTriage(-1);$('#triage-next').onclick=()=>moveTriage(1);
   $('#triage-edit').onclick=()=>{flushTriageNotes();const id=triageList[triageIndex];$('#triage-dialog').close();openEditor(id)};
   $('#export-json').onclick=exportJson;$('#export-csv').onclick=exportCsv;
-  $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'usuário'}. Suas alterações sincronizam entre aparelhos.`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;$('#login-form').hidden=!!session||!configured;$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
+  $('#otp-form').onsubmit=confirmCode;
+  $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
+  $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'usuário'}. Suas alterações sincronizam entre aparelhos.`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
   render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
 }

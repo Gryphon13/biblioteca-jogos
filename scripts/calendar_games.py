@@ -10,6 +10,7 @@ import unicodedata
 from pathlib import Path
 from urllib.parse import quote, unquote, urlencode, urlsplit
 from portal import get,clean
+from sinopses import describe, steam_info, context
 
 today=dt.date.today()
 destination=Path('data/releases.json')
@@ -47,12 +48,12 @@ def steam_art(game):
         item=next((x for x in results.get('items',[]) if x.get('type')=='app' and title_key(x['name'])==title_key(title)),None)
         if not item:return {}
         appid=int(item['id'])
-        details=get_json('https://store.steampowered.com/api/appdetails',dict(appids=appid,l='english',cc='br')).get(str(appid),{}).get('data',{})
+        details=get_json('https://store.steampowered.com/api/appdetails',dict(appids=appid,l='brazilian',cc='br')).get(str(appid),{}).get('data',{})
         if details and title_key(details.get('name',''))!=title_key(title):return {}
         image=asset_url(details.get('header_image'),'steamstatic.com') or asset_url(item.get('tiny_image'),'steamstatic.com')
         hero=next((url for screenshot in details.get('screenshots',[]) if (url:=asset_url(screenshot.get('path_full'),'steamstatic.com'))),'')
         if not image:return {}
-        return dict(image=image,heroImage=hero,imageSource='Steam',imagePage=f'https://store.steampowered.com/app/{appid}/')
+        return dict(**(steam_info(details) if details else {}),image=image,heroImage=hero,imageSource='Steam',imagePage=f'https://store.steampowered.com/app/{appid}/')
     except (ValueError,KeyError,subprocess.SubprocessError):
         return {}
 
@@ -83,13 +84,15 @@ def wiki_art(games):
                             imagePage='https://en.wikipedia.org/wiki/'+quote(page['title'].replace(' ','_')))
 
 def enrich(games):
-    fields=('image','heroImage','imageSource','imagePage','artChecked')
+    fields=('image','heroImage','imageSource','imagePage','artChecked','summary','studio')
     previous={}
     for game in old_games:
         index=(game['title'],game['platform'])
         cached=previous.setdefault(index,{})
         if game.get('image') and (game.get('heroImage') or not cached.get('image')):
             cached.update({field:game[field] for field in fields if field in game})
+        for field in ('summary','studio'):
+            if game.get(field):cached[field]=game[field]
         if game.get('artChecked','')>cached.get('artChecked',''):
             cached['artChecked']=game['artChecked']
     for game in games:
@@ -136,9 +139,10 @@ for year in range(today.year,(today+dt.timedelta(days=180)).year+1):
             platform=re.sub(r'\bNS\b','Switch',platform)
             if not re.search(r'PC|Switch|PS[45]|Xbox|iOS|Android|XBO',platform):continue
             target=re.search('href="(https://en.wikipedia.org/wiki/[^"]+)"',cells[0][1])
-            games.append(dict(title=title,date=date.isoformat(),platform=platform,url=html.unescape(target[1]) if target else link))
+            games.append(dict(title=title,date=date.isoformat(),platform=platform,url=html.unescape(target[1]) if target else link,**context(cells)))
 if games:
     enrich(games)
+    describe(games)
     print(f'{len(games)} launches, {sum(bool(x.get("image")) for x in games)} with covers, '
           f'{sum(bool(x.get("heroImage")) for x in games)} with screenshots')
     destination.write_text(json.dumps(games,ensure_ascii=False,indent=1)+'\n')

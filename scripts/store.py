@@ -3,6 +3,7 @@ import json
 import urllib.parse as url
 from portal import get
 from lojas import refresh
+from sinopses import steam_info
 
 def steam():
     raw=json.loads(get('https://store.steampowered.com/api/featuredcategories/?cc=br&l=brazilian'))
@@ -17,7 +18,7 @@ def steam():
         date=dt.datetime.fromtimestamp(stamp,dt.timezone.utc).date().isoformat() if stamp else ''
         price=a.get('final_price') if a.get('currency')=='BRL' else None
         key=str(a['id'])
-        games.append(dict(title=a['name'],date=date,image=a['large_capsule_image'],url='https://store.steampowered.com/app/'+key+'/',id=key,price=price,discount=a['discount_percent'],platform='PC'))
+        games.append(dict(title=a['name'],date=date,image=a['large_capsule_image'],url='https://store.steampowered.com/app/'+key+'/',id=key,price=price,discount=a['discount_percent'],platform='PC',**steam_info(item)))
     if len(games)<5:raise ValueError('Incomplete store update')
     return games
 

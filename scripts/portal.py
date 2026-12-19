@@ -272,7 +272,7 @@ if __name__=='__main__':
         unique={}
         for a in group:
             title=a['title'].casefold()
-            if 'news.google.com/' in a['url'] and re.search(r'^busca:|archive - page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
+            if 'news.google.com/' in a['url'] and re.search(r'^busca:|archives? [-–] page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
             if source=='EN World' and re.search(r' thread$|describe your last|^it.s time to vote',title):continue
             unique.setdefault(title,a)
         group=list(unique.values())
