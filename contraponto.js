@@ -85,7 +85,7 @@ function author(compact=false){
   return `<div class="cp-author"><img src="covers/contraponto-autor.jpg" alt="Fábio Souza">
     <div><strong>Fábio Souza</strong><div>Psicólogo · CRP 08/47555</div>
     ${compact?'':`<p>Formado em Psicologia, com trajetória no Direito e no serviço público. Mestrando em Promoção da Saúde. Psicoterapia de orientação analítica.</p>
-    <a href="https://www.instagram.com/fabiosouza.psi/" ${external}>@fabiosouza.psi ↗</a>`}</div></div>`;
+    <a href="https://www.instagram.com/fabiosouza.psi/" ${external}>@fabiosouza.psi ↗</a> · <a href="https://fabiosouzagyp.substack.com/" ${external}>Substack ↗</a>`}</div></div>`;
 }
 function artwork(row,position=0){
   const data=row.content;
@@ -164,7 +164,8 @@ function archive(view){
     ${view==='autor'?author():`${admin?`<div class="cp-actions">
       <a class="tool" href="#contraponto/editar/novo">Novo ensaio</a>
       <label class="tool">Importar Markdown<input id="cp-import" hidden type="file" accept=".md,.markdown,text/markdown"></label>
-      <a href="#contraponto/comentarios">Comentários (${comments.filter(c=>!c.approved).length})</a></div>`:''}
+      <a href="https://fabiosouzagyp.substack.com/publish/posts/drafts" ${external}>Rascunhos no Substack ↗</a>
+      <a href="#contraponto/comentarios">Comentários (${comments.filter(c=>!c.approved).length})</a></div><small>Instagram · Importação semanal às segundas, 9h de Brasília. Revise a música de cada ensaio. As edições no Substack são independentes.</small>`:''}
     ${list.length?`<div class="cp-filters">
       <input type="search" placeholder="Buscar texto, autor ou música" aria-label="Buscar na coluna" id="cp-search">
       <select id="cp-tag" aria-label="Tema"><option value="">Todos os temas</option>${options(Object.fromEntries(topics.map(t=>[t,t])))}</select>
@@ -184,8 +185,26 @@ function archive(view){
   if(admin)$('#cp-import').onchange=async e=>{
     try{
       const file=e.target.files[0];
-      if(file)editArticle({content:fromMarkdown(await file.text(),file.name)});
-    }catch{app.toast('Confira o arquivo Markdown.')}
+      if(!file)return;
+      const imported=fromMarkdown(await file.text(),file.name);
+      if(!active()||!isOwner()||!e.target.isConnected)return;
+      const prior=articles.find(a=>imported.source&&a.content.source===imported.source);
+      if(prior&&!confirm('Abrir o arquivo como revisão de “'+prior.content.title+'”? Confira o resultado antes de salvar.'))return;
+      let content={...prior?.content,...imported};
+      if(prior&&instagram(prior.content)){
+        if(imported.original.trim()!==prior.content.original.trim()){
+          if(imported.expanded&&imported.expanded!==imported.original){
+            app.toast('Mantenha a legenda original e altere só a versão ampliada.');return;
+          }
+          content.expanded=imported.original;
+        }
+        content.original=prior.content.original;
+      }
+      history.pushState(null,'',prior?'#contraponto/editar/'+prior.id:'#contraponto/editar/novo');
+      currentView=location.hash;
+      editArticle({...prior,content});
+      window.scrollTo(0,0);
+    }catch{app.toast('Confira o arquivo Markdown.')}finally{e.target.value=''}
   };
 }
 

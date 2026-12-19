@@ -1,6 +1,6 @@
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios14';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios14';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios14';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios15';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios15';
+import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios15';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
