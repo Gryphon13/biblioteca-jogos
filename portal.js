@@ -1,4 +1,4 @@
-import {routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios8';
+import {routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios9';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';

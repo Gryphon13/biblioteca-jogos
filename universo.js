@@ -15,7 +15,7 @@ const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cove
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
 let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
-let generation=0,category='',listing='',order='recent',query='';
+let draftQuery='',generation=0,category='',listing='',order='recent',query='';
 const byId=id=>works.find(w=>w.id===id);
 const isAdmin=()=>app.owner()&&!!app.user();
 export const gameKey=t=>'game:'+norm(t);
@@ -194,7 +194,21 @@ function paint(){
       <div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
-  const search=$('.ug-search');
+  const draftSearch=$('#ug-draft-search');
+  if(draftSearch){
+    draftSearch.oninput=()=>{
+      draftQuery=draftSearch.value;
+      let found=0;
+      for(const el of document.querySelectorAll('[data-draft]')){
+        const w=byId(el.dataset.draft);
+        el.hidden=!norm([w.title,w.creator,...(w.editions||[])].join(' ')).includes(norm(draftQuery));
+        if(!el.hidden)found++;
+      }
+      $('#ug-count').textContent=found===1?'1 rascunho':found+' rascunhos';
+    };
+    draftSearch.oninput();
+  }
+  const search=$('#universe .ug-between .ug-search');
   if(search)search.oninput=()=>{query=search.value;$('.ug-rows').innerHTML=entries()};
 }
 function openWork(id){
@@ -220,7 +234,7 @@ function openWork(id){
 export function discussion(parent,id,title,kind){
   const section=document.createElement('div');
   section.className='ug-talk';
-  section.innerHTML=`<h3>Comunidade</h3><p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
+  section.innerHTML=`<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
     ${isAdmin()&&kind==='Game'?'<button class="tool" data-game-pick>Destacar na capa</button>':''}
     ${reviews(id).map(r=>`<article><strong>${esc(r.alias)} · ★ ${r.score}/5</strong><small>${date(r.approved_at)}</small><p>${esc(r.message)}</p></article>`).join('')}`;
   section.querySelector('[data-review]').onclick=()=>contribute({id,title,kind});
@@ -250,6 +264,7 @@ function community(){
   return `<div class="ug-between">${heading('Comunidade','Indicações')}<button data-suggest class="primary-button">Indicar uma obra</button></div>
   <div class="ug-actions"><select aria-label="Filtrar indicações" id="ug-category"><option value="">Todos os temas</option>${options(kinds,category)}</select>
   ${rated.length?`<select aria-label="Ordenar indicações" id="ug-order"><option value="recent">Recentes</option><option value="rating" ${order==='rating'?'selected':''}>Mais bem avaliadas · 3+ votos</option></select>`:''}</div>
+  ${!app.user()&&!window.APP_CONFIG.communityEmail?'<p>As indicações e avaliações estão em prévia. Por enquanto, só a equipe recebe o link de acesso por e-mail.</p>':''}
   ${!list.length?'<p>Qual obra merece ser descoberta? Indique um título e conte em uma frase por que vale a pena. As indicações passam pelo Gryphon antes de aparecer aqui.</p>':''}
   ${(order==='rating'?rated:list).map(p=>{
     const w=findWork(p.target);
@@ -310,7 +325,9 @@ function panel(){
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
     <h2>Notícias fixadas · ${pins.length}</h2>${pins.map(p=>`<p>${esc(p.title)} <button class="tool" data-pin="${esc(p.url)}">Desafixar</button></p>`).join('')}
     <h2>Acervo a confirmar · ${drafts.length}</h2><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
-    ${filter.map(w=>`<article class="ug-review"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
+    <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, artista ou ISBN" aria-label="Buscar rascunhos">
+    <p id="ug-count" aria-live="polite"></p>
+    ${filter.map(w=>`<article class="ug-review" data-draft="${w.id}"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
       <div class="ug-actions"><button class="tool" data-confirm-work="${w.id}">Confirmar e publicar</button>
       <button data-edit-work="${w.id}">Revisar</button><button data-remove-work="${w.id}">Descartar</button></div></article>`).join('')}
     <details><summary>Editar fichas publicadas</summary>${works.filter(w=>w.published).map(w=>`<p><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
