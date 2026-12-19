@@ -1,7 +1,7 @@
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios21';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios21';
-import {audiencePanel,bindAudience,privacyControl} from './audiencia.js?v=ios21';
-import {gallery} from './midia.js?v=ios21';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios22';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios22';
+import {audiencePanel,bindAudience,privacyControl} from './audiencia.js?v=ios22';
+import {gallery} from './midia.js?v=ios22';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -167,7 +167,7 @@ function tabs(items){
 }
 export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
-  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','painel'];
+  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel'];
   leaveColumn();
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
@@ -290,9 +290,48 @@ function entries(){
   if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(recommendation).join('');
   return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
+function renderContact(root){
+  if(root.querySelector('#ug-contact'))return;
+  root.innerHTML=`<section id="ug-contact">
+    ${heading('Contato','Fale com o Gryphon')}
+    <p>Quer sugerir uma pauta, mostrar seu projeto ou avisar que alguma coisa por aqui não funciona? Escreva pra mim.</p>
+    <form class="ug-form" method="post">
+      <label>Nome ou apelido (opcional)<input name="name" autocomplete="name" maxlength="70"></label>
+      <label>Seu e-mail para resposta<input name="email" type="email" autocomplete="email" maxlength="254" required></label>
+      <input hidden type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label>Mensagem<textarea name="message" required minlength="10" maxlength="2500" rows="5" placeholder="De 10 a 2.500 caracteres"></textarea></label>
+      <small>Sua mensagem vai por e-mail diretamente para o Universo Gryphon. O envio é privado, via Brevo. Usamos contadores temporários para limitar spam.</small>
+      ${submit('Enviar mensagem')}
+    </form></section>`;
+  const form=root.querySelector('#ug-contact form');
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    const status=form.querySelector('[role=status]'),button=form.querySelector('button');
+    if(button.disabled)return;
+    const data=Object.fromEntries(new FormData(form));
+    if(data.message.trim().length<10){status.textContent='Escreva pelo menos 10 caracteres na mensagem.';return}
+    button.disabled=true;
+    status.textContent='Enviando…';
+    try{
+      const config=window.APP_CONFIG;
+      const response=await fetch(config.supabaseUrl+'/functions/v1/ug-contato',{
+        method:'POST',referrerPolicy:'no-referrer',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},
+        body:JSON.stringify(data),signal:AbortSignal.timeout(25000)
+      });
+      if(response.status===429){status.textContent='Limite de mensagens atingido. Tente novamente mais tarde.';return}
+      if(response.status===400){status.textContent='Confira o endereço de e-mail e o tamanho da mensagem.';return}
+      if(!response.ok)throw Error();
+      form.reset();
+      status.textContent='Mensagem enviada. Obrigado por escrever!';
+    }catch{
+      status.textContent='Não foi possível confirmar o envio. Seu texto continua aqui. Tente novamente mais tarde.';
+    }finally{button.disabled=false}
+  };
+}
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}
   let html='';
   if(screen==='games'){
@@ -304,7 +343,7 @@ function paint(){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
       <p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
-      <p>${channelLink()}</p>
+      <p>${channelLink()}</p><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
         <p>Contamos as seções abertas, a origem das visitas e o país quando disponível. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>

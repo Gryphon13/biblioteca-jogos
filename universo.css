@@ -338,3 +338,19 @@ html.fast-scroll::-webkit-scrollbar,html.fast-scroll body::-webkit-scrollbar{dis
 #ug-audience details label{display:block;margin-top:14px}
 #ug-audience input{display:block;width:100%;border-radius:12px;border:1px solid var(--ug-rule);background:var(--control-bg);color:var(--text);padding:12px;font-size:16px}
 #ug-opt-out{width:19px;height:19px;vertical-align:middle;accent-color:var(--accent)}
+
+#ug-contact{max-width:640px;margin:clamp(10px,4vh,60px) auto 40px}
+#ug-contact>p{line-height:1.55;color:var(--muted);margin:16px 0 22px}
+#ug-contact form{display:grid;grid-template-columns:minmax(0,1fr);padding:clamp(16px,3vw,28px);border:1px solid var(--ug-rule);border-radius:24px;background:var(--control-bg);gap:17px}
+#ug-contact :is(input,textarea){width:100%;min-width:0}
+#ug-contact textarea{resize:vertical;line-height:1.5}
+#ug-contact small{font-size:14px;line-height:1.45}
+#ug-contact [role=status]{margin:0;font-weight:600}
+#ug-contact button{min-height:48px}
+@media(max-width:600px){
+  #ug-contact{margin-top:0;margin-bottom:110px}
+  #ug-contact>p{font-size:16px;line-height:1.4;margin:10px 0 16px}
+  #ug-contact form{gap:13px}
+  #ug-contact textarea{height:112px}
+  #ug-contact button{scroll-margin-bottom:108px}
+}
