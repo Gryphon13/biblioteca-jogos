@@ -1,6 +1,6 @@
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios12';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios12';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios12';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios13';
+import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios13';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios13';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -699,7 +699,8 @@ function openSheet(mode){
         const input=$('#'+original.id);
         input.value=copy.value;
         input.dispatchEvent(new Event('change'));
-        if(original.id==='subject')tintSelect(copy);
+        if(input.dataset.hue)copy.dataset.hue=input.dataset.hue;
+        else delete copy.dataset.hue;
       };
     }
     $('#sheet-done').textContent='Ver resultados';

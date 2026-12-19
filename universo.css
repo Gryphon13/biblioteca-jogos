@@ -173,6 +173,7 @@ button.ug-direct{text-align:left;padding:0}
 .ug-shops button{min-height:44px;padding-inline:6px;border-bottom:2px solid transparent}
 .ug-shops button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
 .ug-shops button[aria-pressed=true] span{color:inherit}
+.ug-shops button[aria-pressed=true] bdi{font-weight:750}
 .ug-shops{gap:10px;margin-top:0}
 .agenda-row .news-summary{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 #news-tools+#lead:not([hidden]){margin-top:18px}
@@ -244,3 +245,4 @@ select[data-hue] option{color:var(--text);background:var(--panel)}
 .card-meta>span:first-child{display:inline;overflow-wrap:anywhere}
 .ug-genres{line-height:1.55;text-wrap:pretty}
 .by bdi[data-hue],.card-meta bdi[data-hue]{white-space:nowrap}
+.offer-row .news-sources a{display:inline-block;max-width:100%}

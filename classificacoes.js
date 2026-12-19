@@ -1,14 +1,14 @@
 // Text only. Keep a label's meaning and color independent of the current list order.
 const groups={
   blue:['PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
-  green:['Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
+  green:['Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
   red:['Switch','Switch 2','Nintendo','Rock','Ação','Terror','Eliminação de jogadores','Batata quente'],
   pc:['PC','Apple','macOS'],
-  cyan:['Tecnologia','Hardware','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
+  cyan:['Steam','Tecnologia','Hardware','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
   lilac:['Música','Inteligência artificial','Metal progressivo','Psicanálise','Fantasia','Deck building','Clássica','Ordens simultâneas','Legado'],
   amber:['Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
   pink:['Tela','Cinema','Séries','Animes','Pop','Poesia','Mangá','Mangás','Narração de histórias','Humor'],
-  orange:['Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
+  orange:['Humble','Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
   mint:['Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],
   indigo:['Games','Game','Rock progressivo','Metal','Policial','Suspense','Filosofia','Votação','Campanha','Trilha sonora'],
   lime:['Áudio e Hi-Fi','Infantil','Arte','Técnico','Não ficção','Infantojuvenil','Maioria de área','Contratos','Jogo em equipe']

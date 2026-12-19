@@ -1,6 +1,6 @@
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios12';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios12';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios12';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios13';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios13';
+import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios13';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -347,13 +347,14 @@ function offerRow(item){
   const expired=!available().some(x=>x.url===item.url);
   const owned=(!item.department||item.department==='Games')&&collection.some(g=>key(g.title)===key(item.title)&&(!g.platform||platformNames(g.platform).some(p=>item.platform==='PlayStation'?/^(PS|PlayStation)/.test(p):p===item.platform)));
   const other=available().filter(x=>x.shop!==shop&&key(x.title)===key(item.title)&&x.department===item.department);
-  const info=[shop,expired?'Oferta arquivada':item.platform,item.member?'Para assinantes':'',owned?'Na biblioteca':'',item.until?'Até '+stamp(item.until):''].filter(Boolean).join(' · ');
+  const details=[expired?'Oferta arquivada':'',item.member?'Para assinantes':'',owned?'Na biblioteca':'',item.until?'Até '+stamp(item.until):''].filter(Boolean).map(esc);
+  const info=[label(shop==='Xbox'?'Xbox Store':shop),...platformNames(item.platform).map(label),...details].join(' · ');
   const history=store.history?.[item.id]||[];
   return `<article class="news-row offer-row">
     <a class="news-link" href="${safe(item.url)}" ${external}>
       ${editorialImage(item,'news-thumb')}
       <div class="news-copy">
-        <small class="by">${esc(info)}</small>
+        <small class="by">${info}</small>
         <h3>${esc(item.title)}</h3>
         <div class="offer-price">
           <strong>${dealLabel(item)}</strong>
@@ -363,7 +364,7 @@ function offerRow(item){
       </div>
     </a>
     ${bookmark(item)}
-    ${other.length?`<div class="news-sources">Em outras lojas · ${other.map(x=>`<a href="${safe(x.url)}" ${external}>${esc(x.shop)} · ${dealLabel(x)} ↗</a>`).join(' · ')}</div>`:''}
+    ${other.length?`<div class="news-sources">Em outras lojas · ${other.map(x=>`<a href="${safe(x.url)}" ${external}>${label(x.shop)} · ${dealLabel(x)} ↗</a>`).join(' · ')}</div>`:''}
     ${history.length?`<details class="news-sources offer-history">
       <summary>Histórico · mínimo observado ${money(item,Math.min(...history.map(row=>row[1])))}</summary>
       <ul>${history.slice().reverse().map(([date,price])=>`<li><time datetime="${esc(date)}">${shortDate(date)}</time> · ${money(item,price)}</li>`).join('')}</ul>
@@ -513,7 +514,7 @@ function tools(){
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:platformSelect}</div>
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}`;
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=pageSize();highlights();results()};
-  tintSelect($('#agenda-platform'));tintSelect($('#subject'));
+  tintSelect($('#agenda-platform'));
   if(agenda)$('#agenda-platform').onchange=event=>{
     tintSelect(event.target);
     agendaPlatform=event.target.value;
@@ -525,9 +526,10 @@ function tools(){
   if(selectors){
     const read=id=>$('#'+id)?.value||'';
     const count=()=>$('#news-filter').textContent=(offers?'Lojas e filtros':'Filtros')+([subject,source,format,platform,priceRange,department].some(Boolean)?' •':'');
-    count();
+    const tintFilters=()=>{for(const id of offers?['outlet','platform']:['subject'])tintSelect($('#'+id))};
+    count();tintFilters();
     for(const el of document.querySelectorAll('.ug-filters select'))el.onchange=()=>{
-      tintSelect($('#subject'));
+      tintFilters();
       source=read('outlet');subject=read('subject');format=read('format');
       department=read('department');platform=read('platform');priceRange=read('price-range');lens='';
       slide=videoSlide=0;count();limit=12;results();
@@ -574,7 +576,7 @@ function results(){
     const options=['',...shops];
     intro=`<div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
       const count=k?eligible.filter(x=>x.shop===k).length:eligible.length;
-      return `<button data-shop="${k}" aria-pressed="${k===source}">${k==='PS Store'?'PSN':k||'Todas'} <span>${count}</span></button>`;
+      return `<button data-shop="${k}" aria-pressed="${k===source}">${k?label(k==='PS Store'?'PSN':k):'Todas'} <span>${count}</span></button>`;
     }).join('')}</div>`;
     if(source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
   }
@@ -583,12 +585,13 @@ function results(){
   const status=tab==='ofertas'?
     [store.updated?'Ofertas de '+shortDate(store.checked?.[source]||store.updated):'',(!source||source==='Humble')&&store.usd?'Humble em US$ · estimativa em reais pelo câmbio de '+shortDate(store.usd.date):'','Confirme na loja'].filter(Boolean).join(' · '):
     tab==='favoritos'?'Salvos neste aparelho':tab==='lancamentos'?'Datas previstas, sujeitas a alteração':format==='Para você'?'Seus jogos e interesses em destaque':format==='Resumo do dia'?'Últimas 24 horas':updated?'Atualizado em '+stamp(updated):'';
-  const note=[subject,format,source,department,platform,priceRange,status].filter(Boolean).join(' · ');
+  const note=[subject,format,source,department,platform,priceRange,status].filter(Boolean)
+    .map(v=>tab==='ofertas'&&(v===source||v===platform)?label(v):esc(v)).join(' · ');
   const agenda=tab==='lancamentos';
   const entries=agenda?groupAgenda(list):list;
   const rows=entries.slice(0,limit).map(entry=>agenda?agendaDay(entry,today):card(entry)).join('');
   const listClass=agenda?'news-list agenda-list':tab==='favoritos'?'stories saved-stories':'news-list';
-  feed.innerHTML=`<div class="fresh">${esc(note)}</div>${intro}
+  feed.innerHTML=`<div class="fresh">${note}</div>${intro}
     <div class="${listClass}">${rows}</div>
     ${!list.length&&!highlightItems().length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
     ${limit<entries.length?`<button id="more" class="tool">${agenda?'Mostrar mais datas':'Mostrar mais'}</button>`:''}
