@@ -4,44 +4,54 @@
   "date": "2026-12-04",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Monster_Hunter_Wilds",
+  "context": "RPG de ação · Capcom",
   "image": "https://upload.wikimedia.org/wikipedia/en/5/52/Monster_Hunter_Wilds_cover.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Monster_Hunter_Wilds"
+  "imagePage": "https://en.wikipedia.org/wiki/Monster_Hunter_Wilds",
+  "summary": "Monster Hunter Wilds is a 2025 action role-playing game developed and published by Capcom. A successor to Monster Hunter: World (2018), the…"
  },
  {
   "title": "Petit Planet",
   "date": "2026-12-04",
   "platform": "PC, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Petit_Planet",
+  "context": "Simulação de vida · miHoYo",
   "image": "https://upload.wikimedia.org/wikipedia/en/1/1d/Petit_Planet_logo.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Petit_Planet"
+  "imagePage": "https://en.wikipedia.org/wiki/Petit_Planet",
+  "summary": "Petit Planet is a life simulation game by miHoYo."
  },
  {
   "title": "The Regreening",
   "date": "2026-12-05",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Cozy, Simulação · Positive Impact Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3419080/9e468a5e5e90ac7b03d44a036d28122a4998a7ed/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3419080/28df53490fbb0f921ea4910c764b27209cb0a890/ss_28df53490fbb0f921ea4910c764b27209cb0a890.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3419080/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Revitalize um mundo abandonado neste relaxante simulador soilpunk. Cultive plantas, restaure habitats e ecossistemas, reaproveite materiais para criar ferramentas e…",
+  "studio": "Positive Impact Games"
  },
  {
   "title": "Coral Island",
   "date": "2026-12-07",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Coral_Island_(video_game)",
+  "context": "Simulação · Stairway Games",
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c8/Coral_Island_video_game_poster.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Coral_Island_%28video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Coral_Island_%28video_game%29",
+  "summary": "Coral Island is a 2023 farming simulation game developed by Stairway Games and published by Humble Games. Coral Island entered early access…"
  },
  {
   "title": "Mouse Work",
   "date": "2026-12-07",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Jogo de festa · Nitrome",
   "artChecked": "2026-12-18"
  },
  {
@@ -49,247 +59,312 @@
   "date": "2026-12-07",
   "platform": "PC, LIN",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Aventura, Cozy · Speldosa Interactive",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3284200/0e6265778c384c35c29de2f4464e4b114e9afc78/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3284200/8a168e295aff9b8aa149fe968a0be09268b5f1a1/ss_8a168e295aff9b8aa149fe968a0be09268b5f1a1.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3284200/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Jogue como Pelle, uma criatura Muri curiosa e faxineira com a tarefa de restaurar a vida à uma ilha! Explore ruínas misteriosas…",
+  "studio": "Speldosa Interactive"
  },
  {
   "title": "Ancestors: The Humankind Odyssey",
   "date": "2026-12-08",
   "platform": "Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Ancestors:_The_Humankind_Odyssey",
+  "context": "Survival · Panache Digital Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/536270/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/536270/1e16a5313144219dacd67c3dc17359d223a27658/ss_1e16a5313144219dacd67c3dc17359d223a27658.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/536270/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "No Ancestors: The Humankind Odyssey, lidera o teu clã em África há 10 milhões de anos durante a alvorada da humanidade e…",
+  "studio": "Panache Digital Games"
  },
  {
   "title": "Don't Fret",
   "date": "2026-12-08",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Horror (psych) · Scary Kid Studios",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2716830/4e7219a9e7033d739b1a0dd750463e05b1bb04fb/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2716830/4d68f315e7089f236a772f4a0f46bc9f87fabc81/ss_4d68f315e7089f236a772f4a0f46bc9f87fabc81.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2716830/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Um violão senciente preso dentro de uma escola de música apavorante. Esconda-se, distraia criaturas aterrorizantes e sobreviva enquanto toca seu caminho por…",
+  "studio": "Scary Kid Studios"
  },
  {
   "title": "Drunken Goddess Reflux",
   "date": "2026-12-08",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Drunken_Goddess_Reflux",
+  "context": "Simulação · Alliance Arts, WHO YOU",
   "image": "https://upload.wikimedia.org/wikipedia/en/1/1e/Drunken_Goddess_Reflux_banner.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Drunken_Goddess_Reflux"
+  "imagePage": "https://en.wikipedia.org/wiki/Drunken_Goddess_Reflux",
+  "summary": "Drunken Goddess Reflux, released in Japan as Pukey Goddess Shot Trick, is a 2026 Russian roulette-style drinking video game. The player competes…"
  },
  {
   "title": "Edenfall: Legacy of the First Wardens",
   "date": "2026-12-08",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Action-adventure · Everflux Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2249060/fbf90d0fde6ad9cb0380909827633f4d0579510d/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2249060/db22ac6607a3f34ad03e4d583d962fe8935b62bf/ss_db22ac6607a3f34ad03e4d583d962fe8935b62bf.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2249060/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Viva um universo de ação e aventura místico onde você alterna entre humano, lobo, guaxinim e corvo. Crie combos insanos usando as…",
+  "studio": "Everflux Games"
  },
  {
   "title": "Elements Destiny",
   "date": "2026-12-08",
   "platform": "PC, OSX, LIN, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "RPG · ShrooMoon UG",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee/ss_3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1635500/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Unleash the power of the elements and face your destiny. Elements Destiny is a 2D fantasy RPG with pixelated retro visuals. Embark…",
+  "studio": "ShrooMoon UG"
  },
  {
   "title": "Guns of Eschaton",
   "date": "2026-12-08",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Guns_of_Eschaton",
+  "context": "FPS, Soulslike · Eschatology Entertainment",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3734220/d1506ed1c83ae8b6df13c5ea86f68f6a5ec04b2f/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3734220/adcafe6f1033b2630e001d054920542d10f1c0ac/ss_adcafe6f1033b2630e001d054920542d10f1c0ac.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3734220/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Este soulslike de tiro em primeira pessoa leva você ao faroeste apocalíptico do lendário Viktor Antonov: uma terra de poeira, sangue e…",
+  "studio": "Eschatology Entertainment"
  },
  {
   "title": "Palia – Nintendo Switch 2 Edition",
   "date": "2026-12-08",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Palia",
-  "artChecked": "2026-12-18"
+  "context": "Simulação de vida, MMO · Singularity 6",
+  "artChecked": "2026-12-18",
+  "summary": "Palia is a life simulation massively multiplayer online game developed and published by Singularity 6. The open beta was launched in August…"
  },
  {
   "title": "Replaced",
   "date": "2026-12-08",
   "platform": "Android",
   "url": "https://en.wikipedia.org/wiki/Replaced_(video_game)",
+  "context": "Ação, Plataforma · Sad Cat Studios",
   "image": "https://upload.wikimedia.org/wikipedia/en/e/eb/Replaced_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Replaced_%28video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Replaced_%28video_game%29",
+  "summary": "Replaced is a 2026 platform video game developed by Sad Cat Studios and published by Coatsink and Thunderful for Windows and Xbox…"
  },
  {
   "title": "Something is Wrong with the Library",
   "date": "2026-12-08",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Simulação · Strange Scaffold",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3971340/b1cf578c05b2aacaeb76f9484d43a87d31c1a3a3/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3971340/78c09ab9afc0c023cbbbe2121f6d43c878e8615b/ss_78c09ab9afc0c023cbbbe2121f6d43c878e8615b.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3971340/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Coloque centenas de livros reais nas estantes de uma biblioteca assombrada por sangue e carne. Um macabro simulador narrativo de organização do…",
+  "studio": "Strange Scaffold"
  },
  {
   "title": "A-Train 9 Prime Line",
   "date": "2026-12-09",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/A-Train#A-Train_9",
+  "context": "Simulação · Artdink",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5006320/a887ad56fb795e412b92a0ae443a05a810b4b8f7/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5006320/a13f56e1c3f58afa7e0ebb981741db08747cb73c/ss_a13f56e1c3f58afa7e0ebb981741db08747cb73c.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5006320/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "The ultimate edition of the city-building simulation game A-Train 9! As the president of a railway company, build the city of your…",
+  "studio": "ARTDINK"
  },
  {
   "title": "Dispatch",
   "date": "2026-12-09",
   "platform": "iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Dispatch_(video_game)",
+  "context": "Aventura · AdHoc Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2592160/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2592160/ss_395c301af733dd84b526d5d6e0e9c4c3446b4a18.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2592160/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Dispatch é uma comédia sobre o ambiente de trabalho de super-heróis onde as suas escolhas importam. Gerencie uma equipe de heróis e…",
+  "studio": "AdHoc Studio"
  },
  {
   "title": "Lost & Found: A This Bed We Made Story",
   "date": "2026-12-09",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Aventura · Lowbirth Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4333200/caf57de3c95418c29f8d3bfdc4e22e8bf87b9cd6/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4333200/bda85db898c09ac5c206af2af8fb2e3cc13d42a9/ss_bda85db898c09ac5c206af2af8fb2e3cc13d42a9.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4333200/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Lost & Found is a standalone, short story game taking place aboard a 1960s transatlantic ship. Play as Sophie Roy in her…",
+  "studio": "Lowbirth Games"
  },
  {
   "title": "Quest Quest",
   "date": "2026-12-09",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Aventura · nap club, WINGS",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4651960/26a1be62327b66611022bb69d7f8a7c8f794c8f2/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4651960/c101cb62f51724449e4edece2358e0c41d1d1a8e/ss_c101cb62f51724449e4edece2358e0c41d1d1a8e.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4651960/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Coletânea 3 em 1 de aventuras cômicas e bizarras com pessoas bobas e missões épicas. Resolva enigmas para realizar seu desejo, desvende…",
+  "studio": "nap club"
  },
  {
   "title": "Riders Republic",
   "date": "2026-12-09",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Riders_Republic",
+  "context": "Corrida, Esporte · Ubisoft Annecy",
   "image": "https://upload.wikimedia.org/wikipedia/en/8/8d/Riders_Republic_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Riders_Republic"
+  "imagePage": "https://en.wikipedia.org/wiki/Riders_Republic",
+  "summary": "Riders Republic is a 2021 sports video game developed by Ubisoft Annecy and published by Ubisoft. In the game, players can participate…"
  },
  {
   "title": "There Are No Ghosts at the Grand",
   "date": "2026-12-09",
   "platform": "PC, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/There_Are_No_Ghosts_at_the_Grand",
+  "context": "Simulação, Aventura · Friday Sundae",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3725190/7466ffd579b926eb739c16a60bfbdb3758e5719e/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3725190/2c7bb6e54f833bcb2e573dbb9b9f19c3ce7d7d09/ss_2c7bb6e54f833bcb2e573dbb9b9f19c3ce7d7d09.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3725190/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Inherit a crumbling English hotel and restore it by day - while battling ghosts by night. With a sardonic cat, a talking…",
+  "studio": "Friday Sundae"
  },
  {
   "title": "A Wasteland Full of Cats",
   "date": "2026-12-09",
   "platform": "PC, LIN",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Quebra-cabeça · Devcats",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5401810/c4f4202eafe6c07aec58c440a013115b991ace27/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5401810/d74f2dffc147287d8f4d731c2102798d6c78456c/ss_d74f2dffc147287d8f4d731c2102798d6c78456c.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5401810/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Explore um universo inspirado em Fallout em uma aventura de mundo aberto com objetos escondidos. Resgate os amigos do Fofinho, explore locais…",
+  "studio": "Devcats"
  },
  {
   "title": "Winter Whiskers",
   "date": "2026-12-09",
   "platform": "PC, OSX",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Simulação · Mango Leaf Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4484810/18355a2a61395448d71121f406256e99a142d805/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4484810/e7e5b19faf0047dfae914a1dc6cc12c70e77bd8d/ss_e7e5b19faf0047dfae914a1dc6cc12c70e77bd8d.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4484810/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "In this short, cozy snow-cleaning adventure, help bring Winterlight Harbor back to life after a sudden blizzard! Vacuum up snow, turn it…",
+  "studio": "Mango Leaf Games"
  },
  {
   "title": "Wish Upon a Llama",
   "date": "2026-12-09",
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Cozy, Simulação de vida · Millionhare Studios",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2262630/b5c24badf75380c16ae29ff8e5181dfcf256f6b4/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2262630/ss_c77428d0045d09a0363a75cf73296eba0d4c8f92.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2262630/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Wish Upon A Llama é um aconchegante RPG de simulação de vida para os amantes dos animais! Como fazendeiro de Llama Town…",
+  "studio": "Millionhare Studios"
  },
  {
   "title": "Wonderfall",
   "date": "2026-12-09",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Action adventure · Attaboy Interactive",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3444810/368dfbdb66cc8fd18168fe1b8b84ea739bdbae12/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3444810/f90fc45b037b13fd3c3fde64e05aa4f364198530/ss_f90fc45b037b13fd3c3fde64e05aa4f364198530.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3444810/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Paris, 1920. The city is collapsing into sand. Play as Léon, an orphan able to manipulate sand, as you explore a reimagined…",
+  "studio": "ATTABOY INTERACTIVE"
  },
  {
   "title": "Aeruta",
   "date": "2026-12-10",
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "RPG de ação, Simulação de vida · FromDawn Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2286780/57ce265f8aefb2f84fa74008911266ecde6f06b5/header_alt_assets_3.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2286780/dcc8085bf48c638237147c04eb1a91e8b804541b/ss_dcc8085bf48c638237147c04eb1a91e8b804541b.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2286780/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "A bread revolution across the world now begins! Aeruta is a side-scrolling action game with a shop management twist, fight monsters for…",
+  "studio": "FromDawn Games"
  },
  {
   "title": "Angelian Trigger (JP)",
   "date": "2026-12-10",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Shoot 'em up · PiXEL",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428830/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3428830/ss_86cc34e547852a8ad181973f12f7b4beee9ffed1.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3428830/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "A completely new STG that follows on from the pseudo 3D style of the past. Even people who aren't good at STGs…",
+  "studio": "PiXEL CO., LTD"
  },
  {
   "title": "Arctic Eggs",
   "date": "2026-12-10",
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/Arctic_Eggs",
+  "context": "Simulação · The Water Museum",
   "image": "https://upload.wikimedia.org/wikipedia/en/f/f6/Arctic_Eggs_artwork.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Arctic_Eggs"
+  "imagePage": "https://en.wikipedia.org/wiki/Arctic_Eggs",
+  "summary": "Arctic Eggs is a 2024 single-player video game developed by The Water Museum and published by Critical Reflex. In it, the player…"
  },
  {
   "title": "Attack on Titan 3",
   "date": "2026-12-10",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Attack_on_Titan_3",
+  "context": "Hack and slash · Omega Force",
   "artChecked": "2026-12-18"
  },
  {
@@ -297,46 +372,57 @@
   "date": "2026-12-10",
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/Mercenaries_Saga_Chronicles",
+  "context": "Tactical RPG · RideonJapan",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5150750/fb405c38052bb7c115d503eac31a2dd75caf6f0d/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5150750/61fe61a2ca493f1f8427a951b0708290e3e3a9fc/ss_61fe61a2ca493f1f8427a951b0708290e3e3a9fc.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5150750/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Mercenaries Saga Chronicles is a tactical role-playing game released for the Nintendo Switch. The game is a collection of three previous Mercenaries…"
  },
  {
   "title": "Ninja Baseball League-Man: Bases Loaded",
   "date": "2026-12-10",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Ninja_Baseball_Bat_Man",
+  "context": "Brawler · City Connection , Irem",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3418870/0c47fc31c6c0b3e1c85fb99776844779c452e9c3/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3418870/24e61a8492fc0008bbdb0c5ecf82649fe693ef53/ss_24e61a8492fc0008bbdb0c5ecf82649fe693ef53.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3418870/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Throw, hit, and brawl! The legendary 90s arcade beat 'em up combining baseball and martial arts returns in HD! Packed with new…",
+  "studio": "CITY CONNECTION, IREM SOFTWARE ENGINEERING INC., NADA HOLDINGS"
  },
  {
   "title": "Picross S Climax (JP)",
   "date": "2026-12-10",
   "platform": "Switch, Switch 2",
   "url": "https://en.wikipedia.org/wiki/Picross_S",
-  "artChecked": "2026-12-18"
+  "context": "Quebra-cabeça · Jupiter Corporation",
+  "artChecked": "2026-12-18",
+  "summary": "Picross S is a series of nonogram puzzle video games developed and published by Jupiter for the Nintendo Switch. It is the…"
  },
  {
   "title": "Professor Layton and the New World of Steam",
   "date": "2026-12-10",
   "platform": "PC, Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Professor_Layton_and_the_New_World_of_Steam",
+  "context": "Quebra-cabeça, Aventura · Level-5 Osaka Office",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3384600/7ca8815e48a947c0b2890a56fb115f03d1cf02c9/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3384600/fbcc354766866314c13b429b3d14aabfda4ec3ef/ss_fbcc354766866314c13b429b3d14aabfda4ec3ef.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3384600/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Mais uma aventura inédita do Professor Layton, uma série de aventura e fantasia repleta de enigmas com mais de 20 milhões de…",
+  "studio": "LEVEL5 Inc."
  },
  {
   "title": "Ravenswatch - Nintendo Switch 2 Edition (WW)",
   "date": "2026-12-10",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Ação, Roguelike · Passtech Games",
   "artChecked": "2026-12-19"
  },
  {
@@ -344,17 +430,21 @@
   "date": "2026-12-10",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Visual novel · Kogado Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4839490/2a666c7001e1ffaffb89e924f5ba9e09c9d31dc4/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4839490/837746f7a50ad7c64e1e9b075bcc8cb43065c54c/ss_837746f7a50ad7c64e1e9b075bcc8cb43065c54c.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4839490/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "That love tastes like a sweet lie. A young man who hates lies. A girl who lives by them. A short visual…",
+  "studio": " KOGADO STUDIO"
  },
  {
   "title": "Super Yanoman Collection [ r ] (JP)",
   "date": "2026-12-10",
   "platform": "PC, Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Edia",
   "artChecked": "2026-12-18"
  },
  {
@@ -362,147 +452,185 @@
   "date": "2026-12-10",
   "platform": "Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Bullet hell, Shoot' em up · DeerFarm",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4445060/8b051e74e6153416085b67d0c09d81ae5b4d4694/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4445060/ae090775b38a8814fbb0d78b9ac8eed32da9fef4/ss_ae090775b38a8814fbb0d78b9ac8eed32da9fef4.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4445060/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Once more, the hunt for Youkai begins! Across the ocean in a city far, far away, the side-scrolling shoot 'em up action…",
+  "studio": "DeerFarm"
  },
  {
   "title": "Stage Tour",
   "date": "2026-12-10",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Stage_Tour",
+  "context": "Rhythm · RedOctane Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4452700/7074777401ca32c928e7702567ee08c282ff7393/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4452700/c79468e2e515bcd2c90ee57f962ba4a1ee8394b4/ss_c79468e2e515bcd2c90ee57f962ba4a1ee8394b4.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4452700/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Build your band, hit the stage, and go on tour in Stage Tour, the next evolution of music rhythm games. Rock over…",
+  "studio": "RedOctane Games"
  },
  {
   "title": "Tinker Islands",
   "date": "2026-12-10",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Aventura, Sandbox · Goon Squad",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4230380/f02fa5c440023a985de7bf36b0203d7f7f18c70c/header_alt_assets_0.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4230380/851a29162ec8f83b8f1e682b6e0c4e52bf01c7df/ss_851a29162ec8f83b8f1e682b6e0c4e52bf01c7df.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4230380/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Gather your friends and sail a vast ocean filled with wonders and danger in this cozy Caribbean sandbox. Discover islands, gather resources…",
+  "studio": "Goon Squad"
  },
  {
   "title": "Hollow Knight: Silksong – Sea of Sorrow",
   "date": "2026-12-11",
   "platform": "PC, OSX, LIN, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Hollow_Knight:_Silksong_–_Sea_of_Sorrow",
+  "context": "Metroidvania · Team Cherry",
   "image": "https://upload.wikimedia.org/wikipedia/en/8/8a/Silksong_Sea_of_Sorrow.png",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Hollow_Knight%3A_Silksong_%E2%80%93_Sea_of_Sorrow",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Hollow Knight: Silksong – Sea of Sorrow is a 2026 free expansion for the 2025 Metroidvania game Hollow Knight: Silksong, developed and…"
  },
  {
   "title": "Path of Exile 2",
   "date": "2026-12-11",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Path_of_Exile_2",
+  "context": "RPG de ação · Grinding Gear Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/29a8f70e50291aa9fab22a51ec8334f3eedeb267/ss_29a8f70e50291aa9fab22a51ec8334f3eedeb267.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2694490/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "O Path of Exile 2 é um RPG de Ação da nova geração criado pela Grinding Gear Games. Ele se passa anos…",
+  "studio": "Grinding Gear Games"
  },
  {
   "title": "Dome Keeper",
   "date": "2026-12-14",
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Ação, Roguelike · Bippinbits",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/334439c379674a719de3f12028f76977aeb176c6/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/ss_f2a52537a6dc3458eadd0cfc40b3916b4eb70bae.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1637320/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Defenda-se de hordas de alienígenas neste roguelike de ação e mineração. Cave em busca de recursos, colete apetrechos úteis e melhore equipamentos…",
+  "studio": "Bippinbits"
  },
  {
   "title": "The Invincible",
   "date": "2026-12-14",
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/The_Invincible_(video_game)",
+  "context": "Action-adventure · Starward Industries",
   "image": "https://upload.wikimedia.org/wikipedia/en/5/59/The_Invincible_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/The_Invincible_%28video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/The_Invincible_%28video_game%29",
+  "summary": "The Invincible is a 2023 adventure video game developed by Starward Industries and published by 11 Bit Studios. It is an adaptation…"
  },
  {
   "title": "Silver Palace",
   "date": "2026-12-14",
   "platform": "PC, PS5, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Silver_Palace",
-  "artChecked": "2026-12-18"
+  "context": "RPG de ação · Silver Studio",
+  "artChecked": "2026-12-18",
+  "summary": "Silver Palace is an open-world, steampunk detective game developed by Silver Studio and published by Elementa, released on December 14, 2026."
  },
  {
   "title": "Stardust: Wish of Witch",
   "date": "2026-12-14",
   "platform": "Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Tactical RPG · Kniv Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3936730/00ae9ab26a9331a0b7e4d033c569c435c8ed2f8c/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3936730/f401a6117d9a592ea2c16c0b181e47dfbe7578f6/ss_f401a6117d9a592ea2c16c0b181e47dfbe7578f6.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3936730/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "STARDUST: Wish of Witch is a single-player SRPG beautifully crafted in pixel art. Follow the secret of the wish-granting star and join…",
+  "studio": "Kniv Studio Co., Ltd."
  },
  {
   "title": "Commandos: Origins Deluxe Edition",
   "date": "2026-12-15",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Commandos:_Origins",
-  "artChecked": "2026-12-19"
+  "context": "RTS · Claymore Game Studios, Engine Software",
+  "artChecked": "2026-12-19",
+  "summary": "Commandos: Origins is a real-time tactics video game, developed by Claymore Game Studios and published by Kalypso Media for PlayStation 5, Xbox…"
  },
  {
   "title": "Crushed Nuts",
   "date": "2026-12-15",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Brawler, Jogo de festa · Clever Beans",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/dfdb4da568b07a7ebad7554ac4b937deee69fcfd/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/b299ba700f0e2e098fa9372452af6eba3135cdc9/ss_b299ba700f0e2e098fa9372452af6eba3135cdc9.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3431310/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Bata em tudo! De preferência, nos seus amigos. Crushed Nuts é um party brawler de robôs para até quatro jogadores, com batalhas…",
+  "studio": "Clever Beans Ltd"
  },
  {
   "title": "Elements Destiny",
   "date": "2026-12-15",
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "RPG · ShrooMoon UG",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee/ss_3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1635500/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Unleash the power of the elements and face your destiny. Elements Destiny is a 2D fantasy RPG with pixelated retro visuals. Embark…",
+  "studio": "ShrooMoon UG"
  },
  {
   "title": "Hubert",
   "date": "2026-12-15",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Hubert_(video_game)",
+  "context": "Aventura · Brocap Studio",
   "image": "https://upload.wikimedia.org/wikipedia/en/d/d7/Hubert_header.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Hubert_%28video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Hubert_%28video_game%29",
+  "summary": "Hubert is an adventure video game developed by Brocap Studio."
  },
  {
   "title": "Sanitarium Enhanced",
   "date": "2026-12-15",
   "platform": "PC, PS4, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Sanitarium_(video_game)",
+  "context": "Aventura point-and-click · DreamForge Intertainment , QUByte Interactive",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4980620/f54c350bbd38a844d695aba4784cd91c319a4bb8/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4980620/93a699da31e3cf6c827239f00c32479fd7c5f3ea/ss_93a699da31e3cf6c827239f00c32479fd7c5f3ea.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4980620/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "A atemporal aventura de terror psicológico do tipo “apontar e clicar”, Sanitarium™, retorna com novas melhorias. Lançado originalmente em 1998 e eleito…",
+  "studio": "QUByte Interactive, DreamForge Intertainment"
  },
  {
   "title": "Star Wars: The Old Republic – Masters of the Force",
   "date": "2026-12-15",
   "platform": "PC, OSX",
   "url": "https://en.wikipedia.org/wiki/Star_Wars:_The_Old_Republic#Masters_of_the_Force",
+  "context": "MMO, RPG · Broadsword Online Games",
   "artChecked": "2026-12-18"
  },
  {
@@ -510,72 +638,91 @@
   "date": "2026-12-15",
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Yooka-Laylee_and_the_Impossible_Lair",
-  "artChecked": "2026-12-18"
+  "context": "Plataforma · Playtonic Games",
+  "artChecked": "2026-12-18",
+  "summary": "Yooka-Laylee and the Impossible Lair is a platform game developed by Playtonic Games and published by Team17 in 2019. A spin-off to…"
  },
  {
   "title": "Bokura",
   "date": "2026-12-16",
   "platform": "PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Quebra-cabeça, Action-adventure · Tokoronyori",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1801110/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1801110/ss_bae8dc3506f31979e34cfe456b6cc4b0d83cfa4e.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1801110/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "BOKURA is a two-player puzzle adventure game. Play as two boys who ran away from their homes and work together to take…",
+  "studio": "tokoronyori"
  },
  {
   "title": "The First Zombie",
   "date": "2026-12-16",
   "platform": "PC, Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Ação, Simulação · Phoenixx",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099420/4776521c87ef3eda8cd0e6e7c6a0cc2a6b79a513/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099420/7e8ff043c2011ae2ddc4e5f04b544fa0129a59db/ss_7e8ff043c2011ae2ddc4e5f04b544fa0129a59db.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5099420/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Why survive the zombie apocalypse when you can start one? Play as a cute zombie, build a horde of up to 100…",
+  "studio": "THE FIRST ZOMBIE 製作委員会"
  },
  {
   "title": "Ame no Chi Hare Onna (JP)",
   "date": "2026-12-17",
   "platform": "iOS, Android",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Casual · Chronogate, Game Freak",
   "artChecked": "2026-12-18"
  },
  {
   "title": "Ao Oni : The Horror of Blueberry Onsen Plus",
   "date": "2026-12-17",
   "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/Ao_Oni"
+  "url": "https://en.wikipedia.org/wiki/Ao_Oni",
+  "summary": "Ao Oni (青鬼; lit. 'Blue Demon'), occasionally spelt as Aooni is a Japanese freeware horror game developed by noprops. It was first…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Dice Gambit",
   "date": "2026-12-17",
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Tactical RPG · Chromatic Ink",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1812860/402c8e0fb372c53d694589d346e0f7bdc94ff9bc/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1812860/ss_58597c0171be471f37842d744f1b7c5fddf880c9.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1812860/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Molde e lidere sua família completamente personalizável (e atolada em dívidas) de Inquisidores, com a tarefa de caçar monstros cromáticos que infestam…",
+  "studio": "Chromatic Ink"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 2 [ s ]",
   "date": "2026-12-17",
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Sunsoft",
   "artChecked": "2026-12-18"
  },
  {
   "title": "Uta no Prince-sama : Shining Live (JP)",
   "date": "2026-12-17",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Uta_no_Prince-sama"
+  "url": "https://en.wikipedia.org/wiki/Uta_no_Prince-sama",
+  "context": "Rhythm · Broccoli",
+  "summary": "Uta no Prince-sama (Japanese: うたの☆プリンスさまっ♪, Hepburn: Uta no☆Purinsu-sama♪; lit. \"Princes of Song\") is a Japanese multimedia franchise by Broccoli. The original game…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Ravenswatch - Nintendo Switch 2 Edition (NA)",
   "date": "2026-12-18",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Ação, Roguelike · Passtech Games",
   "artChecked": "2026-12-18"
  },
  {
@@ -583,336 +730,441 @@
   "date": "2026-12-24",
   "platform": "Switch, PS4",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
+  "context": "Deck building, Roguelike · itokon",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2144220/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2144220/ss_79589ac6caf56641de6d2b2b380f64f9218f6238.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2144220/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "DUNGEON ARTIFACT is a title that fuses authentic card game mechanics with the deep complexity of roguelike deck-building. Freely combine over 400…",
+  "studio": "いとこん"
  },
  {
   "title": "Armatus",
   "date": "2027-01-07",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Roguelike, Tiro em terceira pessoa · Counterplay Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3660710/b5b7ba15558e1c278799ff66092b2ff4b5decc20/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3660710/9273afc1ee6845814d91c0ae5d5d6a395818da37/ss_9273afc1ee6845814d91c0ae5d5d6a395818da37.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3660710/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "ARMATUS é um jogo roguelite de tiro em terceira pessoa ambientado nas ruínas assombradas de Paris. Como o último guerreiro sobrenatural de…",
+  "studio": "Counterplay Games Inc"
  },
  {
   "title": "BrokenLore: Ascend",
   "date": "2027-01-07",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Terror, Survival · Serafini Productions",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4051470/d32c6ea036f2ecaa3fa3d6991c8df7f59ec49bf0/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4051470/ce14abbb745709cf38c9b6e5af2d69889db5c920/ss_ce14abbb745709cf38c9b6e5af2d69889db5c920.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4051470/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Dois streamers escalam a torre de Tóquio e enfrentam um pesadelo.",
+  "studio": "Serafini Productions"
  },
  {
   "title": "Ember & Blade",
   "date": "2027-01-08",
   "platform": "PC, OSX, LIN",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG de ação, Roguelike · LINE Games Corporation",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/dd4c4609e5c2b77b8d6e0472d18ec2dc114caf05/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/2d9901c2f08b6e03710be132cc015d9eaa04e510/ss_2d9901c2f08b6e03710be132cc015d9eaa04e510.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3470500/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Ember and Blade é um roguelite hack-and-slash de fantasia sombria no qual você se torna um caçador de demônios experiente usando poderes…",
+  "studio": "LINE Games Corporation"
  },
  {
   "title": "Everholm",
   "date": "2027-01-28",
   "platform": "Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Cozy, Simulação de vida · Chonky Loaf",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2312520/f4b4c972bf580a72a92c8bba600037dc2694cfd6/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2312520/ss_958beaa11573d5198c219c02283a218ac8c128fe.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2312520/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Todo mundo nesta ilha parece conhecer você. Só que você não se lembra de ninguém. Construa uma nova vida enquanto redescobre a…",
+  "studio": "Chonky Loaf"
  },
  {
   "title": "Bad House",
   "date": "2027-01-11",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Auto battler, Strategy · Andrew Morrish",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3557870/c90401aa5161b781abd2974924357c8cb8d91d3a/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3557870/951c24c5691a3557739ae592dd8c1356e9a739bf/ss_951c24c5691a3557739ae592dd8c1356e9a739bf.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3557870/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Este é o seu novo lar. O inquilino anterior deixou algumas coisas. Você pode ficar com elas, mas com uma condição: não…",
+  "studio": "Andrew Morrish"
  },
  {
   "title": "The Hambagu Shop",
   "date": "2027-01-11",
   "platform": "PC, Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Cozy, Terror, Simulação · Mike Ten",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3991140/7debafaeab2d89db142a073fdd62a19da69e6e68/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3991140/05938574e01a84bc1262d9e42bd892e670c0063a/ss_05938574e01a84bc1262d9e42bd892e670c0063a.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3991140/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "The Hambagu Shop é um simulador de terror aconchegante onde você trabalha em uma hamburgueria japonesa. Prepare hambúrgueres, atenda os clientes e…",
+  "studio": "Mike Ten"
  },
  {
   "title": "High Roller Penny",
   "date": "2027-01-12",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Roguelike · Kniv Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4944410/b5dafdf6adbfa33ee598c866b8f8afa28bec3250/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4944410/8243e3c08452747f83cf9aa6a1e619189020b889/ss_8243e3c08452747f83cf9aa6a1e619189020b889.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4944410/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "A bold pachinko-inspired roguelike. With bunny girls. Build your best pegboard with special pegs, balls and passive effects to reach legendary scores…",
+  "studio": " Kniv Studio Co., Ltd. "
  },
  {
   "title": "Maximum Thunderness",
   "date": "2027-01-12",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Roguelike · Berzerk Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1037170/f884a27039dd9ccb08a6762d01df772054e84069/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1037170/b5979813cb69052c0b536a92b6d2ce30cff0e6fe/ss_b5979813cb69052c0b536a92b6d2ce30cff0e6fe.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1037170/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "MAXIMUM THUNDERNESS é um jogo de ação cooperativo roguelike de rolagem lateral em que você enfrenta uma invasão alienígena usando diferentes habilidades…",
+  "studio": "Berzerk Studio"
  },
  {
   "title": "Paper Shredder",
   "date": "2027-01-12",
   "platform": "PC, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · Embers",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4894750/83d9422ad06611a0a64e0203495ac64524533677/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4894750/6d6376afb56e8ff3a22683b606c8ec42d3df0455/ss_6d6376afb56e8ff3a22683b606c8ec42d3df0455.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4894750/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Triture a papelada da empresa para ganhar $1.000.000. Paper Shredder é um jogo incremental onde a rotina folha por folha escala para…",
+  "studio": "Embers"
  },
  {
   "title": "To Kill a God",
   "date": "2027-01-12",
   "platform": "PC, LIN",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Roguelike · Glitch Factory",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3015820/0647cb5e6bbcfcd7d99b26aaa3ec65f641a6346a/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3015820/e899da8c6359d3a57f5bac2c95a5e0fe74816b83/ss_e899da8c6359d3a57f5bac2c95a5e0fe74816b83.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3015820/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Monte sua árvore de habilidades neste jogo de ação no estilo roguelike, onde você precisa usar habilidade e criatividade para criar combinações…",
+  "studio": "Glitch Factory"
  },
  {
   "title": "Lucky Luke: The Lonesome Cowboy Collection",
   "date": "2027-01-13",
   "platform": "PC, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Lucky_Luke#Compilations",
+  "context": "Shooter · Graphite Lab, Implicit Conversions",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4934830/d267f991f9d5c95bfba48191da05ae8002a47b8d/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4934830/ea40c434554b2b3a7a830a83a787388641f0bdf1/ss_ea40c434554b2b3a7a830a83a787388641f0bdf1.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4934830/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Calce as botas de Lucky Luke, o caubói que \"dispara mais rápido que sua própria sombra\". Inspirado nos quadrinhos, esta coleção de…",
+  "studio": "Graphite Lab, Implicit Conversions"
  },
  {
   "title": "13Z: The Zodiac Trials",
   "date": "2027-01-14",
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Roguelike · Mixed Realms",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2348250/091f6535fe3003030b1fda0cb8cedbcd8b0fd2f1/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2348250/e45b34855d0cba65b9af909d56243d0fe96bb058/ss_e45b34855d0cba65b9af909d56243d0fe96bb058.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2348250/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Go solo or team up with up to three friends in online co-op for this fast-paced, anime-inspired action roguelike. Master stylish hack…",
+  "studio": "Mixed Realms"
  },
  {
   "title": "Bounty Sisters (WW)",
   "date": "2027-01-14",
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Shoot 'em up · PiXEL",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5262180/712488930b0a542fc7310624990d8e1faa8136e3/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5262180/a3ffa1fbba0ac84a743ef7acbbf8c1e4c2ef52f2/ss_a3ffa1fbba0ac84a743ef7acbbf8c1e4c2ef52f2.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5262180/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Three bounty-hunting sisters take on a wild cast of villains in this fully voiced vertical shoot ’em up! Choose from three unique…",
+  "studio": " PIXEL CO., LTD"
  },
  {
   "title": "Danganronpa 2×2",
   "date": "2027-01-14",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Danganronpa_2×2",
+  "context": "Visual novel, Aventura · Gemdrops, Too Kyo Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/fc422cd5527bbb4a9386edabd75f5280593c164c/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3751230/a8379795e8409cfe57daa2da17255ed6e2531203/ss_a8379795e8409cfe57daa2da17255ed6e2531203.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3751230/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "While on a school trip to Jabberwock Island, students are ensnared in Monokuma’s deadly game, forced into mutual killing and Class Trials…",
+  "studio": "Gemdrops, Inc."
  },
  {
   "title": "Sturmjäger",
   "date": "2027-01-14",
   "platform": "PC, Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Shoot 'em up · Byteproduct",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4730780/7c7f0881f980d71f78dfb53d5b4afe41870da1d7/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4730780/95a6d61d8613ce58fafa429dda1a941e5d4571d6/ss_95a6d61d8613ce58fafa429dda1a941e5d4571d6.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4730780/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Sturmjäger is a sci-fi shoot 'em up built for pure, adrenaline-fueled arcade action. Obliterate everything in sight, and master 10 unique missions…",
+  "studio": "Byteproduct"
  },
  {
   "title": "Terranigma",
   "date": "2027-01-14",
   "platform": "PC, Switch, Switch 2, PS4, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Terranigma",
+  "context": "RPG de ação · Clear River Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4193690/63da8fd5fade5c90ce08726099bff431ce4ec351/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4193690/71f847091744a6ee1f17a0c53f5d532b52c4bc25/ss_71f847091744a6ee1f17a0c53f5d532b52c4bc25.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4193690/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Uma temática marcante. Design de personagens incrível. Música excelente. Jogabilidade impecável. Terranigma já tinha tudo... só faltava um relançamento moderno. Agora…",
+  "studio": "Clear River Games"
  },
  {
   "title": "Ananta",
   "date": "2027-01-15",
   "platform": "PC, PS5, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Ananta_(video_game)",
+  "context": "RPG de ação · Naked Rain",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4814120/72a93e44443ca5a6178cad227d4889de6d84c160/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4814120/372a7277b44fbcd1697d048b9630f57e6fa1a22b/ss_372a7277b44fbcd1697d048b9630f57e6fa1a22b.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4814120/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Ananta (simplified Chinese: 无限大; traditional Chinese: 無限大; pinyin: Wúxiàndà; lit. 'Infinity', previously Project Mugen) is an upcoming free-to-play open world action…"
  },
  {
   "title": "Fitness Boxing : Touken Ranbu – Shutsujin! Exercise Honmaru (JP)",
   "date": "2027-01-15",
   "platform": "Switch, Switch 2",
   "url": "https://en.wikipedia.org/wiki/Fitness_Boxing",
-  "artChecked": "2026-12-19"
+  "context": "Fitness, Rhythm, Esporte · Imagineer",
+  "artChecked": "2026-12-19",
+  "summary": "Fitness Boxing is a fitness video game developed and published by Imagineer for the Nintendo Switch. The game was released on December…"
  },
  {
   "title": "Stranger Than Heaven",
   "date": "2027-01-15",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Stranger_Than_Heaven",
+  "context": "Action-adventure · RGG Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/3e40b76faf9a3eafb4397dd51308eb2e48ac3660/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/f65464e2f5e566b75133e70b66835eaa1426b346/ss_f65464e2f5e566b75133e70b66835eaa1426b346.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4260840/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4260840/f65464e2f5e566b75133e70b66835eaa1426b346/ss_f65464e2f5e566b75133e70b66835eaa1426b346.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Stranger Than Heaven is an upcoming action-adventure game developed by RGG Studio and published by Sega. A distant prequel to the Like…"
  },
  {
   "title": "TankRat",
   "date": "2027-01-15",
   "platform": "PC, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure · Alpha Channel",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/2c6d522ef6026113b561b60000c813d7e2df6a93/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637460/fedeca3385bfedd2a8b5900bad882fcaf47ef15b/ss_fedeca3385bfedd2a8b5900bad882fcaf47ef15b.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1637460/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Um mundo em extinção, humanos dando lugar ao aço. Monstros mecânicos vagam por uma terra desolada. Busque e destrua, colete recursos e…",
+  "studio": "Alpha Channel Inc."
  },
  {
   "title": "Arisen Force: Vonimir",
   "date": "2027-01-18",
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG de ação · Lemport",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2359660/fd5c435f612c1feec1c89a00732236ba727befda/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2359660/f83e3b77601c89e0e0832e320a9d78d4b43743d9/ss_f83e3b77601c89e0e0832e320a9d78d4b43743d9.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2359660/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Reúna aliados, enfrente as sombras e revele os segredos de Vonimir. Em uma terra de beleza em pixel art e batalhas épicas…",
+  "studio": "Lemport"
  },
  {
   "title": "Cook, Serve, Delicious! : Re-Mustard!",
   "date": "2027-01-18",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Cook,_Serve,_Delicious!"
+  "url": "https://en.wikipedia.org/wiki/Cook,_Serve,_Delicious!",
+  "context": "Cooking · Vertigo Gaming",
+  "summary": "Cook, Serve, Delicious! is a restaurant simulation video game released in 2012, developed and published by Vertigo Gaming. The player controls the…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Curse of the Crimson Stag",
   "date": "2027-01-18",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Narrative adventure · One-O-One Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4669670/6e0d80da309960cd837eaa5c3a516c0d1ba74feb/header_alt_assets_0.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4669670/26a2b7a5d2f876097de2f717b1a34fb8ea6e3ee5/ss_26a2b7a5d2f876097de2f717b1a34fb8ea6e3ee5.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4669670/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Curse of the Crimson Stag é um thriller de mistério narrativo em que você explora a linha tênue entre eventos sobrenaturais e…",
+  "studio": "ONE-O-ONE GAMES"
  },
  {
   "title": "Construction Simulator: Evolution",
   "date": "2027-01-19",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Construction_Simulator#Sequels"
+  "url": "https://en.wikipedia.org/wiki/Construction_Simulator#Sequels",
+  "context": "Simulação · weltenbauer. Software Entwicklung",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2744160/9c908cc3b37d4fe40b26ac8c814dde2f6b42830e/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2744160/0e660cbb4d2dec932b207911b813d3f26afe7c26/ss_0e660cbb4d2dec932b207911b813d3f26afe7c26.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2744160/",
+  "summary": "Escave cada vez mais com a evolução emocionante da série Construction Simulator e vivencie o maior ambiente de construção da série. Controle…",
+  "studio": "weltenbauer. Software Entwicklung GmbH "
  },
  {
   "title": "isekizima: Ruins and Tails Journey",
   "date": "2027-01-19",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Plataforma · TamagawaSoft",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2686820/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2686820/f618096bca02c09791790cf39d0b88d491dde18d/ss_f618096bca02c09791790cf39d0b88d491dde18d.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2686820/",
+  "summary": "Isekizima: Ruins and Tails Journey é um jogo de ação 2D. Kijino, uma aventureira com orelhas de gato e duas caudas (Nekomata)…",
+  "studio": "TamagawaSoft"
  },
  {
   "title": "Nitro Kid",
   "date": "2027-01-19",
   "platform": "Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Deckbuilder, Roguelike · TinyBuild",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1709050/ss_00c7af029c7fab142091774f7313e01dfc89fff2.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1709050/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Um jogo de construção de baralhos com synthwave e neon no mais puro estilo dos anos 1980. Escolha seu agente. Construa seu…",
+  "studio": "Wildboy Studios"
  },
  {
   "title": "Teach my Little Sister How to Drive",
   "date": "2027-01-19",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · Easy Fox",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Titan Quest II",
   "date": "2027-01-19",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Titan_Quest_II",
+  "context": "RPG de ação · Grimlore Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/810475ff9a2f935b7b2d10b53e521e46e7226301/ss_810475ff9a2f935b7b2d10b53e521e46e7226301.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1154030/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1154030/810475ff9a2f935b7b2d10b53e521e46e7226301/ss_810475ff9a2f935b7b2d10b53e521e46e7226301.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Titan Quest II is an upcoming action role-playing game developed by Grimlore Games and published by THQ Nordic. A sequel to Titan…"
  },
  {
   "title": "Cats in the Shell",
   "date": "2027-01-20",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Auto battler, Roguelike · Raven Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4688400/f16ea3b144412a577f7799d93dd571ed81db5dd0/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4688400/a13058754a8a21ce81c0a98bebc3e7cf992de1d0/ss_a13058754a8a21ce81c0a98bebc3e7cf992de1d0.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4688400/",
+  "summary": "Provoque reações em cadeia explosivas neste auto battler roguelike de mecas! Combine componentes e módulos para descobrir sinergias poderosas e assista ao…",
+  "studio": "Raven Studio"
  },
  {
   "title": "Storyteller: Special Edition",
   "date": "2027-01-20",
   "platform": "Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Storyteller_(video_game)",
-  "artChecked": "2026-12-19"
+  "context": "Quebra-cabeça, Aventura · Daniel Benmergui",
+  "artChecked": "2026-12-19",
+  "summary": "Storyteller is a puzzle video game designed by Daniel Benmergui and published by Annapurna Interactive. The game was released on March 23…"
  },
  {
   "title": "Usual June",
   "date": "2027-01-20",
   "platform": "PC, OSX, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure · Finji",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2702430/f5861a31e05de5499d9f392fa9a37732eed2783f/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2702430/0b90ab8b4aa127393027353cfa119b35b727f271/ss_0b90ab8b4aa127393027353cfa119b35b727f271.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2702430/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Enfrente monstros, fale com fantasmas e desvende um mistério que ameaça obliterar uma cidade inteira em Usual June, um jogo de ação…",
+  "studio": "Finji"
  },
  {
   "title": "Arizona Sunshine",
   "date": "2027-01-21",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Arizona_Sunshine",
+  "context": "Tiro em terceira pessoa · Vertigo Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/efdd952517dca2bbe84428c381d023ce71cc3c1d/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4308420/a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb/ss_a9fb5e37c7c0b1c4a3c64d9a1fbd762dcb9549cb.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4308420/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Arizona Sunshine is a zombie survival first-person shooter video game developed and published by Vertigo Games and released on December 6, 2016…"
  },
  {
   "title": "Broken Sword: The Smoking Mirror – Reforged",
   "date": "2027-01-21",
   "platform": "PC, OSX, LIN, Switch, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Broken_Sword:_The_Smoking_Mirror",
+  "context": "Aventura point-and-click · Revolution Software",
   "artChecked": "2026-12-18"
  },
  {
@@ -920,133 +1172,214 @@
   "date": "2027-01-21",
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Lots of Stuff Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971470/844e8b8fc18413e261baf914a8486d820bb837ce/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1971470/aa2293d7eddbd9ac989c292ee8ee0eddb381047a/ss_aa2293d7eddbd9ac989c292ee8ee0eddb381047a.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1971470/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Crystals Of Irm é um RPG da velha escola com um sistema de combate distinto e elementos de rastejamento de masmorras. Com…",
+  "studio": "David Schütze"
  },
  {
   "title": "Demon Tides",
   "date": "2027-01-21",
   "platform": "Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Demon_Tides",
+  "context": "Plataforma · Fabraz",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585890/3a852b4d723bb9ef49f38a65dec253d89bf9d030/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2585890/ss_f64e5b360422d5beb1c525a078b36a5cb2c8ee83.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2585890/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Demon Tides is a 2026 3D platformer developed and published by Fabraz. It is a sequel to Demon Turf (2021). The game…"
  },
  {
   "title": "DevilConnection",
   "date": "2027-01-21",
   "platform": "Switch, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura · ChaoGames",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/3b45741626fe8f309364959f7a070f898034db93/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3054820/5d13ac67df1ca055abbfc80494adb1ddab88e232/ss_5d13ac67df1ca055abbfc80494adb1ddab88e232.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3054820/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Punish the little bastard demon and being punished too! Kemo-Summoning Adventure Game",
+  "studio": "ChaoGames"
  },
  {
   "title": "Dungeons & Dragons: Long Rest Tavern",
   "date": "2027-01-21",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_Dungeons_&_Dragons_video_games"
+  "url": "https://en.wikipedia.org/wiki/List_of_Dungeons_&_Dragons_video_games",
+  "context": "CMS · Homo Ludens",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2837690/b7091f5d930bc200586caac01f7fcc52034fcecc/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2837690/cf091f0f55dfea08f82b3ec29e03add7a8dbb4bd/ss_cf091f0f55dfea08f82b3ec29e03add7a8dbb4bd.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2837690/",
+  "summary": "Já se cansou de viver aventuras? Construa e administre a melhor taverna no lugar mais aconchegante do universo de Dungeons & Dragons…",
+  "studio": "Homo Ludens"
  },
  {
   "title": "Frostrail",
   "date": "2027-01-21",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "FPS, Survival · FakeFish Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3517740/28d1bf5419f7e715d062529dcac89b5bece219dd/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3517740/785275b01f59edcd83f6e073e1a07870a121c1a7/ss_785275b01f59edcd83f6e073e1a07870a121c1a7.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3517740/",
+  "summary": "A morte segue os rastros pela geada. Encare o mundo hostil deste FPS de sobrevivência no modo solo ou cooperativo. Explore, vasculhe…",
+  "studio": "FakeFish"
  },
  {
   "title": "Hark the Ghoul",
   "date": "2027-01-21",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure · Deep Denizens",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3058660/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3058660/5b0e4283073fca82f3cfbd6b7990416663dcf7bd/ss_5b0e4283073fca82f3cfbd6b7990416663dcf7bd.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3058660/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Saia de um casulo sob a luz de uma estrela sinistra. Quem você era antes de renascer? HARK THE GHOUL é um…",
+  "studio": "Deep Denizens"
  },
  {
   "title": "Lelu",
   "date": "2027-01-21",
   "platform": "PC, Switch 2, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Metroidvania · jamierowan",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3131340/410cb27b311a21b4a613e4f26aa44fc3171b58e8/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3131340/0a89a41653fbba366dffe7746bd733e2db101eba/ss_0a89a41653fbba366dffe7746bd733e2db101eba.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3131340/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Coloque suas engrenagens para girar em uma cativante aventura monocromática em que você joga como Lelu, um pequeno, mas determinado brinquedo de…",
+  "studio": "jamierowan"
  },
  {
   "title": "Panzer Dragoon II Zwei : Remake",
   "date": "2027-01-21",
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Panzer_Dragoon_II_Zwei",
-  "artChecked": "2026-12-18"
+  "context": "Shoot 'em up (rail) · MegaPixel Studio, Storm Trident",
+  "artChecked": "2026-12-18",
+  "summary": "Panzer Dragoon II Zwei is a 1996 rail shooter game developed by Team Andromeda and published by Sega for the Sega Saturn…"
  },
  {
   "title": "RollerCoaster Tycoon Wonderworks",
   "date": "2027-01-21",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/RollerCoaster_Tycoon_Wonderworks"
+  "url": "https://en.wikipedia.org/wiki/RollerCoaster_Tycoon_Wonderworks",
+  "context": "CMS · Springloaded",
+  "summary": "É a inauguração de um novo RollerCoaster Tycoon, trazendo um novo nível de caos e encantamento conforme você faz o possível para…",
+  "studio": "Springloaded",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4734550/c88498e7a4f1d407f5e5b5d453d5e5bf197229ec/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4734550/f9192be160a370c440d981688ff97474d1bf2f18/ss_f9192be160a370c440d981688ff97474d1bf2f18.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4734550/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Shadowstone",
   "date": "2027-01-21",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Roguelite, TBT · Secret Door",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4180840/5d5f917d3f20e1615197b2b3bcddf0522ae63f5d/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4180840/aebbd3b15b8574890b43b10e2e9a8c3758c49572/ss_aebbd3b15b8574890b43b10e2e9a8c3758c49572.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4180840/",
+  "summary": "Jogue solo ou com até 4 jogadores. A estratégia é essencial para planejar os turnos. Combinem as habilidades dos heróis para detonar…",
+  "studio": "Secret Door"
  },
  {
   "title": "Starfinder: Afterlight",
   "date": "2027-01-21",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Starfinder_Roleplaying_Game"
+  "url": "https://en.wikipedia.org/wiki/Starfinder_Roleplaying_Game",
+  "context": "RPG, TBS · Epictellers Entertainment",
+  "summary": "Starfinder: Afterlight is a party-based RPG that brings Paizo's beloved science-fantasy universe to life. Battle across the Pact Worlds, lead a legendary…",
+  "studio": "Epictellers Entertainment",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3245640/5f1d0c5c410a378836a0cafe4518d053f2b4c47b/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3245640/57ad958e97c02cc7248e9585032875991f772c6f/ss_57ad958e97c02cc7248e9585032875991f772c6f.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3245640/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Talaka",
   "date": "2027-01-21",
   "platform": "PC, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Rougelite · Potato Kid",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3815370/db4be2a0153394f0c463e5508d4a1fee44fe679a/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3815370/1f3683c254f3daa76277ab0aa495f1af39eb33e8/ss_1f3683c254f3daa76277ab0aa495f1af39eb33e8.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3815370/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Destrua, atire e restaure mitos e criaturas em um combate roguelite fluido e veloz, em um deslumbrante mundo desenhado à mão em…",
+  "studio": "Potato Kid"
  },
  {
   "title": "Temtem : Swarm",
   "date": "2027-01-21",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Temtem"
+  "url": "https://en.wikipedia.org/wiki/Temtem",
+  "context": "Ação, Roguelike · Crema, GGTech Studios",
+  "summary": "Temtem is a massively multiplayer online role-playing game (MMORPG) developed by Spanish developer Crema, and published by Humble Bundle. It was released…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Lenin Street Geek Shop",
   "date": "2027-01-22",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · perlesoq",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3225880/ab63d2f1c84cbdfa4b3cf330e1c0ee075e8b2b32/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3225880/af8a75b6ac883a9ddde6d4c38e459b2219930350/ss_af8a75b6ac883a9ddde6d4c38e459b2219930350.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3225880/",
+  "summary": "Torne-se o dono da primeira loja geek em uma cidade nevada dos anos 2000: venda discos, snacks e produtos de fã, influencie…",
+  "studio": "perelesoq"
  },
  {
   "title": "Bless You Again",
   "date": "2027-01-26",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Roguelite · Gino Inc.",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3530630/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3530630/08c4674f0fb27ff181e9838cfdcee22d2f6225cf/ss_08c4674f0fb27ff181e9838cfdcee22d2f6225cf.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3530630/",
+  "summary": "Lily is a magical girl and a homunculus who braves a perilous dungeon in search of the Philosopher's Stone. Control a character…",
+  "studio": "Gino Inc."
  },
  {
   "title": "Cleaner Company",
   "date": "2027-01-26",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · Wildflame Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3644020/30d3ff668096582aea5aeb8f467409337dfb04df/header_alt_assets_2.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3644020/41ab56ca8df58ef41e8ddee9e09d1ba08ac8f715/ss_41ab56ca8df58ef41e8ddee9e09d1ba08ac8f715.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3644020/",
+  "summary": "Limpadores Estelares, preparem seus esfregões! Cleaner Company é um simulador de limpeza sangrento para 1 a 4 jogadores. Limpe estações espaciais abandonadas…",
+  "studio": "Wildflame Studio"
  },
  {
   "title": "Everything is Crab",
   "date": "2027-01-26",
   "platform": "Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Roguelite · Odd Dreams Digital",
   "artChecked": "2026-12-18"
  },
  {
@@ -1054,527 +1387,833 @@
   "date": "2027-01-26",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Forza_Horizon_6",
-  "image": "https://upload.wikimedia.org/wikipedia/en/d/dd/Forza_Horizon_6_key_art.jpeg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Forza_Horizon_6"
+  "context": "Corrida · Playground Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/4b9a052f98890bffe6af6ae6b60eab8e382a49b5/header_alt_assets_7.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2483190/",
+  "summary": "Descubra as paisagens estonteantes do Japão em mais de 550 carros reais e se torne uma Lenda das corridas na maior aventura…",
+  "studio": "Playground Games",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2483190/706eb79418b2a74192de059693ddcbfaa803108a/ss_706eb79418b2a74192de059693ddcbfaa803108a.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Villion: Code (WW)",
   "date": "2027-01-26",
   "platform": "PC, Switch, Switch 2, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Compile Heart",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4970830/409f5ca0a56632eb34a93424d9d76bd9e639128e/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4970830/e736a432a903cf01438a79358740541b42bcfdee/ss_e736a432a903cf01438a79358740541b42bcfdee.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4970830/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Cozy Okada presents a brand-new action RPG set in the near future where humanity teeters on the brink of extinction. Genome editing…",
+  "studio": "Compile Heart, Idea Factory"
  },
  {
   "title": "Voivod: The Nuclear Warrior",
   "date": "2027-01-26",
   "platform": "PC, Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure, Metroidvania · Chaosmonger Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3589910/27aaa59ce5576b4a98de3a84c15c0eac236debed/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3589910/0afad3cca70addc2214ed6e164787d6e785d8d59/ss_0afad3cca70addc2214ed6e164787d6e785d8d59.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3589910/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Um brutal jogo de ação ambientado em um pesadelo sci-fi em colapso. Enfrente mutantes biomecânicos, atravesse paisagens mutáveis e recupere fragmentos da…",
+  "studio": "Chaosmonger Studio"
  },
  {
   "title": "Caladrius 2/Dark Element",
   "date": "2027-01-27",
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/Caladrius_(video_game)",
+  "context": "Shoot 'em up · MOSS",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/156e83c3370aeeffb5df17351028662c32f92c25/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5571930/357e92db98e22e94de299649069e123b06987f1c/ss_357e92db98e22e94de299649069e123b06987f1c.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/5571930/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Caladrius (カラドリウス, Karadoriusu) is a scrolling shooter developed and published by MOSS, first released on April 25, 2013 for the Xbox 360…"
  },
  {
   "title": "Hollow Home",
   "date": "2027-01-27",
   "platform": "PC, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG, Survival · Twigames",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2362070/b3aec386f03c609bf4e615602efb386aabc6f35c/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2362070/ss_aec859de72223b95d6cb81805f2be0434bd3aff7.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2362070/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "A narrative survival RPG set in a city under siege. No weapons, no combat, just the choices you make and the people…",
+  "studio": "Twigames Inc."
  },
  {
   "title": "Prison Of Husks",
   "date": "2027-01-27",
   "platform": "PC, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Soulslike · Glass Head Dolls",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2975260/a2d7147668ccf811747a0d49e31127144c3e4b20/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2975260/3e1532b5a3415ff0f9a4f1775a4ea485e3587892/ss_3e1532b5a3415ff0f9a4f1775a4ea485e3587892.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2975260/",
+  "summary": "Desperte como uma boneca em busca de sua amada. Neste soulslike ambientado em um pós-vida pintado à mão, explore fases interconectadas repletas…",
+  "studio": "Glass Head Dolls"
  },
  {
   "title": "Rockbeasts",
   "date": "2027-01-27",
   "platform": "PC, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Lichthund",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1445880/47b18f84e32e83e9d41fb40843f3cae272191e93/header_alt_assets_1.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1445880/9d715f7a7eb338c7b207f3fa81480cc685862d87/ss_9d715f7a7eb338c7b207f3fa81480cc685862d87.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1445880/",
+  "summary": "Um RPG de gestão em que você guia uma banda grunge da obscuridade da garagem para a glória do palco. Prepare shows…",
+  "studio": "LICHTHUND"
  },
  {
   "title": "The 9th Dragon",
   "date": "2027-01-28",
   "platform": "PC, OSX, LIN, Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação · FrameOver",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4402330/39c4b97b55e82175e7b4f25a46f80c45d2894676/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4402330/9192f1076c4f65bbb55c0d338294a87322e152d8/ss_9192f1076c4f65bbb55c0d338294a87322e152d8.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4402330/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Abre caminho à força pelo submundo do crime da Cidade Murada de Kowloon dos anos 80 num jogo de ação brutal e…",
+  "studio": "FrameOver"
  },
  {
   "title": "Come to my Party!",
   "date": "2027-01-28",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Visual novel · Simsang Yoon",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3003760/2699476b6003ad634578f99478d62d3423a97599/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3003760/4f8cf96167c850864bd5b92da71d3c4510e89dad/ss_4f8cf96167c850864bd5b92da71d3c4510e89dad.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3003760/",
+  "summary": "Set in a South Korean elementary school in 1999, 『Come to my party!』 is a black comedy visual novel that follows 10-year-old…",
+  "studio": "SIMSANG YOON"
  },
  {
   "title": "Earth Defense Force 6",
   "date": "2027-01-28",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6"
+  "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6",
+  "context": "Tiro em terceira pessoa · Sandlot",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2291060/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2291060/ss_6878d18c4baf6a1682acc94d67fbd094cea30c08.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2291060/",
+  "summary": "Live the future of despair.The year is 2024 AD. The survivors fought against the remaining threats while trying their best to continue…",
+  "studio": "SANDLOT"
  },
  {
   "title": "Ever After Again: A Stories Adventure",
   "date": "2027-01-28",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Ever_After_Again:_A_Stories_Adventure",
+  "context": "RPG de ação · Spearhead Games",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4185200/1e102b2a3efcd76ffc5a1a5a495e105a3c9127ab/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4185200/88d5734992d8716cf682c9c62cdb42e949375bb1/ss_88d5734992d8716cf682c9c62cdb42e949375bb1.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/4185200/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Volte ao mundo de Stories — ou descubra-o pela primeira vez — em um RPG de ação no qual suas escolhas moldam…",
+  "studio": "Spearhead Games"
  },
  {
   "title": "Fate/Extra Record",
   "date": "2027-01-28",
   "platform": "PC, Switch, Switch 2, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/Fate/Extra_Record",
+  "context": "RPG · Type-Moon Studio BB, Meteorise",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2155070/be0b6645d5593ad4b38feaa57ebb6a324c7d04cf/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2155070/acf51529af68cc35a0f37d6131d146021f500460/ss_acf51529af68cc35a0f37d6131d146021f500460.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2155070/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Fate/Extra Record (stylized as Fate/EXTRA Record) is an upcoming role-playing dungeon crawling video game developed by Type-Moon Studio BB and Meteorise and…"
  },
  {
   "title": "Gal Guardians: Servants of the Dark",
   "date": "2027-01-28",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Gal_Guardians:_Demon_Purge"
+  "url": "https://en.wikipedia.org/wiki/Gal_Guardians:_Demon_Purge",
+  "context": "Metroidvania, Action-adventure · Inti Creates",
+  "summary": "\"Gal Guardians: Servants of the Dark\" é o segundo título da série Gal Guardians de jogos de ação e aventura 2D com…",
+  "studio": "INTI CREATES CO., LTD.",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3253630/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3253630/ss_344d87f6e7e2c8bbfc85dc6cf9eeaacfde96555d.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3253630/",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Karous : The Blur of Re:venant – New Order (JP)",
   "date": "2027-01-28",
   "platform": "Switch, PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/Karous"
+  "url": "https://en.wikipedia.org/wiki/Karous",
+  "context": "Tiro com rolagem vertical · RS34",
+  "summary": "Karous (カラス, karasu, \"crows\") is a vertical-scrolling shooter video game developed by MileStone Inc. for the Sega NAOMI platform and released in…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Kimiiro Patra IF (JP)",
   "date": "2027-01-28",
   "platform": "PC, Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Visual novel · Entergram",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Mago: Hyperdelicious Edition",
   "date": "2027-01-28",
   "platform": "Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Plataforma · Dream Potion Games, Resistance Studio",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Metroid Ravenous",
   "date": "2027-01-28",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Metroid_Ravenous",
+  "context": "Action-adventure · MercurySteam , Nintendo EPD",
   "image": "https://upload.wikimedia.org/wikipedia/en/9/93/MetroidRavenous.jpeg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Metroid_Ravenous"
+  "imagePage": "https://en.wikipedia.org/wiki/Metroid_Ravenous",
+  "summary": "Metroid Ravenous is an upcoming action-adventure game developed by MercurySteam and Nintendo EPD and published by Nintendo for the Nintendo Switch 2…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Mirth Island",
   "date": "2027-01-28",
   "platform": "PC, Switch, PS4, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Cozy, Rhythm · Clay Game Studio",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2410360/62de49683ace96547588447226bd26ed5d18a550/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2410360/fbda1bbd2144a6aff1086ab778d3ecaa51ca86f7/ss_fbda1bbd2144a6aff1086ab778d3ecaa51ca86f7.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2410360/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Mirth Island é um jogo de aventura rítmico aconchegante em que você joga como Dodo, um jovem pato, que volta para casa…",
+  "studio": "Clay Game Studio"
  },
  {
   "title": "Seasons of Books and Keys",
   "date": "2027-01-28",
   "platform": "PC, Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Visual novel · iMel",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Taito Milestones 5 (JP)",
   "date": "2027-01-28",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Taito#Compilations"
+  "url": "https://en.wikipedia.org/wiki/Taito#Compilations",
+  "context": "Shoot 'em up · Hamster Corporation",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Tropico 7",
   "date": "2027-01-28",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Tropico_7",
+  "context": "CMS, Government sim · Gaming Minds Studios",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/cfa41f10c2e878497d77e100f9be08224eb686b9/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/24a0885266c62f8796e3d7f26e6d79decd501792/ss_24a0885266c62f8796e3d7f26e6d79decd501792.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1853440/",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1853440/24a0885266c62f8796e3d7f26e6d79decd501792/ss_24a0885266c62f8796e3d7f26e6d79decd501792.1920x1080.jpg",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Tropico 7 is an upcoming construction, management and government simulation video game developed by Gaming Minds Studios and published by Kalypso Media…"
  },
  {
   "title": "Until Dawn 2",
   "date": "2027-01-28",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Until_Dawn_2",
+  "context": "Interactive film, Survival horror · Firesprite",
   "image": "https://upload.wikimedia.org/wikipedia/en/4/4a/Until_Dawn_2_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Until_Dawn_2"
+  "imagePage": "https://en.wikipedia.org/wiki/Until_Dawn_2",
+  "summary": "Until Dawn 2 is an upcoming horror adventure game co-developed by Firesprite and AdHoc Studio and published by Sony Interactive Entertainment. It…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Warhammer 40,000: Dark Heresy",
   "date": "2027-01-28",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dark_Heresy",
-  "image": "https://upload.wikimedia.org/wikipedia/en/8/85/Warhammer_40K_Dark_Heresy_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Warhammer_40%2C000%3A_Dark_Heresy"
+  "context": "RPG · Owlcat Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3710600/",
+  "summary": "Torne-se um acólito da Inquisição neste cRPG sombrio e narrativo. Investigue, revele conspirações, lute taticamente e combata a heresia. Faça escolhas difíceis…",
+  "studio": "Owlcat Games",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/cd2229a7ff133a38176eeec7db0272ad21269d7f/ss_cd2229a7ff133a38176eeec7db0272ad21269d7f.1920x1080.jpg",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Witchbrook",
   "date": "2027-01-28",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Witchbrook",
+  "context": "Simulação de vida · Chucklefish",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/957b7e61bf8cb5e91f5dce21403a4288d78fb7b7/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1846700/ca1a6bde9054ef78cd5c557dcf011d77cfbf6411/ss_ca1a6bde9054ef78cd5c557dcf011d77cfbf6411.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1846700/",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "summary": "Descubra a magia e o mistério em Witchbrook, um enfeitiçante simulador de bruxas para até 4 jogadores. Comece a sua vida de…",
+  "studio": "Chucklefish, Robotality"
  },
  {
   "title": "The Streamer's Alt Account Labyrinth",
   "date": "2027-01-29",
   "platform": "PC, OSX",
-  "url": "https://en.wikipedia.org/wiki/Magical_Girl_Witch_Trials"
+  "url": "https://en.wikipedia.org/wiki/Magical_Girl_Witch_Trials",
+  "context": "Visual novel, RPG · Acacia",
+  "summary": "Magical Girl Witch Trials (Japanese: 魔法少女ノ魔女裁判, Hepburn: Mahō Shōjo no Majo Saiban), abbreviated as Manosaba (Japanese: まのさば), is a 2025 psychological horror…",
+  "artChecked": "2026-12-19"
  },
  {
   "title": "Elta: Defy All Gods",
   "date": "2027-02-02",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Plataforma · Afterburner Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2659410/5a81eb488a4ad8efb238d3c2b53e801ec17d2b18/header_alt_assets_0_brazilian.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2659410/98ff27b1a174a2fb40de54f314504db30d2d81cb/ss_98ff27b1a174a2fb40de54f314504db30d2d81cb.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2659410/",
+  "summary": "Enfrente mundos corrompidos ao lado do seu companheiro, um deus-dragão, em um jogo eletrizante de ação e plataforma, combinando combate corpo a…",
+  "studio": "Afterburner Studios​"
  },
  {
   "title": "Curse Warrior (WW)",
   "date": "2027-02-04",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Dungeon crawl, RPG · GuruGuru",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4880110/57f581328ced3123f4af0a7088aca2b3fbb70d95/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4880110/ecaa4bf5b3b6ac7f71b4535e2de29954030958a6/ss_ecaa4bf5b3b6ac7f71b4535e2de29954030958a6.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4880110/",
+  "summary": "A dungeon-crawling RPG where you explore and conquer \"Eclipse,\" an underground labyrinth filled with curses.",
+  "studio": "株式会社ぐるぐる"
  },
  {
   "title": "He-Man and the Masters of the Universe: Dragon Pearl of Destruction",
   "date": "2027-02-04",
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/He-Man_and_the_Masters_of_the_Universe:_Dragon_Pearl_of_Destruction"
+  "url": "https://en.wikipedia.org/wiki/He-Man_and_the_Masters_of_the_Universe:_Dragon_Pearl_of_Destruction",
+  "context": "Brawler · Bitmap Bureau"
  },
  {
   "title": "Metro 2039",
   "date": "2027-02-04",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Metro_2039",
+  "context": "FPS · 4A Games",
   "image": "https://upload.wikimedia.org/wikipedia/en/0/09/Metro_2039_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Metro_2039"
+  "imagePage": "https://en.wikipedia.org/wiki/Metro_2039",
+  "summary": "Metro 2039 is an upcoming first-person shooter video game developed by 4A Games and published by Deep Silver. It is set to…"
  },
  {
   "title": "Muramasa: Revenant Blades",
   "date": "2027-02-04",
   "platform": "PC, Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Muramasa:_Revenant_Blades"
+  "url": "https://en.wikipedia.org/wiki/Muramasa:_Revenant_Blades",
+  "context": "RPG de ação · Vanillaware",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4253770/5707e55c90a88cfa12e2931fd9a5b0ec7af8529d/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4253770/43f7611c3fd9ba9215457f331e6139df48833ede/ss_43f7611c3fd9ba9215457f331e6139df48833ede.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4253770/",
+  "summary": "Vanillaware x Marvelous apresentam um marco nos RPGs de ação. Abra caminho cortando tudo e passando por um mundo de espíritos atormentados…",
+  "studio": "Vanillaware"
  },
  {
   "title": "Romancing SaGa 3: Destinies United",
   "date": "2027-02-04",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Romancing_SaGa_3:_Destinies_United"
+  "url": "https://en.wikipedia.org/wiki/Romancing_SaGa_3:_Destinies_United",
+  "context": "RPG · Square Enix",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4214960/ed8b297631e87b3983714a901cef852f3f8c84b5/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4214960/f2976b1a56dc5610e631b91e801ecbb55efab5ee/ss_f2976b1a56dc5610e631b91e801ecbb55efab5ee.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4214960/",
+  "summary": "Aproveite um remake completo de Romancing SaGa 3, com gráficos em 3D, sistemas de jogabilidade refinados, novos arranjos musicais, dublagem e muito…",
+  "studio": "Square Enix, xeen Inc."
  },
  {
   "title": "They Are Here: Alien Abduction Horror",
   "date": "2027-02-04",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Terror · DEKLAZON",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1547540/5a62c4cf9b8056d882c77454682b00f36f6d4d91/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1547540/8e35cdcbbb4f0f8bbe0010e9b1d201103a3d1a2b/ss_8e35cdcbbb4f0f8bbe0010e9b1d201103a3d1a2b.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1547540/",
+  "summary": "Um jogo de terror em primeira pessoa sobre abdução alienígena, inspirado em thrillers cult de ficção científica. Nesta experiência focada na narrativa…",
+  "studio": "DEKLAZON"
  },
  {
   "title": "Sagas of Lumin",
   "date": "2027-02-05",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure, RPG · Elos Games And Arts",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3130220/edd24b61ce2157f6a90199377527f32eceb986c3/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3130220/158cc5146b7f027603a0d76a207413f3a2e00d79/ss_158cc5146b7f027603a0d76a207413f3a2e00d79.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3130220/",
+  "summary": "Sagas of Lumin é um RPG de ação para um jogador em mundo aberto. Domine seu dragão, conquiste os céus e enfrente…",
+  "studio": "Elos Games And Arts"
  },
  {
   "title": "Outward 2",
   "date": "2027-02-08",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Outward_2"
+  "url": "https://en.wikipedia.org/wiki/Outward_2",
+  "context": "RPG · Nine Dots Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2849490/96df2ff0449622512e893565c48e767459680ab8/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2849490/b56c2dd4dd7f94bb50d059a624297e8e6988b95b/ss_b56c2dd4dd7f94bb50d059a624297e8e6988b95b.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2849490/",
+  "summary": "Outward 2 é um desafiador RPG de ação com elementos de sobrevivência e experiência imersiva. Sem tutoriais fáceis, inimigos no seu nível…",
+  "studio": "Nine Dots Studio"
  },
  {
   "title": "Rideshare \"Stimulator\"",
   "date": "2027-02-09",
   "platform": "PC, Luna, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · Unigine Company",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2366590/40f269982e4b124824113ddfb4c4b59e41e386c1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2366590/28ceee84481da2cada968f8a6fea154c7c20a4e9/ss_28ceee84481da2cada968f8a6fea154c7c20a4e9.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2366590/",
+  "summary": "Expanda a sua empresa de transporte enquanto navega por um tráfego realista, cuidando do seu veículo e transportando passageiros imprevisíveis. Domine as…",
+  "studio": "UNIGINE"
  },
  {
   "title": "Rizz Dungeon: Skeleton Key to My Heart",
   "date": "2027-02-09",
   "platform": "PC, OSX, LIN",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Dungeon crawl · Snoozy Kazoo",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4029090/e707c37866e60859ef943534dcaa4d56bb41c14c/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4029090/0e2eb05f464a286c789c96868b8e2fbe962b60c3/ss_0e2eb05f464a286c789c96868b8e2fbe962b60c3.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4029090/",
+  "summary": "Fighting is hard, right? Let your party do it for you! Romance Monster Girls and traverse the Dungeon! Hopefully they'll all get…",
+  "studio": "Snoozy Kazoo"
  },
  {
   "title": "Wardens of Avalon",
   "date": "2027-02-09",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG de ação · Runes Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2409660/5b1a7f8eceba825f0344a5e1a016f5c00475cc20/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2409660/91eb8142ae37c0612ace22eba90c60a9dccd8bf3/ss_91eb8142ae37c0612ace22eba90c60a9dccd8bf3.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2409660/",
+  "summary": "Restore the former glory of a corrupt Camelot in Wardens of Avalon, an Action RPG set in a Dark Arthurian world. As…",
+  "studio": "Runes Studio"
  },
  {
   "title": "Astonishia Story (WW)",
   "date": "2027-02-11",
   "platform": "PC, Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Astonishia_Story",
+  "context": "RPG · Netmarble Neo , Waycoder",
   "image": "https://upload.wikimedia.org/wikipedia/en/2/23/Astonishia_Story_Coverart.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Astonishia_Story"
+  "imagePage": "https://en.wikipedia.org/wiki/Astonishia_Story",
+  "summary": "Astonishia Story (어스토니시아 스토리) is a series of 2D role-playing video games created by the Korean video game developer Sonnori. The first…"
  },
  {
   "title": "Company of Heroes : Definitive Edition",
   "date": "2027-02-11",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Company_of_Heroes_(video_game)"
+  "url": "https://en.wikipedia.org/wiki/Company_of_Heroes_(video_game)",
+  "context": "RTS · Blackbird Interactive , Relic Entertainment",
+  "summary": "Company of Heroes is a 2006 real-time strategy video game developed by Relic Entertainment and published by THQ for Windows and Mac…"
  },
  {
   "title": "Demi and the Fractured Dream",
   "date": "2027-02-11",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure · Yarn Owl",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725710/e2d7133adcb26a70c9648cf7a83c67a0bfc2f4d1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1725710/57debd587f5c9d2dd6880d2a7a5063ceaefcc8df/ss_57debd587f5c9d2dd6880d2a7a5063ceaefcc8df.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1725710/",
+  "summary": "Nesta aventura, controle Demi e explore Somnus. Uma misteriosa voz incumbiu a você a missão de destruir as lendárias Bestas Malditas e…",
+  "studio": "Yarn Owl Studios"
  },
  {
   "title": "Gunny Ascend",
   "date": "2027-02-11",
   "platform": "PC, Switch, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Quebra-cabeça, Rougelite · Sunna Entertainment",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2886300/0e10dbf6a8367c7fc7b528c516436ef202f8dd8b/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2886300/a520fe0e620c31bedcfc9e3faa71ec09a09f664e/ss_a520fe0e620c31bedcfc9e3faa71ec09a09f664e.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2886300/",
+  "summary": "Frenetic platforming under rising pressure. Gunny Ascend is a Tetris-inspired roguelite platformer where you jump, build, and fight through escalating hazards. Unlock…",
+  "studio": "Sunna Entertainment"
  },
  {
   "title": "Spyder: Agent 8",
   "date": "2027-02-11",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Stealth · Sumo Digital",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4265830/b0eeebdf28357dc1ecae1bbe2242e24eea396c6e/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4265830/f8aee40cd7652c521f4b9485ce3600d280ddea40/ss_f8aee40cd7652c521f4b9485ce3600d280ddea40.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4265830/",
+  "summary": "Salve o mundo como o Agente 8, um superespião robô-aranha! Rasteje pelas paredes, tetos e pisos e use dispositivos integrados para resolver…",
+  "studio": "Sumo Digital"
  },
  {
   "title": "Tomb Raider: Legacy of Atlantis",
   "date": "2027-02-12",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Tomb_Raider:_Legacy_of_Atlantis",
+  "context": "Action-adventure · Crystal Dynamics , Flying Wild Hog",
   "image": "https://upload.wikimedia.org/wikipedia/en/5/5b/Tomb_Raider_Legacy_of_Atlantis_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Tomb_Raider%3A_Legacy_of_Atlantis"
+  "imagePage": "https://en.wikipedia.org/wiki/Tomb_Raider%3A_Legacy_of_Atlantis",
+  "summary": "Tomb Raider: Legacy of Atlantis is an upcoming action-adventure game developed by Crystal Dynamics and Flying Wild Hog and published by Amazon…"
  },
  {
   "title": "Midnight Horde",
   "date": "2027-02-15",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Rougelite · Carry Castle",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/864170/e894509c1117117aba51b89c9b187a315b773de1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/864170/a0cf43889de4d492e0a9780b568a94fd0970418a/ss_a0cf43889de4d492e0a9780b568a94fd0970418a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/864170/",
+  "summary": "Salte, corte e voe por ruínas góticas em Midnight Horde, um auto-shooter de alta mobilidade onde parkour encontra bullet hell reverso. Enfrente…",
+  "studio": "Carry Castle"
  },
  {
   "title": "Witchfire",
   "date": "2027-02-16",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Witchfire",
+  "context": "FPS · The Astronauts",
   "image": "https://upload.wikimedia.org/wikipedia/en/0/00/Witchfire_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Witchfire"
+  "imagePage": "https://en.wikipedia.org/wiki/Witchfire",
+  "summary": "Witchfire is a first-person shooter video game developed and published by The Astronauts. The game was released for Windows PC in early…"
  },
  {
   "title": "Yu-Gi-Oh! Tag Force GX",
   "date": "2027-02-16",
   "platform": "PC, Switch, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_Yu-Gi-Oh!_video_games#2020s"
+  "url": "https://en.wikipedia.org/wiki/List_of_Yu-Gi-Oh!_video_games#2020s",
+  "context": "DCCG, RPG · Matrix Software",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4416300/95163803bcc15b0147bd0bd8e63a77c4d3bbcd09/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4416300/0cc59cf49e3428dc0b9868ebd8b06e1caa53b80b/ss_0cc59cf49e3428dc0b9868ebd8b06e1caa53b80b.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4416300/",
+  "summary": "Um novo semestre se inicia com o RPG do card game favorito dos fãs, Yu-Gi-Oh! GX TAG FORCE 3, renascendo como Yu-Gi-Oh!…",
+  "studio": "Matrix Corporation"
  },
  {
   "title": "Among Us Story: On Guard",
   "date": "2027-02-17",
   "platform": "PC, OSX, Switch 2, iOS, Android",
   "url": "https://en.wikipedia.org/wiki/Among_Us_Story:_On_Guard",
+  "context": "Aventura · Innersloth",
   "image": "https://upload.wikimedia.org/wikipedia/en/0/0a/Among_Us_Story_On_Guard_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Among_Us_Story%3A_On_Guard"
+  "imagePage": "https://en.wikipedia.org/wiki/Among_Us_Story%3A_On_Guard",
+  "summary": "Among Us Story: On Guard is an upcoming narrative adventure game developed and published by American independent game studio Innersloth. It follows…"
  },
  {
   "title": "WheelMates",
   "date": "2027-02-17",
   "platform": "PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Corrida, Plataforma · Firevolt",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3905450/95e68cc9167d1dc887aa64e40f1d8a7d1ac93cc2/header_alt_assets_0_brazilian.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3905450/9c0ec73aea243c21099e1033cc3ad2bc6f7da2a2/ss_9c0ec73aea243c21099e1033cc3ad2bc6f7da2a2.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3905450/",
+  "summary": "Embarque em uma aventura cooperativa de direção para dois com carrinhos de controle remoto. Explore o laboratório do professor, resolva quebra-cabeças, encontre…",
+  "studio": "Firevolt"
  },
  {
   "title": "Monster Jam Mania",
   "date": "2027-02-18",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_Monster_Jam_video_games"
+  "url": "https://en.wikipedia.org/wiki/List_of_Monster_Jam_video_games",
+  "context": "Corrida · Milestone S.r.l."
  },
  {
   "title": "Mr. Magpie's Harmless Card Game",
   "date": "2027-02-18",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Deck building, Terror · Giant Light Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3616280/5db59ee16497e66d754d3b7a5c8ef3c640344e14/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3616280/fcea6bfefea8d1a10aac682d8e63ce6b88ceeb64/ss_fcea6bfefea8d1a10aac682d8e63ce6b88ceeb64.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3616280/",
+  "summary": "Um jogo surreal de terror corporativo e construção de baralho no qual você arrisca a vida por dinheiro, desvia de cartas JERRY…",
+  "studio": "Giant Light Studios"
  },
  {
   "title": "Persona 4 Revival",
   "date": "2027-02-18",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Persona_4_Revival",
+  "context": "RPG, Social sim · P-Studio",
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c3/Persona_4_Revival_-_Official_Key_Art.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Persona_4_Revival"
+  "imagePage": "https://en.wikipedia.org/wiki/Persona_4_Revival",
+  "summary": "Persona 4 Revival is an upcoming role-playing video game developed by P-Studio and published by Atlus. It is a remake of Persona…"
  },
  {
   "title": "Psikyo Memories",
   "date": "2027-02-18",
   "platform": "Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Psikyo#Compilations"
+  "url": "https://en.wikipedia.org/wiki/Psikyo#Compilations",
+  "context": "Shoot 'em up · Edia"
  },
  {
   "title": "Whisk",
   "date": "2027-02-18",
   "platform": "PC, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Plataforma · Double Dusk",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3602270/edd832ae5f2af222310445064f80e8dfae3694c6/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3602270/e0a52a09cd85472aecfb430ad086aae040cb100c/ss_e0a52a09cd85472aecfb430ad086aae040cb100c.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3602270/",
+  "summary": "Whisk é um jogo de plataforma para dois jogadores sobre movimento compartilhado e comunicação. Coordene saltos, escaladas e arremessos com seu parceiro…",
+  "studio": "Double Dusk Inc."
  },
  {
   "title": "The Road of Dust and Sorrow",
   "date": "2027-02-19",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Survival horror · Painted Black Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3895110/8b2f5aaa7e2a06ff809f055a399d03025d9a7adb/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3895110/7902b4eb88fe0efa6af39c964f5b58a4ab0f044a/ss_7902b4eb88fe0efa6af39c964f5b58a4ab0f044a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3895110/",
+  "summary": "The Road of Dust and Sorrow é um jogo de terror narrativo e tenso em pixel art com inspiração em clássicos dos…",
+  "studio": "Painted Black Games"
  },
  {
   "title": "Tales of Tuscany",
   "date": "2027-02-22",
   "platform": "PC, Switch, PS5, Xbox Series, iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Nico Papalia",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3334170/9aab8273597950aea27e3a18647023194fa915d4/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3334170/0ba7e47a939f0528fded82888fc08b7ac21956b9/ss_0ba7e47a939f0528fded82888fc08b7ac21956b9.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3334170/",
+  "summary": "A choose-your-own-adventure RPG with fast-paced bullet hell battles! Play as a small chaotic sheep named Lambypoo, gaslight enemies into joining your party…",
+  "studio": "Nico Papalia"
  },
  {
   "title": "Fable",
   "date": "2027-02-23",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Fable_(2027_video_game)",
+  "context": "RPG de ação · Playground Games",
   "image": "https://upload.wikimedia.org/wikipedia/en/3/3c/Fable_cover_art.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Fable_%282027_video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Fable_%282027_video_game%29",
+  "summary": "Fable is an upcoming action role-playing game developed by Playground Games and published by Xbox Game Studios. It is the fourth mainline…"
  },
  {
   "title": "Final Fantasy XIV: Evercold",
   "date": "2027-02-23",
   "platform": "PC, OSX, Switch 2, PS4, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Final_Fantasy_XIV:_Evercold",
+  "context": "MMORPG · Square Enix",
   "image": "https://upload.wikimedia.org/wikipedia/en/0/0c/Final_Fantasy_XIV_Evercold_box_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Final_Fantasy_XIV%3A_Evercold"
+  "imagePage": "https://en.wikipedia.org/wiki/Final_Fantasy_XIV%3A_Evercold",
+  "summary": "Final Fantasy XIV: Evercold is the upcoming sixth expansion pack to Final Fantasy XIV, a massively multiplayer online role-playing game (MMORPG) developed…"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
   "date": "2027-02-25",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Atelier_Karia:_The_Night_Kingdom_&_the_Guide_of_Memories"
+  "url": "https://en.wikipedia.org/wiki/Atelier_Karia:_The_Night_Kingdom_&_the_Guide_of_Memories",
+  "context": "RPG · Gust",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4532500/39221620452ae3554b46f514a5192c674ec651e3/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4532500/c1afd3b2ca79014890a01a83f22ad4c9181d8bb7/ss_c1afd3b2ca79014890a01a83f22ad4c9181d8bb7.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4532500/",
+  "summary": "Atelier Karia conta a história de uma aventureira sem memória que enfrenta o seu passado. Novas funcionalidades dão profundidade aos combates e…",
+  "studio": "KOEI TECMO GAMES CO., LTD."
  },
  {
   "title": "Demon Kill Demon: Yomi 1984 (JP)",
   "date": "2027-02-25",
   "platform": "PC, PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Experience"
  },
  {
   "title": "The Detectorist Guild",
   "date": "2027-02-25",
   "platform": "PC, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Full Stop Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3248990/de12cd5f519b15275a4d14e61f9d7db658ce1fbb/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3248990/bf7c5cc4a7fc9ecadd4c100b015d6459f2cdf19e/ss_bf7c5cc4a7fc9ecadd4c100b015d6459f2cdf19e.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3248990/",
+  "summary": "Sweep the fields of Shiverly, a Yorkshire village in 1999, with your metal detector. Unearth old relics, return lost belongings and earn…",
+  "studio": "Full Stop Studios"
  },
  {
   "title": "Hyrule Warriors: Age of Calamity – Definitive Edition",
   "date": "2027-02-25",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Hyrule_Warriors:_Age_of_Calamity"
+  "url": "https://en.wikipedia.org/wiki/Hyrule_Warriors:_Age_of_Calamity",
+  "context": "Hack and slash · Omega Force",
+  "summary": "Hyrule Warriors: Age of Calamity is a 2020 hack and slash game developed by Koei Tecmo's Omega Force and published by Nintendo…"
  },
  {
   "title": "Seeker Eye (JP)",
   "date": "2027-02-25",
   "platform": "Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Terror, Visual novel · Mages"
  },
  {
   "title": "Storybook Series: The Liar Princess / The Cruel King (JP)",
   "date": "2027-02-25",
   "platform": "Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/The_Liar_Princess_and_the_Blind_Prince"
+  "url": "https://en.wikipedia.org/wiki/The_Liar_Princess_and_the_Blind_Prince",
+  "context": "Adventure / RPG · Nippon Ichi Software",
+  "summary": "The Liar Princess and the Blind Prince (Japanese: 嘘つき姫と盲目王子, Hepburn: Usotsuki Hime to Mōmoku Ōji) is an action-adventure game developed and published…"
  },
  {
   "title": "Ys VIII: Lacrimosa of Dana",
   "date": "2027-02-25",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Ys_VIII:_Lacrimosa_of_Dana",
+  "context": "RPG de ação · Nihon Falcom",
   "image": "https://upload.wikimedia.org/wikipedia/en/b/b5/Ys_VIII_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Ys_VIII%3A_Lacrimosa_of_Dana"
+  "imagePage": "https://en.wikipedia.org/wiki/Ys_VIII%3A_Lacrimosa_of_Dana",
+  "summary": "Ys VIII: Lacrimosa of Dana is a 2016 action role-playing game developed by Nihon Falcom and published by NIS America. A part…"
  },
  {
   "title": "Konosuba: Prosperity to This Beloved Town! (JP)",
   "date": "2027-02-28",
   "platform": "PC, iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/KonoSuba#Video_games"
+  "url": "https://en.wikipedia.org/wiki/KonoSuba#Video_games",
+  "context": "RPG · Kadokawa Corporation"
  },
  {
   "title": "Meg’s Monster",
   "date": "2027-03-01",
   "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, RPG · Odencat",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1783360/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1783360/ss_a5e30f9d5066094581d66a87ad3905591cb946d7.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1783360/",
+  "summary": "Assuma o controle do monstro mais rabugento do Submundo. Ajude uma menininha a encontrar seu caminho para casa nesta aventura indie tão…",
+  "studio": "Odencat"
  },
  {
   "title": "State of Decay 3",
   "date": "2027-03-02",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/State_of_Decay_3",
+  "context": "Survival · Undead Labs",
   "image": "https://upload.wikimedia.org/wikipedia/en/b/b2/State_of_Decay_3_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/State_of_Decay_3"
+  "imagePage": "https://en.wikipedia.org/wiki/State_of_Decay_3",
+  "summary": "State of Decay 3 is an upcoming survival horror video game developed by Undead Labs and published by Secret Mode. It is…"
  },
  {
   "title": "Acornia: Mirror Worlds",
   "date": "2027-03-04",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure, CMS · Splashteam",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3415640/bd8d7b25ba8133f36900936985c21336d9bfa0f5/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3415640/e8be44de75b9ca0754b5a7f2bc028187e1d8fa03/ss_e8be44de75b9ca0754b5a7f2bc028187e1d8fa03.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3415640/",
+  "summary": "Acornia: Mirror Worlds é um jogo de aventura e gestão para cozinhar e lutar! Administre sua loja em uma dimensão, lute contra…",
+  "studio": "Splashteam"
  },
  {
   "title": "Cassette Beasts 2002",
   "date": "2027-03-04",
   "platform": "PC, LIN, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Cassette_Beasts"
+  "url": "https://en.wikipedia.org/wiki/Cassette_Beasts",
+  "context": "RPG · Bytten Studio",
+  "summary": "Cassette Beasts is a role-playing video game developed by Bytten Studio and published by Raw Fury. It was released for the PC…"
  },
  {
   "title": "Eternal Anima",
   "date": "2027-03-04",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Marvelous",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3781790/5f466f0338c26c719d863ee4a6952a237e3b218f/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3781790/a4cfad04709c58f04db185bd0a19ba6e08305d0a/ss_a4cfad04709c58f04db185bd0a19ba6e08305d0a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3781790/",
+  "summary": "Embark on an adventure across eras in this love letter to JRPGs. Journey between the past and present to uncover the truth…",
+  "studio": "Marvelous Inc."
  },
  {
   "title": "Kirby and the World Beyond",
   "date": "2027-03-04",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Kirby_and_the_World_Beyond",
+  "context": "Aventura · HAL Laboratory",
   "image": "https://upload.wikimedia.org/wikipedia/en/6/6a/Kirby_and_the_World_Beyond_banner.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Kirby_and_the_World_Beyond"
+  "imagePage": "https://en.wikipedia.org/wiki/Kirby_and_the_World_Beyond",
+  "summary": "Kirby and the World Beyond is an upcoming platform video game developed by HAL Laboratory and published by Nintendo for the Nintendo…"
  },
  {
   "title": "Next: The Portopia Serial Murder Case (JP)",
   "date": "2027-03-04",
   "platform": "PC, Switch, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/The_Portopia_Serial_Murder_Case"
+  "url": "https://en.wikipedia.org/wiki/The_Portopia_Serial_Murder_Case",
+  "context": "Aventura · G-Mode , room6",
+  "summary": "The Portopia Serial Murder Case is a 1983 adventure game designed by Yuji Horii and published by Enix. It was first released…"
  },
  {
   "title": "Shin-chan: Me and the Professor on Summer Vacation",
@@ -1583,435 +2222,674 @@
   "url": "https://en.wikipedia.org/wiki/Shin-chan:_Me_and_the_Professor_on_Summer_Vacation",
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c4/Shin-chan_Me_and_the_Professor_on_Summer_Vacation.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Shin-chan%3A_Me_and_the_Professor_on_Summer_Vacation"
+  "imagePage": "https://en.wikipedia.org/wiki/Shin-chan%3A_Me_and_the_Professor_on_Summer_Vacation",
+  "summary": "Shin-chan: Me and the Professor on Summer Vacation – The Endless Seven-Day Journey is a 2021 adventure game developed by Neos, Millennium…"
  },
  {
   "title": "Trine 6: Together in Time",
   "date": "2027-03-04",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Trine_(video_game)"
+  "url": "https://en.wikipedia.org/wiki/Trine_(video_game)",
+  "context": "Puzzle-platformer · Frozenbyte",
+  "summary": "Trine is a puzzle-platform video game developed by Frozenbyte and published by Nobilis. The game was originally released for Microsoft Windows in…"
  },
  {
   "title": "Windblown",
   "date": "2027-03-04",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Windblown",
+  "context": "Ação, Roguelike · Motion Twin",
   "image": "https://upload.wikimedia.org/wikipedia/en/2/2e/Windblown_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Windblown"
+  "imagePage": "https://en.wikipedia.org/wiki/Windblown",
+  "summary": "Windblown is an upcoming action roguelike video game developed and published by Motion Twin. It launched in early access for Windows on…"
  },
  {
   "title": "Wo Long 2: Wings of Ember",
   "date": "2027-03-04",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Wo_Long_2:_Wings_of_Ember",
+  "context": "RPG de ação, Hack and slash · Team Ninja",
   "image": "https://upload.wikimedia.org/wikipedia/en/1/1c/Wo_Long_2_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Wo_Long_2%3A_Wings_of_Ember"
+  "imagePage": "https://en.wikipedia.org/wiki/Wo_Long_2%3A_Wings_of_Ember",
+  "summary": "Wo Long 2: Wings of Ember is an upcoming action role-playing game developed by Team Ninja and published by Koei Tecmo. It…"
  },
  {
   "title": "Gundam Rogue Orbit",
   "date": "2027-03-05",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_Gundam_video_games#PlayStation_5"
+  "url": "https://en.wikipedia.org/wiki/List_of_Gundam_video_games#PlayStation_5",
+  "context": "Action-adventure · Bandai Namco Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1963680/401a6de47a6fd341b81450034dc3b5d86e657ee3/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1963680/bef2cf4ca5a58c634e65d1791c3d18eebb238e8d/ss_bef2cf4ca5a58c634e65d1791c3d18eebb238e8d.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1963680/",
+  "summary": "Torne-se o piloto que nasceu para ser. Mude o destino da humanidade em GUNDAM ROGUE ORBIT, um jogo de ação de alta…",
+  "studio": "Bandai Namco Studios Inc."
  },
  {
   "title": "Clutch",
   "date": "2027-03-08",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Clutch_(video_game)",
+  "context": "Ação, Corrida · Maverick Games",
   "image": "https://upload.wikimedia.org/wikipedia/en/7/77/Clutch_cover_art.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Clutch_%28video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Clutch_%28video_game%29",
+  "summary": "Clutch is an upcoming racing video game developed by Maverick Games and published by Focus Entertainment. It is set to be released…"
  },
  {
   "title": "Petal Runner",
   "date": "2027-03-08",
   "platform": "PC, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Nano Park Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2795110/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2795110/ss_d08ea586813c7e69c1c9e519a11d666448549c4b.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2795110/",
+  "summary": "Suba na sua moto e siga Cali e Kira em sua jornada como Petal Runners pela ensolarada cidade de Vale Safira! Faça…",
+  "studio": "Nano Park Studios"
  },
  {
   "title": "Aliens: Fireteam Elite 2",
   "date": "2027-03-09",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Aliens:_Fireteam_Elite_2",
+  "context": "Tiro em terceira pessoa · Cold Iron Studios",
   "image": "https://upload.wikimedia.org/wikipedia/en/5/5b/Alien_Fireteam_Elite_2_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Aliens%3A_Fireteam_Elite_2"
+  "imagePage": "https://en.wikipedia.org/wiki/Aliens%3A_Fireteam_Elite_2",
+  "summary": "Aliens: Fireteam Elite 2 is a third-person shooter developed by Cold Iron Studios and published by Daybreak Game Company. A sequel to…"
  },
  {
   "title": "Grave Seasons",
   "date": "2027-03-09",
   "platform": "PC, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Farming, Terror · Perfect Garbage",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3255110/4147ac320e25fa3728e80dc0a14608d28a93d49a/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3255110/95f24886768d67edbf726cbbe329e107c388e26e/ss_95f24886768d67edbf726cbbe329e107c388e26e.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3255110/",
+  "summary": "Grave Seasons é um simulador de fazenda narrativo com uma reviravolta assustadora: um dos moradores da cidade é um assassino em série…",
+  "studio": "Perfect Garbage"
  },
  {
   "title": "Ghost Haunting",
   "date": "2027-03-10",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura point-and-click · Three Headed Monkey Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3594530/723ac560b8c4925cb92c4f74a682b7b0e46a2a99/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3594530/d002fa3469313834ca4211b54cc07b1292dd15b5/ss_d002fa3469313834ca4211b54cc07b1292dd15b5.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3594530/",
+  "summary": "Uma aventura clássica de apontar e clicar em 2D e linda baixa resolução! Resolva enigmas em um mundo cheio de fantasmas, monstros…",
+  "studio": "Three Headed Monkey Studios"
  },
  {
   "title": "Into the Dead: Our Darkest Days",
   "date": "2027-03-10",
   "platform": "PC, OSX, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Into_the_Dead:_Our_Darkest_Days"
+  "url": "https://en.wikipedia.org/wiki/Into_the_Dead:_Our_Darkest_Days",
+  "context": "Survival · PikPok",
+  "summary": "Into the Dead: Our Darkest Days is a 2.5D side-scrolling survival horror video game developed by PikPok and published by Boltray Games…"
  },
  {
   "title": "Shadow of the Road",
   "date": "2027-03-10",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Another Angle Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1173980/6c1ef91b03a8585504ec3606088adccc6514d4d7/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1173980/ss_73e0202466bcc3b5d0b7544978321d61c14195a2.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1173980/",
+  "summary": "Shadow of the Road é um RPG de turno focado em narrativa, onde mágica e tecnologia encontram o Japão tradicional. Teste suas…",
+  "studio": "Another Angle Games"
  },
  {
   "title": "Trainwatch",
   "date": "2027-03-10",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura · Harvester Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3864940/718b490ccaab32f5767f42dea5793d1162b30e5c/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3864940/4c06249ecb33817913f78e9eb95f019dfa83fee3/ss_4c06249ecb33817913f78e9eb95f019dfa83fee3.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3864940/",
+  "summary": "Um terror psicológico de gerenciamento de tempo em um cruzamento ferroviário cercado pela névoa. O que parece um simples trabalho de um…",
+  "studio": "Harvester Games"
  },
  {
   "title": "My Arms Are Longer Now",
   "date": "2027-03-11",
   "platform": "PC, Switch, Switch 2, PS4, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Stealth · Toot Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2646170/f37a23363ac81db444ef885c5bf7380d9e3dbaae/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2646170/9001c2f45bbba6a989a2be20dac0cfed20148ad1/ss_9001c2f45bbba6a989a2be20dac0cfed20148ad1.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2646170/",
+  "summary": "Você é um ladrão nojento de braços longos. Serpenteie pelos níveis, retraia-se como um cabo de vácuo ou coloque uma meia para…",
+  "studio": "Toot Games"
  },
  {
   "title": "Nautus",
   "date": "2027-03-11",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura · Magic Design Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2917940/4e7b18e1168542960caf6b4786548788729913e0/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2917940/dcaa7e05ddddc3a0b53e981d9c2a6509c0f7e870/ss_dcaa7e05ddddc3a0b53e981d9c2a6509c0f7e870.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2917940/",
+  "summary": "Dos criadores de Have a Nice Death chega uma aventura encantadora em co-op para 4 jogadores! Na superfície, recupere o fôlego em…",
+  "studio": "Magic Design Studios"
  },
  {
   "title": "Road Kings",
   "date": "2027-03-11",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Vehicle sim · Saber Interactive",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141130/595b8c0564da20f99b548fe8088652db08ffb1a4/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141130/5f0746315ccac565b4bc5eea4b5f9bb72eb3d91d/ss_5f0746315ccac565b4bc5eea4b5f9bb72eb3d91d.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2141130/",
+  "summary": "Transporte cargas de 40 toneladas pelo sul dos Estados Unidos, gerenciando entregas, carretas e rotas. Desenvolva sua reputação de iniciante a transportador-proprietário…",
+  "studio": "Saber Interactive"
  },
  {
   "title": "The Talos Principle 3",
   "date": "2027-03-11",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/The_Talos_Principle_3"
+  "url": "https://en.wikipedia.org/wiki/The_Talos_Principle_3",
+  "context": "Quebra-cabeça, Aventura · Croteam",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3703630/1585834a5d472da0123a0e2d016b526d558714af/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3703630/9162e7a0e8c548e487f6fcf01082f4bfa861a269/ss_9162e7a0e8c548e487f6fcf01082f4bfa861a269.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3703630/",
+  "summary": "The Talos Principle 3 é o último capítulo da inspiradora série de enigmas em primeira pessoa, que leva você a uma jornada…",
+  "studio": "Croteam"
  },
  {
   "title": "Nobunaga's Ambition : Hishou (JP/AS)",
   "date": "2027-03-12",
   "platform": "PC, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Nobunaga's_Ambition"
+  "url": "https://en.wikipedia.org/wiki/Nobunaga's_Ambition",
+  "context": "TBT · Kou Shibusawa",
+  "summary": "Nobunaga's Ambition (信長の野望, Nobunaga no Yabō) is a series of turn-based grand strategy role-playing simulation video games developed and published by Koei…"
  },
  {
   "title": "Humankind 2",
   "date": "2027-03-16",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Humankind_2",
+  "context": "4X · Amplitude Studios",
   "image": "https://upload.wikimedia.org/wikipedia/en/5/50/Humankind_2_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Humankind_2"
+  "imagePage": "https://en.wikipedia.org/wiki/Humankind_2",
+  "summary": "Humankind 2 is a 4X turn-based strategy video game currently in development by Amplitude Studios. A sequel to Humankind (2021), the game…"
  },
  {
   "title": "007 First Light",
   "date": "2027-03-18",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/007_First_Light",
+  "context": "Action-adventure · IO Interactive",
   "image": "https://upload.wikimedia.org/wikipedia/en/2/2b/007_First_Light_%282026%29_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/007_First_Light"
+  "imagePage": "https://en.wikipedia.org/wiki/007_First_Light",
+  "summary": "007 First Light is a 2026 action-adventure video game developed and published by IO Interactive. Based on the James Bond franchise, it…"
  },
  {
   "title": "Anime Rilakkuma Goyururi Chara Cross (JP)",
   "date": "2027-03-18",
   "platform": "Switch, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Rilakkuma#Games"
+  "url": "https://en.wikipedia.org/wiki/Rilakkuma#Games",
+  "context": "Quebra-cabeça · Imagineer"
  },
  {
   "title": "The Apothecary Diaries: The False Imperial Brother",
   "date": "2027-03-18",
   "platform": "PC, Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries:_The_False_Imperial_Brother"
+  "url": "https://en.wikipedia.org/wiki/The_Apothecary_Diaries:_The_False_Imperial_Brother",
+  "context": "Aventura · Gust",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4905780/1aa8ffeedba87fc91d1f8873e476ed9e95c0a6db/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4905780/91a6e44e867cbb2fe856f652babb5b7b003a58fc/ss_91a6e44e867cbb2fe856f652babb5b7b003a58fc.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4905780/",
+  "summary": "Investiga mistérios, prepara remédios e descobre a verdade em The Apothecary Diaries.",
+  "studio": "KOEI TECMO GAMES CO., LTD."
  },
  {
   "title": "The Duskbloods",
   "date": "2027-03-18",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/The_Duskbloods",
+  "context": "Ação · FromSoftware",
   "image": "https://upload.wikimedia.org/wikipedia/en/b/b4/The_Duskbloods_logo.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/The_Duskbloods"
+  "imagePage": "https://en.wikipedia.org/wiki/The_Duskbloods",
+  "summary": "The Duskbloods is an upcoming multiplayer action game developed by FromSoftware and published by Nintendo for the Nintendo Switch 2. Directed by…"
  },
  {
   "title": "Earth Defense Force 6.2: Invaders from Another World (JP)",
   "date": "2027-03-18",
   "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6"
+  "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6",
+  "context": "Tiro em terceira pessoa · Sandlot"
  },
  {
   "title": "Senxin Aleste (JP)",
   "date": "2027-03-18",
   "platform": "Switch, PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Tiro com rolagem vertical · M2"
  },
  {
   "title": "Wandering Sword",
   "date": "2027-03-18",
   "platform": "Switch, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · The Swordman Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1876890/44686407cf63ce1c05c9fe3bd07e0df55307bd01/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1876890/ss_77761e6f8ed0036ec60088a6cf980228e1b36f78.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/1876890/",
+  "summary": "Wandering Sword is a Chinese martial-arts RPG where you play a young swordsman caught up in a feud and nearly dies. Escaping…",
+  "studio": "The Swordman Studio"
  },
  {
   "title": "Xplorite",
   "date": "2027-03-18",
   "platform": "PC, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure, Metroidvania · Indie Two Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2720230/43144ed95b8893766487ce3ef172617c3f3cfc3f/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2720230/c1870aa0b577abb0d3fbd59210ff9540067ac35d/ss_c1870aa0b577abb0d3fbd59210ff9540067ac35d.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2720230/",
+  "summary": "Explore um misterioso planeta alienígena em Xplorite, um Metroidvania de ficção científica desenhado à mão. Domine habilidades poderosas, personalize seu estilo de…",
+  "studio": "Indie Two Games"
  },
  {
   "title": "Resident Evil Requiem : Echoes of Spencer",
   "date": "2027-03-19",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Resident_Evil_Requiem"
+  "url": "https://en.wikipedia.org/wiki/Resident_Evil_Requiem",
+  "context": "Survival horror · Capcom",
+  "summary": "Resident Evil Requiem is a 2026 survival horror game developed and published by Capcom. It is the ninth main game in the…"
  },
  {
   "title": "Baptiste",
   "date": "2027-03-25",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Horror (psych) · Digital Dreams, Firenut Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2922250/dbced3c7630d648df0b2d41501bdff4a7509196b/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2922250/ss_819d259e36c9678c550fd85dd8dd83abfc05a7ab.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2922250/",
+  "summary": "Devastados por uma tragédia familiar, Sara e seu filho Tom buscam um novo começo em Jagged Shore Cliff, um penhasco remoto e…",
+  "studio": "Firenut Games, Digital Dreams"
  },
  {
   "title": "Girls und Panzer: All-Star Tank Carnival (JP)",
   "date": "2027-03-25",
   "platform": "PC, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Girls_und_Panzer#Games"
+  "url": "https://en.wikipedia.org/wiki/Girls_und_Panzer#Games",
+  "context": "Ação · D3 Publisher"
  },
  {
   "title": "Gungrave G.O.R.E: Blood Heat",
   "date": "2027-03-25",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Gungrave_G.O.R.E"
+  "url": "https://en.wikipedia.org/wiki/Gungrave_G.O.R.E",
+  "context": "Tiro em terceira pessoa · Studio IGGYMOB",
+  "summary": "Gungrave G.O.R.E (Gunslinger of REsurrection) is a 2022 third-person shooter video game developed by Studio IGGYMOB and published by Prime Matter. It…"
  },
  {
   "title": "Mr. Records",
   "date": "2027-03-25",
   "platform": "PC, OSX, LIN, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Rhythm · Glee-Cheese Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053470/ea19571dd209290bf2429b93d28564d0de2cb616/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3053470/6bffdb1cb89db915e7dd4b40c69d073971a1b39e/ss_6bffdb1cb89db915e7dd4b40c69d073971a1b39e.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3053470/",
+  "summary": "Mr. Records é uma aventura rítmica inspiradora para um jogador sobre o gerenciamento de uma loja de vinis de dia e jornadas…",
+  "studio": "Glee-Cheese Studio "
  },
  {
   "title": "Renai, Hajimemashite (JP)",
   "date": "2027-03-25",
   "platform": "Switch, PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Visual novel · ASa-Project"
  },
  {
   "title": "ReVamp",
   "date": "2027-03-25",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Roguelike, Tower defense · Digital Sun",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3295000/3d46949c47d132561d825f992738f357826e6e3c/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3295000/dcfdccbccee9780a6c4284368ef0d204cb0acdeb/ss_dcfdccbccee9780a6c4284368ef0d204cb0acdeb.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3295000/",
+  "summary": "Governe como Drácula neste roguelite de defesa por torres. Construa e reconstrua sua pulsante fortaleza, prepare defesas mortais e comande um exército…",
+  "studio": "Digital Sun"
  },
  {
   "title": "Saihate Station: Twilight Edition",
   "date": "2027-03-25",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura, Terror · viv"
  },
  {
   "title": "Sentimental Graffiti Re (JP)",
   "date": "2027-03-25",
   "platform": "Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/Sentimental_Graffiti_Re"
+  "url": "https://en.wikipedia.org/wiki/Sentimental_Graffiti_Re",
+  "context": "Simulação de encontros · Entergram"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 3 [ a ]",
   "date": "2027-03-25",
   "platform": "PC, Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Sunsoft"
  },
  {
   "title": "Super Battle Golf",
   "date": "2027-03-25",
   "platform": "Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Super_Battle_Golf",
+  "context": "Sports (golf) · Brimstone",
   "image": "https://upload.wikimedia.org/wikipedia/en/e/e8/Super_Battle_Golf_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Super_Battle_Golf"
+  "imagePage": "https://en.wikipedia.org/wiki/Super_Battle_Golf",
+  "summary": "Super Battle Golf is a 2026 multiplayer golf video game developed by Brimstone and published by Oro Interactive. It was released on…"
  },
  {
   "title": "Toxic Crusaders",
   "date": "2027-04-01",
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Brawler · Retroware",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2303850/620fc6abf701b34a21133c92b5a784bd63b452e7/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2303850/e0e57e6a6b6600d81f360973c461515fff31c609/ss_e0e57e6a6b6600d81f360973c461515fff31c609.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2303850/",
+  "summary": "Os Toxic Crusaders estão de volta em um novo beat 'em up repleto de ação para 1 a 4 jogadores! Pegue um…",
+  "studio": "Retroware"
  },
  {
   "title": "Erosion",
   "date": "2027-04-02",
   "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Ação, Roguelike · Plot Twist",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3211720/0015c8cda29ef3a45def0a8a5613b242e7097732/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3211720/35e6bd0ff992f12a880cc5b60a06a8f8fb35cb37/ss_35e6bd0ff992f12a880cc5b60a06a8f8fb35cb37.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3211720/",
+  "summary": "Sua filha foi raptada. Cada morte te custa uma década. Explore um mundo aberto roguelike onde suas ações remodelam a linha do…",
+  "studio": "Plot Twist"
  },
  {
   "title": "Spyro: A Realm Beyond",
   "date": "2027-04-02",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Spyro:_A_Realm_Beyond",
+  "context": "Plataforma · Toys for Bob",
   "image": "https://upload.wikimedia.org/wikipedia/en/6/69/Spyro_A_Realm_Beyond_key_art.webp",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Spyro%3A_A_Realm_Beyond"
+  "imagePage": "https://en.wikipedia.org/wiki/Spyro%3A_A_Realm_Beyond",
+  "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…"
  },
  {
   "title": "Exodus",
   "date": "2027-04-07",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Exodus_(2027_video_game)",
+  "context": "Action-adventure, RPG · Archetype Entertainment",
   "image": "https://upload.wikimedia.org/wikipedia/en/b/b9/Exodus_key_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Exodus_%282027_video_game%29"
+  "imagePage": "https://en.wikipedia.org/wiki/Exodus_%282027_video_game%29",
+  "summary": "Exodus is an upcoming science fiction role-playing game developed by Archetype Entertainment, a studio founded by former BioWare developers James Ohlen, Chad…"
  },
  {
   "title": "Final Fantasy VII Revelation",
   "date": "2027-04-08",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Revelation",
+  "context": "RPG de ação · Square Enix",
   "image": "https://upload.wikimedia.org/wikipedia/en/4/47/Final_Fantasy_VII_Revelation_cover_art.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Revelation"
+  "imagePage": "https://en.wikipedia.org/wiki/Final_Fantasy_VII_Revelation",
+  "summary": "Final Fantasy VII Revelation is an upcoming action role-playing game developed and published by Square Enix. It is the sequel to Final…"
  },
  {
   "title": "Xelan Force AE (JP)",
   "date": "2027-04-08",
   "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Tiro com rolagem horizontal · PiXEL"
  },
  {
   "title": "Psycho Dead",
   "date": "2027-04-15",
   "platform": "PC, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Survival horror · MOON CATALYST",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3018390/4b11250ffea36ed6ca8a99bec99bd6dc3a3ec617/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3018390/cf691716e34fdad74f8a66e846feaa931eea3804/ss_cf691716e34fdad74f8a66e846feaa931eea3804.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3018390/",
+  "summary": "A third-person survival horror game that you play as a girl with psychic power who tries to escape from a secret lab…",
+  "studio": "MOON CATALYST CO., LTD."
  },
  {
   "title": "Stronghold 4",
   "date": "2027-04-20",
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Stronghold_4",
+  "context": "RTS · Firefly Studios",
   "image": "https://upload.wikimedia.org/wikipedia/en/7/76/Stronghold_4_%282026%29_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Stronghold_4"
+  "imagePage": "https://en.wikipedia.org/wiki/Stronghold_4",
+  "summary": "Stronghold 4 is an upcoming real-time strategy and city-building game developed by Firefly Studios. It is the fourth main entry in the…"
  },
  {
   "title": "Funghi Days",
   "date": "2027-04-22",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Aventura · Beeworks"
  },
  {
   "title": "Kitaria Fables 2",
   "date": "2027-04-22",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Kitaria_Fables"
+  "url": "https://en.wikipedia.org/wiki/Kitaria_Fables",
+  "context": "RPG de ação · Secret Level Studios, Twin Hearts",
+  "summary": "Kitaria Fables is a 2021 role-playing video game. It was developed by Indonesian indie game studio Twin Hearts and released by PQube…"
  },
  {
   "title": "Lufia I & II: The Sinistrals Saga",
   "date": "2027-04-22",
   "platform": "PC, Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Lufia"
+  "url": "https://en.wikipedia.org/wiki/Lufia",
+  "context": "RPG · Taito",
+  "summary": "Lufia, known as Estpolis Denki (エストポリス伝記, Esutoporisu Denki; officially translated \"Biography of Estpolis\") in Japan, is a series of role-playing video games…"
  },
  {
   "title": "Melty Blood: Twi-Lumina",
   "date": "2027-04-22",
   "platform": "PC, Switch, Switch 2, PS4, PS5, XBO",
-  "url": "https://en.wikipedia.org/wiki/Melty_Blood:_Twi-Lumina"
+  "url": "https://en.wikipedia.org/wiki/Melty_Blood:_Twi-Lumina",
+  "context": "Luta · French-Bread",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/475ef7b77db69201f849c024ac52b9d7cf90a983/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4113000/3b27c8fbd4b805548b4936cac8c44740e7bd50de/ss_3b27c8fbd4b805548b4936cac8c44740e7bd50de.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4113000/",
+  "summary": "A loucura da noite de luar muda de palco com a participação de novos personagens e um sistema de luta aprimorado. Recomeça…",
+  "studio": " FRENCH-BREAD, TYPE-MOON,  Lasengle Inc., TAMSOFT CORPORATION"
  },
  {
   "title": "Rabi x Laby: The Forgotten Story (JP)",
   "date": "2027-04-22",
   "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Rabi_x_Laby:_The_Forgotten_Story"
+  "url": "https://en.wikipedia.org/wiki/Rabi_x_Laby:_The_Forgotten_Story",
+  "context": "Ação, Quebra-cabeça · SilverStarJapan"
  },
  {
   "title": "Design & Conjure",
   "date": "2027-04-23",
   "platform": "PC, OSX, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Cozy · Tiny Kiwi Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2390130/f107d5897a0cd803f3059de0e51220a49b4b58bc/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2390130/623787d8c41d096ff2889a985dbe1b112936457f/ss_623787d8c41d096ff2889a985dbe1b112936457f.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2390130/",
+  "summary": "Junte-se a Dalia, a Bruxa da Natureza, em uma jornada acolhedora para restaurar sua terra natal. Organize espaços, decore ambientes mágicos, resolva…",
+  "studio": "Tiny Kiwi Games"
  },
  {
   "title": "Mega Man: Dual Override",
   "date": "2027-04-23",
   "platform": "PC, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Mega_Man:_Dual_Override",
+  "context": "Plataforma · Capcom",
   "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Mega_Man_Dual_Override_alt_cover.jpg/960px-Mega_Man_Dual_Override_alt_cover.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Mega_Man%3A_Dual_Override"
+  "imagePage": "https://en.wikipedia.org/wiki/Mega_Man%3A_Dual_Override",
+  "summary": "Mega Man: Dual Override is an upcoming platform game developed and published by Capcom. The game will be the 12th main installment…"
  },
  {
   "title": "Injustice 3",
   "date": "2027-04-27",
   "platform": "PC, Switch 2, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Injustice_3"
+  "url": "https://en.wikipedia.org/wiki/Injustice_3",
+  "context": "Luta · NetherRealm Studios"
  },
  {
   "title": "Magical Girl Taboo Village",
   "date": "2027-04-27",
   "platform": "PC, OSX",
-  "url": "https://en.wikipedia.org/wiki/Magical_Girl_Witch_Trials"
+  "url": "https://en.wikipedia.org/wiki/Magical_Girl_Witch_Trials",
+  "context": "Visual novel · Acacia",
+  "summary": "Magical Girl Witch Trials (Japanese: 魔法少女ノ魔女裁判, Hepburn: Mahō Shōjo no Majo Saiban), abbreviated as Manosaba (Japanese: まのさば), is a 2025 psychological horror…"
  },
  {
   "title": "Mariachi Legends",
   "date": "2027-04-27",
   "platform": "PC, Switch, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Metroidvania · Halberd Studios",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2376260/07112e2fd4a5272bb6baa895ca302b1bd1caf387/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2376260/ss_584d7a6d5307a3656b44bef610c282ff046fbba4.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2376260/",
+  "summary": "Vista a La Sombra e desça até Santa Mascota como o detetive Pablo Cruz, escolhido pela própria Morte. Misturando o folclore mexicano…",
+  "studio": "Halberd Studios"
  },
  {
   "title": "Pony Island 2: Panda Circus",
   "date": "2027-04-27",
   "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Pony_Island_2:_Panda_Circus"
+  "url": "https://en.wikipedia.org/wiki/Pony_Island_2:_Panda_Circus",
+  "context": "Action-adventure · Daniel Mullins Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2017940/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2017940/95f2550516944ae2cb5455a33ce964568c04551f/ss_95f2550516944ae2cb5455a33ce964568c04551f.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2017940/",
+  "summary": "Pony Island 2: Panda Circus é uma viagem fantasmagórica através do tempo, do mito, da divindade e dos videogames. Fuja de divindades…",
+  "studio": "Daniel Mullins Games"
  },
  {
   "title": "Lords of the Fallen II",
   "date": "2027-04-29",
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Lords_of_the_Fallen_II",
+  "context": "RPG de ação · Hexworks",
   "image": "https://upload.wikimedia.org/wikipedia/en/c/ce/LOF2_cv.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Lords_of_the_Fallen_II"
+  "imagePage": "https://en.wikipedia.org/wiki/Lords_of_the_Fallen_II",
+  "summary": "Lords of the Fallen II is an upcoming action role-playing video game developed by Hexworks and published by CI Games. As the…"
  },
  {
   "title": "The Eminence in Shadow : Phantom Echoes",
   "date": "2027-05-13",
   "platform": "PC, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/The_Eminence_in_Shadow"
+  "url": "https://en.wikipedia.org/wiki/The_Eminence_in_Shadow",
+  "context": "Ação, Roguelite · Aiming, Team Caravan"
  },
  {
   "title": "The Grimm Reapress and the Drearytale Monster (WW)",
   "date": "2027-05-13",
   "platform": "PC, Switch, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027"
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Action-adventure · Nippon Ichi Software",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5135170/aa371393762099ef2134f972f12307dd9fec0020/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5135170/2b1306bddfa9f865fb339c582c11ff8a0a358589/ss_2b1306bddfa9f865fb339c582c11ff8a0a358589.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/5135170/",
+  "summary": "A mysterious disease is turning people into picture books. When her sister contracts Paper Mortis, Mono must do everything she can to…",
+  "studio": "Nippon Ichi Software, Inc."
  },
  {
   "title": "God of War Laufey",
   "date": "2027-05-20",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/God_of_War_Laufey",
+  "context": "Action-adventure · Santa Monica Studio",
   "image": "https://upload.wikimedia.org/wikipedia/en/0/0b/God_of_War_Laufey_cover.webp",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/God_of_War_Laufey"
+  "imagePage": "https://en.wikipedia.org/wiki/God_of_War_Laufey",
+  "summary": "God of War Laufey is an upcoming action-adventure game in development by Santa Monica Studio and to be published by Sony Interactive…"
  },
  {
   "title": "Persona 4 Revival",
   "date": "2027-05-20",
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Persona_4_Revival",
+  "context": "RPG, Social sim · P-Studio",
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c3/Persona_4_Revival_-_Official_Key_Art.png",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Persona_4_Revival"
+  "imagePage": "https://en.wikipedia.org/wiki/Persona_4_Revival",
+  "summary": "Persona 4 Revival is an upcoming role-playing video game developed by P-Studio and published by Atlus. It is a remake of Persona…"
  },
  {
   "title": "Back 4 Blood 2",
   "date": "2027-05-27",
   "platform": "PC, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Back_4_Blood_2",
+  "context": "FPS · Turtle Rock Studios",
   "image": "https://upload.wikimedia.org/wikipedia/en/7/72/Back_4_Blood_2_cover_art.jpg",
   "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Back_4_Blood_2"
+  "imagePage": "https://en.wikipedia.org/wiki/Back_4_Blood_2",
+  "summary": "Back 4 Blood 2 is an upcoming first-person shooter video game developed and published by Turtle Rock Studios. It is a sequel…"
  },
  {
   "title": "Sword & Fairy: The Twin Blades",
   "date": "2027-05-28",
   "platform": "PC, PS5",
-  "url": "https://en.wikipedia.org/wiki/The_Legend_of_Sword_and_Fairy_4#Remake"
+  "url": "https://en.wikipedia.org/wiki/The_Legend_of_Sword_and_Fairy_4#Remake",
+  "context": "RPG · UP Software",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4454130/e5db8f27ec957af06584089f5d90ee5a17b6c3cc/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4454130/fb57c34bb2bc3f4136184ab1f7241bc760d9ce17/ss_fb57c34bb2bc3f4136184ab1f7241bc760d9ce17.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4454130/",
+  "summary": "Sword & Fairy: The Twin Blades is an expansive story-rich, turn-based RPG that follows four young travelers as they venture into a…",
+  "studio": "UP SOFTWARE"
  }
 ]
