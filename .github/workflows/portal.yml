@@ -40,17 +40,25 @@ jobs:
         run: |
           python3 scripts/calendar_games.py || echo "::warning::Agenda mantida"
           python3 scripts/store.py || echo "::warning::Ofertas mantidas"
+      - name: Identificar catálogos pendentes
+        id: catalogos
+        run: python3 scripts/saude.py plan
+      - name: Preparar coleta dos catálogos
+        if: steps.catalogos.outputs.psn == 'yes' || steps.catalogos.outputs.xbox == 'yes'
+        run: python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' || echo "::warning::Falha ao preparar coleta"
       - name: Catálogo completo da PSN brasileira
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '12')
+        if: steps.catalogos.outputs.psn == 'yes'
         run: |
-          if [[ "${{ github.event_name }}" == workflow_dispatch || $(date -u +%H) =~ ^(00|06|12|18)$ ]]; then
-            (python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' && timeout 14m python3 scripts/psn.py) || echo "::warning::Mantendo o último catálogo completo da PSN"
+          if ! timeout 14m python3 scripts/psn.py; then
+            python3 scripts/saude.py failed psn
+            echo "::warning::Mantendo o último catálogo completo da PSN"
           fi
       - name: Ofertas paginadas Xbox
-        if: github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '12')
+        if: steps.catalogos.outputs.xbox == 'yes'
         run: |
-          if [[ "${{ github.event_name }}" == workflow_dispatch || $(date -u +%H) =~ ^(00|06|12|18)$ ]]; then
-            timeout 10m python3 scripts/xbox.py || echo "::warning::Mantendo o último catálogo Xbox"
+          if ! timeout 10m python3 scripts/xbox.py; then
+            python3 scripts/saude.py failed xbox
+            echo "::warning::Mantendo o último catálogo Xbox"
           fi
       - name: Selecionar cenas e resumos do Garimpo
         if: github.event_name != 'schedule' || startsWith(github.event.schedule, '12')

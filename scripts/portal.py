@@ -146,10 +146,22 @@ def article_meta(u):
     head=get(u).split('</head>')[0]
     return {attr(i,'property'):attr(i,'content') for i in re.findall('<meta [^>]+>',head,re.I)}
 failures=set()
-def feed(source):
+alternates=set()
+JBC_SEARCH=('https://news.google.com/rss/search?q=site%3Aeditorajbc.com.br+when%3A45d'
+            '&hl=pt-BR&gl=BR&ceid=BR%3Apt-419')
+
+def jbc_article(item,link,title):
+    origin=item.find('source')
+    if origin is None:return False
+    publisher=url.urlsplit(origin.get('url','')).hostname
+    return (publisher in ('editorajbc.com.br','www.editorajbc.com.br')
+            and link.startswith('https://news.google.com/rss/articles/')
+            and not re.search(r'^Blog Banzai JBC|^Mangá .* - Mangás JBC| #\d+$',title,re.I))
+
+def feed(source,backup=False):
     rows=[]
     try:
-        raw=get(feeds[source]).lstrip(' \ufeff\r\n\t')
+        raw=get(JBC_SEARCH if backup else feeds[source]).lstrip(' \ufeff\r\n\t')
         if source=='Anthropic':
             for block in raw.split('<time>')[1:]:
                 date=block.split('</time>')[0]
@@ -212,6 +224,7 @@ def feed(source):
                 except (TypeError,ValueError):
                     if source not in ('Analog Planet','Stereophile'):continue
                     date=dt.datetime.strptime(item.findtext('pubDate'),'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()
+                if backup and (not jbc_article(item,link,title.rsplit(' - ',1)[0]) or date<(now-dt.timedelta(days=45)).isoformat()):continue
                 if 'news.google.com/' in link:
                     title=title.rsplit(' - ',1)[0]
                     if title.lower()=='untitled' or title.startswith(('- ','Fórum |')):continue
@@ -236,7 +249,7 @@ def feed(source):
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:
-        failures.add(source)
+        if source!='JBC' or backup:failures.add(source)
         print(source,str(e)[:130])
     valid=[]
     for a in rows:
@@ -253,6 +266,12 @@ def feed(source):
             a.update(source=source,date=date.isoformat())
             valid.append(a)
         except (ValueError,TypeError,AttributeError):pass
+    if source=='JBC':
+        if not valid and not backup:
+            print('JBC: feed indisponível, consultando Google Notícias')
+            return feed(source,backup=True)
+        if not valid:failures.add(source)
+        elif backup:alternates.add(source)
     print(source,len(valid),flush=True)
     return valid
 
@@ -277,6 +296,8 @@ if __name__=='__main__':
             title=a['title'].casefold()
             if 'news.google.com/' in a['url'] and re.search(r'^busca:|archives? [-–] page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
             if source=='EN World' and re.search(r' thread$|describe your last|^it.s time to vote',title):continue
+            if source=='JBC' and url.urlsplit(a['url']).hostname in ('editorajbc.com.br','www.editorajbc.com.br') and title in unique and 'news.google.com/' in unique[title]['url']:
+                unique[title]=a
             unique.setdefault(title,a)
         group=list(unique.values())
         items.extend(group[:10 if source in sources else 18])
@@ -289,4 +310,4 @@ if __name__=='__main__':
         group={k for k,v in feeds.items() if ('youtube.com' in v)==video}
         results=[a for a in fresh if a['source'] in group]
         record(name,len(results),failed=group & failures,empty=group-failures-{a['source'] for a in results},
-               ok=bool(group-failures))
+               ok=bool(group-failures),fallback=group & alternates)
