@@ -23,6 +23,9 @@ jobs:
           if git ls-remote --exit-code origin refs/heads/edicoes; then
             git fetch --depth=1 origin edicoes
             git restore --source=FETCH_HEAD data/portal.json data/store.json data/releases.json
+            if git cat-file -e FETCH_HEAD:data/videoteca.json 2>/dev/null; then
+              git restore --source=FETCH_HEAD data/videoteca.json
+            fi
             if git cat-file -e FETCH_HEAD:data/garimpo.json 2>/dev/null; then
               git restore --source=FETCH_HEAD data/garimpo.json
             fi
@@ -70,7 +73,7 @@ jobs:
           if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
             git reset --mixed FETCH_HEAD
           fi
-          git add data/garimpo.json data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
+          git add data/videoteca.json data/garimpo.json data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
           if ! git diff --cached --quiet; then
             git commit -m 'Atualiza notícias, vídeos e agenda'
             git push origin HEAD:refs/heads/edicoes

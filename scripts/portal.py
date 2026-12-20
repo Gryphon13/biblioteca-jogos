@@ -263,7 +263,20 @@ def feed(source,backup=False):
 
 if __name__=='__main__':
     from videos import collect
-    channels={s:u for s,u in feeds.items() if 'youtube.com' in u}
+    from videoteca import active,merge_archive
+    try:
+        config=active()
+    except Exception as exc:
+        print('::warning::Mantendo configuração da edição anterior',type(exc).__name__)
+        config=old.get('channels')
+        if config is None:raise
+    feeds={s:u for s,u in feeds.items() if 'youtube.com' not in u}
+    channels={}
+    for s,c in config.items():
+        if s in feeds:continue
+        channels[s]='https://www.youtube.com/feeds/videos.xml?channel_id='+c['channel']
+        sources[s]=dict(area=c['area'],topic=c['topic'],official=sources.get(s,{}).get('official',False))
+    feeds.update(channels)
     with futures.ThreadPoolExecutor(8) as pool:
         news=pool.map(feed,[s for s in feeds if s not in channels])
         videos,errors,recovered,inactive=collect(channels,prior,now,clean,video_excerpt)
@@ -282,6 +295,9 @@ if __name__=='__main__':
         if not a.get('video') and not a.get('summary'):
             a['summary']=prior.get(a['url'],{}).get('summary','')
         prior[a['url']]=a
+    merge_archive(prior,config)
+    for source,c in config.items():
+        c['latest']=max((a['date'] for a in prior.values() if a.get('video') and a['source']==source),default=old.get('channels',{}).get(source,{}).get('latest'))
     items=[]
     for source in feeds:
         group=sorted((a for a in prior.values() if a['source']==source),key=lambda x:x['date'],reverse=True)
@@ -295,10 +311,16 @@ if __name__=='__main__':
                 unique[title]=a
             unique.setdefault(title,a)
         group=list(unique.values())
-        items.extend(group[:10 if source in sources else 18])
+        if source in channels:
+            c=config[source]
+            group=[a for a in group if (not a.get('live') or c['lives']) and (not a.get('short') or c['shorts'])]
+            items.extend([a for a in group if not a.get('short')][:15])
+            items.extend([a for a in group if a.get('short')][:8])
+        else:
+            items.extend(group[:10 if source in sources else 18])
     items.sort(key=lambda x:x['date'],reverse=True)
-    if items!=old.get('items'):
-        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items,checks=old.get("checks",{})),ensure_ascii=False,separators=(',',':'))+'\n')
+    if items!=old.get('items') or config!=old.get('channels'):
+        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items,channels=config,checks=old.get("checks",{})),ensure_ascii=False,separators=(',',':'))+'\n')
 
     from saude import record
     for video,name in [(False,'news'),(True,'video')]:

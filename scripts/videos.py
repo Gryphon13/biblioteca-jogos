@@ -48,7 +48,10 @@ def parse_feed(raw, channel, now, clean, excerpt):
             continue
         if not date.tzinfo or date > now + dt.timedelta(minutes=15):
             continue
-        rows[vid] = dict(title=title, url='https://www.youtube.com/watch?v='+vid,
+        links=[tag.get('href','') for tag in item.findall('{*}link')]
+        short=any('/shorts/' in href for href in links) or bool(re.search(r'#shorts?\b',title,re.I))
+        live=any('/live/' in href for href in links) or bool(re.search(r'\b(live|livestream|ao vivo|streamed)\b|🔴',title,re.I))
+        rows[vid] = dict(short=short,live=live,title=title, url='https://www.youtube.com/watch?v='+vid,
                          image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',
                          date=date.astimezone(dt.timezone.utc).isoformat(), video=True,
                          duration='', summary=excerpt(item.findtext('{*}group/{*}description'), title))
