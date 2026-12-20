@@ -201,20 +201,6 @@ def feed(source,backup=False):
                 link=entry.findtext('{*}loc','')
                 if not link.startswith('https://www.omelete.com.br/'):continue
                 rows.append(dict(url=link,title=clean(entry.findtext('.//{*}title')),image=entry.findtext('{*}image/{*}loc',''),date=entry.findtext('.//{*}publication_date')))
-        elif 'youtube.com' in feeds[source]:
-            durations={}
-            try:
-                page=get('https://www.youtube.com/channel/'+feeds[source].split('=')[-1]+'/videos')
-                for duration,video in re.findall(r'thumbnailBadgeViewModel":\{"text":"([0-9:]+)"[^}]{0,220}?"animationActivationTargetId":"([\w-]{11})"',page):
-                    durations[video]=duration
-            except Exception:pass
-            for item in ET.fromstring(raw).findall('{*}entry'):
-                vid=item.findtext('{*}videoId')
-                title=clean(item.findtext('{*}title'))
-                description=item.findtext('{*}group/{*}description')
-                rows.append(dict(title=title,url='https://www.youtube.com/watch?v='+vid,
-                    image='https://i.ytimg.com/vi/'+vid+'/hqdefault.jpg',date=item.findtext('{*}published') or item.findtext('{*}updated'),
-                    video=True,duration=durations.get(vid,''),summary=video_excerpt(description,title)))
         else:
             for item in ET.fromstring(raw).findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
@@ -276,8 +262,17 @@ def feed(source,backup=False):
     return valid
 
 if __name__=='__main__':
+    from videos import collect
+    channels={s:u for s,u in feeds.items() if 'youtube.com' in u}
     with futures.ThreadPoolExecutor(8) as pool:
-        fresh=[item for batch in pool.map(feed,feeds) for item in batch]
+        news=pool.map(feed,[s for s in feeds if s not in channels])
+        videos,errors,recovered,inactive=collect(channels,prior,now,clean,video_excerpt)
+        fresh=[item for batch in news for item in batch]
+    failures.update(errors)
+    for source,rows in videos.items():
+        for row in rows:
+            row.update({k:v for k,v in sources.get(source,{}).items() if k!='url' and v})
+            fresh.append(dict(row,source=source))
     if len(fresh)<10:sys.exit('No usable refresh')
     for a in prior.values():
         if a['source']=='Adrenaline' and not a.get('video'):a['source']='Adrenaline Games'
@@ -310,4 +305,5 @@ if __name__=='__main__':
         group={k for k,v in feeds.items() if ('youtube.com' in v)==video}
         results=[a for a in fresh if a['source'] in group]
         record(name,len(results),failed=group & failures,empty=group-failures-{a['source'] for a in results},
-               ok=bool(group-failures),fallback=group & alternates)
+               ok=bool(results) if video else bool(group-failures),fallback=group & alternates,
+               recovered=recovered if video else (),inactive=inactive if video else ())

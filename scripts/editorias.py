@@ -27,7 +27,7 @@ add('Música','Clássica',{'CONCERTO':'https://www.concerto.com.br/noticias','Gr
     'Classic FM':'site:classicfm.com/music-news','Inside the Score':'UC4ihNhN8iN9QPg2XTxiiPJw',
     'London Symphony Orchestra':'UCY1yTIi-DaxPbNtLCnwAM1g','Deutsche Grammophon':'UC34DbNyD_0t8tnOc5V38Big','Sony Classical':'UCxt3ESHv8W9Lavl3zfBkkzQ'})
 add('Música','Vinil',{'The Vinyl Factory':'site:thevinylfactory.com/news','Discogs':'site:discogs.com/digs',
-    'Discogs TV':'UCIJC0XjREJDO7ZTb9Nx7zfw','The Vinyl Factory TV':'UCAPAxpEmPFwCrnE6xv5XoGA'})
+    'Discogs TV':'UCIJC0XjREJDO7ZTb9Nx7zfw','The Vinyl Factory TV':'UCvglmsedBnzVdWdJ1nOytpQ'})
 add('Música','Áudio e Hi-Fi',{'What Hi-Fi?':'https://www.whathifi.com/feeds/all','Stereophile':'https://www.stereophile.com/rss.xml',
     'Darko Audio':'UCQIcXQ2n0sa-7CD0NtqnrrA','Audiophiliac':'UC9wBmplRUhaCi-aNrkfgeTg'})
 add('Leituras','Livros',{'Quatro Cinco Um':'https://quatrocincoum.com.br/feed/','PublishNews':'https://www.publishnews.com.br/rss',
@@ -41,10 +41,10 @@ add('Leituras','Mangás',{'JBC':'https://editorajbc.com.br/feed/','NewPOP':'http
 add('Tela','Animes',{'Crunchyroll':'site:www.crunchyroll.com/pt-br/news','Anime News Network':'https://www.animenewsnetwork.com/news/rss.xml',
     'MyAnimeList':'https://myanimelist.net/rss/news.xml','Crunchyroll Brasil':'UCVc-JLY3Db6-O48y7TS4N7Q','Gigguk':'UC7dF9qfBMXrSlaaFFDvV_Yg'})
 add('Tela','Cinema',{'Variety':'https://variety.com/v/film/feed/','AdoroCinema':'site:adorocinema.com/noticias/filmes',
-    'Cinema com Rapadura':'UC5mEURPPFUXM3uPaWDTwppg','EntrePlanos':'UCHMxO1Y1LXdbWiEakd97ueg'})
+    'Cinema com Rapadura':'UCurl4RJpmlVmUJUiTWyGWAA','EntrePlanos':'UCZq_CYXRoRjKqidapMPujaQ'})
 add('Tela','Séries',{'Deadline':'https://deadline.com/v/tv/feed/'})
 add('Tela','',{'Omelete':'https://www.omelete.com.br/sitemap-news.xml','Collider':'https://collider.com/feed/',
-    'PeeWee':'UCIcHP-sXyFAWEzr26kFkuBw','Omelete TV':'UCaSAM5kna2KyX-uVLSGr8PQ','Marvel Entertainment':'UCvC4D8onUfXzvjTOM-dBfEA'})
+    'PeeWee':'UCferfyAeOJAjS9GoI4td6gg','Omelete TV':'UCaSAM5kna2KyX-uVLSGr8PQ','Marvel Entertainment':'UCvC4D8onUfXzvjTOM-dBfEA'})
 add('Mesa','Board games',{'Ludopedia':'site:ludopedia.com.br/topico/ (lançamento OR análise OR novidades OR anuncia)',
     'BoardGameGeek':'UC3kCMqa1tEnlPyt0fvFUS0A','Tabletop Gaming News':'https://www.tabletopgamingnews.com/feed/',
     'Covil dos Jogos':'UC2X22MnKPeLn2fxl-eVnrTA','The Dice Tower':'UCiwBbXQlljGjKtKhcdMliRA','Shut Up & Sit Down':'UCyRhIGDUKdIOw07Pd8pHxCw'})
@@ -64,5 +64,5 @@ add('Tecnologia','Hardware',{'NVIDIA':'site:blogs.nvidia.com.br/blog','Intel':'s
 
 add('Música','Vinil',{'Analog Planet':'https://www.analogplanet.com/rss.xml'})
 add('Tela','Animes',{'JBox':'https://www.jbox.com.br/feed/'})
-add('Leituras','Mangás',{'JBC TV':'UCmnVIrdupwCopmiK03H5pLA','VIZ Media':'UCV1da9peoqEwqr45bpTJsbQ'},True)
+add('Leituras','Mangás',{'JBC TV':'UCzEGA09MO7MjI26axVq265g','VIZ Media':'UCV1da9peoqEwqr45bpTJsbQ'},True)
 add('Leituras','Mangás',{'Big Bang Mangás':'UCc9eCNZHjeX-9KnBfYYPcLg'})

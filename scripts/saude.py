@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-def record(key, count, *, failed=(), empty=(), ok=True, fallback=()):
+def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(), inactive=()):
     if not os.getenv('GITHUB_ACTIONS'):
         return
     path = Path('data/portal.json')
@@ -16,8 +16,9 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=()):
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     checks[key] = dict(at=now, success=now if ok else last.get('success'), ok=ok,
                        count=count, failed=sorted(failed), empty=sorted(empty))
-    if fallback:
-        checks[key]['fallback'] = sorted(fallback)
+    for field, names in [('fallback', fallback), ('recovered', recovered), ('inactive', inactive)]:
+        if names:
+            checks[key][field] = sorted(names)
     tmp = path.with_suffix('.checking')
     tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':'))+'\n')
     tmp.replace(path)
