@@ -17,7 +17,7 @@
   border:1px solid var(--ug-rule);border-radius:14px;background:var(--cr-hover);padding:11px 14px;text-align:center;white-space:normal;cursor:pointer
 }
 #account-dialog #close-account{width:46px;border-radius:50%;font-size:1.7em;line-height:1;padding:0;color:var(--muted)}
-#account-dialog #manage{background:var(--selected);color:var(--ink);min-height:54px;font-size:1em}
+#account-dialog #manage{order:0;height:auto;background:var(--selected);color:var(--ink);min-height:54px;font-size:1em}
 #manage-count{border-radius:22px;background:var(--ink);color:var(--selected);padding:2px 8px}
 #account-dialog #backup-actions{padding:16px;border-radius:18px;border-color:var(--ug-rule);background:color-mix(in srgb,var(--control-bg) 48%,transparent)}
 #account-dialog #backup-actions p{margin:6px 0 14px}
