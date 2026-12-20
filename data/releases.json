@@ -1,27 +1,5 @@
 [
  {
-  "title": "Monster Hunter Wilds",
-  "date": "2026-12-04",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Monster_Hunter_Wilds",
-  "context": "RPG de ação · Capcom",
-  "image": "https://upload.wikimedia.org/wikipedia/en/5/52/Monster_Hunter_Wilds_cover.png",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Monster_Hunter_Wilds",
-  "summary": "Monster Hunter Wilds is a 2025 action role-playing game developed and published by Capcom. A successor to Monster Hunter: World (2018), the…"
- },
- {
-  "title": "Petit Planet",
-  "date": "2026-12-04",
-  "platform": "PC, iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/Petit_Planet",
-  "context": "Simulação de vida · miHoYo",
-  "image": "https://upload.wikimedia.org/wikipedia/en/1/1d/Petit_Planet_logo.png",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Petit_Planet",
-  "summary": "Petit Planet is a life simulation game by miHoYo."
- },
- {
   "title": "The Regreening",
   "date": "2026-12-05",
   "platform": "PC",
@@ -3104,12 +3082,12 @@
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Farming · Frozen Way",
-  "summary": "Ready for a unique blend of farming sim and factory automation? Automate your operations with trusty robots, craft advanced machinery, unearth valuable…",
-  "studio": "Frozen Way",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2573060/21af27a30f3b2277683fc97df62bdbbb18b46d3f/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2573060/9098e1b26eb1c6c98b301efa4611bc01a1dd90b0/ss_9098e1b26eb1c6c98b301efa4611bc01a1dd90b0.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2573060/",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "summary": "Ready for a unique blend of farming sim and factory automation? Automate your operations with trusty robots, craft advanced machinery, unearth valuable…",
+  "studio": "Frozen Way"
  }
 ]
