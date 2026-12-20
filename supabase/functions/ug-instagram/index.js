@@ -1,8 +1,8 @@
-import {reminder} from './access.js';
+import {reminder,current,fingerprint,rotate,shouldRotate} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
 const base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
-const ig=env('UG_INSTAGRAM_ID'),token=env('UG_INSTAGRAM_TOKEN');
+const ig=env('UG_INSTAGRAM_ID'),seed=env('UG_INSTAGRAM_TOKEN');
 const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
 const host='https://graph.facebook.com/v25.0/';
 const cors={'Access-Control-Allow-Origin':'https://gryphon13.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -24,7 +24,7 @@ async function owner(req){
   const r=await fetch(base+'/auth/v1/user',{headers:{apikey:service,Authorization:a}});
   return r.ok&&(await r.json()).id===ownerId;
 }
-async function graph(path,params=null){
+async function graph(token,path,params=null){
   const r=await fetch(host+path,{method:params?'POST':'GET',headers:{Authorization:'Bearer '+token},body:params?new URLSearchParams(params):undefined,signal:AbortSignal.timeout(15000)});
   const d=await r.json();
   if(!r.ok||d.error){
@@ -33,10 +33,13 @@ async function graph(path,params=null){
   }
   return d;
 }
-async function account(){
+const accessPath='ug_ig_access?profile=eq.universo.gryphon';
+async function account(token){
+  if(token===undefined)token=await current(seed,(await db(accessPath))[0]);
   check(/^\d+$/.test(ig)&&token,'Conecte o Instagram @universo.gryphon antes de enviar.');
-  const user=await graph(ig+'?fields=id,username');
+  const user=await graph(token,ig+'?fields=id,username');
   check(user.id===ig&&user.username==='universo.gryphon','O perfil conectado não corresponde ao Universo Gryphon.');
+  return token;
 }
 async function validate(content,at=Date.now()){
   const items=content.items;
@@ -61,9 +64,9 @@ async function validate(content,at=Date.now()){
     }
   }
 }
-async function ready(id){
+async function ready(token,id){
   for(let n=0;n<10;n++){
-    const result=await graph(id+'?fields=status_code');
+    const result=await graph(token,id+'?fields=status_code');
     if(result.status_code==='FINISHED')return;
     check(result.status_code==='IN_PROGRESS','A Meta não processou uma das imagens.');
     await new Promise(r=>setTimeout(r,1800));
@@ -83,7 +86,7 @@ async function notice(subject,content){
   check(r.ok,'Falha no aviso.');
 }
 async function maintenance(){
-  const now=Date.now(),path='ug_ig_access?profile=eq.universo.gryphon';
+  const now=Date.now(),path=accessPath;
   const lock=new Date(now+180000).toISOString();
   const [info]=await db(path+'&locked_until=lt.'+enc(new Date(now).toISOString()),'PATCH',{locked_until:lock});
   if(!info)return;
@@ -93,19 +96,23 @@ async function maintenance(){
     Object.assign(info,saved);
   };
   try{
-    const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),n=>n.toString(16).padStart(2,'0')).join('');
+    const id=await fingerprint(seed);
     const patch={checked_at:new Date(now).toISOString()};
+    let active;
     try{
-      await account();
+      active=await account(await current(seed,info));
       patch.status='valid';
       if(info.credential_id&&info.credential_id!==id){
-        patch.expires_at=new Date(now+60*86400000).toISOString();
-        patch.estimated=true;
-        patch.last_notice=null;
+        Object.assign(patch,{expires_at:new Date(now+60*86400000).toISOString(),estimated:true,
+          last_notice:null,rotation:null,attempted_at:null,renewed_at:null,sealed:null});
       }
       patch.credential_id=id;
     }catch(error){
-      patch.status=[10,102,190,200].includes(error.code)||!token?'invalid':'unavailable';
+      patch.status=[10,102,190,200].includes(error.code)||!seed?'invalid':'unavailable';
+    }
+    const secret=env('UG_META_APP_SECRET'),state={...info,...patch};
+    if(active&&secret&&shouldRotate(state,now)){
+      Object.assign(patch,await rotate(state,now,seed,secret,active,account));
     }
     await save(patch);
     const alert=reminder(info,now);
@@ -136,26 +143,26 @@ async function run(){
     const [row]=await db('ug_divulgacao?id=eq.'+job.post+'&revision=eq.'+job.revision+'&status=eq.approved');
     check(row?.approved_at,'A versão não está aprovada.');
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
-    await account();
+    const token=await account();
     await validate(row.content);
     const many=job.files.length>1,caption=row.content.caption;
     const children=await Promise.all(job.files.map(async file=>{
       const {signedURL}=await storage('sign/ug-posts/'+file,{expiresIn:1800});
       const image_url=base+'/storage/v1'+signedURL;
-      const {id}=await graph(ig+'/media',{image_url,...(many?{is_carousel_item:'true'}:{caption})});
+      const {id}=await graph(token,ig+'/media',{image_url,...(many?{is_carousel_item:'true'}:{caption})});
       check(id,'Falha ao preparar a imagem.');
-      await ready(id);
+      await ready(token,id);
       return id;
     }));
-    const container=many?(await graph(ig+'/media',{media_type:'CAROUSEL',children:children.join(','),caption})).id:children[0];
+    const container=many?(await graph(token,ig+'/media',{media_type:'CAROUSEL',children:children.join(','),caption})).id:children[0];
     check(container,'A Meta não preparou o carrossel.');
-    if(many)await ready(container);
+    if(many)await ready(token,container);
     check(!row.content.until||Date.parse(row.content.until)>Date.now(),'Prazo esgotado.');
     if(!await change('running','sending',{container}))return;
     sending=true;
-    const {id}=await graph(ig+'/media_publish',{creation_id:container});
+    const {id}=await graph(token,ig+'/media_publish',{creation_id:container});
     check(id,'Sem confirmação de publicação.');
-    const link=await graph(id+'?fields=permalink').then(o=>o.permalink).catch(()=>null);
+    const link=await graph(token,id+'?fields=permalink').then(o=>o.permalink).catch(()=>null);
     await change('sending','sent',{link,media_id:id,files:[],result:'Publicado em @universo.gryphon'});
   }catch(e){
     const result=sending?'Confira o Instagram. O envio não será repetido sem confirmação.':e instanceof Issue?e.message:'Falha ao preparar o envio. Nada foi publicado.';

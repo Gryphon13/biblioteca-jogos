@@ -77,3 +77,37 @@ try{
   globalThis.fetch=savedFetch;
   delete globalThis.Deno;
 }
+
+const {current,fingerprint,rotate,shouldRotate}=await import('../supabase/functions/ug-instagram/access.js');
+const t=Date.parse('2027-02-08T12:00Z');
+const old={...state,credential_id:await fingerprint('seed')};
+let validScope=true;
+globalThis.fetch=async url=>{
+  const u=new URL(url);
+  assert.equal(u.host,'graph.facebook.com');
+  if(u.pathname.endsWith('/oauth/access_token')){
+    assert.equal(u.searchParams.get('set_token_expires_in_60_days'),'true');
+    return Response.json({access_token:'candidate'});
+  }
+  const original=u.searchParams.get('input_token')==='seed';
+  return Response.json({data:{is_valid:true,app_id:'1841681290451319',
+    expires_at:(original?Date.parse(state.expires_at):t+60*86400000)/1000,
+    scopes:original||validScope?['instagram_basic','instagram_content_publish']:['instagram_basic']}});
+};
+try{
+  const rotated=await rotate(old,t,'seed','app','seed',async n=>assert.equal(n,'candidate'));
+  assert.equal(rotated.rotation,'rotated');
+  assert.equal(rotated.sealed.includes('candidate'),false);
+  assert.equal(await current('seed',{...old,...rotated}),'candidate');
+  assert.equal(await current('manual',{...old,...rotated}),'manual');
+  assert.equal(shouldRotate(rotated,t+49*86400000),false);
+  assert.equal(shouldRotate(rotated,t+50*86400000),true);
+  const wrong=await rotate(old,t,'seed','app','seed',async()=>{throw Error('perfil incorreto')});
+  assert.equal(wrong.sealed,undefined);
+  assert.equal(shouldRotate(wrong,t+86400000),true);
+  validScope=false;
+  const denied=await rotate(old,t,'seed','app','seed',async()=>{});
+  assert.equal(denied.sealed,undefined);
+  assert.equal(await current('seed',{...old,...denied}),'seed');
+  console.log('Rotação simulada, prazo, leitura protegida e rejeição de acesso incorreto OK');
+}finally{globalThis.fetch=savedFetch}
