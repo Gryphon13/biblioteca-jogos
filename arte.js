@@ -50,7 +50,11 @@ export function draw(canvas,data,story=false,page=0,image=null){
   canvas.width=1080;canvas.height=h;
   const c=canvas.getContext('2d');
   c.fillStyle='#08152f';c.fillRect(0,0,1080,h);
-  if(!page)landscape(c,top+590);
+  if(!page){
+    c.save();
+    if(data.theme&&'filter' in c)c.filter='hue-rotate('+[0,-32,38,68][data.theme]+'deg)';
+    landscape(c,top+590);c.restore();
+  }
   c.translate(0,top);
   const mint='#80f4e1',ice='#b2c5e7';
   function text(str,x,y,size,width,color='#ffffff',weight=700,right=false){
@@ -87,8 +91,11 @@ export function draw(canvas,data,story=false,page=0,image=null){
     shade.addColorStop(0,'#08152f00');shade.addColorStop(1,'#08152f');
     c.fillStyle=shade;c.fillRect(0,650,1080,110);
     text(String(page).padStart(2,'0')+' / '+String(data.items.length).padStart(2,'0')+'     '+item.platform+'   ·   '+item.shop,68,801,32,565,mint);
-    text('Metacritic   '+item.score+'/100',1012,801,32,394,ice,600,true);
-    wrap(title,66,906,940,67,2);
+    if(item.audience){
+      text('Metacritic   '+item.score+'/100',1012,792,32,416,ice,600,true);
+      text('Público geral   '+item.audience.toFixed(1).replace('.',',')+'/10',1012,839,32,415,mint,600,true);
+    }else text('Metacritic   '+item.score+'/100',1012,801,32,394,ice,600,true);
+    wrap(title,66,item.audience?930:906,940,item.audience?58:67,2);
     wrap(item.line,69,1072,934,42,4,'#deebff');
     c.fillStyle='rgba(174,205,255,.28)';c.fillRect(68,1191,944,2);
     text(money(item),66,1283,68,400,mint);

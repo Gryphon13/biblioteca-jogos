@@ -1,0 +1,186 @@
+// O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
+const env=k=>Deno.env.get(k)||'';
+const base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
+const ig=env('UG_INSTAGRAM_ID'),token=env('UG_INSTAGRAM_TOKEN');
+const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
+const host='https://graph.facebook.com/v25.0/';
+const cors={'Access-Control-Allow-Origin':'https://gryphon13.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const reply=(obj,status=200)=>Response.json(obj,{status,headers:cors});
+class Issue extends Error{}
+function check(ok,why){if(!ok)throw new Issue(why)}
+const raw='https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/data/';
+const enc=encodeURIComponent;
+async function api(path,method='GET',body,auth='Bearer '+service){
+  const r=await fetch(base+path,{headers:{Authorization:auth,apikey:service,'Content-Type':'application/json',Prefer:'return=representation'},method,body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  if(!r.ok)throw new Error('Banco indisponível');
+  return r.json();
+}
+const db=(path,...a)=>api('/rest/v1/'+path,...a);
+const storage=(path,body)=>api('/storage/v1/object/'+path,'POST',body);
+async function owner(req){
+  const a=req.headers.get('authorization')||'';
+  if(!a.startsWith('Bearer '))return false;
+  const r=await fetch(base+'/auth/v1/user',{headers:{apikey:service,Authorization:a}});
+  return r.ok&&(await r.json()).id===ownerId;
+}
+async function graph(path,params=null){
+  const r=await fetch(host+path,{method:params?'POST':'GET',headers:{Authorization:'Bearer '+token},body:params?new URLSearchParams(params):undefined,signal:AbortSignal.timeout(15000)});
+  const d=await r.json();
+  check(r.ok&&!d.error,'A Meta recusou a solicitação. Confira as permissões e a conta. Código '+Number(d.error?.code||r.status));
+  return d;
+}
+async function account(){
+  check(/^\d+$/.test(ig)&&token,'Conecte o Instagram @universo.gryphon antes de enviar.');
+  const user=await graph(ig+'?fields=id,username');
+  check(user.id===ig&&user.username==='universo.gryphon','O perfil conectado não corresponde ao Universo Gryphon.');
+}
+async function validate(content,at=Date.now()){
+  const items=content.items;
+  check(content.caption?.trim()&&content.caption.length<=2200,'Revise a legenda.');
+  check(!content.until||Date.parse(content.until)>at,'Oferta expirada ou horário posterior ao fim da oferta.');
+  const groups=new Map();
+  for(const g of items){
+    if(g.price==null)continue;
+    check(!g.until||Date.parse(g.until)>at,'Oferta encerrada antes do envio.');
+    const key=g.shop==='PS Store'?'psn':g.shop==='Xbox'?'xbox':'store';
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(g);
+  }
+  for(const [key,games] of groups){
+    const res=await fetch(raw+key+'.json?check='+Math.floor(Date.now()/300000),{signal:AbortSignal.timeout(16000)});
+    check(res.ok,'Não foi possível conferir a loja.');
+    const feed=await res.json();
+    for(const g of games){
+      const date=key==='store'?feed.checked[g.shop]:feed.checked;
+      const r=feed.games.find(i=>i.id===g.id&&i.shop===g.shop);
+      check(Date.parse(date)>=Date.now()-36*3600000&&r&&!r.member&&r.price===g.price&&r.currency===g.currency&&r.discount===g.discount&&(!r.until||Date.parse(r.until)>at),'Confira novamente o preço e a disponibilidade de '+g.title);
+    }
+  }
+}
+async function ready(id){
+  for(let n=0;n<10;n++){
+    const result=await graph(id+'?fields=status_code');
+    if(result.status_code==='FINISHED')return;
+    check(result.status_code==='IN_PROGRESS','A Meta não processou uma das imagens.');
+    await new Promise(r=>setTimeout(r,1800));
+  }
+  throw new Issue('A Meta demorou a processar o carrossel.');
+}
+async function cleanup(files){
+  if(files?.length)await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>{});
+}
+async function notice(subject,content){
+  const {email}=await api('/auth/v1/admin/users/'+ownerId);
+  check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
+  const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
+    sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
+    textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#divulgacao'
+  })});
+  check(r.ok,'Falha no aviso.');
+}
+async function digest(){
+  const r=await fetch(raw+'garimpo.json');
+  const edition=await r.json();
+  if(!r.ok||edition.entries?.length<5||Date.parse(edition.checked)<Date.now()-36*3600000)return;
+  await notice('Garimpo para revisar','A nova seleção da semana já está disponível. Confira os jogos, ajuste suas frases e escolha quando publicar no @universo.gryphon. Só uma confirmação de envio na Central publica no Instagram.');
+}
+async function run(){
+  const now=new Date().toISOString();
+  const pending=await db('ug_envios?state=eq.queued&due=lte.'+enc(now)+'&order=due&limit=1');
+  if(!pending.length)return;
+  const job=pending[0],where='ug_envios?post=eq.'+job.post+'&revision=eq.'+job.revision;
+  async function change(from,state,extra={}){
+    const rows=await db(where+'&state=eq.'+from,'PATCH',{updated:new Date().toISOString(),state,...extra});
+    return rows.length===1;
+  }
+  if(!await change('queued','running'))return;
+  let sending=false;
+  try{
+    const [row]=await db('ug_divulgacao?id=eq.'+job.post+'&revision=eq.'+job.revision+'&status=eq.approved');
+    check(row?.approved_at,'A versão não está aprovada.');
+    check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
+    await account();
+    await validate(row.content);
+    const many=job.files.length>1,caption=row.content.caption;
+    const children=await Promise.all(job.files.map(async file=>{
+      const {signedURL}=await storage('sign/ug-posts/'+file,{expiresIn:1800});
+      const image_url=base+'/storage/v1'+signedURL;
+      const {id}=await graph(ig+'/media',{image_url,...(many?{is_carousel_item:'true'}:{caption})});
+      check(id,'Falha ao preparar a imagem.');
+      await ready(id);
+      return id;
+    }));
+    const container=many?(await graph(ig+'/media',{media_type:'CAROUSEL',children:children.join(','),caption})).id:children[0];
+    check(container,'A Meta não preparou o carrossel.');
+    if(many)await ready(container);
+    check(!row.content.until||Date.parse(row.content.until)>Date.now(),'Prazo esgotado.');
+    if(!await change('running','sending',{container}))return;
+    sending=true;
+    const {id}=await graph(ig+'/media_publish',{creation_id:container});
+    check(id,'Sem confirmação de publicação.');
+    const link=await graph(id+'?fields=permalink').then(o=>o.permalink).catch(()=>null);
+    await change('sending','sent',{link,media_id:id,files:[],result:'Publicado em @universo.gryphon'});
+  }catch(e){
+    const result=sending?'Confira o Instagram. O envio não será repetido sem confirmação.':e instanceof Issue?e.message:'Falha ao preparar o envio. Nada foi publicado.';
+    await change(sending?'sending':'running',sending?'uncertain':'failed',{result,files:[]});
+    await notice('Confira o envio de '+job.post,result).catch(()=>{});
+  }finally{await cleanup(job.files)}
+}
+async function upload(path,file){
+  const arr=new Uint8Array(await file.arrayBuffer());
+  check(file.type==='image/jpeg'&&arr[0]===255&&arr[1]===216&&arr.length<2097152,'Imagem JPEG inválida.');
+  const r=await fetch(base+'/storage/v1/object/ug-posts/'+path,{method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'image/jpeg'},body:arr});
+  check(r.ok,'Não foi possível salvar a imagem aprovada.');
+}
+async function action(req){
+  if(req.method==='OPTIONS')return new Response(null,{headers:cors});
+  if(req.method!=='POST')return reply({},405);
+  const bearer=req.headers.get('x-ug-cron');
+  if(bearer){
+    if(!await db('rpc/ug_worker_ok','POST',{bearer}))return reply({},403);
+    const {action}=await req.json();
+    if(action==='digest')await digest();else await run();return reply({ok:true});
+  }
+  if(!await owner(req))return reply({message:'Acesso privado.'},403);
+  const data=await req.json();
+  if(data.action==='scene'){
+    const url=new URL(data.url);
+    check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
+      (url.hostname==='image.api.playstation.com'&&url.pathname.startsWith('/vulcan/')||/^[\w.-]+\.steamstatic\.com$/.test(url.hostname)&&url.pathname.includes('/apps/')),'Origem inválida.');
+    const image=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(14000)});
+    check(image.ok&&/^image\/(png|jpeg|webp)/.test(image.headers.get('content-type')||''),'Imagem indisponível.');
+    const bytes=new Uint8Array(await image.arrayBuffer());
+    check(bytes.length<6000000,'Imagem grande demais.');
+    let str='';
+    for(let i=0;i<bytes.length;i+=24000)str+=btoa(String.fromCharCode(...bytes.subarray(i,i+24000)));
+    return reply({src:'data:'+image.headers.get('content-type')+';base64,'+str});
+  }
+  if(data.action==='status'){await account();return reply({ok:true})}
+  check(/^[a-z0-9-]{1,80}$/.test(data.id)&&Number.isInteger(data.revision),'Versão inválida.');
+  const filter='?post=eq.'+data.id+'&revision=eq.'+data.revision;
+  if(data.action==='cancel'){
+    const [job]=await db('ug_envios'+filter+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
+    check(job,'Agendamento indisponível ou envio já iniciado.');
+    await cleanup(job.files);return reply({ok:true});
+  }
+  check(data.action==='queue','Comando inválido.');
+  const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved');
+  check(row?.approved_at,'Salve e aprove a versão atual antes de publicar.');
+  const at=data.due?Date.parse(data.due):Date.now();
+  check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');
+  const n=1+row.content.items.filter(i=>i.scene).length;
+  check(data.pages?.length===n&&n<=6,'Confira todas as páginas antes de enviar.');
+  await account();await validate(row.content,at);
+  const files=[],folder=crypto.randomUUID();
+  try{
+    for(const [i,b64] of data.pages.entries()){
+      const path=folder+'/'+i+'.jpg';
+      await upload(path,new Blob([Uint8Array.from(atob(b64),x=>x.charCodeAt(0))],{type:'image/jpeg'}));files.push(path);
+    }
+    const ok=await db('rpc/ug_agendar','POST',{p:data.id,v:data.revision,d:new Date(at).toISOString(),f:files});
+    check(ok,'Esta edição já está agendada, publicada ou mudou.');
+  }catch(e){await cleanup(files);throw e}
+  if(at<=Date.now())EdgeRuntime.waitUntil(run());
+  return reply({ok:true});
+}
+Deno.serve(req=>action(req).catch(e=>reply({message:e instanceof Issue?e.message:'Não foi possível concluir a operação. Confira o histórico.'},400)));

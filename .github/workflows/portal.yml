@@ -23,6 +23,9 @@ jobs:
           if git ls-remote --exit-code origin refs/heads/edicoes; then
             git fetch --depth=1 origin edicoes
             git restore --source=FETCH_HEAD data/portal.json data/store.json data/releases.json
+            if git cat-file -e FETCH_HEAD:data/garimpo.json 2>/dev/null; then
+              git restore --source=FETCH_HEAD data/garimpo.json
+            fi
             if git cat-file -e FETCH_HEAD:data/xbox.json 2>/dev/null; then
               git restore --source=FETCH_HEAD data/xbox.json
             fi
@@ -49,6 +52,9 @@ jobs:
           if [[ "${{ github.event_name }}" == workflow_dispatch || $(date -u +%H) =~ ^(00|06|12|18)$ ]]; then
             timeout 10m python3 scripts/xbox.py || echo "::warning::Mantendo o último catálogo Xbox"
           fi
+      - name: Selecionar cenas e resumos do Garimpo
+        if: github.event_name != 'schedule' || startsWith(github.event.schedule, '12')
+        run: timeout 4m python3 scripts/garimpo.py || echo "::warning::Seleção anterior preservada"
       - name: Publicar somente os dados
         run: |
           git config user.name 'github-actions[bot]'
@@ -56,7 +62,7 @@ jobs:
           if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
             git reset --mixed FETCH_HEAD
           fi
-          git add data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
+          git add data/garimpo.json data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
           if ! git diff --cached --quiet; then
             git commit -m 'Atualiza notícias, vídeos e agenda'
             git push origin HEAD:refs/heads/edicoes

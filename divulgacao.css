@@ -34,3 +34,14 @@
 #studio-phrase{width:100%;overflow-wrap:anywhere}
 #studio-phrase textarea{min-height:105px}
 #studio-editor fieldset>*{min-width:0}
+
+#ig-form{display:grid;gap:12px;min-width:0;background:var(--control-bg);padding:16px;border:1px solid var(--ug-rule);border-radius:20px}
+#ig-form #ig-mode{font-weight:500}
+#ig-form #ig-send{background:#2457aa;color:white;justify-content:center;font-weight:650}
+#ig-message:not(:empty),#ig-receipt:not(:empty){padding:12px;border-left:3px solid var(--accent);line-height:1.55}
+#ig-message:empty,#ig-receipt:empty,#ig-history:empty,#ig-slot:empty{display:none}
+#ig-history{padding:20px 0;border-top:1px solid var(--ug-rule)}
+#ig-history summary{cursor:pointer}
+#ig-history button{border:none;background:none;text-align:left}
+#studio-phrase textarea{resize:vertical}
+#ig-form button:first-letter{text-transform:uppercase}

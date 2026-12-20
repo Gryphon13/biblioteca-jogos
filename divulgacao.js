@@ -1,5 +1,5 @@
-import {campaign} from './audiencia.js?v=ios25';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios25';
+import {campaign} from './audiencia.js?v=ios26';
+import {draw,money,shortDate,deadline} from './arte.js?v=ios26';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -29,7 +29,7 @@ function catalog(base,psn,xbox){
   }
   return result;
 }
-function suggestions(ctx,prices,releases,news,articles,stats){
+function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs){
   const ideas=[],date=today(),w=week();
   function add(key,kind,headline,subtitle,section,items,copy,until=''){
     if(!items.length)return;
@@ -37,13 +37,31 @@ function suggestions(ctx,prices,releases,news,articles,stats){
       (until?'\n\nAté '+deadline(until)+' (Brasília).':'')+'\n\nLink na bio. #UniversoGryphon'+(key.startsWith('garimpo')?' #GarimpoDoGryphon':'');
     ideas.push({id:key+'-'+(key==='noticias'||key==='agenda'||key.startsWith('garimpo-')?date:w),status:'idea',content:{kind,headline,subtitle,section,date,items,caption,until}});
   }
-  const offers=Array.from(prices.values()).filter(r=>r.title.length<=54&&!/\b(dlc|pack|currency|coins|add.on|expansion|upgrade|trailer|soundtrack|moedas|pontos|passe|bundle|season pass|créditos|pacote)\b/i.test(r.title));
+  const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>Date.now()-28*86400000)).flatMap(x=>x.content.items.map(i=>i.title)));
+  const pool=(assets?.entries||[]).map(x=>({...prices.get(x.id),...x})).filter(x=>x.shop&&!recent.has(x.title));
+  const half=new Date(date+'T12:00Z').getUTCDay();
+  const slot=w*2+Number(half===0||half>=4);
+  function editionOf(key,shop,entries,title,note){
+    const seen=new Set();
+    const items=entries.filter(x=>!seen.has(x.title)&&seen.add(x.title)).slice(0,5);
+    if(items.length!==5)return;
+    const until=items.every(r=>r.until)?items.map(r=>r.until).sort()[0]:'';
+    add(key,'Garimpo do Gryphon',title,shop==='Humble'?'Humble · preços em dólar americano':shop+' · preços em reais','#ofertas',items,note,until);
+    const idea=ideas.at(-1);
+    idea.id=key+'-'+(key==='garimpo-extra'?date:slot);
+    idea.content.theme=(slot+ideas.length)%4;
+    idea.content.caption=idea.content.caption.replace('Link na bio.', 'Notas da crítica por plataforma e do público geral no Metacritic. Link na bio.');
+  }
+  const offers=pool.filter(x=>x.currency==='BRL');
+  const special=offers.filter(x=>x.low&&x.discount>=75&&x.score>=80);
+  if(special.length)editionOf('garimpo-extra','Especial',[...special,...offers],'Garimpo extra','Um dos menores preços que já apareceram por aqui me fez voltar às ofertas. Olha o que mais encontrei.');
+  const mix=offers.slice().sort((a,b)=>Number(b.low)-Number(a.low)||b.score+b.discount*.45+b.audience*2-a.score-a.discount*.45-a.audience*2);
+  const rotated=mix.slice(slot%5).concat(mix.slice(0,slot%5));
+  editionOf('garimpo-semana','Várias lojas',rotated,'5 achados da semana',slot%2?'Sexta chegando e eu ainda olhando promoção. Qual desses vocês jogariam primeiro?':'Abri as lojas pra ver o que valia a pena esta semana. Separei cinco jogos.');
   for(const [key,shop] of Object.entries({psn:'PS Store',steam:'Steam',xbox:'Xbox',nintendo:'Nintendo',humble:'Humble'})){
-    const pool=offers.filter(r=>r.shop===shop).sort((a,b)=>Number(b.low)-Number(a.low)||b.discount-a.discount||a.price-b.price);
-    const items=pool.filter((r,i)=>pool.findIndex(o=>o.title===r.title)===i).slice(0,5);
-    const until=items.every(r=>r.until)?items.map(r=>r.until).sort()[0]:null;
-    add('garimpo-'+key,'Garimpo do Gryphon',shop+' em oferta',shop==='Humble'?'Preços em dólar americano':'Preços em reais','#ofertas',items,
-      'Fui dar uma olhada nas promoções da '+shop+'. Qual desses vale começar no fim de semana?',until);
+    const rows=pool.filter(x=>x.shop===shop);
+    const offset=(slot%2)*Math.max(0,rows.length-5);
+    editionOf('garimpo-'+key,shop,rows.slice(offset).concat(rows.slice(0,offset)),shop+' em oferta','Fui dar uma olhada nas promoções da '+shop+'. Qual desses vale começar no fim de semana?');
   }
   const next=(releases||[]).filter(x=>x.date>=date&&x.title.length<65).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   add('agenda','Agenda','Vem aí nos games','Datas previstas · sujeitas a alteração','#lancamentos',next.map(x=>({title:x.title,date:x.date,url:x.url,tag:shortDate(x.date)})),'Qual desses vocês estão esperando?');
@@ -59,8 +77,11 @@ function suggestions(ctx,prices,releases,news,articles,stats){
   if(essay)add('coluna','Contraponto','Uma pausa pra ler','Psicanálise e cultura · Contraponto','#contraponto/ler/'+essay.id,[essay],'Pra quem ainda não conhece o Contraponto, começaria por este texto.');
   for(const [key,kind,name,section] of [['album','LP','Pra ouvir','colecoes'],['book','Livro','Pra ler','livros'],['board','Board game','Pra reunir a turma','mesa'],['game','Game','Pra jogar','games-biblioteca']]){
     const work=pick(key,kind==='Game'?ctx.games():works.filter(x=>x.collected&&(x.kind===kind||key==='book'&&['HQ','Mangá'].includes(x.kind))));
-    if(work)add(key,'Do meu acervo',name,work.creator||kind,'#'+section,[{title:work.title,url:work.link}],`Resolvi tirar um da estante hoje. Alguém aqui conhece?`+(work.creator?'\n'+work.creator:''));
+    if(work)add(key,({album:'Na vitrola',book:'Da minha estante',board:'Jogos à mesa',game:'Fim de semana'})[key],name,work.creator||kind,'#'+section,[{title:work.title,url:work.link}],`Resolvi tirar um da estante hoje. Alguém aqui conhece?`+(work.creator?'\n'+work.creator:''));
   }
+  const screen=works.filter(x=>x.recommended&&['Filme','Série','Anime'].includes(x.kind));
+  const film=screen[w%screen.length];
+  if(film)add('tela','Vale o play?',film.kind+' da semana','Gryphon indica','#indica',[{title:film.title,url:film.link}],'Pra quem está procurando algo pra assistir. Já viram?');
   const indie=works.find(r=>r.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus · Games','#games',[{title:'No Dawn',url:indie.link}],'Um amigo meu está fazendo um jogo. Coloquei o trailer e as imagens lá no site. Se gostarem, já dá pra colocar na lista de desejos da Steam.');
   return ideas;
@@ -81,16 +102,96 @@ export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a>
     <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div>
-    <p>Revise a arte e a legenda. Aprovar libera os arquivos para você publicar no Instagram.</p>
+    <p>Revise a arte e a legenda. Só o envio confirmado aqui publica no feed de @universo.gryphon.</p>
+    <details id="ig-week"><summary>Programação editorial sugerida</summary>
+    <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · O que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
+    <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
     <div class="studio-layout"><aside><label for="studio-list">Sua pauta</label>
     <select id="studio-list" disabled><option>Buscando rascunhos…</option></select>
     <small id="studio-info" role="status">Conferindo as sugestões da semana…</small></aside>
-    <div id="studio-editor"></div></div></section>`;
+    <div id="studio-editor"></div><details id="ig-history"></details></div></section>`;
   const box=root.firstElementChild,$=q=>box.querySelector(q),select=$('#studio-list'),editor=$('#studio-editor');
   let saved=[],ideas=[],current,prices,story=false,dirty=false,busy=false,loaded=false,file=null;
   const active=()=>isAdmin()&&box.isConnected;
   const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
+  let jobs=[],peak=19,reserves=[];
+  const jobFor=id=>jobs.find(j=>j.post===id);
+  const locked=id=>['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
+  const dateTime=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const schedule=()=>{
+    let next=Date.parse(today()+'T'+String(peak).padStart(2,'0')+':00:00-03:00');
+    if(next<Date.now()+900000)next+=86400000;
+    while(jobs.some(j=>j.state==='queued'&&Math.abs(Date.parse(j.due)-next)<3600000))next+=3600000;
+    return next;
+  };
+  async function instagram(body){
+    if(!await app.ensureSession()||!active())throw Error('Entre novamente.');
+    return app.api('/functions/v1/ug-instagram',{method:'POST',body:JSON.stringify(body)});
+  }
+  function refreshPublish(){
+    const j=jobFor(current.id),block=locked(current.id);
+    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
+    $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')}
+      ${/^https:\/\/(www\.)?instagram\.com\//.test(j.link)?`<a class="ug-link" href="${esc(j.link)}" target="_blank" rel="noopener">Ver publicação ↗</a>`:''}`:'';
+    if(block)$('#ig-swap').hidden=true;
+    $('#ig-cancel').hidden=busy||j?.state!=='queued';
+    $('#ig-form').hidden=block||story||dirty||!['draft','approved'].includes(current.status)||!!$('#studio-alert').textContent;
+    if(block){
+      for(const id of ['studio-reset','studio-approve','studio-archive','studio-save'])$('#'+id).hidden=true;
+    }
+    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-line'))input.readOnly=block||busy||current.status==='archived';
+    const mode=$('#ig-mode').value;
+    $('#ig-date').hidden=mode!=='manual';
+    $('#ig-slot').textContent=mode==='smart'?'Sugestão · '+dateTime(schedule())+' (Brasília)':'';
+    $('#ig-send').textContent=(current.status==='approved'?'':'Aprovar e ')+(mode==='now'?'publicar agora':'agendar');
+  }
+  async function history(){
+    jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link&order=updated.desc');
+    if(!active())return;
+    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
+    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
+    controls();
+    if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
+  }
+  async function enqueue(cancel=false){
+    if(!active()||busy||dirty)return;
+    const {id,content}=current;
+    let revision=current.revision;
+    const mode=$('#ig-mode').value;
+    const time=mode==='smart'?schedule():mode==='manual'?Date.parse($('#ig-date').value+'-03:00'):0;
+    if(!cancel){
+      if(locked(id)||story||$('#ig-form').hidden)return;
+      if(mode!=='now'&&(!time||time<=Date.now()))return app.toast('Escolha uma data e hora futuras em Brasília.');
+      if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=(time||Date.now())))return app.toast('A promoção termina antes deste horário.');
+    }
+    if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon ${time?'em '+dateTime(time)+' (Brasília)':'agora'}?`))return;
+    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
+    try{
+      if(cancel)await instagram({action:'cancel',id,revision});
+      else{
+        await instagram({action:'status'});
+        const images=[];
+        const canvas=document.createElement('canvas');
+        for(let i=0;i<=pictures.length;i++){
+          draw(canvas,content,false,i,pictures[i-1]);
+          images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
+        }
+        if(current.status==='draft'){
+          const rows=await app.api('/rest/v1/ug_divulgacao?id=eq.'+id+'&revision=eq.'+revision+'&status=eq.draft',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'approved'})});
+          if(!rows?.length)throw Error('A versão mudou. Recarregue para revisar.');
+          revision=rows[0].revision;current=structuredClone(rows[0]);saved=saved.map(s=>s.id===id?rows[0]:s);preview();
+        }
+        await instagram({action:'queue',id,revision,pages:images,due:time?new Date(time).toISOString():null});
+      }
+      msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.';
+    }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
+    finally{
+      busy=false;select.disabled=false;$('fieldset').disabled=false;
+      if(active()){list();await history().catch(()=>{});controls()}
+    }
+  }
   function list(){
     const rows=[...saved,...pending()];
     select.innerHTML=['draft','idea','approved','archived'].map((state,i)=>{
@@ -103,6 +204,11 @@ export async function mountStudio(root,ctx){
     else if(loaded)editor.textContent='Sem ideias disponíveis agora. Recarregue para tentar novamente.';
   }
   let page=0,pages=[],pictures=[],batch=null;
+  function replacement(){
+    const rows=current.content.items,prior=rows[page-1];
+    if(!prior?.audience)return;
+    return reserves.find(i=>i.shop===prior.shop&&i.currency===prior.currency&&!rows.some(r=>r.title===i.title));
+  }
   function preview(){
     const canvas=$('canvas'),content=current.content;
     $('#studio-pager').hidden=story||!pictures.length;
@@ -111,9 +217,10 @@ export async function mountStudio(root,ctx){
     for(const b of box.querySelectorAll('[data-format]'))b.setAttribute('aria-pressed',String(b.dataset.format===(story?'story':'feed')));
     $('#studio-size').textContent=story?'1080 × 1920 · Story':pictures.length?'1080 × 1350 · '+(n+1)+' de '+(pictures.length+1):'1080 × 1350 · Feed';
     $('#studio-phrase').hidden=!n;
+    $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
       $('#studio-phrase b').textContent=content.items[n-1].title;
-      $('#studio-line').value=content.items[n-1].line;
+      if($('#studio-line').value!==content.items[n-1].line)$('#studio-line').value=content.items[n-1].line;
     }
     draw(canvas,content,story,n,pictures[n-1]);
     file=null;pages=[];
@@ -145,6 +252,11 @@ export async function mountStudio(root,ctx){
     const target=current;
     if(!slides.length)return;
     Promise.all(slides.map(async item=>{
+      if(external(item.scene)){
+        const img=new Image();
+        const {src}=await instagram({action:'scene',url:item.scene});
+        img.src=src;await img.decode();return img;
+      }
       if(!/^covers\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(item.scene))throw Error();
       const img=new Image();img.src=item.scene;
       await img.decode();return img;
@@ -174,6 +286,7 @@ export async function mountStudio(root,ctx){
     $('#studio-share').hidden=!file||!navigator.canShare?.({files:[file]});
     $('#studio-reset').hidden=dirty||!(approved||archived);
     $('#studio-archive').hidden=archived||dirty;
+    refreshPublish();
     $('#studio-replace').hidden=!(note&&prices&&c.items.some(r=>r.price!=null)&&!dirty&&!archived&&ideas.some(x=>x.content.items[0]?.shop===c.items[0].shop));
   }
   function edit(id){
@@ -188,6 +301,7 @@ export async function mountStudio(root,ctx){
         <div id="studio-pager" class="studio-switch" role="group" aria-label="Páginas do carrossel" hidden>
         <button data-page="0">Capa</button>${c.items.map((item,i)=>`<button aria-label="${esc(item.title)}" data-page="${i+1}">${i+1}</button>`).join('')}</div>
         <small id="studio-size"></small>
+        <button class="tool" id="ig-swap" hidden>Trocar este jogo</button>
         <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="148" ${readonly}></textarea></label>
       </div>
       <fieldset><strong id="studio-state"></strong>
@@ -197,16 +311,25 @@ export async function mountStudio(root,ctx){
       <details><summary>Conferir seleção e fontes</summary>
       <p>Seleção de ${shortDate(c.date)}${c.until?' · até '+deadline(c.until)+' (Brasília)':''}</p>
       ${c.items.map(i=>`<p>${external(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>`:esc(i.title)} ${i.price!=null?money(i):''} ${i.low?'· Menor preço observado no site':''}
+      ${i.audience?`<br>Metacritic · ${esc(i.platform)} · ${i.score}/100 · Público geral ${i.audience}/10 · base histórica<br><a href="${esc(i.source)}" target="_blank" rel="noopener">Fonte da cena e do resumo ↗</a>`:''}
       ${external(i.meta)?`<br><a href="${esc(i.meta)}" target="_blank" rel="noopener noreferrer">Metacritic · ${esc(i.platform)} · ${esc(i.score)}/100 ↗</a>`:''}</p>`).join('')}
       <a class="ug-link" href="${esc(c.section)}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
       <p id="studio-alert" role="status"></p>
       <div class="ug-actions">
         <button id="studio-save" class="tool">Salvar rascunho</button>
-        <button id="studio-approve" class="tool">Aprovar para exportar</button>
+        <button id="studio-approve" class="tool">Aprovar só para exportar</button>
         <button id="studio-replace" class="tool">Preparar nova seleção</button>
         <button id="studio-reset" class="tool">Voltar a rascunho</button>
         <button id="studio-archive" class="tool">Arquivar</button></div>
-      <div id="studio-files" hidden><p>Publique pelo Instagram. No Story, cole o endereço no adesivo de link.</p>
+      <div id="ig-receipt"></div><button class="tool" id="ig-cancel" hidden>Cancelar agendamento</button>
+      <div id="ig-form" hidden>
+        <label>Feed · @universo.gryphon<select id="ig-mode"><option value="now">Publicar agora</option><option value="manual">Escolher horário de Brasília</option><option value="smart">Sugerir melhor horário</option></select></label>
+        <input type="datetime-local" id="ig-date" aria-label="Data e horário de Brasília" hidden>
+        <small id="ig-slot"></small>
+        <button class="tool" id="ig-send">Aprovar e publicar</button>
+      </div>
+      <small role="status" id="ig-message"></small>
+      <div id="studio-files"  hidden><p>Para publicar manualmente, salve os arquivos. No Story, cole o endereço no adesivo de link.</p>
       <div class="ug-actions"><button class="tool" id="studio-download">Salvar arte</button>
       <button class="tool" id="studio-zip">Baixar carrossel (.zip)</button><button class="tool" id="studio-all">Compartilhar carrossel</button><button class="tool" id="studio-share">Compartilhar arte</button>
       <button class="tool" id="studio-copy">Copiar legenda</button>
@@ -221,10 +344,24 @@ export async function mountStudio(root,ctx){
     }
     for(const btn of box.querySelectorAll('[data-page]'))btn.onclick=()=>{page=Number(btn.dataset.page);preview();controls()};
     $('#studio-line').oninput=e=>{
-      if(!page)return;
+      if(!page||busy)return;
       c.items[page-1].line=e.target.value;
       change();preview();
     };
+    $('#ig-swap').onclick=()=>{
+      const old=c.items[page-1],next=replacement();
+      if(!next||busy||locked(current.id)||!confirm('Trocar '+old.title+' por '+next.title+'? Confira a legenda e o prazo antes de aprovar.'))return;
+      c.items[page-1]=next;
+      const until=c.items.every(i=>i.until)?c.items.map(i=>i.until).sort()[0]:'';
+      const text=$('#studio-text');
+      text.value=text.value.replace(old.title+' — '+money(old),next.title+' — '+money(next));
+      if(c.until)text.value=text.value.replace('Até '+deadline(c.until)+' (Brasília).',until?'Até '+deadline(until)+' (Brasília).':'');
+      c.until=until;
+      pictures=[];page=0;change();preview();loadPictures();
+    };
+    $('#ig-mode').onchange=refreshPublish;
+    $('#ig-send').onclick=()=>enqueue();
+    $('#ig-cancel').onclick=()=>enqueue(true);
     $('#studio-head').oninput=()=>{change();preview()};
     $('#studio-text').oninput=()=>{change();if(!dirty)preview()};
     $('#studio-save').onclick=()=>persist('draft');
@@ -302,16 +439,20 @@ export async function mountStudio(root,ctx){
     saved=await request('ug_divulgacao?select=*&order=updated_at.desc');
     if(!active())return;
     list();
-    const [base,psn,xbox,releases,news,articles,stats]=await Promise.all([
-      ...['store','psn','xbox','releases','portal'].map(edition),
+    await history();
+    const [base,psn,xbox,releases,news,assets,articles,stats]=await Promise.all([
+      ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
       request('cp_articles?select=id,content&status=eq.published').catch(()=>[]),
       request('rpc/ug_dashboard','POST',{days:30}).catch(()=>null)
     ]);
     if(!active())return;
     prices=catalog(base,psn,xbox);
-    ideas=suggestions(ctx,prices,releases,news,articles,stats);
+    const hours=stats?.items?.filter(i=>i.metric==='hour'&&+i.label>=9&&+i.label<=22&&i.hits>=5).sort((a,b)=>b.hits-a.hits);
+    if(hours?.length)peak=Number(hours[0].label);
+    reserves=(assets?.entries||[]).map(i=>({...prices.get(i.id),...i})).filter(i=>i.shop);
+    ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs);
     loaded=true;list();controls();
-    $('#studio-info').textContent=pending().length+' sugestões · Atualizadas ao abrir. Preços e notícias mudam ao longo da semana.';
+    $('#studio-info').textContent=pending().length+' sugestões · Garimpo na segunda e na quinta, com extras para quedas de preço.';
   }catch{
     if(!active())return;
     $('#studio-info').innerHTML='Não foi possível carregar toda a pauta. <button class="ug-link">Tentar de novo</button>';
