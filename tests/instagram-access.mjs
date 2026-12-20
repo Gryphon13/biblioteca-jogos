@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {reminder} from '../supabase/functions/ug-instagram/access.js';
+const state={expires_at:'2027-02-18T00:50:00Z',estimated:true,status:'valid'};
+const check=(at,extra={})=>reminder({...state,...extra},Date.parse(at));
+assert.equal(check('2027-02-09T18:00Z'),undefined);
+assert.match(check('2027-02-10T12:00Z').message,/7 dias.*\nPrevisão de vencimento em 17\/02\/2027/);
+assert.equal(check('2027-02-10T18:00Z',{last_notice:'week'}),undefined);
+assert.equal(check('2027-02-13T12:00Z',{last_notice:'week'}),undefined);
+assert.equal(check('2027-02-15T12:00Z',{last_notice:'week'}).level,'urgent');
+assert.equal(check('2027-02-16T12:00Z',{last_notice:'urgent'}),undefined);
+assert.equal(check('2027-02-18T00:49Z').level,'urgent');
+assert.equal(check('2027-02-18T12:00Z',{last_notice:'urgent'}).level,'expired');
+assert.equal(check('2027-02-19T12:00Z',{last_notice:'expired'}),undefined);
+assert.equal(check('2026-12-29T12:00Z',{status:'invalid'}).level,'invalid');
+assert.equal(check('2026-12-29T12:00Z',{status:'invalid',last_notice:'invalid'}),undefined);
+assert.equal(check('2027-02-15T12:00Z',{expires_at:'2027-04-05T23:10Z'}),undefined);
+console.log('Validade e lembretes de Brasília OK');
+
+// Teste isolado do mesmo caminho usado pelo agendador, sem publicar ou enviar e-mail.
+const now=Date.now;
+const savedFetch=globalThis.fetch;
+const row={...state,credential_id:null};
+const messages=[];
+let handler,failMail=true,token='fake',revoked=false;
+globalThis.Deno={env:{get:key=>({UG_INSTAGRAM_TOKEN:token,UG_INSTAGRAM_ID:'123',SUPABASE_URL:'https://test.invalid',CP_BREVO_KEY:'fake'})[key]},serve:fn=>{handler=fn}};
+globalThis.fetch=async(url,options)=>{
+  const body=options.body&&JSON.parse(options.body);
+  const reply=(data,status=200)=>Response.json(data,{status});
+  if(url.includes('/rpc/ug_worker_ok'))return reply(body.bearer==='cron');
+  if(url.includes('/ug_ig_access?')){
+    if(url.includes('locked_until=lt.')&&Date.parse(row.locked_until)>Date.now())return reply([]);
+    return reply([Object.assign(row,body)]);
+  }
+  if(url.includes('/auth/v1/admin/users/'))return reply({email:'curador@example.invalid'});
+  if(url.includes('/123?fields=id,username'))return revoked?reply({error:{code:190}},400):reply({id:'123',username:'universo.gryphon'});
+  if(url==='https://api.brevo.com/v3/smtp/email'){
+    if(failMail)return reply({},503);
+    messages.push(body);
+    return reply({messageId:'test'});
+  }
+  throw new Error('Operação inesperada');
+};
+const run=async(time,secret='cron')=>{
+  Date.now=()=>Date.parse(time);
+  return (await handler(new Request('https://test.invalid/',{method:'POST',headers:{'x-ug-cron':secret},body:'{"action":"maintenance"}'}))).status;
+};
+try{
+  await import('../supabase/functions/ug-instagram/index.js');
+  assert.equal(await run('2026-12-20T12:00Z','wrong'),403);
+  assert.equal(await run('2026-12-20T12:00Z'),200);
+  assert.equal(messages.length,0);
+  assert.equal(await run('2027-02-10T12:00Z'),400);
+  assert.equal(row.last_notice,undefined);
+  failMail=false;
+  assert.equal(await run('2027-02-10T18:00Z'),200);
+  assert.equal(await run('2027-02-11T12:00Z'),200);
+  assert.equal(messages.length,1);
+  assert.deepEqual(messages[0].to,[{email:'curador@example.invalid'}]);
+  assert.match(messages[0].textContent,/7 dias/);
+  assert.equal(await run('2027-02-15T12:00Z'),200);
+  assert.equal(messages.length,2);
+  assert.match(messages[1].textContent,/2 dias/);
+  token='replacement';
+  await import('../supabase/functions/ug-instagram/index.js?replacement');
+  assert.equal(await run('2027-02-16T12:00Z'),200);
+  assert.equal(row.last_notice,null);
+  assert.equal(await run('2027-02-18T12:00Z'),200);
+  assert.equal(messages.length,2);
+  revoked=true;
+  assert.equal(await run('2027-02-19T12:00Z'),200);
+  assert.equal(await run('2027-02-19T18:00Z'),200);
+  assert.equal(messages.length,3);
+  assert.equal(row.last_notice,'invalid');
+  console.log('Verificação privada, falha de e-mail, troca e revogação OK');
+}finally{
+  Date.now=now;
+  globalThis.fetch=savedFetch;
+  delete globalThis.Deno;
+}

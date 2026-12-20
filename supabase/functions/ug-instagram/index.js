@@ -1,3 +1,4 @@
+import {reminder} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
 const base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
@@ -26,7 +27,10 @@ async function owner(req){
 async function graph(path,params=null){
   const r=await fetch(host+path,{method:params?'POST':'GET',headers:{Authorization:'Bearer '+token},body:params?new URLSearchParams(params):undefined,signal:AbortSignal.timeout(15000)});
   const d=await r.json();
-  check(r.ok&&!d.error,'A Meta recusou a solicitação. Confira as permissões e a conta. Código '+Number(d.error?.code||r.status));
+  if(!r.ok||d.error){
+    const code=Number(d.error?.code||r.status);
+    throw Object.assign(new Issue('A Meta recusou a solicitação. Confira as permissões e a conta. Código '+code),{code});
+  }
   return d;
 }
 async function account(){
@@ -75,8 +79,41 @@ async function notice(subject,content){
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
     sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
     textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#divulgacao'
-  })});
+  }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
+}
+async function maintenance(){
+  const now=Date.now(),path='ug_ig_access?profile=eq.universo.gryphon';
+  const lock=new Date(now+180000).toISOString();
+  const [info]=await db(path+'&locked_until=lt.'+enc(new Date(now).toISOString()),'PATCH',{locked_until:lock});
+  if(!info)return;
+  const save=async patch=>{
+    const [saved]=await db(path+'&locked_until=eq.'+enc(lock),'PATCH',patch);
+    check(saved,'Verificação interrompida.');
+    Object.assign(info,saved);
+  };
+  try{
+    const id=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),n=>n.toString(16).padStart(2,'0')).join('');
+    const patch={checked_at:new Date(now).toISOString()};
+    try{
+      await account();
+      patch.status='valid';
+      if(info.credential_id&&info.credential_id!==id){
+        patch.expires_at=new Date(now+60*86400000).toISOString();
+        patch.estimated=true;
+        patch.last_notice=null;
+      }
+      patch.credential_id=id;
+    }catch(error){
+      patch.status=[10,102,190,200].includes(error.code)||!token?'invalid':'unavailable';
+    }
+    await save(patch);
+    const alert=reminder(info,now);
+    if(alert){
+      await notice(alert.subject,alert.message);
+      await save({last_notice:alert.level});
+    }
+  }finally{await save({locked_until:new Date(0).toISOString()})}
 }
 async function digest(){
   const r=await fetch(raw+'garimpo.json');
@@ -139,7 +176,11 @@ async function action(req){
   if(bearer){
     if(!await db('rpc/ug_worker_ok','POST',{bearer}))return reply({},403);
     const {action}=await req.json();
-    if(action==='digest')await digest();else await run();return reply({ok:true});
+    if(action==='digest')await digest();
+    else if(action==='maintenance')await maintenance();
+    else if(action==='run')await run();
+    else return reply({},400);
+    return reply({ok:true});
   }
   if(!await owner(req))return reply({message:'Acesso privado.'},403);
   const data=await req.json();
