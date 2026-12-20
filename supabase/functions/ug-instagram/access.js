@@ -2,10 +2,21 @@ const day=86400000;
 const zone='America/Sao_Paulo';
 const localDay=t=>Date.parse(new Date(t).toLocaleDateString('sv-SE',{timeZone:zone})+'T00:00:00Z');
 export function reminder(info,now){
+  const reading=info.profile==='fabiosouza.psi';
   const expiry=Date.parse(info.expires_at);
   const days=(localDay(expiry)-localDay(now))/day;
-  const level=info.status==='invalid'?'invalid':now>=expiry?'expired':days<=2?'urgent':days<=7?'week':null;
+  const level=info.status==='invalid'?'invalid':!Number.isFinite(expiry)?
+    (info.rotation==='no_expiry'||info.rotation?.startsWith('first_')?null:'unknown'):
+    now>=expiry?'expired':days<=2?'urgent':days<=7?'week':null;
   if(!level||info.last_notice===level)return;
+  if(reading){
+    const warning=level==='invalid'?'A Meta recusou o acesso de leitura.':
+      level==='unknown'?'Não foi possível confirmar a validade do acesso com a Meta.':
+      level==='expired'?'O prazo da autorização terminou.':
+      'A autorização vence em '+new Date(expiry).toLocaleDateString('pt-BR',{timeZone:zone})+' (horário de Brasília). A renovação automática ainda não foi confirmada.';
+    return {level,subject:'Contraponto · Confira a conexão do @fabiosouza.psi',
+      message:warning+'\n\nPara manter a importação semanal dos textos do @fabiosouza.psi, confira a autorização “Contraponto Leitura”. Você pode pedir ao Codex para reconectar o perfil. Nunca envie senhas ou chaves pelo chat ou por e-mail.\n\nOs textos já salvos no Contraponto não serão afetados.'};
+  }
   const when=new Date(expiry).toLocaleDateString('pt-BR',{timeZone:zone});
   const date=(info.estimated?'Previsão de vencimento em ':'Vencimento em ')+when+' (horário de Brasília).';
   const warning=level==='invalid'?'A Meta recusou o acesso ao @universo.gryphon.':
@@ -42,6 +53,8 @@ export async function current(seed,info){
 export function shouldRotate(info,now){
   if(!info.attempted_at)return true;
   if(now-Date.parse(info.attempted_at)<day)return false;
+  if(info.rotation==='no_expiry')return now-Date.parse(info.attempted_at)>=7*day;
+  if(!info.expires_at)return true;
   return Date.parse(info.expires_at)-now<=10*day||(!info.renewed_at&&info.rotation?.startsWith('first_'));
 }
 const app='1841681290451319';
@@ -55,17 +68,20 @@ async function meta(path,query,auth){
   if(!r.ok||data.error)throw Object.assign(new Error('Meta'),{code:Number(data.error?.code||r.status)});
   return data;
 }
-async function inspect(value,secret){
+async function inspect(value,secret,reading){
   const {data}=await meta('debug_token',{input_token:value},app+'|'+secret);
-  if(!data?.is_valid||String(data.app_id)!==app||
-      !['instagram_basic','instagram_content_publish'].every(p=>data.scopes?.includes(p)))throw new Error('Permissão');
+  if(!data?.is_valid||String(data.app_id)!==app||!data.scopes?.includes('instagram_basic')||
+      data.scopes.includes('instagram_content_publish')===reading)throw new Error('Permissão');
+  if(data.expires_at==null)throw new Error('Prazo ausente');
   return Number(data.expires_at)*1000;
 }
 export async function rotate(info,now,seed,secret,value,verify){
+  const reading=info.profile==='fabiosouza.psi';
   const result={attempted_at:new Date(now).toISOString()};
   let stage='inspect';
   try{
-    const expires=await inspect(value,secret);
+    const expires=await inspect(value,secret,reading);
+    if(reading&&expires===0)return {...result,expires_at:null,estimated:false,rotation:'no_expiry',last_notice:null};
     if(!Number.isFinite(expires)||expires<=now)throw new Error('Validade');
     result.expires_at=new Date(expires).toISOString();
     result.estimated=false;
@@ -74,7 +90,7 @@ export async function rotate(info,now,seed,secret,value,verify){
       client_id:app,client_secret:secret,set_token_expires_in_60_days:'true',fb_exchange_token:value});
     if(!next||next===value)throw new Error('Sem troca');
     stage='validate';
-    const [end]=await Promise.all([inspect(next,secret),verify(next)]);
+    const [end]=await Promise.all([inspect(next,secret,reading),verify(next)]);
     if(!(end>expires&&end>now+10*day&&end<=now+61*day))throw new Error('Prazo inválido');
     return {...result,sealed:await seal(seed,next),expires_at:new Date(end).toISOString(),
       renewed_at:result.attempted_at,rotation:'rotated',last_notice:null};

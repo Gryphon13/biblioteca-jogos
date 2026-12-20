@@ -111,3 +111,61 @@ try{
   assert.equal(await current('seed',{...old,...denied}),'seed');
   console.log('Rotação simulada, prazo, leitura protegida e rejeição de acesso incorreto OK');
 }finally{globalThis.fetch=savedFetch}
+
+const cp={profile:'fabiosouza.psi',expires_at:null,credential_id:await fingerprint('reader')};
+let permanent=true,writePermission=false,calls=0;
+globalThis.fetch=async url=>{
+  const u=new URL(url);
+  if(u.pathname.endsWith('/oauth/access_token')){
+    calls++;
+    return Response.json({access_token:'read-next'});
+  }
+  const original=u.searchParams.get('input_token')==='reader';
+  return Response.json({data:{is_valid:true,app_id:'1841681290451319',
+    expires_at:permanent?0:(original?Date.parse(state.expires_at):t+60*86400000)/1000,
+    scopes:writePermission&&!original?['instagram_basic','instagram_content_publish']:['instagram_basic']}});
+};
+try{
+  const inspectReading=()=>rotate(cp,t,'reader','app','reader',async n=>assert.equal(n,'read-next'));
+  const noExpiry={...cp,...await inspectReading()};
+  assert.equal(calls,0);
+  assert.equal(noExpiry.rotation,'no_expiry');
+  assert.equal(reminder(noExpiry,t),undefined);
+  assert.equal(shouldRotate(noExpiry,t+dayMs(5)),false);
+  assert.equal(shouldRotate(noExpiry,t+dayMs(7)),true);
+  assert.match(reminder({...noExpiry,status:'invalid'},t).message,/Contraponto Leitura/);
+  permanent=false;
+  const readNext={...cp,...await inspectReading()};
+  assert.equal(readNext.rotation,'rotated');
+  assert.equal(await current('reader',readNext),'read-next');
+  assert.equal(await current('seed',readNext),'seed');
+  const alert=reminder(readNext,t+dayMs(53));
+  assert.equal(alert.level,'week');
+  assert.match(alert.subject,/fabiosouza.psi/);
+  assert.doesNotMatch(alert.message,/universo\.gryphon|publicando/);
+  writePermission=true;
+  assert.equal((await inspectReading()).sealed,undefined);
+  globalThis.Deno={env:{get:k=>k==='CONTRAPONTO_INSTAGRAM_TOKEN'?'reader':'https://test.invalid'},serve:f=>{handler=f}};
+  const paths=[];
+  globalThis.fetch=async (url,options)=>{
+    paths.push(url);
+    if(url.endsWith('rpc/cp_claim'))return Response.json(true);
+    if(url.includes('ug_ig_access?profile=eq.fabiosouza.psi'))return Response.json([readNext]);
+    if(url.endsWith('cp_articles?select=id'))return Response.json([]);
+    assert.equal(options.headers.Authorization,'Bearer read-next');
+    if(url.endsWith('?fields=id,username'))return Response.json({id:'17841480498928198',username:'fabiosouza.psi'});
+    if(url.includes('/media?limit=50'))return Response.json({data:[]});
+    throw Error('Operação fora da leitura');
+  };
+  await import('../supabase/functions/contraponto-import/index.js');
+  const url='https://test.invalid/';
+  assert.equal((await handler(new Request(url,{method:'POST'}))).status,403);
+  assert.equal(paths.length,0);
+  const response=await handler(new Request(url,{method:'POST',headers:{'x-cp-ticket':crypto.randomUUID()}}));
+  assert.deepEqual(await response.json(),{seen:0,existing:0,added:0,errors:[]});
+  console.log('Contraponto com e sem vencimento, isolamento dos perfis e importador semanal OK');
+}finally{
+  globalThis.fetch=savedFetch;
+  delete globalThis.Deno;
+}
+function dayMs(n){return n*86400000}

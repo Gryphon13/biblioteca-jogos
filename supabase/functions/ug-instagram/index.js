@@ -34,6 +34,18 @@ async function graph(token,path,params=null){
   return d;
 }
 const accessPath='ug_ig_access?profile=eq.universo.gryphon';
+async function readingAccount(token,checkMedia=false){
+  const id='17841480498928198';
+  check(token,'Acesso de leitura ausente.');
+  const user=await graph(token,id+'?fields=id,username');
+  if(user.id!==id||user.username!=='fabiosouza.psi')
+    throw Object.assign(new Issue('Perfil de leitura incorreto.'),{code:190});
+  if(checkMedia){
+    const media=await graph(token,id+'/media?limit=1&fields=id');
+    check(Array.isArray(media.data),'Leitura indisponível.');
+  }
+  return token;
+}
 async function account(token){
   if(token===undefined)token=await current(seed,(await db(accessPath))[0]);
   check(/^\d+$/.test(ig)&&token,'Conecte o Instagram @universo.gryphon antes de enviar.');
@@ -76,17 +88,19 @@ async function ready(token,id){
 async function cleanup(files){
   if(files?.length)await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>{});
 }
-async function notice(subject,content){
+async function notice(subject,content,route='divulgacao'){
   const {email}=await api('/auth/v1/admin/users/'+ownerId);
   check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
     sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
-    textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#divulgacao'
+    textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#'+route
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
 }
-async function maintenance(){
-  const now=Date.now(),path=accessPath;
+async function maintenance(reading=false){
+  const now=Date.now(),path=reading?'ug_ig_access?profile=eq.fabiosouza.psi':accessPath;
+  const initial=reading?env('CONTRAPONTO_INSTAGRAM_TOKEN'):seed;
+  const verify=reading?token=>readingAccount(token,true):account;
   const lock=new Date(now+180000).toISOString();
   const [info]=await db(path+'&locked_until=lt.'+enc(new Date(now).toISOString()),'PATCH',{locked_until:lock});
   if(!info)return;
@@ -96,28 +110,29 @@ async function maintenance(){
     Object.assign(info,saved);
   };
   try{
-    const id=await fingerprint(seed);
+    const id=await fingerprint(initial);
     const patch={checked_at:new Date(now).toISOString()};
     let active;
     try{
-      active=await account(await current(seed,info));
+      const credential=await current(initial,info);
+      active=reading?await readingAccount(credential,!info.checked_at||info.credential_id!==id||info.checked_at===info.renewed_at):await account(credential);
       patch.status='valid';
       if(info.credential_id&&info.credential_id!==id){
-        Object.assign(patch,{expires_at:new Date(now+60*86400000).toISOString(),estimated:true,
+        Object.assign(patch,{expires_at:reading?null:new Date(now+60*86400000).toISOString(),estimated:true,
           last_notice:null,rotation:null,attempted_at:null,renewed_at:null,sealed:null});
       }
       patch.credential_id=id;
     }catch(error){
-      patch.status=[10,102,190,200].includes(error.code)||!seed?'invalid':'unavailable';
+      patch.status=[10,102,190,200].includes(error.code)||!initial?'invalid':'unavailable';
     }
     const secret=env('UG_META_APP_SECRET'),state={...info,...patch};
     if(active&&secret&&shouldRotate(state,now)){
-      Object.assign(patch,await rotate(state,now,seed,secret,active,account));
+      Object.assign(patch,await rotate(state,now,initial,secret,active,verify));
     }
     await save(patch);
     const alert=reminder(info,now);
     if(alert){
-      await notice(alert.subject,alert.message);
+      await notice(alert.subject,alert.message,reading?'contraponto/curadoria':'divulgacao');
       await save({last_notice:alert.level});
     }
   }finally{await save({locked_until:new Date(0).toISOString()})}
@@ -185,6 +200,7 @@ async function action(req){
     const {action}=await req.json();
     if(action==='digest')await digest();
     else if(action==='maintenance')await maintenance();
+    else if(action==='contraponto-access')await maintenance(true);
     else if(action==='run')await run();
     else return reply({},400);
     return reply({ok:true});
