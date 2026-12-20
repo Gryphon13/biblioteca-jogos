@@ -1,8 +1,9 @@
+import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios42';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios27';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios41';
-import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios41';
-import {channelReport} from './canais.js?v=ios41';
-import {updateVideoConfig} from './videoteca.js?v=ios41';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios42';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios42';
+import {channelReport} from './canais.js?v=ios42';
+import {updateVideoConfig} from './videoteca.js?v=ios42';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -136,7 +137,7 @@ function personal(list){
 }
 function digest(list){
   const lastDay=list.filter(x=>Date.now()-Date.parse(x.date)<=86400000&&Date.parse(x.date)<=Date.now());
-  const value=x=>new Set([x,...x.more].map(y=>y.source)).size*3+preference(x)+(isPt(x)?1:0)+(Date.parse(x.date)-Date.now())/43200000;
+  const value=x=>new Set([x,...x.more].map(y=>y.source)).size*3+preference(x)+Number(x.priority||0)+(Date.parse(x.date)-Date.now())/43200000;
   return lastDay.sort((a,b)=>value(b)-value(a)).slice(0,6);
 }
 function pickVideos(list){
@@ -197,19 +198,22 @@ export function libraryState(games,hasPlayed,show){
   if((tab==='inicio'&&format==='Para você'||tab==='ofertas'))results();
 }
 const isReview=x=>x.source==='GameSpot Reviews'||/review|análise|analisamos|crítica|vale a pena/i.test(x.title);
-const isPt=x=>['Outer Space','Eurogamer','IGN Brasil','Adrenaline Games','Tecnoblog','Adrenaline Hardware','Canaltech Notícias','MacMagazine','Omelete','Xbox Wire','PlayStation Blog','Nautilus'].includes(x.source);
+const isPt=x=>x.language==='pt';
 function newsGroups(list){
   const groups=[];
-  for(const x of list){
+  for(const x of [...list].sort(newsOrder)){
     const words=new Set(norm(x.title).split(' ').filter(w=>w.length>=4&&!['para','como','com','this','with','from','mais','sobre','game','games','jogos'].includes(w)));
     const topic=[/first light.*(sequel|continua|sequencia)|sequel.*first light|james bond voltara/,/zelda.*(direct|trailer|filme|live action)/].findIndex(r=>r.test(norm(x.title)));
     const time=Date.parse(x.date);
     const other=groups.find(y=>Math.abs(y.time-time)<36*36e5&&
       (topic>=0&&topic===y.topic||words.size>=4&&[...words].filter(w=>y.words.has(w)).length>=Math.max(4,.55*Math.max(words.size,y.words.size))));
-    if(other)other.more.push(x);
+    if(other&&isPt(x)&&!isPt(other)){
+      const {more,words:oldWords,topic:oldTopic,time:oldTime,...previous}=other;
+      Object.assign(other,x,{time,words,topic,more:[previous,...more]});
+    }else if(other)other.more.push(x);
     else groups.push({...x,time,words,topic,more:[]});
   }
-  return groups;
+  return groups.sort(newsOrder);
 }
 const marked=x=>saved.some(y=>y.url===x.url&&y.title===x.title);
 let buttons=[];
@@ -439,6 +443,7 @@ function matchingStories(){
       if(format==='Promoções')list=list.filter(x=>x.categories.includes(format));
       if(format==='Fontes oficiais')list=list.filter(x=>x.official);
       list=newsGroups(list);
+      if(format==='Para você')list.sort((a,b)=>preference(b)-preference(a)||newsOrder(a,b));
       if(format==='Resumo do dia')list=digest(list);
     }
     return list;
@@ -447,7 +452,7 @@ const narrowed=()=>filter!=='Tudo'||source||subject||format||lens;
 let filteredPicks=[];
 function selectFiltered(list){
   const n=tab==='analises'?3:4;
-  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0)+(x.video&&!source?2*(x.priority||0):0);
+  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0)+(!source?2*(x.priority||0):0);
   const ranked=[...list].sort((a,b)=>rank(b)-rank(a));
   const seen=new Set();
   const first=ranked.filter(x=>{
@@ -589,7 +594,7 @@ function results(){
     const featured=new Set(highlightItems().flatMap(x=>[x.url,...(x.more||[]).map(y=>y.url)]));
     list=list.filter(x=>!featured.has(x.url)&&!x.more?.some(y=>featured.has(y.url)));
     if(!source&&!format)list=alternate(list);
-    if(tab==='analises'&&!narrowed()&&!query)list=diversify(list,highlightItems());
+    if(!narrowed()&&!query)list=diversify(list,highlightItems());
     highlights();
   }
   if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query));
@@ -776,7 +781,18 @@ export function startPortal(refresh){
       $('#lead').querySelector(d.step?'[data-step="'+d.step+'"]':'#featured-article')?.focus({preventScroll:true});
     }
   };
-  let edition,channels;
+  let edition,channels,newsRules;
+  async function reloadPress(){
+    try{
+      const conf=window.APP_CONFIG;
+      const r=await fetch(conf.supabaseUrl+'/rest/v1/ug_news_sources?select=*',{headers:{apikey:conf.publishableKey},signal:AbortSignal.timeout(8000)});
+      if(!r.ok)return;
+      newsRules=Object.fromEntries((await r.json()).map(s=>[s.name,s]));
+      if(edition)update(edition,true);
+    }catch{/* Mantém as regras locais se a consulta falhar. */}
+  }
+  window.addEventListener('ug-news-rules',reloadPress);
+  reloadPress();
   async function reloadChannels(){
     try{
       const conf=window.APP_CONFIG;
@@ -798,10 +814,11 @@ export function startPortal(refresh){
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
     items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>{
       const c=item.video&&settings?.[item.source];
-      const fields=c?{area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:{};
+      const fields=c?{area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:
+        item.video?{}:newsRules?.[item.source]||sourceRule(item.source);
       return classify({...item,...fields,summary:item.summary??oldSummaries.get(item.url)});
     });
-    updated=data.updated;connectFeed(items,store);
+    reportNews(items);updated=data.updated;connectFeed(items,store);
     refreshSelection();
     const activeVideoUrl=videoHero[videoSlide]?.url;
     videoHero=pickVideos(items);
@@ -853,5 +870,5 @@ export function startPortal(refresh){
   route();
   read('catalog').then(data=>{catalog=data;refresh()}).catch(console.warn);
   load(false).then(()=>load(true));
-  setInterval(()=>{if(!document.hidden){load(true);reloadChannels()}},1800000);
+  setInterval(()=>{if(!document.hidden){load(true);reloadChannels();reloadPress()}},1800000);
 }

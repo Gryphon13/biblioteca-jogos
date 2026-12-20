@@ -1,4 +1,4 @@
-import {areas} from './editorial.js?v=ios41';
+import {areas} from './editorial.js?v=ios42';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states={active:'Ativo',watch:'Em observação',paused:'Pausado',archived:'Arquivado'};
@@ -58,7 +58,7 @@ export async function manageChannels(root,app){
   const auth=async()=>{
     if(!app.owner()||!await app.ensureSession()||!app.owner())throw Error('Sessão encerrada.');
   };
-  root.innerHTML=`<h2>Fontes e canais</h2><small id="vc-total">Carregando canais…</small>
+  root.innerHTML=`<h2>Canais de vídeo</h2><small id="vc-total">Carregando canais…</small>
     <details class="vc-add"><summary>Adicionar canal</summary>
     <form id="vc-find"><label>Endereço do YouTube ou @ do canal<input required name="address" autocapitalize="off" autocomplete="off" placeholder="youtube.com/@canal"></label><button>Conferir canal</button></form><div id="vc-new"></div></details>
     <div class="vc-filters"><input type="search" aria-label="Buscar canal" placeholder="Buscar canal">

@@ -1,6 +1,8 @@
+import {manageConnections,connectList} from './conexoes.js?v=ios42';
+let connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
-import {attachVideos} from './videoteca.js?v=ios41';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios41';
+import {attachVideos} from './videoteca.js?v=ios42';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios42';
 import {mountStudio} from './divulgacao.js?v=ios27';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
@@ -59,15 +61,18 @@ export async function updateUniverse(){
   const owner=isAdmin();
   refreshBadge(app);
   if(!owner){
+    connections=connections.filter(c=>c.state==='approved');
     works=works.filter(w=>w.published);
     posts=posts.filter(p=>p.approved_at);
     if(['painel','divulgacao'].includes(screen))paint();
   }
   try{
     const data=await Promise.all([getAll('works?select=*&order=title,id'),getAll('picks?select=*&order=picked_at.desc,id'),
-      request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id')]);
+      request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
+      getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state')+'&order=id').catch(()=>null)]);
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
+    connectionError=data[4]===null;connections=data[4]||[];
     offline=false;
   }catch{
     if(generation!==seq)return;
@@ -202,7 +207,7 @@ function collectionRow(w){
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
   return row(w,rating,`<small class="ug-genres">${classification}</small>${preview}`);
 }
-const watchStates=['Já assisti','Assistindo','Quero assistir','Interrompi'];
+const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
 const watchState=w=>w.watch_status||(w.watched?watchStates[0]:'');
 const scoreName=w=>w.score_url?.includes('myanimelist.net/')?'MyAnimeList':w.score_url?.includes('crunchyroll.com/')?'Crunchyroll':'IMDb';
@@ -378,7 +383,13 @@ function paint(){
       ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
-  if($('#curadoria')&&isAdmin())bindPanel(app);
+  if($('#curadoria')&&isAdmin()){
+    bindPanel(app);
+    const cx=$('#cr-connections');
+    if(cx)manageConnections(cx,{works,links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
+    const count=connections.filter(c=>c.state==='pending').length;
+    if(count)$('#curadoria a[href="#painel/conexoes"]').insertAdjacentHTML('beforeend','<b>'+count+'</b>');
+  }
   if($('#ug-audience')&&isAdmin())bindAudience($('#ug-audience'),app);
   if($('#ug-opt-out'))privacyControl($('#ug-opt-out'));
   const draftSearch=$('#ug-draft-search');
@@ -462,7 +473,8 @@ function explore(id,title){
   const world=worlds.find(([pattern])=>pattern.test(norm(title)));
   const phrase=norm(title);
   const match=name=>world?world[0].test(norm(name)):phrase.length>=4&&(' '+norm(name)+' ').includes(' '+phrase+' ');
-  const unique=new Set([phrase]);
+  const linked=connectList(id,connections,works);
+  const unique=new Set([phrase,...linked.map(x=>norm(x.work.title))]);
   const matches=[...works.filter(w=>w.published&&w.collected),...allGames()].filter(w=>{
     if(w.id===id||!match(w.title)||unique.has(norm(w.title)))return false;
     unique.add(norm(w.title));return true;
@@ -475,9 +487,10 @@ function explore(id,title){
   const related=[...new Set([...first,...matches])].slice(0,4);
   const media=feed.filter(x=>!x.video&&match(x.title)).slice(0,3);
   const deals=offers.filter(x=>match(x.title)&&(!x.until||Date.parse(x.until)>Date.now())).slice(0,3);
-  if(!world&&!related.length&&!media.length&&!deals.length)return '';
+  if(!linked.length&&!world&&!related.length&&!media.length&&!deals.length)return '';
   const search=(label,base,q)=>link(base+encodeURIComponent(q),label);
   return `<h3>Explore também${world?' · '+world[1]:''}</h3>
+    ${linked.map(({work,relation})=>row(work,'',`<small class="cx-from">${esc(work.kind)} · ${esc(relation)}</small>`)).join('')}
     ${related.map(w=>row(w)).join('')}
     ${media.map(x=>link(x.url,(x.video?'Vídeo':'Notícia')+' · '+x.source+' · '+x.title)).join('')}
     ${deals.map(x=>link(x.url,'Oferta · '+x.shop+' · '+x.title+' · −'+x.discount+'%')).join('')}
