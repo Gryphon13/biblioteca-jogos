@@ -52,8 +52,14 @@ export function draw(canvas,data,story=false,page=0,image=null){
   c.fillStyle='#08152f';c.fillRect(0,0,1080,h);
   if(!page){
     c.save();
-    if(data.theme&&'filter' in c)c.filter='hue-rotate('+[0,-32,38,68][data.theme]+'deg)';
-    landscape(c,top+590);c.restore();
+    if(data.theme&&'filter' in c){
+      const sky=document.createElement('canvas');
+      sky.width=1080;sky.height=top+592;
+      landscape(sky.getContext('2d'),top+590);
+      c.filter='hue-rotate('+[0,-32,38,68][data.theme]+'deg)';
+      c.drawImage(sky,0,0);
+    }else landscape(c,top+590);
+    c.restore();
   }
   c.translate(0,top);
   const mint='#80f4e1',ice='#b2c5e7';

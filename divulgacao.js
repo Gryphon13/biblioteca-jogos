@@ -1,5 +1,5 @@
-import {campaign} from './audiencia.js?v=ios26';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios26';
+import {campaign} from './audiencia.js?v=ios27';
+import {draw,money,shortDate,deadline} from './arte.js?v=ios27';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -91,7 +91,7 @@ function warning(data,prices){
   if(data.section==='#inicio'&&data.date!==today())return 'As notícias são de outra data. Confira a pauta de hoje.';
   if(data.section==='#lancamentos'&&data.items.some(x=>x.date<today()))return 'A agenda mudou. Escolha novas datas.';
   if(data.items.some(i=>i.price!=null)){
-    if(!fresh(data.date))return 'Seleção antiga. Prepare um novo Garimpo com os valores atuais.';
+    if(!data.until&&!fresh(data.date))return 'Seleção antiga. Prepare um novo Garimpo com os valores atuais.';
     if(!prices)return 'Conferindo os preços…';
     const changed=data.items.find(i=>prices.get(i.id)?.price!==i.price||prices.get(i.id)?.currency!==i.currency);
     if(changed)return 'Preço alterado ou indisponível para '+changed.title+'. Atualize a seleção.';
@@ -247,15 +247,22 @@ export async function mountStudio(root,ctx){
       make();
     }
   }
+  const scenes=new Map();
+  let pictureError=false;
   function loadPictures(){
+    pictureError=false;
     const slides=current.content.items.filter(i=>i.scene);
     const target=current;
     if(!slides.length)return;
     Promise.all(slides.map(async item=>{
       if(external(item.scene)){
+        if(scenes.has(item.scene))return scenes.get(item.scene);
         const img=new Image();
         const {src}=await instagram({action:'scene',url:item.scene});
-        img.src=src;await img.decode();return img;
+        img.src=src;await img.decode();
+        if(scenes.size>=10)scenes.delete(scenes.keys().next().value);
+        scenes.set(item.scene,img);
+        return img;
       }
       if(!/^covers\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(item.scene))throw Error();
       const img=new Image();img.src=item.scene;
@@ -263,12 +270,13 @@ export async function mountStudio(root,ctx){
     })).then(images=>{
       if(target!==current||!active())return;
       pictures=images;preview();controls();
-    }).catch(()=>{if(target===current&&active())$('#studio-alert').textContent='Não foi possível abrir as cenas. Recarregue antes de aprovar.'});
+    }).catch(()=>{if(target===current&&active()){pictureError=true;controls()}});
   }
   function controls(){
     if(!current||!active())return;
     const c=current.content;
-    const note=c.items.some(i=>i.scene)&&pictures.length!==c.items.length?'Carregando cenas…':warning(c,prices);
+    const note=pictureError?'Não foi possível abrir todas as cenas.':c.items.some(i=>i.scene)&&pictures.length!==c.items.length?'Carregando cenas…':warning(c,prices);
+    $('#ig-retry').hidden=!pictureError;
     const approved=current.status==='approved'&&!dirty;
     const archived=current.status==='archived';
     $('#studio-state').textContent=dirty?'Alterações não salvas':statusNames[current.status];
@@ -314,7 +322,7 @@ export async function mountStudio(root,ctx){
       ${i.audience?`<br>Metacritic · ${esc(i.platform)} · ${i.score}/100 · Público geral ${i.audience}/10 · base histórica<br><a href="${esc(i.source)}" target="_blank" rel="noopener">Fonte da cena e do resumo ↗</a>`:''}
       ${external(i.meta)?`<br><a href="${esc(i.meta)}" target="_blank" rel="noopener noreferrer">Metacritic · ${esc(i.platform)} · ${esc(i.score)}/100 ↗</a>`:''}</p>`).join('')}
       <a class="ug-link" href="${esc(c.section)}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
-      <p id="studio-alert" role="status"></p>
+      <p id="studio-alert" role="status"></p><button id="ig-retry" class="tool" hidden>Recarregar cenas</button>
       <div class="ug-actions">
         <button id="studio-save" class="tool">Salvar rascunho</button>
         <button id="studio-approve" class="tool">Aprovar só para exportar</button>
@@ -359,6 +367,7 @@ export async function mountStudio(root,ctx){
       c.until=until;
       pictures=[];page=0;change();preview();loadPictures();
     };
+    $('#ig-retry').onclick=()=>{loadPictures();controls()};
     $('#ig-mode').onchange=refreshPublish;
     $('#ig-send').onclick=()=>enqueue();
     $('#ig-cancel').onclick=()=>enqueue(true);

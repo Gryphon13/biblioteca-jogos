@@ -1,8 +1,8 @@
-import {mountStudio} from './divulgacao.js?v=ios26';
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios26';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios26';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios26';
-import {gallery} from './midia.js?v=ios26';
+import {mountStudio} from './divulgacao.js?v=ios27';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios27';
+import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
