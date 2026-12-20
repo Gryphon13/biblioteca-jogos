@@ -64,3 +64,6 @@ if __name__=='__main__':
     data=snapshot(rows,total,old,dt.datetime.now(dt.timezone.utc))
     print(len(rows),'descontos Xbox em reais')
     OUTPUT.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+
+    from saude import record
+    record('xbox',len(rows))

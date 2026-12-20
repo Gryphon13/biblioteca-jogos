@@ -145,6 +145,7 @@ def attr(s,k):
 def article_meta(u):
     head=get(u).split('</head>')[0]
     return {attr(i,'property'):attr(i,'content') for i in re.findall('<meta [^>]+>',head,re.I)}
+failures=set()
 def feed(source):
     rows=[]
     try:
@@ -234,7 +235,9 @@ def feed(source):
                 tags=' '.join(clean(i.text) for i in item.findall('category'))[:240]
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
-    except Exception as e:print(source,str(e)[:130])
+    except Exception as e:
+        failures.add(source)
+        print(source,str(e)[:130])
     valid=[]
     for a in rows:
         try:
@@ -279,4 +282,11 @@ if __name__=='__main__':
         items.extend(group[:10 if source in sources else 18])
     items.sort(key=lambda x:x['date'],reverse=True)
     if items!=old.get('items'):
-        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items),ensure_ascii=False,separators=(',',':'))+'\n')
+        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items,checks=old.get("checks",{})),ensure_ascii=False,separators=(',',':'))+'\n')
+
+    from saude import record
+    for video,name in [(False,'news'),(True,'video')]:
+        group={k for k,v in feeds.items() if ('youtube.com' in v)==video}
+        results=[a for a in fresh if a['source'] in group]
+        record(name,len(results),failed=group & failures,empty=group-failures-{a['source'] for a in results},
+               ok=bool(group-failures))

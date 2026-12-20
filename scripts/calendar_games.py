@@ -146,3 +146,6 @@ if games:
     print(f'{len(games)} launches, {sum(bool(x.get("image")) for x in games)} with covers, '
           f'{sum(bool(x.get("heroImage")) for x in games)} with screenshots')
     destination.write_text(json.dumps(games,ensure_ascii=False,indent=1)+'\n')
+
+    from saude import record
+    record('agenda',len(games))

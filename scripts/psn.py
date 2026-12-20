@@ -121,3 +121,6 @@ if __name__ == '__main__':
     temp = OUTPUT.with_suffix('.tmp')
     temp.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
     temp.replace(OUTPUT)
+
+    from saude import record
+    record('psn',len(games))

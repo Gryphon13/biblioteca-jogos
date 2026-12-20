@@ -164,6 +164,7 @@ def refresh(steam):
     history=data.get('history',{})
     last=data.get('checked',{})
     games=[]
+    report={}
     for shop,reader in shops.items():
         try:
             current={}
@@ -178,6 +179,7 @@ def refresh(steam):
                 current[row['id']]=row
             if not current:raise ValueError('vitrine vazia')
             rows=list(current.values())
+            report[shop]=len(rows)
             last[shop]=today
             print(shop,len(rows),flush=True)
         except Exception as error:
@@ -195,3 +197,7 @@ def refresh(steam):
     except Exception:print('Câmbio indisponível')
     data.update(catalog=2,games=games,history=history,checked=last,updated=max(last.values(),default=data['updated']))
     file.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
+
+    from saude import record
+    for shop in shops:
+        record(shop,report.get(shop,0),ok=shop in report)

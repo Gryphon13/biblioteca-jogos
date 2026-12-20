@@ -119,6 +119,9 @@ def build():
     if len(entries)<5:raise ValueError('Amostra insuficiente')
     FEED.write_text(json.dumps(dict(checked=today,entries=entries),ensure_ascii=False,separators=(',',':'))+'\n')
 
+    from saude import record
+    record('garimpo',len(entries))
+
 if __name__=='__main__':
     if len(sys.argv)>1:index(sys.argv[1])
     else:build()
