@@ -1,7 +1,7 @@
 import {startVisits,trackOpen} from './audiencia.js?v=ios27';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios27';
-import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios32';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios32';
+import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios33';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios33';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -344,7 +344,7 @@ function render() {
   appendGames(Math.max(36,previousSize));
   $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
   $('#account-label').textContent=session?'Minha conta':'Entrar';
-  $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+' pendências':''));
+  $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+($('#account-button').dataset.pending==='1'?' pendência':' pendências'):''));
   $('#add-button').hidden=!ownerAccess;
   $('#triage-button').hidden=!ownerAccess;
   $('#triage-button').textContent=`Classificar rapidamente (${triageQueue().length})`;

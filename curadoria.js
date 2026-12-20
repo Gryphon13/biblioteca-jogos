@@ -69,7 +69,7 @@ function counts({tasks:t,issues}){
   const total=t.community+t.works+t.studio+column+issues;
   const btn=$('account-button');
   if(total)btn.dataset.pending=String(total);else delete btn.dataset.pending;
-  btn.setAttribute('aria-label',$('account-label').textContent+(total?' · '+total+' pendências':''));
+  btn.setAttribute('aria-label',$('account-label').textContent+(total?' · '+total+(total===1?' pendência':' pendências'):''));
   $('manage-count').hidden=!total;
   $('manage-count').textContent=total||'';
   const map={...t,issues,column};

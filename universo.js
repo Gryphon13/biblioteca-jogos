@@ -1,4 +1,4 @@
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios32';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios33';
 import {mountStudio} from './divulgacao.js?v=ios27';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
