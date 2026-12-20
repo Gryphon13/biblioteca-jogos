@@ -1,6 +1,6 @@
 // Only the public app shell and bundled snapshots, never auth URLs or account data.
-const version='gryphon-ios27';
-const assets=['./','index.html','styles.css?v=ios27','glass.css?v=ios27','boot.js?v=ios27','app.js?v=ios27','audiencia.js?v=ios27','rolagem.js?v=ios27','portal.js?v=ios27','divulgacao.js?v=ios27','divulgacao.css?v=ios27','arte.js?v=ios27','universo.js?v=ios27','editorial.js?v=ios27','classificacoes.js?v=ios27','midia.js?v=ios27','universo.css?v=ios27','contraponto.js?v=ios27','contraponto.css?v=ios27','covers/contraponto-autor.jpg','covers/lateralus.jpg','covers/no-dawn.webp',
+const version='gryphon-ios32';
+const assets=['curadoria.js?v=ios32','curadoria.css?v=ios32','./','index.html','styles.css?v=ios27','glass.css?v=ios27','boot.js?v=ios27','app.js?v=ios32','audiencia.js?v=ios27','rolagem.js?v=ios27','portal.js?v=ios32','divulgacao.js?v=ios27','divulgacao.css?v=ios27','arte.js?v=ios27','universo.js?v=ios32','editorial.js?v=ios27','classificacoes.js?v=ios27','midia.js?v=ios27','universo.css?v=ios27','contraponto.js?v=ios27','contraponto.css?v=ios27','covers/contraponto-autor.jpg','covers/lateralus.jpg','covers/no-dawn.webp',
   'data/games.json','data/catalog.json','data/trophies.json?v=20261217b','data/store.json','data/releases.json','data/portal.json',
   'manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','fontes.html'];
 const allowed=new Set(assets.map(path=>new URL(path,self.registration.scope).href));

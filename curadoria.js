@@ -1,0 +1,189 @@
+const paths={pulse:'M2 12h5l3-9 4 18 3-9h5',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',chart:'M4 20V11 M12 20V4 M20 20V8',books:'M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',send:'M22 2 2 10l9 3 3 9zM11 13 22 2',feather:'M4 20 16 8 M7 17l1-6 7-7a4 4 0 0 1 6 6l-7 7zM12 12h6',chat:'M6 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2zM7 9h10M7 13h6',person:'M5 21a7 7 0 0 1 14 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',plus:'M4 12h16M12 4v16',x:'M6 6l12 12M6 18 18 6',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',camera:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 7h.1',check:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 12l3 3 7-7',exit:'M10 4H4v16h6M9 12h13m-5-5 5 5-5 5',info:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v6M12 7h.1',down:'M12 2v13m-5-5 5 5 5-5M4 17v4h16v-4',mail:'M2 5h20v14H2zM2 5l10 8L22 5',calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',alert:'M12 2 1 21h22zM12 9v5m0 3h.1',tag:'M2 3h10l10 10-9 9L2 11zM7 7h.1'};
+paths.pin='M9 3h9l-1 5 4 5-1 1H5l-1-1 4-5zM12 14v8';
+paths.refresh='M21 11a9 9 0 1 0-2 7M21 4v7h-7';
+paths.clock='M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 6v6l4 2';
+const $=id=>document.getElementById(id);
+const icon=name=>`<svg class="cr-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${paths[name]||paths.info}"/></svg>`;
+const tile=(name,hue)=>`<span class="cr-tile cr-${hue}">${icon(name)}</span>`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=value=>value?new Date(value).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Sem registro';
+const sizeKey='ug-curadoria-letra',sizes=['Normal','Grande','Extra grande'];
+function scale(n){
+  document.documentElement.dataset.letters=String(n);
+  document.querySelectorAll('[data-letter]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.letter===n)));
+}
+export function accountSetup(){
+  let n=0;
+  try{n=+localStorage.getItem(sizeKey)}catch{}
+  scale(sizes[n]?n:0);
+  document.querySelectorAll('#account-dialog [data-draw]').forEach(el=>el.innerHTML=icon(el.dataset.draw));
+}
+const links=[
+  ['','Visão geral','home','blue'],['integracoes','Integrações','pulse','mint','issues'],
+  ['acessos','Acessos ao site','chart','purple'],['aprovacoes','Comunidade','chat','amber','community'],
+  ['acervo','Acervo','books','purple','works'],['noticias','Notícias fixadas','pin','blue'],
+  ['#divulgacao','Central de divulgação','send','blue','studio'],
+  ['#contraponto/curadoria','Contraponto','feather','rose','column']
+];
+const destination=k=>k.startsWith('#')?k:'#painel'+(k?'/'+k:'');
+const current=()=>location.hash.split('/')[1]||'';
+const label={ok:'Em dia',warn:'Atenção',error:'Falha',manual:'Manual',unknown:'Sem dados',waiting:'Aguardando',busy:'Em andamento'};
+const tone={ok:'mint',warn:'amber',error:'rose',busy:'blue',manual:'purple',unknown:'muted',waiting:'muted'};
+const symbols={ok:'check',warn:'alert',error:'alert',busy:'refresh',manual:'book',unknown:'info',waiting:'clock'};
+function badge(state,text=label[state]){
+  return `<span class="cr-status cr-${tone[state]}">${icon(symbols[state])}${esc(text)}</span>`;
+}
+function link([key,title,glyph,hue,qty]){
+  return `<a href="${destination(key)}" ${key===current()?'aria-current="page"':''}>${tile(glyph,hue)}<span>${title}</span>${qty?`<b data-qty="${qty}" hidden></b>`:''}</a>`;
+}
+function card(title,content){return `<section class="cr-box"><h2>${title}</h2>${content}</section>`}
+function sizePicker(){
+  return `<div class="cr-scale" role="group" aria-label="Tamanho do texto da curadoria">${sizes.map((s,i)=>`<button type="button" title="${s}" aria-label="${s}" data-letter="${i}" aria-pressed="${String(i)===document.documentElement.dataset.letters}">A</button>`).join('')}</div>`;
+}
+export function layout({approvals,library,news,audiencePanel,count}){
+  const tab=links.some(([k])=>!k.startsWith('#')&&k===current())?current():'',home=!tab;
+  const tools=`<div class="cr-tools"><button data-edit-work="">${icon('plus')}Nova ficha</button><button data-pick="">${icon('star')}Trocar escolha</button></div>`;
+  const pins=card('Notícias fixadas <span class="cr-count">'+count+'</span>',news);
+  const sections={
+    '':`<div id="cr-summary" class="cr-box" aria-live="polite">Conferindo as pendências…</div>${tools}${pins}`,
+    integracoes:`<div class="cr-bar"><div><h2>Integrações</h2><small id="cr-stamp">Horário de Brasília</small></div><button data-check="verify">${icon('refresh')}Verificar agora</button></div>
+      <div role="status" id="cr-result"></div><div id="cr-monitor">Consultando os registros…</div>`,
+    aprovacoes:card('Comunidade',approvals),acervo:tools+card('Acervo',library),
+    noticias:pins,acessos:audiencePanel
+  };
+  return `<div id="curadoria" class="${home?'cr-home':'cr-inner'}">
+   <div class="cr-title"><div><div class="eyebrow">ÁREA PRIVADA</div><h1>Curadoria</h1></div>${sizePicker()}</div>
+   <div class="cr-layout"><aside class="cr-side cr-box" aria-label="Seções da curadoria">
+    <div class="cr-nav" role="navigation" aria-label="Curadoria">${links.map(link).join('')}</div>
+   </aside>
+   <div class="cr-main">${home?'':'<a class="cr-back" href="#painel">‹ Todas as seções</a>'}${sections[tab]||sections['']}</div></div></div>`;
+}
+async function request(app,action){
+  if(!app.owner()||!await app.ensureSession()||!app.owner())throw Error('Sessão indisponível');
+  const res=await app.api('/functions/v1/ug-monitor',{method:'POST',body:JSON.stringify({action}),signal:AbortSignal.timeout(38000)});
+  if(!app.owner()||!res?.tasks)throw Error('Sem acesso');
+  return res;
+}
+function counts({tasks:t,issues}){
+  const column=t.essays+t.comments+t.conflicts;
+  const total=t.community+t.works+t.studio+column+issues;
+  const btn=$('account-button');
+  if(total)btn.dataset.pending=String(total);else delete btn.dataset.pending;
+  btn.setAttribute('aria-label',$('account-label').textContent+(total?' · '+total+' pendências':''));
+  $('manage-count').hidden=!total;
+  $('manage-count').textContent=total||'';
+  const map={...t,issues,column};
+  for(const b of document.querySelectorAll('[data-qty]')){
+    const n=map[b.dataset.qty];b.hidden=!n;b.textContent=n||'';
+  }
+}
+let flight,seq=0;
+export async function refreshBadge(app){
+  if(!app.owner()){
+    seq++;flight=null;
+    delete $('account-button').dataset.pending;
+    $('manage-count').hidden=true;
+    $('manage-count').textContent='';
+    $('account-button').setAttribute('aria-label',$('account-label').textContent);
+    $('curadoria')?.remove();
+    return;
+  }
+  if(flight)return flight;
+  const id=++seq;
+  flight=request(app,'badge').then(data=>{if(seq===id)counts(data);return data}).catch(()=>null).finally(()=>{if(seq===id)flight=null});
+  return flight;
+}
+function overview(data){
+  if(!data)return '<a href="#painel/integracoes">Conexão indisponível · Verificar integrações →</a>';
+  const {tasks:t,issues}=data;
+  const rows=[
+    ['#painel/aprovacoes','Contribuições da comunidade',t.community],
+    ['#contraponto/comentarios','Comentários do Contraponto',t.comments],
+    ['#contraponto/curadoria','Textos em revisão',t.essays],
+    ['#contraponto/curadoria','Conflitos com o Obsidian',t.conflicts],
+    ['#painel/acervo','Fichas para confirmar',t.works],
+    ['#divulgacao','Rascunhos de divulgação',t.studio]
+  ].filter(x=>x[2]);
+  return `<a class="cr-over" href="#painel/integracoes">${tile('pulse',issues?'amber':'mint')}<div><h2>Integrações</h2><small>${issues?issues===1?'1 item pede atenção':issues+' itens pedem atenção':'Nenhuma falha sinalizada'}</small></div><span aria-hidden="true">›</span></a>
+    <div class="cr-queue"><h3>Para revisar</h3>${rows.map(([href,title,n])=>`<a href="${href}">${title}<b>${n}</b></a>`).join('')||'<p class="cr-empty">Nenhuma aprovação pendente.</p>'}</div>`;
+}
+const groups=[
+  ['Instagram e textos','feather','rose',['ig','feed','cp','import','mac','substack']],
+  ['Conteúdo do site','book','blue',['news','video','agenda','garimpo','editions','scores']],
+  ['Ofertas','tag','amber',['Steam','PS Store','psn','Xbox','xbox','Nintendo','Humble']],
+  ['Serviços','pulse','mint',['db','mail','monitor']]
+];
+function operation(i){
+  if(i.id==='import'&&i.state==='error')return '<button data-check="import">Tentar importar novamente</button>';
+  const route={ig:['divulgacao','Central de divulgação'],feed:['divulgacao','Ver histórico de envios'],mac:['contraponto/curadoria','Conferir versões'],substack:['contraponto/curadoria','Revisar links'],cp:['contraponto/curadoria','Ver textos'],garimpo:['divulgacao','Revisar seleção'],scores:['biblioteca','Abrir biblioteca']};
+  if(route[i.id])return `<a href="#${route[i.id][0]}">${route[i.id][1]} →</a>`;
+  if(['error','warn'].includes(i.state))return '<button data-check="verify">Verificar novamente</button>';
+  return '';
+}
+function line(i){
+  const at=i.at?'<small>'+fmt(i.at)+'</small>':'';
+  return `<details class="cr-item" ${i.state==='error'?'open':''}><summary><div><strong>${esc(i.title)}</strong><small>${esc(i.detail)}</small></div>${badge(i.state)}${at}</summary>
+    <div class="cr-note">${i.more.map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>O histórico aparecerá quando a coleta enviar os primeiros dados.</p>'}${operation(i)}</div></details>`;
+}
+function history(records){
+  const days=new Map(records.map(r=>[r.day,r]));
+  const now=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+  const cells=Array.from({length:30},(_,n)=>{
+    const day=new Date(Date.parse(now+'T12:00Z')-(29-n)*86400000).toISOString().slice(0,10);
+    const r=days.get(day),date=day.slice(5).split('-').reverse().join('/');
+    const text=!r?'Sem registro':r.errors.length?'Falhas · '+r.errors.join(', '):r.warnings.length?'Atenção · '+r.warnings.join(', '):'Sem falha registrada';
+    return `<button type="button" class="cr-${!r?'muted':r.errors.length?'rose':r.warnings.length?'amber':'mint'}" data-day="${esc(date+' · '+text)}" aria-label="${esc(date+' · '+text)}" aria-pressed="${n===29}">${day.slice(-2)}</button>`;
+  });
+  return `<section class="cr-box"><h3>Histórico · 30 dias</h3><div class="cr-days">${cells.join('')}</div><small id="cr-day" aria-live="polite"></small><small>Os dias em cinza não têm registro. Toque em uma data para consultar.</small></section>`;
+}
+function monitor(data,app){
+  const {items,history:days}=data;
+  const games=app.games(),missing=games.filter(g=>{const s=app.scores(g);return s.critic==null||s.user==null});
+  items.push({id:'scores',title:'Metacritic',state:'manual',at:null,detail:missing.length+' de '+games.length+' fichas sem uma ou ambas as notas',
+    more:['Catálogo local atualizado em 18/12/2026. A base de notas do Garimpo foi importada em 19/12/2026. Não há consulta em tempo real ao Metacritic.',missing.slice(0,6).map(g=>g.title).join(' · ')].filter(Boolean)});
+  const db=items.find(i=>i.id==='db'),sync=app.syncState();
+  if(db)db.more.push('Neste aparelho · '+(sync.busy?'sincronizando':sync.pending?sync.pending+' alterações pendentes':sync.last?'última sincronização às '+fmt(sync.last):'aguardando sincronização'));
+  $('cr-stamp').textContent='Última verificação · '+fmt(data.at)+' · Brasília';
+  const issues=items.filter(i=>i.state==='error'||i.state==='warn');
+  const html=groups.map(([title,name,hue,ids])=>{
+    const rows=ids.map(k=>items.find(i=>i.id===k)).filter(Boolean);
+    return card(tile(name,hue)+title,rows.map(line).join(''));
+  });
+  return `<div class="cr-overview">${badge(issues.length?'warn':'ok',issues.length?'A conferir · '+issues.length:'Sem falhas sinalizadas')}<span>${esc(issues.map(i=>i.title).join(' · '))}</span></div>`+
+    history(days)+html.join('');
+}
+export function bindPanel(app){
+  const root=$('curadoria'),out=$('cr-monitor'),msg=$('cr-result');
+  if($('ug-audience'))$('ug-audience').open=true;
+  const selectDay=b=>{
+    root.querySelectorAll('[data-day]').forEach(e=>e.setAttribute('aria-pressed',String(e===b)));
+    $('cr-day').textContent=b.dataset.day;
+  };
+  async function check(action){
+    if(!out||out.getAttribute('aria-busy')==='true')return;
+    out.setAttribute('aria-busy','true');
+    root.querySelectorAll('[data-check]').forEach(b=>b.disabled=true);
+    msg.textContent=action==='read'?'':'Verificando…';
+    try{
+      const data=await request(app,action);
+      if(!root.isConnected)return;
+      counts(data);
+      out.innerHTML=monitor(data,app);
+      selectDay(out.querySelector('[data-day][aria-pressed=true]'));
+      msg.textContent=data.message;
+    }catch{
+      if(root.isConnected){msg.textContent='Não foi possível atualizar. Confira a conexão e tente novamente.';if(!out.children.length)out.textContent='';}
+    }finally{
+      out.setAttribute('aria-busy','false');
+      root.querySelectorAll('[data-check]').forEach(b=>b.disabled=false);
+    }
+  }
+  root.onclick=e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.letter!=null){scale(+b.dataset.letter);try{localStorage.setItem(sizeKey,b.dataset.letter)}catch{}}
+    if(b.dataset.day)selectDay(b);
+    if(b.dataset.check)check(b.dataset.check);
+  };
+  if(out)check('read');
+  else refreshBadge(app).then(data=>{if(root.isConnected&&$('cr-summary'))$('cr-summary').innerHTML=overview(data)});
+}

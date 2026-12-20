@@ -1,3 +1,4 @@
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios32';
 import {mountStudio} from './divulgacao.js?v=ios27';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
@@ -54,6 +55,7 @@ export async function updateUniverse(){
   const seq=++generation;
   loadColumn();
   const owner=isAdmin();
+  refreshBadge(app);
   if(!owner){
     works=works.filter(w=>w.published);
     posts=posts.filter(p=>p.approved_at);
@@ -170,6 +172,7 @@ export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
+  if(hash.startsWith('painel/'))hash='painel';
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
   const isCollection=Object.hasOwn(collectionTabs,screen);
@@ -373,6 +376,7 @@ function paint(){
       ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
+  if($('#curadoria')&&isAdmin())bindPanel(app);
   if($('#ug-audience')&&isAdmin())bindAudience($('#ug-audience'),app);
   if($('#ug-opt-out'))privacyControl($('#ug-opt-out'));
   const draftSearch=$('#ug-draft-search');
@@ -612,23 +616,23 @@ function panel(){
   const pending=posts.filter(p=>!p.approved_at);
   const drafts=works.filter(w=>!w.published);
   const filter=drafts.filter(w=>!listing||w.kind===listing);
-  return `${heading('Área privada','Curadoria')}<p><a class="ug-link" href="#divulgacao">Central de divulgação →</a></p><a class="ug-link" href="#contraponto/curadoria">Contraponto · Rascunhos e comentários →</a>
-    <div class="ug-actions"><button class="tool" data-edit-work="">Nova ficha</button><button class="tool" data-pick="">Trocar escolha</button></div>
-    ${audiencePanel}
-    <h2>Para aprovar · ${pending.length}</h2>
+  const approvals=`${pending.length?'':'<p class="cr-empty">Nenhum comentário ou indicação para aprovar.</p>'}
     ${pending.map(p=>`<article class="ug-review"><small>${esc(p.kind)} · ${esc(p.alias)} · ${p.score?'★ '+p.score+'/5':'Indicação'}</small><h3>${esc(p.title)}</h3>
       <p>${esc(p.message)}</p>${p.link?`<p>${esc(p.link)}</p>`:''}
       ${p.entry==='suggestion'?input('art','Capa opcional (URL ou ISBN)',p.cover,`id="cover-${p.id}"`):''}
       <div class="ug-actions"><button class="tool" data-approve="${p.id}">Aprovar</button><button data-discard="${p.id}">Recusar</button></div></article>`).join('')}
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
-    <h2>Notícias fixadas · ${pins.length}</h2>${pins.map(p=>`<p>${esc(p.title)} <button class="tool" data-pin="${esc(p.url)}">Desafixar</button></p>`).join('')}
-    <h2>Acervo a confirmar · ${drafts.length}</h2><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
+  `;
+  const news=pins.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span><button class="tool" data-pin="${esc(p.url)}">Desafixar</button></div>`).join('')||'<p class="cr-empty">Nenhuma notícia fixada.</p>';
+  const library=`${drafts.length?'<h3>Acervo a confirmar</h3>':'<p class="cr-empty">Nenhuma ficha para confirmar.</p>'}
+    <div class="cr-search" ${drafts.length?'':'hidden'}><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
     <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, artista ou ISBN" aria-label="Buscar rascunhos">
-    <p id="ug-count" aria-live="polite"></p>
+    <p id="ug-count" aria-live="polite"></p></div>
     ${filter.map(w=>`<article class="ug-review" data-draft="${w.id}"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
       <div class="ug-actions"><button class="tool" data-confirm-work="${w.id}">Confirmar e publicar</button>
       <button data-edit-work="${w.id}">Revisar</button><button data-remove-work="${w.id}">Descartar</button></div></article>`).join('')}
     <details><summary>Editar fichas publicadas</summary>${works.filter(w=>w.published).map(w=>`<p><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
+  return layout({approvals,library,news,audiencePanel,count:pins.length});
 }
 function coverURL(str){
   const code=str.trim().replace(/[- ]/g,'');
@@ -724,6 +728,7 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  accountSetup();
   setupColumn({...context,isAdmin,getAll,request,openWork,findWorks:()=>works.filter(w=>w.published&&w.collected)});
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};

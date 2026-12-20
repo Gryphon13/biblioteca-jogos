@@ -1,7 +1,7 @@
 import {startVisits,trackOpen} from './audiencia.js?v=ios27';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios27';
-import {startPortal,libraryState,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios27';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios27';
+import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios32';
+import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios32';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -344,7 +344,7 @@ function render() {
   appendGames(Math.max(36,previousSize));
   $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
   $('#account-label').textContent=session?'Minha conta':'Entrar';
-  $('#account-button').setAttribute('aria-label',$('#account-label').textContent);
+  $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+' pendências':''));
   $('#add-button').hidden=!ownerAccess;
   $('#triage-button').hidden=!ownerAccess;
   $('#triage-button').textContent=`Classificar rapidamente (${triageQueue().length})`;
@@ -632,7 +632,7 @@ async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw
 async function boot(){
   const returning=location.hash.includes('access_token=');
   setupUniverse({api,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
-    games:activeGames,coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
+    games:activeGames,scores,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
   startPortal(()=>{if(games.length)render()});
   const seed=await fetch('data/games.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
   seedCovers=new Map(seed.filter(g=>g.cover).map(g=>[g.id,g.cover]));
@@ -667,7 +667,7 @@ async function boot(){
   $('#export-json').onclick=exportJson;$('#export-csv').onclick=exportCsv;
   $('#otp-form').onsubmit=confirmCode;
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
-  $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'usuário'}. Suas alterações sincronizam entre aparelhos.`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
+  $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
   render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
   startVisits({api,owner:()=>ownerAccess});
