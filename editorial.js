@@ -44,6 +44,12 @@ export function enrich(x,text,flags,platforms){
 }
 export function videoKind(x,title,fallback){
   const intro=(x.summary||'').toLowerCase();
+  if(isShort(x))return 'Shorts';
+  if(/\b(gameplay|partida|jogatina|actual play|playthrough|campanha de rpg|sessao \d+|one shot)\b/.test(title)||x.source==='Dado Viciado'||x.area==='Mesa'&&/\b(ep|episodio)\s*\d+/.test(title))return 'Partidas e campanhas';
+  if(/\b(podcast|motherchip|mesacast|live do caos|livestream)\b/.test(title)||x.live&&x.area!=='Música')return 'Podcasts e lives';
+  if(/\b(ensaio|essay|videoessay|retrospectiva|a filosofia|o significado|a historia de|a psicologia|por que|why)\b/.test(title)||x.source==='Quadrinhos na Sarjeta'&&!/\b(noticias|entrevista|trailer)\b/.test(title))return 'Ensaios';
+  if(/\b(como jogar|aprenda|regras|tutorial)\b/.test(title))return 'Tutoriais e dicas';
+  if(/\b(recomenda|recomendacoes|indicacoes|leituras|rodizio do sushi)\b/.test(title))return 'Recomendações';
   if(/\b(trailer|teaser|preview oficial)\b/.test(title))return 'Trailers';
   if(/\b(entrevista|interview|in conversation|bate papo|conversa com)\b/.test(title+' '+intro))return 'Entrevistas';
   if(/\b(documentario|documentary|making of|behind the scenes)\b/.test(title))return 'Documentários';
@@ -57,7 +63,7 @@ export function balance(list,prefs){
     const age=Math.max(0,(Date.now()-Date.parse(x.date))/36e5);
     const turn=(fields.indexOf(x.area)-offset+fields.length)%fields.length;
     const penalty=/rumou?r|reportedly|supostamente|cupom|patrocinado|sponsored/i.test(x.title)?36:0;
-    return Number(prefs[x.area]||0)*24-turn*3-age-penalty;
+    return Number(x.priority||0)*9+Number(prefs[x.area]||0)*24-turn*3-age-penalty;
   }
   return list.map(x=>[x,score(x)]).sort((a,b)=>b[1]-a[1]).map(([x])=>x);
 }
@@ -69,4 +75,23 @@ export function alternate(list){
     if(next>=0)rows.splice(i,0,...rows.splice(i+next+1,1));
   }
   return rows;
+}
+
+// Os destaques também ocupam vagas entre as primeiras vinte escolhas.
+export function diversify(list,picks=[]){
+  const totals=new Map(),top=[],later=[];
+  const used=x=>totals.get(x.source)||0;
+  for(const x of picks)totals.set(x.source,used(x)+1);
+  for(const x of list){
+    if(top.length+picks.length<20&&used(x)<2){
+      top.push(x);totals.set(x.source,used(x)+1);
+    }else later.push(x);
+  }
+  return [...top,...later];
+}
+export const isShort=x=>!!x.short||/#shorts?\b/i.test(x.title)||x.url?.includes('/shorts/');
+export function allowedVideo(x,channels){
+  if(!x.video||!channels)return true;
+  const c=channels[x.source];
+  return !!c&&(!isShort(x)||c.shorts)&&(!x.live||c.lives);
 }

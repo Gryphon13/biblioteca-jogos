@@ -1,0 +1,36 @@
+const masters=[
+  ['Nobres','Aurelio Torretti','As Serpentes Douradas','Aurelio compra uma carta e força um adversário a perder dois pontos de Vitae. Uma só ação mexe nas duas reservas.','aurelio-torretti.0ab7e42aa94d'],
+  ['Eruditos','Obscurus','O Pacto Manchado de Tinta','Dez pontos de Corrupção costumam eliminar um Mestre. Obscurus sobrevive e vence a partida se chegar a vinte.','obscurus.f485bf727221'],
+  ['Guerreiros','Sir Aldric Mourne','A Irmandade de Ferro','Aldric fortalece suas tropas no combate. Vale preparar o campo antes de partir para o ataque.','aldric-mourne.0f908f87b0e2'],
+  ['Sangue de Fera','Wulfric Drathe','A Caçada Feral','Wulfric pode sacrificar uma criatura para fortalecer outra. Qual delas você manteria em campo?','wulfric-drathe.f7c1a5ea1fac'],
+  ['Portadores da Praga','Magister Vauquelin','A Pestilência Carmesim','Quando uma das suas criaturas causa dano de combate a um jogador, o Mestre dele ganha Corrupção.','magister-vauquelin.9245af30fe73'],
+  ['Sombras','Lucretia Voss','A Moeda Silenciosa','Com a habilidade Elusive, Lucretia consegue atravessar a defesa adversária sem ser bloqueada.','lucretia-voss.5de764cf961c']
+];
+const image=file=>'https://nodawntcg.com/assets/launch/card-'+file+'.webp';
+const link=(url,text)=>`<a class="ug-link" target="_blank" rel="noopener noreferrer" href="${url}">${text} ↗</a>`;
+function card(i){
+  const [line,name,house,text,file]=masters[i];
+  return `<a href="${image(file)}" target="_blank" rel="noopener" data-enlarge="${name}" aria-label="Ampliar carta de ${name}"><img src="${image(file)}" alt="Carta de ${name}"></a>
+    <div><span class="ug-overline">${line} · 0${i+1} / 06</span><h3>${name}</h3><strong>${house}</strong><p>${text}</p></div>`;
+}
+export function noDawn(){
+  return `<section class="nd-story">
+    <div class="nd-intro"><div><h3>Uma noite no Conclave Carmesim</h3>
+    <p>Em três rodadas de noite, dá tempo de preparar o ataque. Quando amanhece, quem vai proteger os vampiros? Escolher o momento de se abrigar faz parte da partida.</p></div>
+    <div><h3>Quem joga ao seu lado?</h3>
+    <p>Enfrente a inteligência artificial ou jogue online. Com três ou quatro jogadores, é cada um por si. Em duplas, vocês dividem o turno e podem defender um ao outro.</p></div></div>
+    <h3>Escolha uma linhagem</h3>
+    <div class="nd-picker">${masters.map(([line,,,,file],i)=>`<button type="button" data-line="${i}" aria-pressed="${i===0}"><img alt="" loading="lazy" src="${image(file)}">${line}</button>`).join('')}</div>
+    <div class="nd-card" aria-live="polite" aria-atomic="true">${card(0)}</div>
+    <p class="nd-note">Cartas em inglês, ainda em desenvolvimento. A equipe autoriza lives e vídeos monetizados sobre o jogo.</p>
+    <div class="ug-actions">${link('https://nodawntcg.com/rules','Regras do jogo')}${link('https://nodawntcg.com/creators','Artes e kit para criadores')}</div>
+    <blockquote>Se você é fã de jogos de cartas como eu e já jogou Vampiro: A Máscara ou algum dos seus sucessores, coloque No Dawn no seu radar. O criador é meu amigo, é apaixonado por Magic e, conhecendo a figura, tenho certeza de que vem coisa boa por aí. Assim que eu tiver acesso ao jogo, vou fazer umas lives no ${link('https://www.youtube.com/@clasouzagames','Clã Souza Games')} pra mostrar como se joga!<footer>— Gryphon</footer></blockquote>
+  </section>`;
+}
+document.addEventListener('click',e=>{
+  const button=e.target.closest('.nd-picker [data-line]');
+  if(!button)return;
+  const story=button.closest('.nd-story');
+  for(const b of story.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+  story.querySelector('.nd-card').innerHTML=card(Number(button.dataset.line));
+});

@@ -1,4 +1,6 @@
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios33';
+import {noDawn} from './nodawn.js?v=ios40';
+import {attachVideos} from './videoteca.js?v=ios40';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios40';
 import {mountStudio} from './divulgacao.js?v=ios27';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
@@ -345,8 +347,8 @@ function paint(){
   if(screen==='games'){
     html=`<div class="ug-between ug-game-heading">${heading('Games','Independentes')}${channelLink()}</div>`+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
       ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
-      <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>O primeiro jogo desta seleção é o projeto de um amigo meu. <em>— Gryphon</em></p>':''}
-      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>`).join('');
+      <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>Gratuito para jogar · Em desenvolvimento para Windows, macOS, Linux, iOS e Android.</p>':''}
+      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>${w.id===indie.id?noDawn():''}`).join('');
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
@@ -433,9 +435,10 @@ let feed=[],offers=[];
 export function connectFeed(items,store){
   feed=items;
   offers=(store.games||[]).filter(x=>x.discount>0);
-  document.querySelectorAll('dialog[open] .ug-explore').forEach(el=>el.refresh());
+  document.querySelectorAll('dialog[open] .ug-explore,dialog[open] .vg-links').forEach(el=>el.refresh());
 }
 const worlds=[
+  [/\bslay the spire\b/,'Slay the Spire','Slay the Spire','Slay the Spire soundtrack','Slay the Spire'],
   [/\b(duna|dune)\b/,'Duna','Dune Frank Herbert','Dune Hans Zimmer','Dune'],
   [/\b(lord of the rings|senhor dos aneis|hobbit|middle earth)\b/,'Terra-média','Lord of the Rings Tolkien','Lord of the Rings Howard Shore','Lord of the Rings'],
   [/\b(batman|gotham|arkham)\b/,'Batman','Batman','The Batman Michael Giacchino','Batman'],
@@ -470,8 +473,7 @@ function explore(id,title){
     kinds.add(w.kind);return true;
   });
   const related=[...new Set([...first,...matches])].slice(0,4);
-  const items=feed.filter(x=>match(x.title));
-  const media=[...items.filter(x=>!x.video).slice(0,3),...items.filter(x=>x.video).slice(0,2)];
+  const media=feed.filter(x=>!x.video&&match(x.title)).slice(0,3);
   const deals=offers.filter(x=>match(x.title)&&(!x.until||Date.parse(x.until)>Date.now())).slice(0,3);
   if(!world&&!related.length&&!media.length&&!deals.length)return '';
   const search=(label,base,q)=>link(base+encodeURIComponent(q),label);
@@ -515,6 +517,7 @@ function openWork(id,count=true){
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
+    ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
   if(isAdmin()&&onScreen(w.kind)){
@@ -555,6 +558,7 @@ export function discussion(parent,id,title,kind){
   extra.refresh=()=>extra.innerHTML=explore(id,title);
   extra.refresh();
   section.prepend(extra);
+  attachVideos(section,{...byId(id),id,title,kind},app,()=>feed);
   section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};
   parent.append(section);
 }

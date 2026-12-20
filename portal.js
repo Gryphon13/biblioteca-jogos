@@ -1,6 +1,8 @@
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios27';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios33';
-import {areas,enrich,videoKind,balance,alternate} from './editorial.js?v=ios27';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios40';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo} from './editorial.js?v=ios40';
+import {channelReport} from './canais.js?v=ios40';
+import {updateVideoConfig} from './videoteca.js?v=ios40';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -23,7 +25,7 @@ let items=[],releases=[],store={},saved=[],hero=[],slide=0,videoHero=[],videoSli
 let played=[],collection=[],catalog={},openGame;
 try{saved=JSON.parse(localStorage.getItem('gg-saved')||'[]')}catch{}
 const fields=Object.keys(areas);
-const modes=['Análises','Notícias','Tutoriais e dicas','Recomendações','Entrevistas','Documentários','Trailers','Apresentações e performances'];
+const modes=['Análises','Notícias','Tutoriais e dicas','Recomendações','Entrevistas','Documentários','Trailers','Apresentações e performances','Ensaios','Partidas e campanhas','Podcasts e lives','Shorts'];
 const newsModes=['Para você','Resumo do dia','Promoções','Análises','Fontes oficiais'];
 let format='',platform='',priceRange='',department='';
 const radar=['Ferramentas','Atualizações','Comparativos','Aplicações','Grátis'];
@@ -138,7 +140,7 @@ function digest(list){
   return lastDay.sort((a,b)=>value(b)-value(a)).slice(0,6);
 }
 function pickVideos(list){
-  const videos=list.filter(item=>item.video&&safe(item.image));
+  const videos=list.filter(item=>item.video&&!isShort(item)&&safe(item.image));
   const picks=[];
   for(const item of balance(videos,prefs)){
     if(picks.some(pick=>pick.area===item.area||pick.source===item.source))continue;
@@ -429,7 +431,8 @@ function matchingStories(){
       (!query||norm(x.title+' '+x.source).includes(query)));
     if(subject==='Inteligência artificial'&&lens)list=list.filter(x=>x.facets.includes(lens));
     if(tab==='analises'){
-      if(format)list=list.filter(x=>x.kind===format);
+      list=list.filter(x=>format?x.kind===format:!isShort(x));
+      if(!source)list.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)+((b.priority||0)-(a.priority||0))*9*3600000);
     }else{
       if(format==='Para você')list=personal(list);
       if(format==='Análises')list=list.filter(isReview);
@@ -586,6 +589,7 @@ function results(){
     const featured=new Set(highlightItems().flatMap(x=>[x.url,...(x.more||[]).map(y=>y.url)]));
     list=list.filter(x=>!featured.has(x.url)&&!x.more?.some(y=>featured.has(y.url)));
     if(!source&&!format)list=alternate(list);
+    if(tab==='analises'&&!narrowed()&&!query)list=diversify(list,highlightItems());
     highlights();
   }
   if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query));
@@ -772,11 +776,27 @@ export function startPortal(refresh){
       $('#lead').querySelector(d.step?'[data-step="'+d.step+'"]':'#featured-article')?.focus({preventScroll:true});
     }
   };
-  function update(data){
-    if(updated&&(data.updated<=updated||!data.items.some(x=>x.area)))return;
+  let edition,channels;
+  async function reloadChannels(){
+    try{
+      const conf=window.APP_CONFIG;
+      const r=await fetch(conf.supabaseUrl+'/rest/v1/ug_channels?select=*&state=eq.active',{headers:{apikey:conf.publishableKey},signal:AbortSignal.timeout(8000)});
+      if(!r.ok)return;
+      channels=Object.fromEntries((await r.json()).map(c=>[c.name,c]));
+      if(edition)update(edition,true);
+    }catch{/* A edição também inclui a configuração pública. */}
+  }
+  window.addEventListener('ug-channels',reloadChannels);
+  reloadChannels();
+  function update(data,force=false){
+    channelReport(data);
+    if(!force&&updated&&(data.updated<=updated||!data.items.some(x=>x.area)))return;
 
+    edition=data;
+    const settings=channels||data.channels;
+    updateVideoConfig(settings);
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
-    items=data.items.filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>classify({...item,summary:item.summary??oldSummaries.get(item.url)}));
+    items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>classify({...item,...(item.video?settings?.[item.source]:{}),summary:item.summary??oldSummaries.get(item.url)}));
     updated=data.updated;connectFeed(items,store);
     refreshSelection();
     const activeVideoUrl=videoHero[videoSlide]?.url;
@@ -829,5 +849,5 @@ export function startPortal(refresh){
   route();
   read('catalog').then(data=>{catalog=data;refresh()}).catch(console.warn);
   load(false).then(()=>load(true));
-  setInterval(()=>{if(!document.hidden)load(true)},1800000);
+  setInterval(()=>{if(!document.hidden){load(true);reloadChannels()}},1800000);
 }
