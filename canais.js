@@ -1,9 +1,29 @@
-import {areas} from './editorial.js?v=ios40';
+import {areas} from './editorial.js?v=ios41';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states={active:'Ativo',watch:'Em observação',paused:'Pausado',archived:'Arquivado'};
 const colors={active:'mint',watch:'amber',paused:'muted',archived:'muted'};
 const priority={'1':'Alta','0':'Normal','-1':'Baixa'};
+const languages={pt:'Português',other:'Outro idioma'};
+const levels={'1':'Alta · Conteúdo único','0':'Normal · Referência','-1':'Baixa · Nicho'};
+export function videoIds(value){
+  const ids=new Set();
+  for(const input of value.trim().split(/\s+/).filter(Boolean)){
+    let id=input;
+    if(!/^[\w-]{11}$/.test(id)){
+      try{
+        const u=new URL(input);
+        id=u.hostname==='youtu.be'?u.pathname.slice(1):
+          ['www.youtube.com','youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname)?
+          (u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:live|shorts|embed)\/([\w-]{11})\/?$/)?.[1]):null;
+      }catch{id=null}
+    }
+    if(!id||!/^[-\w]{11}$/.test(id))throw Error('Confira os links. Use um vídeo do YouTube por linha.');
+    ids.add(id);
+  }
+  if(ids.size>100)throw Error('Use até 100 vídeos por canal.');
+  return [...ids];
+}
 const options=(pairs,current)=>Object.entries(pairs).map(([id,n])=>`<option value="${esc(id)}" ${String(current)===id?'selected':''}>${esc(n)}</option>`).join('');
 const names=values=>Object.fromEntries(values.map(n=>[n,n]));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -44,6 +64,7 @@ export async function manageChannels(root,app){
     <div class="vc-filters"><input type="search" aria-label="Buscar canal" placeholder="Buscar canal">
     <select aria-label="Situação"><option value="">Todas as situações</option>${options(states,'')}</select>
     <select aria-label="Categoria"><option value="">Todas as categorias</option>${options(names(Object.keys(areas)),'')}</select></div>
+    <small>Em português, a prioridade é sempre alta. Nos demais idiomas, você pode destacar um canal ou um vídeo que ofereça algo único.</small>
     <small>Em observação, o canal fica só aqui. Ative para incluí-lo na próxima coleta. Os Shorts têm um filtro próprio.</small>
     <p class="vc-message" role="status"></p><div id="vc-list"></div>`;
   const $=s=>root.querySelector(s),msg=$('.vc-message'),output=$('#vc-list');
@@ -55,7 +76,12 @@ export async function manageChannels(root,app){
      <a href="https://www.youtube.com/channel/${esc(c.channel)}/videos" target="_blank" rel="noopener">Conferir no YouTube ↗</a>
      ${add?'':'<button type="button" data-latest>Consultar última publicação</button>'}
      <label>Situação<select name="state">${options(states,c.state)}</select></label>
-     <label>Prioridade<select name="priority">${options(priority,c.priority)}</select></label>
+     <label>Idioma principal<select name="language">${options(languages,c.language)}</select></label>
+     <label>Prioridade<select name="priority" ${c.language==='pt'?'disabled':''}>${options(c.language==='pt'?priority:levels,c.priority)}</select></label>
+     <label class="vc-exceptions" ${c.language==='pt'?'hidden':''}>Vídeos com prioridade alta
+       <textarea rows="3" name="exceptions" autocapitalize="off" spellcheck="false" placeholder="Um link do YouTube por linha">${(c.priority_videos||[]).map(id=>'https://youtu.be/'+esc(id)).join('\n')}</textarea>
+       <small>Vale para vídeos deste canal já coletados pelo site. Apague o link para voltar à prioridade do canal.</small>
+     </label>
      <label>Categoria<select name="area">${options(names(Object.keys(areas)),c.area)}</select></label>
      <label>Subcategoria<select name="topic">${topics(c)}</select></label>
      <label class="vc-check"><input type="checkbox" name="shorts" ${c.shorts?'checked':''}>Incluir Shorts</label>
@@ -64,10 +90,10 @@ export async function manageChannels(root,app){
   }
   function draw(){
     if(!root.isConnected||!app.owner())return;
-    const visible=list.filter(c=>(!status.value||status.value===c.state)&&(!area.value||area.value===c.area)&&norm(c.name+' '+c.topic).includes(norm(search.value.trim())));
+    const visible=list.filter(c=>(!status.value||status.value===c.state)&&(!area.value||area.value===c.area)&&norm([c.name,c.topic,languages[c.language],priority[c.priority]].join(' ')).includes(norm(search.value.trim())));
     $('#vc-total').textContent=list.filter(c=>c.state==='active').length+' ativos · '+list.length+' cadastrados · '+visible.length+' nesta lista';
     output.innerHTML=visible.map(c=>`<details class="vc-row" data-id="${esc(c.channel)}"><summary>
-      <span><strong>${esc(c.name)}</strong><small>${esc([c.area,c.topic].filter(Boolean).join(' · '))} · Prioridade ${priority[c.priority].toLowerCase()}</small>
+      <span><strong>${esc(c.name)}</strong><small>${esc([c.area,c.topic,languages[c.language]].filter(Boolean).join(' · '))} · Prioridade ${priority[c.priority].toLowerCase()}</small>
       <small>${esc(last(c))}${failures.includes(c.name)?' · Falha na coleta':recoveries.includes(c.name)?' · Recuperado':''}</small></span>
       <b class="cr-${colors[c.state]}">${states[c.state]}</b></summary></details>`).join('')||'<p class="cr-empty">Nenhum canal com esses filtros.</p>';
   }
@@ -77,7 +103,17 @@ export async function manageChannels(root,app){
     if(el.matches('.vc-row[open]')&&!el.querySelector('form'))el.insertAdjacentHTML('beforeend',editor(list.find(c=>c.channel===el.dataset.id)));
   },true);
   search.oninput=status.onchange=area.onchange=draw;
-  root.onchange=e=>{if(e.target.name==='area')e.target.form.elements.topic.innerHTML=topics({area:e.target.value})};
+  root.onchange=e=>{
+    const field=e.target,form=field.form;
+    if(field.name==='area')form.elements.topic.innerHTML=topics({area:field.value});
+    if(field.name==='language'){
+      const pt=field.value==='pt',select=form.elements.priority;
+      if(pt)select.dataset.previous=select.value;
+      select.disabled=pt;
+      select.innerHTML=options(pt?priority:levels,pt?1:(select.dataset.previous||0));
+      form.querySelector('.vc-exceptions').hidden=pt;
+    }
+  };
   root.onclick=async e=>{
     const b=e.target.closest('[data-latest]');
     if(!b)return;
@@ -109,14 +145,14 @@ export async function manageChannels(root,app){
         const info=await app.api('/functions/v1/ug-channel',{method:'POST',body:JSON.stringify({path})});
         const found=list.find(c=>c.channel===info.channel);
         if(found)throw Error('Já cadastrado como '+found.name+' · '+states[found.state]);
-        draft={...info,state:'watch',area:'Games',topic:'',priority:0,shorts:true,lives:true};
+        draft={...info,state:'watch',area:'Games',topic:'',language:'pt',priority:1,shorts:true,lives:true};
         $('#vc-new').innerHTML='<small>'+esc(last(draft))+'</small>'+editor(draft,true);
         note.textContent='';return;
       }
       const channel=form.dataset.id,add=!!form.elements.namedItem('name');
       const c=add?draft:list.find(x=>x.channel===channel);
       if(!c||c.channel!==channel)throw Error('Confira o canal novamente.');
-      const changes={state:data.state,area:data.area,topic:data.topic,priority:Number(data.priority),shorts:!!data.shorts,lives:!!data.lives};
+      const changes={state:data.state,area:data.area,topic:data.topic,language:data.language,priority:data.language==='pt'?1:Number(data.priority),priority_videos:videoIds(data.exceptions),shorts:!!data.shorts,lives:!!data.lives};
       if(add){
         changes.name=data.name.trim();changes.channel=channel;
         if(!changes.name||list.some(x=>norm(x.name)===norm(changes.name)))throw Error('Escolha um nome único.');

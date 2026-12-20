@@ -1,8 +1,8 @@
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios27';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios40';
-import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo} from './editorial.js?v=ios40';
-import {channelReport} from './canais.js?v=ios40';
-import {updateVideoConfig} from './videoteca.js?v=ios40';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios41';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios41';
+import {channelReport} from './canais.js?v=ios41';
+import {updateVideoConfig} from './videoteca.js?v=ios41';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -447,7 +447,7 @@ const narrowed=()=>filter!=='Tudo'||source||subject||format||lens;
 let filteredPicks=[];
 function selectFiltered(list){
   const n=tab==='analises'?3:4;
-  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0);
+  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0)+(x.video&&!source?2*(x.priority||0):0);
   const ranked=[...list].sort((a,b)=>rank(b)-rank(a));
   const seen=new Set();
   const first=ranked.filter(x=>{
@@ -796,7 +796,11 @@ export function startPortal(refresh){
     const settings=channels||data.channels;
     updateVideoConfig(settings);
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
-    items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>classify({...item,...(item.video?settings?.[item.source]:{}),summary:item.summary??oldSummaries.get(item.url)}));
+    items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>{
+      const c=item.video&&settings?.[item.source];
+      const fields=c?{area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:{};
+      return classify({...item,...fields,summary:item.summary??oldSummaries.get(item.url)});
+    });
     updated=data.updated;connectFeed(items,store);
     refreshSelection();
     const activeVideoUrl=videoHero[videoSlide]?.url;

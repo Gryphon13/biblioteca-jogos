@@ -59,3 +59,7 @@
  .nd-card img{width:65%;max-width:190px}
  .nd-card p{margin-bottom:0}
 }
+#cr-sources .vc-exceptions{grid-column:1/-1}
+#cr-sources .vc-exceptions[hidden]{display:none}
+#cr-sources textarea{font:inherit;font-size:max(16px,1em);width:100%;min-width:0;resize:vertical;border:1px solid var(--ug-rule);border-radius:12px;background:var(--cr-hover);color:var(--text);padding:10px}
+#cr-sources select:disabled{opacity:1;color:var(--cr-mint);-webkit-text-fill-color:var(--cr-mint)}

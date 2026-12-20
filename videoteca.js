@@ -1,4 +1,4 @@
-import {isShort,videoKind} from './editorial.js?v=ios40';
+import {isShort,videoKind,videoPriority} from './editorial.js?v=ios41';
 
 let config,archive,expires=0;
 export function updateVideoConfig(settings){config=settings}
@@ -31,7 +31,7 @@ export function relatedVideos(work,entries,channels){
     if(phrase.length<6&&topics.length&&!c.topic&&!contains(norm(work.kind)))continue;
     const lesson=/\b(regras|como jogar|aprenda|tutorial|ensina)\b/.test(text);
     const format=lesson?'Aprenda a jogar':videoKind({source,area,live,title},text,/\b(review|analise|opiniao|resenha)\b/.test(text)?'Análise':'Vídeo');
-    result.push({video,source,title,date,format,rank:Number(c.priority||0)+(lesson?3:0)});
+    result.push({video,source,title,date,format,rank:videoPriority(c,video)+(lesson?3:0)});
   }
   return result.sort((a,b)=>b.rank-a.rank||b.date.localeCompare(a.date));
 }
