@@ -163,7 +163,10 @@ def jbc_article(item,link,title):
 def feed(source,backup=False):
     rows=[]
     try:
-        raw=get(JBC_SEARCH if backup else feeds[source]).lstrip(' \ufeff\r\n\t')
+        address=feeds[source]
+        if backup:
+            address=JBC_SEARCH if source=='JBC' else 'https://news.google.com/rss/search?q=site%3Ataleofpainters.com+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen'
+        raw=get(address).lstrip(' \ufeff\r\n\t')
         if source in ('Prime 1 Studio','Tsume Art','XM Studios'):
             rows=colecionismo.makers(source,raw,feeds[source],clean,xm_seen,now)
         elif source=='Anthropic':
@@ -214,7 +217,8 @@ def feed(source,backup=False):
                 except (TypeError,ValueError):
                     if source not in ('Analog Planet','Stereophile'):continue
                     date=dt.datetime.strptime(item.findtext('pubDate'),'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()
-                if backup and (not jbc_article(item,link,title.rsplit(' - ',1)[0]) or date<(now-dt.timedelta(days=45)).isoformat()):continue
+                if source=='JBC' and backup and (not jbc_article(item,link,title.rsplit(' - ',1)[0]) or date<(now-dt.timedelta(days=45)).isoformat()):continue
+                if source=='Tale of Painters' and backup and not colecionismo.from_maker(source,item):continue
                 if 'news.google.com/' in link:
                     if source in colecionismo.DOMAINS and not colecionismo.from_maker(source,item):continue
                     title=title.rsplit(' - ',1)[0]
@@ -240,7 +244,7 @@ def feed(source,backup=False):
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:
-        if source!='JBC' or backup:failures.add(source)
+        if source not in ('JBC','Tale of Painters') or backup:failures.add(source)
         print(source,str(e)[:130])
     valid=[]
     for a in rows:
@@ -263,9 +267,20 @@ def feed(source,backup=False):
             a.update(source=source,date=date.isoformat())
             valid.append(a)
         except (ValueError,TypeError,AttributeError):pass
-    if source=='JBC':
+    if source in ('JBC','Tale of Painters'):
+        if source=='Tale of Painters' and not valid and not backup:
+            try:
+                for item in json.loads(get('https://taleofpainters.com/wp-json/wp/v2/posts?per_page=10&_fields=title,link,date_gmt,excerpt')):
+                    if not item['link'].startswith('https://taleofpainters.com/'):continue
+                    title=clean(item['title']['rendered'])
+                    published=dt.datetime.fromisoformat(item['date_gmt']).replace(tzinfo=dt.timezone.utc)
+                    if title and published<=now:
+                        valid.append(dict(source=source,title=title,url=item['link'],date=published.isoformat(),
+                            area='Colecionismo',topic=sources[source]['topic'],summary=excerpt(item['excerpt']['rendered'],title)))
+                if valid:alternates.add(source)
+            except (KeyError,ValueError,TypeError,OSError,subprocess.SubprocessError):pass
         if not valid and not backup:
-            print('JBC: feed indisponível, consultando Google Notícias')
+            print(source,'feed indisponível, consultando Google Notícias')
             return feed(source,backup=True)
         if not valid:failures.add(source)
         elif backup:alternates.add(source)

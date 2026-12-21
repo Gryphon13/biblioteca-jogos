@@ -3,7 +3,8 @@ import datetime as dt
 import re
 from urllib.parse import urljoin, urlsplit
 
-DOMAINS={'Sideshow':'sideshow.com','Hot Toys':'hottoys.com.hk','Kotobukiya':'kotobukiya.co.jp'}
+DOMAINS={'Sideshow':'sideshow.com','Hot Toys':'hottoys.com.hk','Kotobukiya':'kotobukiya.co.jp',
+         'Tale of Painters':'taleofpainters.com'}
 
 def from_maker(source, item):
     origin=item.find('source')

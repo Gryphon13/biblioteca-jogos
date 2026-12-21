@@ -32,3 +32,14 @@ class Collecting(unittest.TestCase):
             self.assertEqual(c.from_maker('Sideshow',item),expected)
         self.assertFalse(c.relevant('Iron Studios','Trailer do filme de verão'))
         self.assertTrue(c.relevant('Sideshow','New collectible figure'))
+
+    def test_paint_fallback(self):
+        import portal, json
+        from unittest.mock import patch
+        name='Tale of Painters'
+        record=dict(link='https://taleofpainters.com/test',title={'rendered':'Pintura'},date_gmt='2026-01-01T01:00:00',excerpt={'rendered':'Uma prévia sobre técnicas de pintura em resina.'})
+        with patch.object(portal,'get',side_effect=['<html>',json.dumps([record])]),patch.object(portal,'alternates',set()):
+            row=portal.feed(name)[0]
+            self.assertEqual(row['topic'],'Customs e pintura')
+            self.assertIn(name,portal.alternates)
+            self.assertNotIn(name,portal.failures)
