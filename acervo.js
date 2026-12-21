@@ -64,23 +64,29 @@ export function marketFeed(items,data){
 export function marketAgenda(list){agenda=list}
 const offers=w=>(index.get(ref(w))||[]).filter(x=>current(x));
 const ranked=w=>offers(w).sort((a,b)=>Number(!!a.member)-Number(!!b.member)||Number(a.currency==='USD')-Number(b.currency==='USD')||a.price-b.price);
-export function badge(w){
+export function cheapestVolume(volumes){
+  return volumes.map(v=>({...v,offer:ranked(v.work)[0]})).filter(v=>v.offer).sort((a,b)=>a.offer.price-b.offer.price)[0];
+}
+export function badge(w,prefix=''){
   const list=ranked(w),alert=watch(ref(w));
   const reached=alert&&list.find(x=>hit(alert,x));
-  const x=reached||list[0];
+  const x=list[0];
   if(!x)return '';
   const details=[x.shop,x.member?'assinante':'',x.condition&&x.condition!=='Novo'?x.condition:''];
   if(deal(x))details.push('−'+Number(x.discount)+'%');
-  if(reached)details.push('De olho ✓');
-  return `<small class="${deal(x)?'mk-sale':'mk-regular'}"><b>${x.price===0?'Grátis':priceText(x.price,x.currency)}</b> · ${esc(details.filter(Boolean).join(' · '))}</small>`;
+  if(reached===x)details.push('De olho ✓');
+  const value=x.price===0?'Grátis':priceText(x.price,x.currency);
+  const note=details.filter(Boolean).join(' · ');
+  return `<small class="${deal(x)?'mk-sale':'mk-regular'}"><a class="mk-buy" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(w.title)} · ${esc(value)} · ${esc(note)} (abrir loja em nova aba)">${esc(prefix)}<b>${esc(value)}</b> · ${esc(note)} ↗</a></small>`;
 }
 const filters=['Em promoção','Menor preço registrado','Com vídeos','Favoritos'];
 const options=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
 export function marketFilter(id,value){
-  return `<select id="${id}" aria-label="Ofertas, vídeos e favoritos"><option value="">Todos os itens</option>${options([...filters,'De olho'],value)}</select>`;
+  return `<select id="${id}" aria-label="Ofertas, vídeos e favoritos"><option value="">Todos os itens</option>${options(['Com preço',...filters,'De olho'],value)}</select>`;
 }
 export function meets(w,f){
   switch(f){
+    case 'Com preço':return offers(w).length>0;
     case filters[0]:return offers(w).some(deal);
     case filters[1]:return offers(w).some(lowest);
     case filters[2]:return !!store.library?.[w.title]?.trailer||videos.has(ref(w))||links.some(l=>l.key===ref(w)&&/trailer|vídeo/i.test(l.label));
@@ -161,9 +167,9 @@ function prices(rows,k){
 }
 function panelPrices(w){
   const k=ref(w),rows=ranked(w);
-  return ['Novo','Usado','Sebo'].map(c=>{
+  return ['Novo','Usado','Sebo','Estado a confirmar'].map(c=>{
     const a=rows.filter(x=>(x.condition||'Novo')===c);
-    return a.length?`<h4>${c==='Novo'?'Novos e digitais':c==='Sebo'?'Sebos':'Usados'}</h4>${prices(a,k)}`:'';
+    return a.length?`<h4>${c==='Novo'?'Novos e digitais':c==='Sebo'?'Sebos':c==='Usado'?'Usados':c}</h4>${prices(a,k)}`:'';
   }).join('')||'<small>Sem preço confirmado agora. Confira as buscas nas lojas.</small>';
 }
 function watchForm(w,k=ref(w)){
@@ -280,6 +286,12 @@ async function action(e){
   finally{root.ariaBusy='false'}
 }
 let seq=0;
+let pricesState='loading';
+export function priceSummary(list){
+  if(pricesState==='loading')return 'Consultando preços…';
+  const n=list.filter(w=>offers(w).length>0).length;
+  return pricesState==='error'?'Não foi possível atualizar os preços.':n+' com preço';
+}
 export async function loadMarket(context,items,request){
   if(!app){
     document.addEventListener('click',action);
@@ -294,6 +306,7 @@ export async function loadMarket(context,items,request){
   const result=await Promise.allSettled([request('ug_prices?select=item'),request('ug_market_links?select=*'),admin?request('ug_watch?select=*&order=created_at.desc'):[]]);
   if(token!==seq||admin!==owner())return;
   error=result.some(x=>x.status==='rejected')?'Não foi possível atualizar todos os preços e alertas.':'';
+  pricesState=result[0].status==='fulfilled'?'done':'error';
   if(result[0].value)physical=result[0].value.map(x=>x.item);
   if(result[1].value)links=result[1].value;
   ownerReady=admin&&!!result[2].value;

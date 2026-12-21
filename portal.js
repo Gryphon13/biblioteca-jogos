@@ -1,9 +1,9 @@
 import {current as freshOffer} from './mercado.js?v=ios60';
-import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios61';
+import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios62';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios61';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios62';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -549,7 +549,7 @@ function tools(){
   const stores=[...new Set([...shops,...available().map(x=>x.shop)])];
   const selectors=offers?
     select('offer-scope','Acervo','Todo o catálogo',['Do meu acervo'],scope)+
-    select('offer-condition','Condição','Todas as condições',['Novo','Usado','Sebo'],condition)+
+    select('offer-condition','Condição','Todas as condições',['Novo','Usado','Sebo','Estado a confirmar'],condition)+
     select('offer-sale','Descontos','Só promoções',['Incluir preços sem desconto'],saleType)+
     (departments.length>1?select('department','Categoria','Todas as categorias',departments,department):'')+
     select('outlet','Loja','Todas as lojas',stores,source)+
@@ -584,7 +584,7 @@ function tools(){
       tintFilters();
       source=read('outlet');subject=read('subject');format=read('format');
       if(offers&&['department','offer-condition','outlet'].includes(el.id)&&
-        (['LPs','Leitura','Jogos de mesa'].includes(read('department'))||['Usado','Sebo'].includes(read('offer-condition'))||read('outlet')&&!shops.includes(read('outlet')))){
+        (['LPs','Leitura','Jogos de mesa'].includes(read('department'))||['Usado','Sebo','Estado a confirmar'].includes(read('offer-condition'))||read('outlet')&&!shops.includes(read('outlet')))){
         $('#offer-sale').selectedIndex=1;
         if(['LPs','Leitura','Jogos de mesa'].includes(read('department')))$('#platform').selectedIndex=0;
       }

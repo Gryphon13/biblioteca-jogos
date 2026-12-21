@@ -14,7 +14,7 @@
 .mk a{display:block;text-decoration:none;font-weight:550;padding:8px 0}
 .mk a:hover{text-decoration:underline}
 .mk .mk-price button{font-size:.9em;margin-top:6px}
-.mk .mk-price a,.mk .mk-watch summary,.mk-sale,.ug-row small.mk-sale{color:var(--cr-mint)}
+.mk .mk-price a,.mk .mk-watch summary,.mk-sale,#universe .ug-row small.mk-sale{color:var(--cr-mint)}
 .mk-sale,.ug-row small.mk-sale{display:block;margin-top:5px;font-weight:650;font-size:13px;line-height:1.4}
 .mk [role=status]:not(:empty){color:var(--cr-amber);padding-block:8px}
 .mk-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
@@ -50,3 +50,41 @@
 
 .mk-regular,.ug-row small.mk-regular{display:block;margin-top:5px;color:var(--muted);font-weight:550;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
 .mk-regular b,.mk-sale b,.ug-row small:is(.mk-regular,.mk-sale) b{font-family:inherit;font-size:inherit;font-weight:650;color:inherit;font-variant-numeric:tabular-nums}
+
+/* A capa e o título abrem a ficha. O preço tem seu próprio destino e foco. */
+.mk-entry{position:relative;isolation:isolate}
+.mk-entry .mk-open{position:absolute;inset:0;z-index:1;cursor:pointer;border:0;background:transparent;padding:0;width:100%;height:100%;border-radius:8px}
+.mk-entry .mk-open:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.mk-entry a.mk-buy{position:relative;z-index:2;display:inline-block;max-width:100%;padding:11px 0;line-height:1.4;color:inherit;text-decoration:none;overflow-wrap:anywhere}
+.mk-entry a.mk-buy:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
+.mk-entry a.mk-buy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.reading-types{display:flex;gap:6px}
+.reading-types button{--ink:var(--accent);border:1px solid var(--ug-rule);background:color-mix(in srgb,var(--panel) 40%,transparent);border-radius:24px;padding:0 16px;min-height:44px;color:var(--ink);font-size:15px;font-weight:600}
+.reading-types [data-reading="Livro"]{--ink:var(--cr-amber)}
+.reading-types [data-reading="HQ"]{--ink:var(--mint)}
+.reading-types [data-reading="Mangá"]{--ink:var(--pink)}
+.reading-types [aria-pressed=true]{background:color-mix(in srgb,var(--ink) 15%,var(--panel));border-color:var(--ink);box-shadow:inset 0 0 0 .5px var(--ink)}
+.reading-types button:hover{border-color:currentColor}
+.reading-list{grid-auto-flow:row dense}
+.reading-count{grid-column:1/-1;font-size:13px;margin:0 0 12px}
+.book-fan{display:grid;margin:7px 5px;isolation:isolate}
+.book-fan .book{grid-area:1/1;width:100%;box-shadow:0 0 0 1px var(--ug-rule),0 3px 8px #0005;transform-origin:50% 85%}
+.book-fan .book:first-child{transform:rotate(-10deg) translate(-6%,-5%)}
+.book-fan .book:nth-last-child(2){transform:rotate(10deg) translate(6%,-4%)}
+.book-fan .book:last-child{transform:translateY(3%) rotate(-1deg)}
+.book-stack .stack-chevron{color:var(--muted);font-size:23px;line-height:1}
+.book-stack:has([aria-expanded=true]) .stack-chevron{transform:rotate(180deg);color:var(--accent)}
+.book-volumes{grid-column:1/-1;padding-inline:clamp(10px,2vw,22px);border-left:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
+.book-volumes[hidden]{display:none}
+.book-volumes [data-fold]{grid-column:1/-1;justify-self:center;min-height:44px}
+@media(prefers-reduced-motion:no-preference){
+ .book-fan .book,.stack-chevron{transition:transform .21s ease-out}
+ .book-stack:has([aria-expanded=true]) .book-fan .book:last-child{transform:translateY(-5%)}
+ .reading-types button{transition:border-color .18s,background-color .18s}
+}
+@media(max-width:760px){
+ .reading-types{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin-bottom:4px}
+ .reading-types button{font-size:clamp(13px,3.7vw,15px);padding:0 2px}
+ .ug-collection-tools:has(.reading-types) #ug-clear{width:100%;min-height:34px}
+ .book-volumes{padding-right:0}
+}

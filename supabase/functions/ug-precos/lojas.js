@@ -24,6 +24,36 @@ export function sources(w,links){
   }
   return list.map(p=>({...p,shop:p.shop||hosts.get(new URL(p.url).hostname),w,id:w.id+'|'+p.url}));
 }
+// A loja pode exigir validação interativa no HTML. Consulte o catálogo público
+// por slug e só aceite o endereço exato da prensagem vinculada.
+export function vinylCatalog(p){
+  if(p.shop!=='Vinil Records')return;
+  const slug=p.url.match(/^https:\/\/vinilrecords\.com\.br\/produto\/([a-z0-9-]+)\/?$/)?.[1];
+  if(slug)return 'https://vinilrecords.com.br/wp-json/wc/store/v1/products?slug='+slug;
+}
+function vinylProduct(p,body){
+  const rows=JSON.parse(body);
+  if(!Array.isArray(rows))throw Error('Catálogo inválido');
+  if(!rows.length)return null;
+  const x=rows.find(a=>a.permalink?.replace(/\/$/,'')===p.url.replace(/\/$/,''));
+  if(!x||typeof x.is_in_stock!=='boolean')throw Error('Produto divergente');
+  if(!x.is_in_stock||x.is_purchasable===false||x.is_on_backorder)return null;
+  const prices=x.prices;
+  if(prices?.currency_code!=='BRL'||prices.currency_minor_unit!==2||!/^\d+$/.test(prices.price)||prices.price_range)throw Error('Preço indisponível');
+  const name=decode(x.name.replace(/&#82[12][01];/g,'-'));
+  const tags=norm([name,...(x.categories||[]).map(a=>a.slug)].join(' '));
+  const condition=/\blacrad[oa]s?\b/.test(tags)?'Novo':/\busad[oa]s?\b/.test(tags)?'Usado':'Estado a confirmar';
+  return {name,image:x.images?.[0]?.src,condition,offers:[{availability:'InStock',priceCurrency:'BRL',price:Number(prices.price)/100,regular:Number(prices.regular_price)}]};
+}
+export function bookBatches(list,size=10){
+  const groups=[];
+  for(let i=0;i<list.length;i+=size){
+    const batch=list.slice(i,i+size);
+    const url=batch[0].url+batch.slice(1).map(p=>'&fq=alternateIds_Ean:'+p.isbn).join('');
+    groups.push({url,batch});
+  }
+  return groups;
+}
 function jsonld(s){
   for(const block of s.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)){
     try{
@@ -45,7 +75,7 @@ export function parse(p,s){
     const data=JSON.parse(s);
     const sku=data.flatMap(product=>product.items.map(item=>({item,product}))).find(a=>a.item.ean===isbn);
     if(!sku)return null;
-    const o=sku.item.sellers.map(a=>a.commertialOffer).find(a=>a.AvailableQuantity>0&&a.Price>0&&a.IsAvailable!==false);
+    const o=sku.item.sellers.map(a=>a.commertialOffer).filter(a=>a?.AvailableQuantity>0&&a.Price>0&&a.IsAvailable!==false).sort((a,b)=>a.Price-b.Price)[0];
     if(!o)return null;
     url=sku.product.link;
     if(new URL(url).origin!==new URL(p.url).origin)throw Error('Origem divergente');
@@ -53,11 +83,14 @@ export function parse(p,s){
     image=sku.item.images[0]?.imageUrl;
     description=sku.product.brand;
   }else{
-    const product=jsonld(s);
+    const catalog=vinylCatalog(p)&&s.trimStart().startsWith('[');
+    const product=catalog?vinylProduct(p,s):jsonld(s);
+    if(!product)return null;
     if(p.match&&!norm(product.name).includes(p.match))throw Error('Produto divergente');
     const o=[product.offers].flat().find(x=>x?.priceCurrency==='BRL'&&/\bInStock$/.test(x.availability)&&Number(x.price)>0);
     if(!o)return null;
-    condition=shop==='Sebo do Messias'?'Sebo':/UsedCondition$/.test(o.itemCondition)?'Usado':/NewCondition$/.test(o.itemCondition)?'Novo':'';
+    if(catalog)original=o.regular;
+    condition=catalog?product.condition:shop==='Sebo do Messias'?'Sebo':/UsedCondition$/.test(o.itemCondition)?'Usado':/NewCondition$/.test(o.itemCondition)?'Novo':'';
     if(!condition)return null;
     description=product.name;
     price=Math.round(Number(o.price)*100);

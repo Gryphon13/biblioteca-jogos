@@ -1,8 +1,8 @@
-import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios61';
+import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
 import {startVisits,trackOpen} from './audiencia.js?v=ios59';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios49';
-import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios61';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios61';
+import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios62';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios62';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -378,19 +378,19 @@ function renderCard({versions, primary:g}, index) {
     ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span><div>${versions.map(v=>`<button type="button" data-edit="${escapeHtml(v.id)}">Editar ${escapeHtml(consoleFor(v)||'versão')}</button>`).join('')}</div></div>`
     : `<div class="card-footer"><select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
   return `<article class="game-card">
-    <button class="card-main" data-details="${index}">
+    <div class="card-main mk-entry">
       <div class="card-visual">
         ${cover?`<img src="${escapeHtml(cover)}" alt="" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}
         <span class="placeholder" style="${cover?'display:none':''}">${escapeHtml(initials(g.title))}</span>
         ${g.priority?`<span class="priority-pill">P${g.priority}</span>`:''}
       </div>
       <div class="card-body">
-        <h3>${escapeHtml(g.title)}</h3>
+        <h3>${escapeHtml(g.title)}</h3><button class="mk-open" data-details="${index}" aria-label="Abrir ficha de ${escapeHtml(g.title)}"></button>
         <div class="card-meta"><span>${platforms}${meta.length?' · '+escapeHtml(meta.join(' · ')):''}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
         ${scoreHtml(g)}${priceBadge(g)}
         ${rows}
       </div>
-    </button>${footer}</article>`;
+    </div>${footer}</article>`;
 }
 function consoleChoices(g) { return g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita']; }
 function needsTriage(g) { return !consoleFor(g) || g.format==='outro' || g.status==='nao_classificado'; }

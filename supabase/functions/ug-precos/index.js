@@ -1,5 +1,5 @@
 import {current,hit,denied,priceText} from '../../../mercado.js';
-import {sources,parse,seboLink} from './lojas.js';
+import {sources,parse,seboLink,vinylCatalog,bookBatches} from './lojas.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const iso=()=>new Date().toISOString(),enc=encodeURIComponent;
 async function api(path,method='GET',body){
@@ -13,13 +13,13 @@ async function get(url){
   if(!r.ok)throw Error('Loja indisponível');
   return r.text();
 }
-async function collect(watches,links,result){
+async function collect(watches,links,result,allBooks){
   const works=await db('works?select=id,title,kind,creator,editions,cover&collected=eq.true&published=eq.true&order=id');
   const list=works.flatMap(w=>sources(w,links));
   const prev=await db('ug_prices?select=*'),lookup=new Map(prev.map(p=>[p.id,p]));
   const hour=Math.floor(Date.now()/3600000);
   const todo=[];
-  for(const [name,parts,cap] of [['iMusic',8,10],['Sebo Espaço Literário',24,14],['Martins Fontes Paulista',12,24]]){
+  for(const [name,parts,cap] of [['iMusic',8,10],['Sebo Espaço Literário',24,14]]){
     const candidates=list.filter(p=>p.shop===name);
     const priority=candidates.filter(p=>watches.some(w=>w.key===p.w.id));
     const batch=candidates.filter((p,i)=>i%parts===hour%parts||(p.lp&&['Abbey Road','Dookie'].includes(p.w.title)&&!lookup.has(p.id)));
@@ -27,12 +27,23 @@ async function collect(watches,links,result){
     todo.push(...new Set([...batch,...priority.slice(first),...priority.slice(0,first)].slice(0,cap)));
   }
   todo.push(...list.filter(p=>!p.isbn&&!p.lp&&!p.sebo&&(hour%6===0||!lookup.has(p.id))).slice(0,12));
-  result.total=list.length;result.queries=todo.length;
+  const books=list.filter(p=>p.isbn);
+  const selected=books.filter((p,i)=>allBooks||i%4===hour%4||watches.some(w=>w.key===p.w.id));
+  const batches=bookBatches(selected);
+  result.total=list.length;result.queries=todo.length+batches.length;
+  result.books=selected.length;
   const remove=new Set(prev.filter(r=>!list.some(p=>p.id===r.id)).map(r=>r.id));
   const rows=[];
   let backup;
   async function readPage(p){
     if(p.shop==='Vinil Records'){
+      const api=vinylCatalog(p);
+      if(api){
+        try{
+          const data=await get(api);
+          if(Array.isArray(JSON.parse(data)))return data;
+        }catch{/* Tenta a ficha verificada na coleta complementar. */}
+      }
       backup??=get('https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/data/store.json').then(JSON.parse).catch(()=>null);
       const store=await backup;
       const entry=store?.vinyl?.[p.url];
@@ -41,9 +52,10 @@ async function collect(watches,links,result){
     }
     return get(p.url);
   }
-  for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async p=>{
+  function failed(shop){result.errors[shop]=(result.errors[shop]||0)+1}
+  async function processItem(p,body){
     try{
-      const html=await readPage(p);
+      const html=body??await readPage(p);
       const product=p.sebo&&seboLink(p.w,html);
       const item=p.sebo?(product&&parse({...p,url:product},await get(product))):parse(p,html);
       if(!item){remove.add(p.id);return}
@@ -52,11 +64,19 @@ async function collect(watches,links,result){
       const history=(prevItem?.url===item.url?prevItem.history:[]).filter(a=>a[0]!==date).slice(-89);
       history.push([date,item.price]);
       rows.push({id:p.id,work:p.w.id,item:{...item,seen:checked,history},checked});
-    }catch{result.errors[p.shop]=(result.errors[p.shop]||0)+1}
-  }));
+    }catch{failed(p.shop)}
+  }
+  const tasks=todo.map(p=>()=>processItem(p));
+  for(const {url,batch} of batches)tasks.push(async()=>{
+    try{
+      const body=await get(url);
+      await Promise.all(batch.map(p=>processItem(p,body)));
+    }catch{failed(batch[0].shop)}
+  });
+  for(let i=0;i<tasks.length;i+=4)await Promise.all(tasks.slice(i,i+4).map(run=>run()));
   if(rows.length)await db('ug_prices?on_conflict=id','POST',rows);
   for(const id of remove){
-    lookup.delete(id);
+    if(!lookup.delete(id))continue;
     await db('ug_prices?id=eq.'+enc(id),'DELETE');
   }
   for(const p of rows)lookup.set(p.id,p);
@@ -104,7 +124,8 @@ Deno.serve(async req=>{
   await db(path,'PATCH',{started});
   try{
     const watches=await db('ug_watch?select=*&notified_at=is.null'),links=await db('ug_market_links?select=*');
-    const items=await collect(watches,links,result);
+    const {allBooks=false}=await req.json().catch(()=>({}));
+    const items=await collect(watches,links,result,allBooks===true);
     await alerts(watches,items,links,result);
   }catch{result.errors.coleta=1}
   await db(path,'PATCH',{finished:iso(),result});

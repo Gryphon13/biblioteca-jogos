@@ -1,11 +1,12 @@
 import {destination as streamingTarget} from './assistir.js?v=ios61';
-import {marketDetail,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios61';
+import {shelves,ranges,rearrange} from './leituras.js?v=ios62';
+import {marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios62';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios61';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios62';
 import {mountStudio} from './divulgacao.js?v=ios59';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';
@@ -231,8 +232,8 @@ export function routeUniverse(hash){
 }
 function row(w,extra='',classification=''){
   const credit=esc(w.creator||(classification?'':w.kind))+extra;
-  return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
-    <span><strong>${esc(w.title)}</strong>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></button>`;
+  return `<article class="ug-row mk-entry">${artwork(w)}
+    <span><strong>${esc(w.title)}</strong><button class="mk-open" data-work="${esc(w.id)}" aria-label="Abrir ficha de ${esc(w.title)}"></button>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></article>`;
 }
 const hasSynopsis=w=>(reading.includes(w.kind)||w.kind==='Board game')&&!!w.description?.trim();
 function collectionRow(w){
@@ -336,9 +337,32 @@ function serviceOptions(){
   if(!names.includes(provider))provider='';
   return '<option value="">Onde assistir</option>'+options(names,provider);
 }
+const opened=new Set();
+function readingRows(list){
+  return shelves(list).map((g,i)=>{
+    if(g.work)return collectionRow(g.work);
+    const a=g.volumes,first=a[0].work,lowest=cheapestVolume(a),expanded=opened.has(g.key);
+    const covers=a.slice(0,3).reverse().map(v=>artwork(v.work)).join('');
+    return `<article class="ug-row mk-entry book-stack" data-series="${esc(g.key)}">
+      <span class="book-fan" aria-hidden="true">${covers}</span>
+      <span><strong>${esc(g.name)}</strong>
+        <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} volumes"></button>
+        <small class="ug-genres">${label(first.kind)} · ${a.length} volumes · ${ranges(a)}</small>
+        ${lowest?priceBadge(lowest.work,'Vol. '+lowest.number+' · '):''}
+      </span><span class="stack-chevron" aria-hidden="true">⌄</span>
+    </article><div class="book-volumes ug-rows" id="volumes-${i}" ${expanded?'':'hidden'}>
+      ${a.map(v=>collectionRow(v.work)).join('')}
+      <button class="ug-direct" data-fold>Recolher volumes ↑</button>
+    </div>`;
+  }).join('');
+}
+function readingTypes(){
+  return `<div class="reading-types" role="group" aria-label="Tipo de leitura">${['',...reading].map((kind,i)=>
+    `<button data-reading="${kind}" aria-pressed="${kind===mediaType}">${['Todos','Livros','HQs','Mangás'][i]}</button>`).join('')}</div>`;
+}
 function collectionFilters(){
   return `<div class="ug-collection-tools">
-    ${screen==='indica'?`<select id="ug-type" aria-label="Tipo de indicação"><option value="">Todos os tipos</option>${options([...new Set(works.filter(w=>w.published&&w.recommended).map(w=>w.kind))],mediaType)}</select>`:screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
+    ${screen==='indica'?`<select id="ug-type" aria-label="Tipo de indicação"><option value="">Todos os tipos</option>${options([...new Set(works.filter(w=>w.published&&w.recommended).map(w=>w.kind))],mediaType)}</select>`:screen==='livros'?readingTypes():''}
     ${screen==='indica'?'':marketFilter('ug-market',mkFilter)}
     <select id="ug-genre"  ${screen==='indica'&&!genre&& !collection().some(w=>w.genres?.length)?'hidden':''} aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
     ${screen==='indica'?`<select id="ug-state" aria-label="Classificação do Gryphon"><option value="">Todos os status</option>${options([...watchStates,'Sem classificação'],viewFilter)}</select>
@@ -351,6 +375,7 @@ function entries(){
     (!viewFilter||(watchState(w)||'Sem classificação')===viewFilter)&&(!provider||w.services?.includes(provider))&&
     norm([w.title,w.creator,...(w.services||[]),...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
   if(!list.length&&(mkFilter||query||genre||mediaType||viewFilter||provider))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
+  if(screen==='livros'&&list.length)return `<small class="reading-count" role="status">${list.length} ${list.length===1?'item':'itens'} · ${priceSummary(list)}</small>`+readingRows(list);
   if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(recommendation).join('');
   return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
@@ -434,7 +459,7 @@ function paint(){
   else{
     html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
       <input class="ug-search" aria-label="Buscar na coleção" placeholder="Buscar na coleção" type="search" value="${esc(query)}"></div>
-      ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
+      ${collectionFilters()}<div class="ug-rows${screen==='livros'?' reading-list':''}">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
   if(screen==='escolhas'&&location.hash.startsWith('#escolhas/')){
@@ -475,9 +500,38 @@ function paint(){
       tintFilters();
       query=search.value;
       if($('#ug-clear'))$('#ug-clear').hidden=!(mkFilter||query||genre||mediaType||viewFilter||provider);
-      $('.ug-rows').innerHTML=entries();
+      const grid=$('#universe .ug-rows');
+      const render=()=>{grid.innerHTML=entries()};
+      if(screen==='livros')rearrange(grid,render);
+      else render();
     };
     search.oninput=update;
+    const types=$('#universe .reading-types');
+    if(types){
+      const grid=$('#universe .reading-list');
+      types.onclick=e=>{
+        const b=e.target.closest('[data-reading]');
+        if(!b||mediaType===b.dataset.reading)return;
+        mediaType=b.dataset.reading;
+        for(const btn of types.children)btn.setAttribute('aria-pressed',String(btn===b));
+        $('#ug-genre').innerHTML=genreOptions();
+        update();
+      };
+      grid.onclick=e=>{
+        const fold=e.target.closest('[data-fold]');
+        const header=fold?fold.parentElement.previousElementSibling:e.target.closest('.book-stack');
+        if(!header||e.target.closest('a'))return;
+        const panel=header.nextElementSibling,button=header.querySelector('button');
+        const expand=panel.hidden;
+        if(expand)opened.add(header.dataset.series);
+        else opened.delete(header.dataset.series);
+        button.setAttribute('aria-expanded',String(expand));
+        panel.hidden=!expand;
+        if(fold){button.focus({preventScroll:true});header.scrollIntoView({block:'center',behavior:'instant'})}
+        if(expand&&panel.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          panel.animate([{opacity:.3,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
+      };
+    }
     if($('#ug-type'))$('#ug-type').onchange=e=>{
       mediaType=e.target.value;
       if($('#ug-service'))$('#ug-service').innerHTML=serviceOptions();
@@ -487,7 +541,14 @@ function paint(){
     if($('#ug-service'))$('#ug-service').onchange=e=>{provider=e.target.value;update()};
     if($('#ug-market'))$('#ug-market').onchange=e=>{mkFilter=e.target.value;update()};
     if($('#ug-genre'))$('#ug-genre').onchange=e=>{genre=e.target.value;update()};
-    if($('#ug-clear'))$('#ug-clear').onclick=()=>{mkFilter=query=genre=mediaType=viewFilter=provider='';paint();$('#universe .ug-search').focus({preventScroll:true})};
+    if($('#ug-clear'))$('#ug-clear').onclick=()=>{
+      if(types){
+        mkFilter=query=genre=mediaType='';search.value='';$('#ug-market').value='';
+        $('#ug-genre').innerHTML=genreOptions();
+        for(const btn of types.children)btn.setAttribute('aria-pressed',String(!btn.dataset.reading));
+        types.firstElementChild.focus({preventScroll:true});update();return;
+      }
+      mkFilter=query=genre=mediaType=viewFilter=provider='';paint();$('#universe .ug-search').focus({preventScroll:true})};
   }
 }
 const tracks=['The Grudge','Eon Blue Apocalypse','The Patient','Mantra','Schism','Parabol','Parabola','Ticks & Leeches','Lateralus','Disposition','Reflection','Triad','Faaip De Oiad'];
