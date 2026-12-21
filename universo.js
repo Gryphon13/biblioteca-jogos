@@ -1,4 +1,4 @@
-import {matchesTags,choices,selectTags,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios66';
+import {matchesTags,choices,selectTags,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios67';
 import {coverReview,rememberImage} from './capas.js?v=ios65';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
@@ -7,10 +7,10 @@ import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
-import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios65';
-import {mountStudio} from './divulgacao.js?v=ios66';
-import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios65';
+import {attachVideos} from './videoteca.js?v=ios67';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios67';
+import {mountStudio} from './divulgacao.js?v=ios67';
+import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios65';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios66';
 import {gallery} from './midia.js?v=ios27';
@@ -578,7 +578,7 @@ function paint(){
         tipo:mediaType||typesIn,semTipo:typesOut,genero:genresIn,sem:genresOut,
         itens:mkFilter,status:viewFilter,servico:provider,
         id:selectedIds(rows.map(w=>w.id),query,mkFilter,sharedIds)
-      });
+      },app.api);
     };
     $('#ug-combine').onclick=()=>selectTags({
       title:screen==='mesa'?'Combinar mecânicas':'Combinar filtros',groups:tagGroups(),

@@ -1,12 +1,12 @@
 // Text only. Keep a label's meaning and color independent of the current list order.
 const groups={
   blue:['Direito','Assistindo','Shonen','Space opera','PlayStation','PSN','PS Store','PS3','PS4','PS5','PS Vita','Jazz','Ficção científica','Construção de rotas','Psicologia','Compra fechada','Leilão'],
-  green:['Já assisti','Esportes','Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
+  green:['Áudio e Eletrônicos','Já assisti','Esportes','Xbox Store','Xbox','Xbox One','Xbox Series','Cooperativo','Bossa nova','Educação','Aventura','Tabuleiro modular','Pistas direcionadas'],
   red:['Artes marciais','Guerra','Switch','Switch 2','Nintendo','Rock','Ação','Terror','Eliminação de jogadores','Batata quente'],
   pc:['PC','Apple','macOS'],
-  cyan:['Série','Isekai','Documentário','Steam','Tecnologia','Hardware','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
+  cyan:['Série','Isekai','Documentário','Steam','Tecnologia','Celulares','Eletrônica','Ciência e pesquisa','Gestão de mão','Cartas multiuso','Movimento de área'],
   lilac:['Quero assistir','Sobrenatural','Música','Inteligência artificial','Metal progressivo','Psicanálise','Fantasia','Deck building','Clássica','Ordens simultâneas','Legado'],
-  amber:['Interrompi','Samurai','Histórico','Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
+  amber:['Hardware','Interrompi','Samurai','Histórico','Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
   pink:['Anime','Romance','Comédia','Tela','Cinema','Séries','Animes','Pop','Poesia','Mangá','Mangás','Narração de histórias','Humor'],
   orange:['Distopia','Western','Humble','Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
   mint:['Colecionismo','Estátuas','Action figures','Customs e pintura','Animação','Musical','Mistério','Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],

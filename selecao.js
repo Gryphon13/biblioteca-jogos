@@ -1,5 +1,6 @@
+import {shortURL,slugify} from './links.js?v=ios67';
 import {shelves,ranges} from './leituras.js?v=ios65';
-import {label,toneFor} from './classificacoes.js?v=ios65';
+import {label,toneFor} from './classificacoes.js?v=ios67';
 
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function choices(values,current,attribute,title){
@@ -77,7 +78,7 @@ const publicMarkets=['Com preço','Em promoção','Menor preço registrado','Com
 export function selectionLink(page,filters={}){
   const params=new URLSearchParams();
   for(const key of fields){
-    for(const v of [filters[key]].flat()){
+    for(const v of [...new Set([filters[key]].flat())].sort()){
       if(v&&(key!=='itens'||publicMarkets.includes(v)))params.append(key,v);
     }
   }
@@ -134,24 +135,79 @@ export function parts(text){
   if(part)result.push(part);
   return result.length===1?result:result.map((p,i)=>'*Universo Gryphon · '+(i+1)+'/'+result.length+'*\n'+p);
 }
-export function shareList(page,list,filters){
+const prefixes={colecoes:'lps',mesa:'mesa',livros:'livros',indica:'indica','games-biblioteca':'jogos'};
+export function describeList(page,filters){
+  const dest=new URL(selectionLink(page,filters)).hash;
+  const params=new URLSearchParams(dest.split('?')[1]);
+  const hints=[];
+  for(const [key,value] of params){
+    if(key==='id'||key==='ordem'&&value==='title'||key==='versoes'&&value==='juntas')continue;
+    const prefix={sem:'Sem ',semTipo:'Sem ',prioridade:'Prioridade ',ordem:'Ordem ',versoes:'Versões ',trofeus:'Troféus '}[key]||'';
+    hints.push(prefix+value);
+  }
+  const privateSet=params.has('id');
+  const caption=[names[page],...hints,...(privateSet?['Seleção']:[])].join(' · ');
+  let slug=slugify([prefixes[page],...hints].join(' '));
+  if(slug==='livros-manga')slug='mangas';
+  if(slug==='livros-hq')slug='hqs';
+  const suggested=privateSet||hints.length>4||slug.length>42?null:slug;
+  return {dest,caption,suggested};
+}
+export async function shareList(page,list,filters,api){
   if(!list.length)return;
-  const url=selectionLink(page,filters),text=listText(page,list,url);
-  const longLink=encodeURIComponent(url).length>1500;
-  const chunks=parts(longLink?text.replace(url+'\n',''):text);
+  const spec=describeList(page,filters),direct=selectionLink(page,filters);
+  const request=async name=>api('/rest/v1/rpc/ng_list',{method:'POST',signal:AbortSignal.timeout(7500),
+    body:JSON.stringify({...spec,...(name?{suggested:name,manual:true}:{})})});
+  let url,text,chunks;
   const dialog=sheet('Compartilhar lista',`
     <p>Seleção atual · ${list.length} ${list.length===1?'item':'itens'}. O link abre esta seleção no site. Quem receber pode limpar os filtros e ver o restante do acervo.</p>
+    <small data-info role="status">Preparando o link do No Grifo…</small>
     <div class="ug-send"><input readonly aria-label="Link da seleção" type="text"><button class="tool" data-link>Copiar link</button></div>
+    <details><summary>Personalizar endereço</summary>
+      <p>O novo atalho fica salvo para esta seleção. Os anteriores continuam funcionando.</p>
+      <form class="ug-send"><input aria-label="Nome do atalho" placeholder="meus-discos" maxlength="60" autocapitalize="none" required><button class="tool">Salvar atalho</button></form></details>
     <textarea readonly aria-label="Prévia da lista" spellcheck="false"></textarea>
     <div class="ug-send"><button class="tool" data-copy>Copiar tudo</button><button class="tool" data-file>Salvar TXT</button>
       ${navigator.share?'<button class="tool" data-send>Compartilhar…</button>':''}</div>
-    <div class="ug-send">${chunks.length>1?'<label>WhatsApp por partes <select aria-label="Parte da lista">'+chunks.map((_,i)=>'<option value="'+i+'">'+(i+1)+' de '+chunks.length+'</option>').join('')+'</select></label>':''}
-    <a target="_blank" rel="noopener noreferrer" class="tool" data-wa>Abrir WhatsApp ↗</a></div>
-    <small role="status"></small>`);
-  const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[role=status]'),choose=get('select');
-  box.value=text;
-  const link=get('input');
-  link.value=url;
+    <div class="ug-send" data-whatsapp></div>
+    <small role="status" data-status></small>`);
+  const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[data-status]');
+  const link=get('input'),form=get('form'),info=get('[data-info]');
+  function preview(slug){
+    url=slug?shortURL(slug,true):direct;
+    text=listText(page,list,url);
+    const longLink=encodeURIComponent(url).length>1500;
+    chunks=parts(longLink?text.replace(url+'\n',''):text);
+    box.value=text;link.value=url;
+    info.textContent=slug?'':slug===''?'Atalho pausado. Reative na Central de links. A prévia usa o endereço completo.':'No Grifo indisponível. A prévia usa o endereço completo.';
+    form.querySelector('input').value=slug||spec.suggested||'';
+    get('[data-whatsapp]').innerHTML=`${chunks.length>1?'<label>WhatsApp por partes <select aria-label="Parte da lista">'+chunks.map((_,i)=>'<option value="'+i+'">'+(i+1)+' de '+chunks.length+'</option>').join('')+'</select></label>':''}
+      <a target="_blank" rel="noopener noreferrer" class="tool" data-wa>Abrir WhatsApp ↗</a>`;
+    const choose=get('select');
+    const update=()=>{
+      get('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(chunks[Number(choose?.value||0)]);
+      status.textContent=longLink?'Endereço longo. Use Copiar link para enviá-lo separadamente.':choose?'O link está na primeira parte. Selecione a próxima ao voltar.':'';
+    };
+    if(choose)choose.onchange=update;
+    update();
+  }
+  const lock=value=>dialog.querySelectorAll('button:not(header button)').forEach(b=>b.disabled=value);
+  lock(true);
+  const slug=await request().catch(()=>null);
+  if(!dialog.open)return;
+  preview(slug);lock(false);
+  form.onsubmit=async e=>{
+    e.preventDefault();
+    const name=slugify(form.querySelector('input').value);
+    if(!name){info.textContent='Escolha um nome com letras ou números.';return}
+    lock(true);
+    try{
+      const alias=await request(name);
+      if(!alias){info.textContent='Atalho indisponível. Escolha outro nome ou consulte a Central de links.';return}
+      preview(alias);get('details').open=false;info.textContent='Atalho salvo.';
+    }catch{info.textContent='Não foi possível salvar este nome. Confira a conexão e o atalho.'}
+    finally{lock(false)}
+  };
   get('[data-link]').onclick=async()=>{
     try{await navigator.clipboard.writeText(url);status.textContent='Link da seleção copiado.'}
     catch{link.focus();link.select();status.textContent='Link selecionado. Use Copiar no menu.'}
@@ -168,14 +224,7 @@ export function shareList(page,list,filters){
   if(navigator.share)get('[data-send]').onclick=async()=>{
     try{await navigator.share({text})}catch(err){if(err.name!=='AbortError')status.textContent='Use Copiar tudo ou salve o TXT.'}
   };
-  const update=()=>{
-    const i=Number(choose?.value||0);
-    get('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(chunks[i]);
-    if(longLink)status.textContent='O link é longo. O WhatsApp vai abrir só a lista. Use Copiar link para enviá-lo separadamente.';
-    else if(choose)status.textContent='O WhatsApp abre só a parte escolhida. Selecione a próxima ao voltar.';
-  };
-  if(choose)choose.onchange=update;
-  update();
+
 }
 
 const genresPT={

@@ -88,7 +88,7 @@ export async function manageLinks(root,app){
     <div id="ng-msg" role="status"></div><div id="ng-focus"></div>
     <section class="cr-box"><div class="cr-bar"><h2>Meus links</h2><select id="ng-period" aria-label="Período dos acessos"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="1">Hoje</option><option value="0">Desde o início</option></select></div>
      <div class="ng-search"><input id="ng-query" type="search" placeholder="Buscar título ou atalho" aria-label="Buscar título ou atalho">
-      <select id="ng-filter" aria-label="Filtrar links">${choices({'':'Todos',permanent:'Permanentes',campaign:'Campanhas',Ativo:'Ativos',Pausado:'Pausados',Encerrado:'Encerrados',Revisar:'Para revisar'})}</select>
+      <select id="ng-filter" aria-label="Filtrar links">${choices({'':'Todos',list:'Listas compartilhadas',permanent:'Permanentes',campaign:'Campanhas',Ativo:'Ativos',Pausado:'Pausados',Encerrado:'Encerrados',Revisar:'Para revisar'})}</select>
       <select id="ng-sort" aria-label="Ordenar links">${choices({recent:'Recentes',popular:'Mais acessados',name:'A a Z'})}</select></div>
       <div id="ng-rows"></div></section>`;
     $('#ng-period').value=period;$('#ng-period').onchange=e=>{period=+e.target.value;list();if(!$('#ng-form'))detail()};
@@ -104,7 +104,7 @@ export async function manageLinks(root,app){
     const found=rows.filter(r=>(!group||r.kind===group||linkState(r)===group)&&normalize(r.title+' /'+r.slug+' '+r.target).includes(normalize(query.trim()))).map(r=>({...r,hits:metrics([r],period).hits}));
     if(sort==='popular')found.sort((a,b)=>b.hits-a.hits);
     if(sort==='name')found.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
-    $('#ng-rows').innerHTML=found.map(r=>`<article class="ng-row" data-slug="${r.slug}"><button data-ng="open" aria-label="Gerenciar ${esc(r.title)}"><strong>${esc(r.title)}</strong><span class="cr-blue">/${r.slug}</span><small>${status(r)} · ${r.kind==='campaign'?'Campanha':'Permanente'}${r.expires?' até '+stamp(Date.parse(r.expires)-1):''}</small></button><div class="ng-num"><b>${num(r.hits)}</b><small>acessos</small></div><div class="ng-ops">${linkState(r)==='Ativo'?btn('copy','Copiar'):''}${btn('open','Detalhes')}</div></article>`).join('')||'<p class="cr-empty">Nenhum link corresponde aos filtros.</p>';
+    $('#ng-rows').innerHTML=found.map(r=>`<article class="ng-row" data-slug="${r.slug}"><button data-ng="open" aria-label="Gerenciar ${esc(r.title)}"><strong>${esc(r.title)}</strong><span class="cr-blue">/${r.slug}</span><small>${status(r)} · ${r.kind==='list'?'Lista compartilhada':r.kind==='campaign'?'Campanha':'Permanente'}${r.expires?' até '+stamp(Date.parse(r.expires)-1):''}</small></button><div class="ng-num"><b>${num(r.hits)}</b><small>acessos</small></div><div class="ng-ops">${linkState(r)==='Ativo'?btn('copy','Copiar'):''}${btn('open','Detalhes')}</div></article>`).join('')||'<p class="cr-empty">Nenhum link corresponde aos filtros.</p>';
   }
   function reveal(){const el=$('#ng-focus');el.scrollIntoView({block:'start'});el.querySelector('input,button')?.focus({preventScroll:true})}
   function detail(){
@@ -114,13 +114,13 @@ export async function manageLinks(root,app){
     const online=linkState(r)==='Ativo';
     el.innerHTML=`<section class="cr-box"><div class="cr-bar"><h3>${esc(r.title)}</h3>${btn('close','Fechar')}</div>
       <small>${status(r)} · Criado em ${stamp(r.created)}${r.origin?' · Automático':''}</small>
-      <p class="ng-target">Destino · <a href="${esc(base+r.target)}" target="_blank" rel="noopener">${esc(sections[r.target.slice(1)]||(r.target.startsWith('#obra/')?'Abrir ficha':'Ler ensaio'))} ↗</a></p>
+      <p class="ng-target">Destino · <a href="${esc(base+r.target)}" target="_blank" rel="noopener">${esc(r.kind==='list'?'Abrir lista filtrada':sections[r.target.slice(1)]||(r.target.startsWith('#obra/')?'Abrir ficha':'Ler ensaio'))} ↗</a></p>
       ${online?`<label>Canal de divulgação<select id="ng-via">${choices({'':'Link simples',...networks})}</select></label>
       <input aria-label="Link para compartilhar" readonly value="${esc(url)}">
       <div class="ng-actions">${btn('sharecopy','Copiar link')}<a href="https://wa.me/?text=${encodeURIComponent((r.slug==='nodawn'?'Curte jogo de cartas? Dá uma olhada no No Dawn.':r.title)+' Encontra lá no Grifo. '+shortURL(r.slug,service.ready,'wa'))}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
       <div id="ng-qr"></div>`:'<p>O atalho está indisponível. Os acessos anteriores continuam no histórico.</p>'}
       <h3>Acessos no período · ${num(metrics([r],period).hits)}</h3>${bars(metrics([r],period))}
-      <div class="ng-actions">${btn('edit','Editar')}${btn('alias','Criar outro atalho')}${btn('toggle',r.active?'Pausar':'Reativar')}</div>
+      <div class="ng-actions">${r.kind==='list'?btn('remove-list','Excluir atalho'):btn('edit','Editar')+btn('alias','Criar outro atalho')}${btn('toggle',r.active?'Pausar':'Reativar')}</div>
     </section>`;
     if(online){$('#ng-via').value=via;$('#ng-via').onchange=e=>{via=e.target.value;detail();$('#ng-via').focus()}}
   }
@@ -203,6 +203,18 @@ export async function manageLinks(root,app){
     if(action==='cancel'){$('#ng-focus').replaceChildren();detail();return}
     if(['new','edit','alias'].includes(action))return form(action);
     if(!r)return;
+    if(action==='remove-list'&&r.kind==='list'){
+      if(!confirm('Excluir /'+slug+' e suas estatísticas? Quem recebeu esse atalho perderá o acesso por ele. A coleção ficará intacta.'))return;
+      saving=true;
+      try{
+        if(!await app.ensureSession()||!app.owner())throw Error();
+        const removed=await app.api('/rest/v1/ug_links?kind=eq.list&slug=eq.'+slug+'&updated=eq.'+encodeURIComponent(r.updated),{method:'DELETE',headers:{Prefer:'return=representation'}});
+        if(!removed?.length)throw Error();
+        reset();await data();screen();message('Atalho excluído.');
+      }catch{message('Não foi possível confirmar a exclusão. Atualize a página.')}
+      finally{saving=false}
+      return;
+    }
     if(action==='toggle'){
       if(r.active&&!confirm('Pausar /'+r.slug+'? O histórico será preservado.'))return;
       return save(r,{active:!r.active});

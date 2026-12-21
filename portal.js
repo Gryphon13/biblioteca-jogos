@@ -1,14 +1,14 @@
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionRoute} from './selecao.js?v=ios66';
+import {choices,selectionRoute} from './selecao.js?v=ios67';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios62';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
-import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios65';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios66';
-import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
-import {channelReport} from './canais.js?v=ios49';
-import {updateVideoConfig} from './videoteca.js?v=ios49';
+import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios67';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios67';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
+import {channelReport} from './canais.js?v=ios67';
+import {updateVideoConfig} from './videoteca.js?v=ios67';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -60,7 +60,7 @@ function classify(x){
   const title=norm(x.title),s=x.source,t=title+' '+norm(x.tags||'');
   const ai=aiSources.includes(s)||/\b(ai|ia|llm|gpt\w*|grok|chatgpt|gemini|claude|deepseek|nano banana|minimax|openai|codex|copilot|anthropic|deepmind|midjourney|perplexity|qwen|ollama|agentes? de ia|machine learning|inteligencia artificial|artificial intelligence)\b/.test(t);
   const apple=['MacMagazine','Loop Infinito'].includes(s)||/\b(iphone\w*|apple|ios|mac|macbook\w*|macos|ipad|imac|airpods)\b/.test(t);
-  const hw=['Adrenaline Hardware','TechPowerUp','Tom’s Hardware','Adrenaline','Digital Foundry'].includes(s)||/\b(informatica|notebook\w*|laptops?|computador\w*|computer\w*|desktop\w*|macbook\w*|mac mini|imac|mac studio|processador\w*|processor\w*|cpu\w*|gpu\w*|gddr\d*|ddr\d*|dimm|ssd\w*|nvme|ram|dram|sdram|memoria\w*|memory|hardware|placa\w* (de video|mae)|graphics card\w*|motherboard\w*|ryzen|intel|amd|nvidia|radeon|geforce|rtx\w*|core ultra|pc gamer|cooler\w*|chipset\w*|thunderbolt|monitores?|teclado\w*|mouse)\b/.test(t);
+  const hw=['Adrenaline Hardware','TechPowerUp','Tom’s Hardware'].includes(s)||/\b(informatica|notebook\w*|laptops?|computador\w*|computer\w*|desktop\w*|macbook\w*|mac mini|imac|mac studio|processador\w*|processor\w*|cpu\w*|gpu\w*|gddr\d*|ddr\d*|dimm|ssd\w*|nvme|ram|dram|sdram|memoria\w*|memory|hardware|placa\w* (de video|mae)|graphics card\w*|motherboard\w*|ryzen|intel|amd|nvidia|radeon|geforce|rtx\w*|core ultra|pc gamer|cooler\w*|chipset\w*|thunderbolt|monitores?|teclado\w*|mouse)\b/.test(t);
   const tech=hw||apple||techSources.includes(s)||/\b(android|samsung|galaxy|xiaomi|celular\w*|smartphone\w*|windows|linux|smartwatch\w*|tablet\w*|pixel|motorola|software|technology|tecnologia)\b/.test(t);
   const games=(!techSources.includes(s)&&!aiSources.includes(s))||/\b(jogos?|games?|gaming|gamer|steam|switch|playstation|ps5|xbox|nintendo|rpg|videogames?)\b/.test(t);
   const flags=[games,tech,hw,apple,ai,topics['Cinema e TV'].test(t),/oferta|promocao|desconto|sale\b|deal\b|discount|preco baixo/.test(t)];
@@ -85,6 +85,8 @@ const symbols={
   Tudo:['blue','M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z'],
   'Para você':['rose','M12 21 3.7 12.5C-2 5.7 7 0 12 7c5-7 14-1.3 8.3 5.5Z'],
   'Resumo do dia':['amber','M12 7v-4M5 10 3 8m16 2 2-2M6 16a6 6 0 0 1 12 0M2 16h20M6 20h12'],
+  Hardware:['amber','M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3'],
+  'Áudio e Eletrônicos':['green','M3 17v-5a9 9 0 0 1 18 0v5M3 13h4v7H5a2 2 0 0 1-2-2zM21 13h-4v7h2a2 2 0 0 0 2-2z'],
   Tecnologia:['cyan','M13 2 4 14h7l-1 8 10-13h-8z'],
   'Informática':['teal','M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3'],
   'Inteligência artificial':['purple','M10 4Q10 12 2 13q8 1 8 9 1-8 8-9-7-1-8-9ZM19 2v6m-3-3h6'],

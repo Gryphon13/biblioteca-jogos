@@ -97,6 +97,9 @@
 }
 
 /* Seleções públicas e ferramentas pessoais */
+@media(min-width:901px){
+ #news-tools .topics:has([data-topic="Hardware"]){flex-wrap:wrap}
+}
 .ug-choices,.ug-library-tools,.ug-send,.ug-selection footer,.ug-selection header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ug-library-tools,.ug-selection header,.ug-selection footer{justify-content:space-between}
 .ug-library-tools{margin:2px 0 14px}
@@ -121,9 +124,11 @@
 .ug-option button[aria-pressed=true]{color:var(--label-green)}
 .ug-option [data-action=exclude][aria-pressed=true]{color:var(--label-red)}
 .ug-selection :is(button,.tool),#ug-combine,.ug-share-list,#share-games{min-height:44px}
-.ug-send input{flex:1 1 130px;min-width:0}
+.ug-selection summary{cursor:pointer;color:var(--accent);font-size:14px;padding-block:5px}
+.ug-selection details[open] .ug-send{margin-top:8px}
+.ug-selection .ug-send input{flex:1 1 130px;min-width:0}
 .ug-selection input,.ug-selection textarea,.ug-selection select,#cr-covers select{background:var(--control-bg);border:1px solid var(--ug-rule);border-radius:14px;padding:10px;color:var(--text);font:inherit;font-size:16px;max-width:100%}
-.ug-selection textarea{min-height:110px;height:min(320px,37dvh);line-height:1.5;resize:vertical}
+.ug-selection textarea{min-height:96px;height:min(320px,37dvh);line-height:1.5;resize:vertical}
 .ug-send .tool{flex:auto;justify-content:center;font-size:14px;text-decoration:none;padding:9px 12px}
 .ug-send [data-wa]{color:var(--label-green)}
 .ug-send label{font-size:14px}

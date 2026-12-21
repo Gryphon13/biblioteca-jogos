@@ -1,10 +1,10 @@
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios66';
+import {choices,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios67';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
 import {startVisits,trackOpen} from './audiencia.js?v=ios66';
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios65';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios66';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios66';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios67';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios67';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -266,7 +266,7 @@ $('#share-games').onclick=()=>{
       ...options,genero:gameMix.include,sem:gameMix.exclude,itens:market,
       trofeus:cups?'sim':'',versoes:groupMode()?'juntas':'separadas',
       id:selectedIds(visibleGroups.flatMap(gr=>gr.versions.map(g=>g.id)),$('#search').value,market,sharedGames)
-    });
+    },api);
 };
 const gameFields={plataforma:'platform',console:'console',midia:'format',status:'status',prioridade:'priority',ordem:'sort'};
 let sharedGames=null,sharedGrouping=null;

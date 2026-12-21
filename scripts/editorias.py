@@ -59,7 +59,7 @@ add('Mesa','TCG',{'Pokémon':'site:pokemon.com/br/noticias-do-pokemon cartas'},T
 add('Mesa','TCG',{'LigaMagic TV':'UCvkesy3VULcyjZ2r4me6_7A'})
 add('Games','Nintendo',{'Nintendo':'site:www.nintendo.com/pt-br/whatsnew'},True)
 add('Tecnologia','Apple',{'Apple Newsroom':'https://www.apple.com/br/newsroom/rss-feed.rss'},True)
-add('Tecnologia','Hardware',{'NVIDIA':'site:blogs.nvidia.com.br/blog','Intel':'site:newsroom.intel.com','AMD':'site:amd.com/en/newsroom/press-releases',
+add('Hardware','',{'NVIDIA':'site:blogs.nvidia.com.br/blog','Intel':'site:newsroom.intel.com','AMD':'site:amd.com/en/newsroom/press-releases',
     'NVIDIA GeForce':'UCL-g3eGJi1omSDSz48AML-g','Intel TV':'UCk7SjrXVXAj8m8BLgzh6dGA','AMD TV':'UCHQDjDDW8w2RieO-IuqYlyg'},True)
 
 add('Música','Vinil',{'Analog Planet':'https://www.analogplanet.com/rss.xml'})
@@ -86,3 +86,36 @@ add('Colecionismo','Estátuas',{'Prime 1 Studio TV':'UCqmN99YXh_7QDhuRgrVY2XQ'},
 add('Colecionismo','Action figures',{'Hot Toys Official':'UCKrLbNdzAHs20tjNxLHcfZQ'},True)
 add('Colecionismo','',{'Kotobukiya TV':'UCXqa0QI6FU-09gkU40dQALw'},True)
 add('Colecionismo','Estátuas',{'Tsume Art TV':'UCWJXX7aDT9tSAV8e__IsH9w'},True)
+
+# Equipamentos. Os vídeos seguem as escolhas e as pausas da Curadoria.
+add('Hardware','',{'Adrenaline Periféricos':'https://www.adrenaline.com.br/perifericos/feed/'})
+add('Tecnologia','',{'Diolinux Notícias':'https://diolinux.com.br/feed',
+    'Mundo Conectado Notícias':'https://www.mundoconectado.com.br/feed/'})
+add('Áudio e Eletrônicos','Áudio e Hi-Fi',{'Clube do Áudio e Vídeo':'https://avmag.com.br/feed/'})
+add('Áudio e Eletrônicos','',{'Samsung Newsroom':'https://news.samsung.com/br/feed'},True)
+add('Áudio e Eletrônicos','',{
+    'Technics':'UCzZYH3RHITFFL8sR6QHHUlw',
+    'Audio-Technica':'UC4Zvo2MGFsv-83wf40pG7Ig',
+    'Denon':'UCQ5FjTSC6_xFGQf4Gqk0rJA',
+    'Marantz':'UC-nl8h1pLenBvb_shrsO6bA',
+    'KEF':'UCDvcCpmng5ShgutaBPIcqAg',
+    'Klipsch':'UCT4u4nJ1s-oJVk7anILgJ_w',
+    'SVS':'UCFhMWAVkp-3T2YnwdwH0TXQ',
+    'Bowers & Wilkins':'UCnr7fLmlMAcT-4fWOwtaDbg',
+    'Sennheiser':'UCiKPFvWsJBlucrYU8kJMkaQ',
+    'FiiO':'UCkgfvQDAYXh7zQiw7MDYDjg',
+    'Edifier Brasil':'UC1ROoNa0ItMOjUz_QGm9I0Q',
+    'Sony Brasil':'UCHrYx3XN8Sq2I5sCHhqI_hQ',
+    'LG Brasil':'UCab4TNvaOFvZTDhG5fHG-YQ',
+    'Samsung Brasil':'UCVfQkDXSIQwHLsaKf-kVVYQ',
+},True)
+equipment_news={
+    'RTINGS':('rtings.com','Hardware',''),
+    'HDTVTest Notícias':('hdtvtest.co.uk','Áudio e Eletrônicos','TVs e projetores'),
+    'Headphones.com':('headphones.com/blogs','Áudio e Eletrônicos','Fones de ouvido'),
+    'Audioholics Notícias':('audioholics.com -site:forums.audioholics.com','Áudio e Eletrônicos','Home theater'),
+    'AVForums Notícias':('avforums.com/reviews','Áudio e Eletrônicos','')
+}
+for name,(site,area,topic) in equipment_news.items():
+    query=quote_plus('site:'+site+' when:90d')
+    add(area,topic,{name:f'https://news.google.com/rss/search?q={query}&hl=en-US&gl=US&ceid=US%3Aen'})
