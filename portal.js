@@ -232,7 +232,11 @@ function picture(x,lazy=true){
 function byline(x){
   const section=fields.includes(filter)?filter:'';
   const labels=storyLabels(x,section,subject).map(label);
-  return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${x.catalog?'Detectado em ':''}${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
+  // Estas duas páginas publicam só o dia, sem horário nem fuso.
+  const when=['Prime 1 Studio','Tsume Art'].includes(x.source)
+    ?new Date(x.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',timeZone:'UTC'})
+    :stamp(x.date);
+  return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${x.catalog?'Detectado em ':''}${when}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
 }
 function card(x){
   if(!x.platform&&!x.shop)return editorialRow(x);
