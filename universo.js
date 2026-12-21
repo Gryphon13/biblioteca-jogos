@@ -2,7 +2,7 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios57';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios57b';
 import {mountStudio} from './divulgacao.js?v=ios57';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';

@@ -13,3 +13,6 @@ for (const id of ['news','video']){
  assert.match(result,/quatro horas/);
  assert.doesNotMatch(result,/abaixo/);
 }
+item.detail='Cobertura parcial · 3574 ofertas válidas';
+item.state='warn';item.more=['Produtos únicos encontrados · 3575 de 3737 anunciados pela loja.'];
+assert.match(verificationText(payload,'xbox'),/3575 de 3737/);

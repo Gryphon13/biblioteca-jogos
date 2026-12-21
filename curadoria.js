@@ -99,12 +99,13 @@ export function verificationText(data,section){
       return 'A última edição tem mais de quatro horas. A próxima coleta depende do agendador do GitHub. O site mantém a edição anterior.'+
         (failed?' '+failed:' Nenhuma fonte registrou falha na última edição.');
     }
-    if(failed)return failed+'. A próxima coleta tentará novamente.';
+    if(failed)return failed+'. Os itens anteriores foram mantidos. A próxima coleta tentará novamente.';
     if(item.state==='ok')return 'Em dia. '+item.detail+'. Nenhuma falha registrada.';
     return item.detail+'. '+(item.more?.find(t=>t.startsWith('Mostrando'))||'A próxima coleta é automática.');
   }
   if(['xbox','psn'].includes(section)){
     const when=item.at?' de '+fmt(item.at)+' (Brasília)':'';
+    if(item.detail.startsWith('Cobertura parcial'))return item.detail+'. '+(item.more?.find(t=>t.startsWith('Produtos únicos'))||'A loja não entregou todos os produtos anunciados.');
     return item.state==='ok'?'Catálogo atualizado. '+item.detail+' na edição'+when+'.':
       'Consulta do registro'+when+'. '+(item.state==='waiting'?'A primeira coleta está pendente.':'O último catálogo válido continua no site.')+
       ' Este botão consulta o registro. A coleta é feita automaticamente pelo agendador.';

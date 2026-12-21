@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 
-def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(), inactive=()):
+def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(), inactive=(), coverage=None):
     if not os.getenv('GITHUB_ACTIONS'):
         return
     path = Path('data/portal.json')
@@ -16,6 +16,8 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     checks[key] = dict(at=now, success=now if ok else last.get('success'), ok=ok,
                        count=count, failed=sorted(failed), empty=sorted(empty))
+    if coverage:
+        checks[key]['coverage'] = coverage
     for field, names in [('fallback', fallback), ('recovered', recovered), ('inactive', inactive)]:
         if names:
             checks[key][field] = sorted(names)
