@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
-import {sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen} from '../audiencia.js';
+import {siteRoot,sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen} from '../audiencia.js';
 globalThis.location=new URL("https://gryphon13.github.io/biblioteca-jogos/");
+for(const addr of ['https://www.universogryphon.com.br/','https://universogryphon.com.br/','https://gryphon13.github.io/biblioteca-jogos/']){
+  assert(siteRoot(new URL(addr)));
+}
+for(const addr of ['https://www.universogryphon.com.br.example.org/','https://gryphon13.github.io/','https://www.universogryphon.com.br/fora','http://www.universogryphon.com.br/']){
+  assert(!siteRoot(new URL(addr)));
+}
 for(const tag of ['ig-pessoal','ig-profissional','ig-gryphon','ig-bio','whatsapp','no-dawn']){
   assert.equal(sourceOf(new URL(campaign(tag)).search,'',false),tag);
 }

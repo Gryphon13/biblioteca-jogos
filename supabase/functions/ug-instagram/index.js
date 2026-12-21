@@ -7,7 +7,7 @@ const ig=env('UG_INSTAGRAM_ID'),seed=env('UG_INSTAGRAM_TOKEN');
 const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
 const host='https://graph.facebook.com/v25.0/';
 const checkCaption=content=>check((content.caption.match(/[#＃][\p{L}\p{M}\p{N}_]+/gu)?.length||0)<=5,'Use até 5 hashtags na legenda do feed.');
-const cors={'Access-Control-Allow-Origin':'https://gryphon13.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
+const cors={Vary:'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
 const reply=(obj,status=200)=>Response.json(obj,{status,headers:cors});
 class Issue extends Error{}
 function check(ok,why){if(!ok)throw new Issue(why)}
@@ -290,4 +290,10 @@ async function action(req){
   if(at<=Date.now())EdgeRuntime.waitUntil(run());
   return reply({ok:true});
 }
-Deno.serve(req=>action(req).catch(e=>reply({message:e instanceof Issue?e.message:'Não foi possível concluir a operação. Confira o histórico.'},400)));
+const origins=new Set(["https://gryphon13.github.io","https://www.universogryphon.com.br","https://universogryphon.com.br"]);
+Deno.serve(async req=>{
+  const response=await action(req).catch(e=>reply({message:e instanceof Issue?e.message:'Não foi possível concluir a operação. Confira o histórico.'},400));
+  const origin=req.headers.get('origin');
+  if(origins.has(origin))response.headers.set('Access-Control-Allow-Origin',origin);
+  return response;
+});

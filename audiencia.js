@@ -47,8 +47,12 @@ let sendOpen,articleHash='';
 export function trackOpen(kind,id){
   if(id&&sendOpen)sendOpen(kind,id);
 }
+export function siteRoot({origin,pathname}){
+  if(origin==='https://gryphon13.github.io')return pathname==='/biblioteca-jogos/';
+  return ['https://www.universogryphon.com.br','https://universogryphon.com.br'].includes(origin)&&pathname==='/';
+}
 export function startVisits({api,owner}){
-  if(location.origin!=='https://gryphon13.github.io'||location.pathname!=='/biblioteca-jogos/')return;
+  if(!siteRoot(location))return;
   let lastHash, lastTime=0, arrival=true;
   const send=(rpc,body)=>api('/rest/v1/rpc/'+rpc,{method:'POST',access:false,keepalive:true,referrerPolicy:'no-referrer',
     body:JSON.stringify(body)}).catch(()=>{});
