@@ -122,7 +122,7 @@ export async function mountStudio(root,ctx){
   }
   function refreshPublish(){
     const j=jobFor(current.id),block=locked(current.id);
-    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
+    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j?.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
     $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')}
       ${/^https:\/\/(www\.)?instagram\.com\//.test(j.link)?`<a class="ug-link" href="${esc(j.link)}" target="_blank" rel="noopener">Ver publicação ↗</a>`:''}`:'';
     if(block)$('#ig-swap').hidden=true;
@@ -162,7 +162,7 @@ export async function mountStudio(root,ctx){
     jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link&order=updated.desc');
     if(!active())return;
     historyReady=true;
-    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
+    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
     box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
     controls();
     if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
