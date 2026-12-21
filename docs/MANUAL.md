@@ -79,10 +79,26 @@ O [instalador](../mac/instalar.py) pressupõe a chave local em `~/Library/Applic
 1. Guarde uma cópia do que ainda existe antes de restaurar. Se houver risco de republicação, suspenda os envios e anote quais estavam ativos.
 2. No diário, escolha a data. Abra **Baixar o código** ou crie uma ramificação baseada naquele ponto. Teste a versão separadamente. Para corrigir o site atual, publique a correção em `main` sem apagar o histórico.
 3. Confira o banco e as mídias separadamente. Os arquivos SQL documentam partes da instalação e da evolução. Executá-los em bloco sobre o banco atual pode causar conflitos. Para perda de dados, restaure em ambiente separado e compare IDs, edições, notas e relações antes de gravar.
-4. No Supabase, confira Auth, Storage, agendamentos, permissões e funções. Na revisão inicial, estavam publicadas `contraponto-import`, `ug-instagram`, `ug-precos`, `ug-channel`, `ug-contato`, `ug-monitor`, `cp-obsidian` e `cp-boletim`. Só as três primeiras tinham pasta de código neste repositório. A função de exportação `ug-backup` foi acrescentada depois deste inventário e também está versionada. As demais precisam ser preservadas separadamente.
+4. No Supabase, confira Auth, Storage, agendamentos, permissões e [funções](../supabase/functions). Há código para as nove funções inventariadas, incluindo `ug-backup`. Confira a versão instalada e os parâmetros privados antes de uma reinstalação.
 5. Valide como visitante e como proprietário. Teste uma ficha, uma edição, um preço e um link curto. Confirme que rascunhos e notas privadas continuam restritos. Reative os envios depois da conferência.
 
 O diário inclui versões do código e referências públicas. O banco, as mídias fora do Git, os dados locais de visitantes e as contas externas exigem proteção própria. Nunca adicione ao repositório credenciais, cópias pessoais, mensagens de terceiros ou arquivos de sessão.
+
+## Funções recuperadas em 21 de dezembro de 2026
+
+Estas cinco cópias foram recuperadas do Supabase. Para mantê-las públicas, substituímos valores específicos da instalação por variáveis de ambiente obrigatórias. Isso não altera as funções em operação. Antes de reimplantar, configure os parâmetros no servidor e teste os controles de acesso em separado. Não envie e-mails de teste a visitantes.
+
+| Função | Versão de origem | Parâmetros adicionais |
+|---|---|---|
+| [ug-monitor](../supabase/functions/ug-monitor) | 11 | UG_OWNER_ID |
+| [ug-channel](../supabase/functions/ug-channel) | 2 | UG_OWNER_ID |
+| [cp-boletim](../supabase/functions/cp-boletim) | 4 | UG_SENDER |
+| [ug-contato](../supabase/functions/ug-contato) | 4 | UG_CONTACT_API_KEY, UG_SENDER, UG_CONTACT_TO |
+| [cp-obsidian](../supabase/functions/cp-obsidian) | 3 | CP_OBSIDIAN_DIGEST |
+
+Use o identificador da conta proprietária em Auth para `UG_OWNER_ID`, o remetente verificado na Brevo para `UG_SENDER`, a caixa de contato para `UG_CONTACT_TO` e a chave pública usada pelo formulário para `UG_CONTACT_API_KEY`. Para `CP_OBSIDIAN_DIGEST`, use o resumo SHA-256 hexadecimal da chave do aplicativo Contraponto. Essas funções mantêm as validações dentro do código. Na origem, a verificação JWT do gateway estava desativada nas cinco. Preserve as validações internas e confira as rotinas SQL, o agendamento e a configuração da Brevo antes de religar os envios.
+
+O diário registra o que entrou no GitHub. Ao alterar uma função diretamente no painel, atualize também o código aqui, retirando todos os valores privados. Uma atualização feita apenas no painel não aparece automaticamente no diário.
 
 ## Marcos anteriores ao diário
 
