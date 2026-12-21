@@ -1,4 +1,5 @@
 import datetime as dt
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -37,6 +38,47 @@ class JBC(unittest.TestCase):
         with patch.object(portal,'get',side_effect=['<rss/>',self.search.replace('editorajbc.com.br','example.org')]):
             self.assertEqual(portal.feed('JBC'),[])
         self.assertIn('JBC',portal.failures)
+
+class DeepMind(unittest.TestCase):
+    source = 'Google DeepMind'
+
+    def setUp(self):
+        when = portal.now.strftime('%a, %d %b %Y %H:%M:%S +0000')
+        self.rss = f"""<rss><channel><item><title>Atualização do Gemini</title>
+          <link>https://deepmind.google/blog/example/</link><pubDate>{when}</pubDate>
+          </item></channel></rss>""".encode()
+        self.addCleanup(portal.failures.clear)
+        self.addCleanup(portal.alternates.clear)
+
+    def test_compressed_without_header(self):
+        with patch.object(portal.subprocess,'check_output',return_value=gzip.compress(self.rss)) as request:
+            rows = portal.feed(self.source)
+        self.assertEqual(rows[0]['title'],'Atualização do Gemini')
+        self.assertTrue(rows[0]['official'])
+        self.assertIn('--compressed',request.call_args.args[0])
+        self.assertEqual(request.call_count,1)
+        self.assertFalse(portal.failures or portal.alternates)
+
+    def test_retry_official_feed(self):
+        for bad in (b'\x00bad', b'<rss/>', gzip.compress(self.rss)[:-5], OSError('timeout')):
+            with self.subTest(bad=type(bad)), patch.object(portal.subprocess,'check_output',side_effect=[bad,self.rss]) as request:
+                self.assertEqual(len(portal.feed(self.source)),1)
+                self.assertEqual([c.args[0][-1] for c in request.call_args_list],
+                                 [portal.feeds[self.source],portal.DEEPMIND_RETRY])
+                self.assertIn(self.source,portal.alternates)
+                self.assertNotIn(self.source,portal.failures)
+
+    def test_both_invalid(self):
+        wrong=self.rss.replace(b'deepmind.google/',b'deepmind.google.example.org/')
+        with patch.object(portal.subprocess,'check_output',side_effect=[b'bad',wrong]):
+            self.assertEqual(portal.feed(self.source),[])
+        self.assertIn(self.source,portal.failures)
+        self.assertNotIn(self.source,portal.alternates)
+
+    def test_inflated_size_limit(self):
+        with patch.object(portal,'MAX_FEED_BYTES',128), patch.object(portal.subprocess,'check_output',return_value=gzip.compress(b'a'*129)):
+            with self.assertRaises(ValueError):
+                portal.get(portal.feeds[self.source])
 
 class Catalogs(unittest.TestCase):
     def test_windows(self):

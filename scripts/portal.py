@@ -4,7 +4,9 @@ import colecionismo
 import concurrent.futures as futures
 import datetime as dt
 import email.utils
+import gzip
 import html
+import io
 import json
 import os
 import re
@@ -73,8 +75,20 @@ if __name__=='__main__' and os.getenv('GITHUB_ACTIONS'):
     for item in seed['items']:
         prior.setdefault(item['url'],item)
 now = dt.datetime.now(dt.timezone.utc)
+DEEPMIND_RETRY = feeds['Google DeepMind'] + '?hl=en'
+MAX_FEED_BYTES = 5_000_000
+
 def get(u):
-    return subprocess.check_output(['curl','-fsSL','--proto','=https','--max-filesize','5000000','--max-time','20','--retry','1',u]).decode('utf8','replace')
+    options = ['--compressed'] if u in (feeds['Google DeepMind'], DEEPMIND_RETRY) else []
+    data = subprocess.check_output(['curl','-fsSL',*options,'--proto','=https','--max-filesize',
+                                    str(MAX_FEED_BYTES),'--max-time','20','--retry','1',u])
+    # Some caches serve gzip without declaring the content encoding.
+    if data.startswith(b'\x1f\x8b'):
+        with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
+            data = stream.read(MAX_FEED_BYTES + 1)
+    if len(data) > MAX_FEED_BYTES:
+        raise ValueError('Resposta acima do limite de tamanho')
+    return data.decode('utf8','replace')
 def clean(t):
     return ' '.join(html.unescape(re.sub('<[^>]+>', ' ', t or '')).split())[:220]
 
@@ -164,7 +178,9 @@ def feed(source,backup=False):
     rows=[]
     try:
         address=feeds[source]
-        if backup:
+        if backup and source=='Google DeepMind':
+            address=DEEPMIND_RETRY
+        elif backup:
             address=JBC_SEARCH if source=='JBC' else 'https://news.google.com/rss/search?q=site%3Ataleofpainters.com+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen'
         raw=get(address).lstrip(' \ufeff\r\n\t')
         if source in ('Prime 1 Studio','Tsume Art','XM Studios'):
@@ -211,6 +227,7 @@ def feed(source,backup=False):
         else:
             for item in ET.fromstring(raw).findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
+                if source=='Google DeepMind' and not link.startswith(('https://deepmind.google/blog/','https://blog.google/')):continue
                 title=clean(item.findtext('title'))
                 if not link.startswith('https://') or not title or re.search(r'/descontos/|/deals/|/guides/',link):continue
                 try:date=email.utils.parsedate_to_datetime(item.findtext('pubDate')).isoformat()
@@ -244,7 +261,7 @@ def feed(source,backup=False):
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:
-        if source not in ('JBC','Tale of Painters') or backup:failures.add(source)
+        if source not in ('JBC','Tale of Painters','Google DeepMind') or backup:failures.add(source)
         print(source,str(e)[:130])
     valid=[]
     for a in rows:
@@ -267,6 +284,12 @@ def feed(source,backup=False):
             a.update(source=source,date=date.isoformat())
             valid.append(a)
         except (ValueError,TypeError,AttributeError):pass
+    if source=='Google DeepMind':
+        if not valid and not backup:
+            print(source,'RSS sem itens válidos, tentando a versão em inglês')
+            return feed(source,backup=True)
+        if not valid:failures.add(source)
+        elif backup:alternates.add(source)
     if source in ('JBC','Tale of Painters'):
         if source=='Tale of Painters' and not valid and not backup:
             try:
