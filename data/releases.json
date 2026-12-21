@@ -873,7 +873,12 @@
   "imagePage": "https://store.steampowered.com/app/2312520/",
   "artChecked": "2026-12-19",
   "summary": "Todo mundo nesta ilha parece conhecer você.",
-  "studio": "Chonky Loaf"
+  "studio": "Chonky Loaf",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/everholm/9N53MXMQ3MV3",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/everholm-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Bad House",
@@ -1014,10 +1019,10 @@
   "studio": "Mixed Realms",
   "steamBR": "2027-01-14",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/JP5784-PPSA40160_00-13ZTZTGAME000000"
   },
+  "linksChecked": "2026-12-21",
   "psChecked": "2026-12-21"
  },
  {
@@ -1628,7 +1633,12 @@
   "platform": "Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Roguelite · Odd Dreams Digital",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/everything-is-crab/9P4QXZHK5K1K",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/everything-is-crab-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Forza Horizon 6",
@@ -1658,7 +1668,12 @@
   "summary": "Cozy Okada presents a brand-new action RPG set in the near future where humanity teeters on the brink of extinction.",
   "studio": "Compile Heart, Idea Factory",
   "steamBR": "2027-01-26",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/villion-code-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/villion-code-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Voivod: The Nuclear Warrior",
@@ -1674,7 +1689,12 @@
   "summary": "Um brutal jogo de ação ambientado em um pesadelo sci-fi em colapso.",
   "studio": "Chaosmonger Studio",
   "steamBR": "2027-01-26",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/voivod-the-nuclear-warrior/9P7W15Z73W5P",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/voivod-the-nuclear-warrior-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Caladrius 2/Dark Element",
@@ -1690,7 +1710,8 @@
   "summary": "Over a decade after its debut, the infamous Shame Break system returns.",
   "studio": "MOSS Co., Ltd.",
   "steamBR": "2027-01-27",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Hollow Home",
@@ -1706,7 +1727,12 @@
   "summary": "A narrative survival RPG set in a city under siege.",
   "studio": "Twigames Inc.",
   "steamBR": "2027-01-27",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/hollow-home/9MT9WXV6RZWC",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/hollow-home/9MT9WXV6RZWC"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Prison Of Husks",
@@ -1750,7 +1776,8 @@
   "summary": "Abre caminho à força pelo submundo do crime da Cidade Murada de Kowloon dos anos 80 num jogo de ação brutal e centrado na história.",
   "studio": "FrameOver",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Come to my Party!",
@@ -1778,7 +1805,8 @@
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2291060/",
   "summary": "Live the future of despair.",
-  "studio": "SANDLOT"
+  "studio": "SANDLOT",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Ever After Again: A Stories Adventure",
@@ -1794,7 +1822,12 @@
   "summary": "Volte ao mundo de Stories — ou descubra-o pela primeira vez — em um RPG de ação no qual suas escolhas moldam a aventura.",
   "studio": "Spearhead Games",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ever-after-again-a-stories-adventure/9NSXN3QCQ552",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ever-after-again-a-stories-adventure-switch-2/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Fate/Extra Record",
@@ -1810,7 +1843,12 @@
   "summary": "Fate/EXTRA Record is the chronicle of a war fought by modern magi who stake their existence on the bonds they form and the wishes they hold.",
   "studio": "Meteorise, TYPE-MOON",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/fate-extra-record-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/fate-extra-record-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Gal Guardians: Servants of the Dark",
