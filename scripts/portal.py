@@ -77,6 +77,8 @@ if __name__=='__main__' and os.getenv('GITHUB_ACTIONS'):
 now = dt.datetime.now(dt.timezone.utc)
 DEEPMIND_RETRY = feeds['Google DeepMind'] + '?hl=en'
 ENWORLD_HOME = 'https://www.enworld.org/'
+AVMAG = 'Clube do Áudio e Vídeo'
+AVMAG_SEARCH = 'https://news.google.com/rss/search?q=site%3Aavmag.com.br+when%3A100d&hl=pt-BR&gl=BR&ceid=BR%3Apt-419'
 MAX_FEED_BYTES = 5_000_000
 
 def get(u):
@@ -200,6 +202,8 @@ def feed(source,backup=False):
         address=feeds[source]
         if backup and source=='Google DeepMind':
             address=DEEPMIND_RETRY
+        elif backup and source==AVMAG:
+            address=AVMAG_SEARCH
         elif backup and source=='EN World':
             address=ENWORLD_HOME
         elif backup:
@@ -254,6 +258,11 @@ def feed(source,backup=False):
                 raise ValueError('Canal diferente da página editorial da EN World')
             for item in root.findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
+                if source==AVMAG:
+                    publisher=item.find('source')
+                    original=publisher.get('url','') if backup and publisher is not None else link
+                    if url.urlsplit(original).hostname not in ('avmag.com.br','www.avmag.com.br'):continue
+                    if backup and url.urlsplit(link).hostname!='news.google.com':continue
                 if source=='EN World' and not link.startswith(ENWORLD_HOME+'threads/'):continue
                 if source=='Google DeepMind' and not link.startswith(('https://deepmind.google/blog/','https://blog.google/')):continue
                 title=clean(item.findtext('title'))
@@ -289,7 +298,7 @@ def feed(source,backup=False):
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:
-        if source not in ('JBC','Tale of Painters','Google DeepMind','EN World') or backup:failures.add(source)
+        if source not in ('JBC','Tale of Painters','Google DeepMind','EN World',AVMAG) or backup:failures.add(source)
         print(source,str(e)[:130])
     valid=[]
     for a in rows:
@@ -318,7 +327,7 @@ def feed(source,backup=False):
             return feed(source,backup=True)
         if not valid:failures.add(source)
         elif backup:alternates.add(source)
-    if source in ('JBC','Tale of Painters'):
+    if source in ('JBC','Tale of Painters',AVMAG):
         if source=='Tale of Painters' and not valid and not backup:
             try:
                 for item in json.loads(get('https://taleofpainters.com/wp-json/wp/v2/posts?per_page=10&_fields=title,link,date_gmt,excerpt')):
@@ -384,7 +393,7 @@ if __name__=='__main__':
             title=a['title'].casefold()
             if 'news.google.com/' in a['url'] and re.search(r'^busca:|archives? [-–] page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
             if source=='EN World' and a.get('tags')=='Tabletop General':continue
-            if source=='JBC' and url.urlsplit(a['url']).hostname in ('editorajbc.com.br','www.editorajbc.com.br') and title in unique and 'news.google.com/' in unique[title]['url']:
+            if source in ('JBC',AVMAG) and url.urlsplit(a['url']).hostname in ('editorajbc.com.br','www.editorajbc.com.br','avmag.com.br','www.avmag.com.br') and title in unique and 'news.google.com/' in unique[title]['url']:
                 unique[title]=a
             unique.setdefault(title,a)
         group=list(unique.values())
