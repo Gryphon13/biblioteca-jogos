@@ -38,7 +38,7 @@ export function sourceOf(search,referrer,standalone){
 }
 export function pageOf(hash){
   if(hash===''||hash==='#')return 'inicio';
-  const id=hash.slice(1);
+  const id=hash.slice(1).replace(/^(colecoes|livros|mesa|indica|games-biblioteca)\?.*$/,'$1');
   if(id==='lancamentos/radar')return 'lancamentos';
   if(id.startsWith('ofertas/'))return 'ofertas';
   if(id.startsWith('obra/'))return id.startsWith('obra/game:')?'biblioteca':'colecoes';

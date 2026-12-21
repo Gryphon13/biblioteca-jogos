@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {matchesTags,listText,parts,choices,gameTags} from '../selecao.js';
+import {matchesTags,listText,parts,choices,gameTags,selectionLink,selectionRoute,selectedIds} from '../selecao.js';
 import {coverIssue} from '../capas.js';
 
 assert.ok(matchesTags([],[],['Infantil']));
@@ -31,4 +31,25 @@ assert.equal(coverIssue(both,new Map([['p',false]])), '');
 assert.equal(coverIssue(both,new Map([['p',false],['r',true]])), '');
 assert.equal(coverIssue(both,new Map([['p',false],['r',false]])), 'Imagem não carregou');
 assert.match(coverIssue({blank:true,urls:['auto']}),/Sem capa/);
+
+
+const filtered=selectionLink('colecoes',{sem:['Infantil']});
+assert.equal(filtered,'https://www.universogryphon.com.br/#colecoes?sem=Infantil');
+const read=url=>selectionRoute(new URL(url).hash.slice(1)).selection;
+assert.deepEqual(read(filtered).exclude,['Infantil']);
+assert.equal(selectionRoute('lancamentos/radar').page,'lancamentos/radar');
+assert.equal(selectionRoute('painel?sem=x').selection,undefined);
+const mixed=read(selectionLink('livros',{tipo:['HQ','Mangá'],genero:['Ação','Sci-Fi & Fantasia'],sem:['Infantil'],itens:'Com preço'}));
+assert.deepEqual(mixed.types,['HQ','Mangá']);
+assert.deepEqual(mixed.include,['Ação','Sci-Fi & Fantasia']);
+assert.equal(mixed.market,'Com preço');
+assert.ok(!matchesTags(['Infantil','Ação'],mixed.include,mixed.exclude));
+const privateList=selectionLink('mesa',{itens:'Favoritos',id:selectedIds(['x1','x2'],'privado','Favoritos'),query:'privado',notes:'privado'});
+assert.doesNotMatch(privateList,/privado|Favoritos/);
+assert.deepEqual([...read(privateList).ids],['x1','x2']);
+assert.equal(selectedIds(['x'],'','Com vídeos'),undefined);
+assert.deepEqual(selectedIds(['x'],'','De olho'),['x']);
+assert.deepEqual(selectedIds(['x'],'privado',''),['x']);
+assert.equal(selectionRoute('colecoes?itens=Favoritos').selection.market,'');
+assert.ok(parts(listText('colecoes',Array(100).fill({kind:'LP',creator:'Tool',title:'Lateralus'}),filtered))[0].includes(filtered));
 console.log('Combinação de filtros, listas privadas, volumes e capas OK');

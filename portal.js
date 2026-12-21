@@ -1,11 +1,11 @@
 import {rearrange} from './leituras.js?v=ios65';
-import {choices} from './selecao.js?v=ios65';
+import {choices,selectionRoute} from './selecao.js?v=ios66';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios62';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios65';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios65';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios66';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -695,7 +695,7 @@ function results(){
   if(shopOffset&&feed.querySelector(".ug-shops"))feed.querySelector(".ug-shops").scrollLeft=shopOffset;
 }
 
-export function startPortal(refresh){
+export function startPortal(refresh,libraryRoute){
   const portal=$('#portal');
   configure(()=>{
     refreshSelection();
@@ -749,15 +749,16 @@ export function startPortal(refresh){
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
   function route(){
-    const rawHash=location.hash.slice(1);
+    const {page:rawHash,selection}=selectionRoute(location.hash.slice(1));
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const posted=rawHash==='lancamentos/radar';
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
-    const current=routeUniverse(hash);
+    const current=routeUniverse(hash,selection);
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
     portal.hidden=!current.portal;
     $('#library').hidden=tab!=='biblioteca';
+    libraryRoute(hash==='games-biblioteca'?selection:null);
     document.querySelectorAll('.topbar a').forEach(a=>{
       if(a.hash==='#'+current.nav&&!a.matches('.brand'))a.setAttribute('aria-current','page');
       else a.removeAttribute('aria-current');

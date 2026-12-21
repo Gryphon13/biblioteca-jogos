@@ -1,6 +1,6 @@
 import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios59';
 import {studioLink} from './links.js?v=ios59';
-import {campaign} from './audiencia.js?v=ios59';
+import {campaign} from './audiencia.js?v=ios66';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios57';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);

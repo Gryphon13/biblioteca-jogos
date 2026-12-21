@@ -14,6 +14,9 @@ for(const tag of ['ig-pessoal','ig-profissional','ig-gryphon','ig-bio','whatsapp
 assert.equal(sourceOf('?utm_source=instagram&utm_content=something','',''),'instagram');
 assert.equal(sourceOf('','https://l.instagram.com/abc',false),'instagram');
 assert.equal(pageOf('#painel'),null);
+assert.equal(pageOf('#colecoes?sem=Infantil'),'colecoes');
+assert.equal(pageOf('#games-biblioteca?plataforma=Switch'),'biblioteca');
+assert.equal(pageOf('#painel?genero=Rock'),null);
 assert.equal(pageOf('#contraponto/curadoria'),null);
 const daily=Array.from({length:14},(_,i)=>({day:'2026-12-'+(10+i),visits:i<7?1:2,views:2}));
 const data={daily,since:'2026-12-01',items:[{metric:'article',label:'<img src=x>',hits:3},{metric:'hour',label:'06',hits:4}]};

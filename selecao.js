@@ -70,7 +70,39 @@ export function selectTags({title,groups,count,apply}){
 
 const plain=s=>String(s||'').replace(/\s+/g,' ').trim();
 const names={colecoes:'Meus LPs',mesa:'Meus jogos de mesa',livros:'Minhas leituras',indica:'Na mira do Grifo','games-biblioteca':'Meus jogos'};
-export function listText(page,list){
+// Endereço público. Filtros pessoais e buscas livres viram uma lista de obras,
+// sem consultar favoritos, metas ou anotações de quem abre o link.
+const fields=['tipo','semTipo','genero','sem','itens','status','servico','plataforma','console','midia','prioridade','ordem','versoes','trofeus','id'];
+const publicMarkets=['Com preço','Em promoção','Menor preço registrado','Com vídeos'];
+export function selectionLink(page,filters={}){
+  const params=new URLSearchParams();
+  for(const key of fields){
+    for(const v of [filters[key]].flat()){
+      if(v&&(key!=='itens'||publicMarkets.includes(v)))params.append(key,v);
+    }
+  }
+  return 'https://www.universogryphon.com.br/#'+page+(params.size?'?'+params:'');
+}
+export function selectionRoute(raw){
+  const page=raw.split('?',1)[0];
+  if(page===raw||!Object.hasOwn(names,page))return {page:raw};
+  const params=new URLSearchParams(raw.slice(page.length+1));
+  const all=k=>[...new Set(params.getAll(k).filter(Boolean))];
+  const items=params.get('itens');
+  return {page,selection:{
+    types:all('tipo'),exceptTypes:all('semTipo'),include:all('genero'),exclude:all('sem'),
+    market:publicMarkets.includes(items)?items:'',
+    ids:params.has('id')?new Set(all('id')):null,params
+  }};
+}
+export function selectedIds(ids,query,market,shared){
+  if(shared||query.trim()||['Favoritos','De olho'].includes(market))return ids;
+}
+export function clearSelectionLink(){
+  const {page,selection}=selectionRoute(location.hash.slice(1));
+  if(selection)history.replaceState(history.state,'','#'+page);
+}
+export function listText(page,list,url=selectionLink(page)){
   // Somente campos públicos. Nunca incluir anotações, metas, texto da busca ou dados de conta.
   const lines=[];
   if(page==='games-biblioteca'){
@@ -89,7 +121,7 @@ export function listText(page,list){
       }
     }
   }
-  return ['*'+names[page]+'* · '+list.length+(list.length===1?' item':' itens'),...lines,'','Universo Gryphon · Acervo completo','https://www.universogryphon.com.br/#'+page].join('\n');
+  return ['*'+names[page]+'* · '+list.length+(list.length===1?' item':' itens'),url,'',...lines].join('\n');
 }
 export function parts(text){
   // Margem para o endereço de compartilhamento, incluindo acentos após codificação.
@@ -102,11 +134,14 @@ export function parts(text){
   if(part)result.push(part);
   return result.length===1?result:result.map((p,i)=>'*Universo Gryphon · '+(i+1)+'/'+result.length+'*\n'+p);
 }
-export function shareList(page,list){
+export function shareList(page,list,filters){
   if(!list.length)return;
-  const text=listText(page,list),chunks=parts(text);
+  const url=selectionLink(page,filters),text=listText(page,list,url);
+  const longLink=encodeURIComponent(url).length>1500;
+  const chunks=parts(longLink?text.replace(url+'\n',''):text);
   const dialog=sheet('Compartilhar lista',`
-    <p>Seleção atual · ${list.length} ${list.length===1?'item':'itens'}. O link ao final abre o acervo completo.</p>
+    <p>Seleção atual · ${list.length} ${list.length===1?'item':'itens'}. O link abre esta seleção no site. Quem receber pode limpar os filtros e ver o restante do acervo.</p>
+    <div class="ug-send"><input readonly aria-label="Link da seleção" type="text"><button class="tool" data-link>Copiar link</button></div>
     <textarea readonly aria-label="Prévia da lista" spellcheck="false"></textarea>
     <div class="ug-send"><button class="tool" data-copy>Copiar tudo</button><button class="tool" data-file>Salvar TXT</button>
       ${navigator.share?'<button class="tool" data-send>Compartilhar…</button>':''}</div>
@@ -115,6 +150,12 @@ export function shareList(page,list){
     <small role="status"></small>`);
   const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[role=status]'),choose=get('select');
   box.value=text;
+  const link=get('input');
+  link.value=url;
+  get('[data-link]').onclick=async()=>{
+    try{await navigator.clipboard.writeText(url);status.textContent='Link da seleção copiado.'}
+    catch{link.focus();link.select();status.textContent='Link selecionado. Use Copiar no menu.'}
+  };
   get('[data-copy]').onclick=async()=>{
     try{await navigator.clipboard.writeText(text);status.textContent='Lista completa copiada.'}
     catch{box.focus();box.select();status.textContent='Texto selecionado. Use Copiar no menu.'}
@@ -130,7 +171,8 @@ export function shareList(page,list){
   const update=()=>{
     const i=Number(choose?.value||0);
     get('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(chunks[i]);
-    if(choose)status.textContent='O WhatsApp abre só a parte escolhida. Selecione a próxima ao voltar.';
+    if(longLink)status.textContent='O link é longo. O WhatsApp vai abrir só a lista. Use Copiar link para enviá-lo separadamente.';
+    else if(choose)status.textContent='O WhatsApp abre só a parte escolhida. Selecione a próxima ao voltar.';
   };
   if(choose)choose.onchange=update;
   update();

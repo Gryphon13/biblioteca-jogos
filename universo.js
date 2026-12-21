@@ -1,4 +1,4 @@
-import {matchesTags,choices,selectTags,shareList} from './selecao.js?v=ios65';
+import {matchesTags,choices,selectTags,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios66';
 import {coverReview,rememberImage} from './capas.js?v=ios65';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
@@ -9,10 +9,10 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
 import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios65';
-import {mountStudio} from './divulgacao.js?v=ios59';
+import {mountStudio} from './divulgacao.js?v=ios66';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios65';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios65';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios59';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios66';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -32,9 +32,9 @@ const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cove
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
 let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
-let genresIn=[],genresOut=[],typesIn=[],typesOut=[];
+let sharedIds=null,genresIn=[],genresOut=[],typesIn=[],typesOut=[];
 const selectedTags=()=>[...typesIn,...typesOut,...genresIn,...genresOut].length;
-function clearTags(){genresIn=[];genresOut=[];typesIn=[];typesOut=[]}
+function clearTags(){sharedIds=null;genresIn=[];genresOut=[];typesIn=[];typesOut=[]}
 let mkFilter="",mediaType='',viewFilter='',provider='';
 const reading=['Livro','HQ','Mangá'];
 let draftQuery='',generation=0,category='',listing='',order='recent',query='';
@@ -212,7 +212,7 @@ export function openLinkedWork(){
   }
   openWork(w.id);
 }
-export function routeUniverse(hash){
+export function routeUniverse(hash,selection){
   requestedWork='';
   if(hash.startsWith('obra/')){
     try{requestedWork=decodeURIComponent(hash.slice(5))}catch{}
@@ -232,6 +232,19 @@ export function routeUniverse(hash){
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
   clearTags();mkFilter=viewFilter=provider=mediaType=query=category=listing='';
+  if(selection&&screen!=='games-biblioteca'){
+    const {types,exceptTypes,include,exclude,market,ids,params}=selection;
+    sharedIds=ids;
+    genresIn=include;genresOut=exclude;
+    if(['livros','indica'].includes(screen)){
+      if(types.length===1&&!exceptTypes.length)mediaType=types[0];
+      else {typesIn=types;typesOut=exceptTypes}
+    }
+    if(screen==='indica'){
+      viewFilter=params.get('status')||'';
+      provider=params.get('servico')||'';
+    }else mkFilter=market;
+  }
   paint();homeChoice();
   return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
@@ -341,22 +354,22 @@ function collection(){
 function tagGroups(){
   const items=sourceWorks(),types=[...new Set(items.map(w=>w.kind))].sort();
   const genres=[...new Set(items.flatMap(w=>w.genres||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  return [...(types.length>1?[{name:'Tipos',values:types,include:mediaType?[mediaType]:typesIn,exclude:typesOut}]:[]),
+  return [...(types.length>1||mediaType||typesIn.length||typesOut.length?[{name:'Tipos',values:types,include:mediaType?[mediaType]:typesIn,exclude:typesOut}]:[]),
     {name:screen==='mesa'?'Mecânicas':'Gêneros',values:genres,include:genresIn,exclude:genresOut}];
 }
 function selectedRows(groups=tagGroups()){
   const needle=norm(query),[types,genres]=[groups.length===2?groups[0]:null,groups.at(-1)];
-  return sourceWorks().filter(w=>(!types||matchesTags([w.kind],types.include,types.exclude))&&
+  return sourceWorks().filter(w=>(!sharedIds||sharedIds.has(w.id))&&(!types||matchesTags([w.kind],types.include,types.exclude))&&
     matchesTags(w.genres||[],genres.include,genres.exclude)&&meets(w,mkFilter)&&
     (!viewFilter||(watchState(w)||'Sem classificação')===viewFilter)&&(!provider||w.services?.includes(provider))&&
     norm([w.title,w.creator,...(w.services||[]),...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
 }
 function tagSummary(){
-  return [...typesIn,...genresIn].map(v=>' + '+v).join('')+[...typesOut,...genresOut].map(v=>' − '+v).join('');
+  return (sharedIds?'Seleção compartilhada':'')+[...typesIn,...genresIn].map(v=>' + '+v).join('')+[...typesOut,...genresOut].map(v=>' − '+v).join('');
 }
 function serviceOptions(){
   const names=[...new Set(collection().flatMap(w=>w.services||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  if(!names.includes(provider))provider='';
+  if(provider&&names.length&&!names.includes(provider))provider='';
   return '<option value="">Onde assistir</option>'+options(names,provider);
 }
 const opened=new Set();
@@ -385,7 +398,7 @@ function readingTypes(){
     `<button data-reading="${kind}" aria-pressed="${kind===selectedType()}">${['Todos','Livros','HQs','Mangás'][i]}</button>`).join('')}</div>`;
 }
 function selectedType(){return typesIn.length||typesOut.length?null:mediaType}
-function filtered(){return mkFilter||query||selectedTags()||mediaType||viewFilter||provider}
+function filtered(){return sharedIds||mkFilter||query||selectedTags()||mediaType||viewFilter||provider}
 function collectionFilters(){
   return `<div class="ug-collection-tools">
     ${['livros','indica'].includes(screen)?readingTypes():''}
@@ -393,7 +406,7 @@ function collectionFilters(){
     <button class="tool" id="ug-combine">${screen==='mesa'?'Mecânicas':screen==='colecoes'?'Gêneros':'Combinar filtros'} <span></span>⌄</button>
     ${screen==='indica'?`<select id="ug-state" aria-label="Classificação do Gryphon"><option value="">Todos os status</option>${options([...watchStates,'Sem classificação'],viewFilter)}</select>
     <select id="ug-service" aria-label="Onde assistir no Brasil">${serviceOptions()}</select>`:''}
-    ${isAdmin()?'<button class="tool ug-share">Compartilhar lista ↗</button>':''}
+    ${isAdmin()?'<button class="tool ug-share-list">Compartilhar lista ↗</button>':''}
     <button class="ug-direct" id="ug-clear" ${filtered()?'':'hidden'}>Limpar filtros</button>
     <small class="ug-selected" ${selectedTags()?'':'hidden'}>${esc(tagSummary())}</small></div>`;
 }
@@ -533,7 +546,7 @@ function paint(){
   if(search){
     const tools=$('#universe .ug-collection-tools'),grid=$('#universe .ug-rows');
     if(!tools||!grid)return;
-    const share=tools.querySelector('.ug-share'),market=$('#ug-market');
+    const share=tools.querySelector('.ug-share-list'),market=$('#ug-market');
     if(market&&screen!=='livros'){
       const tones=['','blue','green','amber','pink','lilac','mint'];
       market.hidden=true;
@@ -543,7 +556,7 @@ function paint(){
       tintSelect($('#ug-state'));tintSelect($('#ug-service'));
       $('#ug-clear').hidden=!filtered();
       const summary=tools.querySelector('.ug-selected');
-      summary.hidden=!selectedTags();summary.textContent=tagSummary();
+      summary.hidden=!sharedIds&&!selectedTags();summary.textContent=tagSummary();
       $('#ug-combine span').textContent=selectedTags()?'('+selectedTags()+') ':'';
       tools.querySelectorAll('[data-reading]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.reading===selectedType())));
       tools.querySelectorAll('[data-market-choice]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.marketChoice===mkFilter)));
@@ -558,7 +571,15 @@ function paint(){
     tools.sync=syncFilters;
     syncFilters();
     search.oninput=update;
-    if(share)share.onclick=()=>{if(isAdmin())shareList(screen,selectedRows())};
+    if(share)share.onclick=()=>{
+      if(!isAdmin())return;
+      const rows=selectedRows();
+      shareList(screen,rows,{
+        tipo:mediaType||typesIn,semTipo:typesOut,genero:genresIn,sem:genresOut,
+        itens:mkFilter,status:viewFilter,servico:provider,
+        id:selectedIds(rows.map(w=>w.id),query,mkFilter,sharedIds)
+      });
+    };
     $('#ug-combine').onclick=()=>selectTags({
       title:screen==='mesa'?'Combinar mecânicas':'Combinar filtros',groups:tagGroups(),
       count:g=>selectedRows(g).length,
@@ -599,7 +620,7 @@ function paint(){
     if($('#ug-service'))$('#ug-service').onchange=e=>{provider=e.target.value;update()};
     if($('#ug-market'))$('#ug-market').onchange=e=>{mkFilter=e.target.value;update()};
     $('#ug-clear').onclick=()=>{
-      clearTags();mkFilter=query=mediaType=viewFilter=provider=search.value='';
+      clearSelectionLink();clearTags();mkFilter=query=mediaType=viewFilter=provider=search.value='';
       if(market)market.value='';
       if($('#ug-state'))$('#ug-state').value='';
       services();update();
