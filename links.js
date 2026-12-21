@@ -2,7 +2,7 @@
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';
 const sections={inicio:'Capa e notícias',analises:'Vídeos',ofertas:'Todas as ofertas',lancamentos:'Agenda',games:'Independentes · No Dawn',
- 'games-biblioteca':'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games',indica:'Gryphon indica',escolhas:'Grifo nosso · Arquivo',
+ 'games-biblioteca':'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games',indica:'Na mira do Grifo',escolhas:'Grifo nosso · Arquivo',
  comunidade:'Comunidade',sobre:'Sobre',contato:'Contato',contraponto:'Contraponto','contraponto/trilhas':'Trilhas','contraponto/autor':'Autor'};
 for(const store of ['PSN','Steam','Xbox','Nintendo','Humble'])sections['ofertas/'+store.toLowerCase()]='Ofertas · '+store;
 const networks={ig:'Instagram',wa:'WhatsApp',fb:'Facebook',yt:'YouTube',ss:'Substack',qr:'QR Code'};
@@ -117,7 +117,7 @@ export async function manageLinks(root,app){
       <p class="ng-target">Destino · <a href="${esc(base+r.target)}" target="_blank" rel="noopener">${esc(sections[r.target.slice(1)]||(r.target.startsWith('#obra/')?'Abrir ficha':'Ler ensaio'))} ↗</a></p>
       ${online?`<label>Canal de divulgação<select id="ng-via">${choices({'':'Link simples',...networks})}</select></label>
       <input aria-label="Link para compartilhar" readonly value="${esc(url)}">
-      <div class="ng-actions">${btn('sharecopy','Copiar link')}<a href="https://wa.me/?text=${encodeURIComponent(shortURL(r.slug,service.ready,'wa'))}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
+      <div class="ng-actions">${btn('sharecopy','Copiar link')}<a href="https://wa.me/?text=${encodeURIComponent((r.slug==='nodawn'?'Curte jogo de cartas? Dá uma olhada no No Dawn.':r.title)+' Encontra lá no Grifo. '+shortURL(r.slug,service.ready,'wa'))}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
       <div id="ng-qr"></div>`:'<p>O atalho está indisponível. Os acessos anteriores continuam no histórico.</p>'}
       <h3>Acessos no período · ${num(metrics([r],period).hits)}</h3>${bars(metrics([r],period))}
       <div class="ng-actions">${btn('edit','Editar')}${btn('alias','Criar outro atalho')}${btn('toggle',r.active?'Pausar':'Reativar')}</div>

@@ -105,6 +105,7 @@ export function draw(canvas,data,story=false,page=0,image=null){
     wrap(title,66,item.audience?930:906,940,item.audience?58:67,2);
     wrap(item.line,69,1072,934,42,4,'#deebff');
     c.fillStyle='rgba(174,205,255,.28)';c.fillRect(68,1191,944,2);
+    if(page===data.items.length)text('Encontra lá no Grifo',68,1175,28,495,ice,600);
     text(money(item),66,1283,68,400,mint);
     text('−'+item.discount+'%',1010,1250,40,310,'#fff',700,true);
     text(data.until?'Até '+deadline(data.until)+' · Brasília':'Consulta em '+shortDate(data.date),1010,1300,30,565,ice,500,true);
@@ -124,7 +125,7 @@ export function draw(canvas,data,story=false,page=0,image=null){
     if(tag)text(tag,1011,y+16,46,242,mint,700,true);
   });
   c.fillStyle='rgba(174,205,255,.25)';c.fillRect(68,1198,944,2);
-  text('@universo.gryphon',68,1270,32,355);
+  text(story?'Encontra lá no Grifo':'@universo.gryphon',68,1270,32,365);
   text(data.until?'Até '+deadline(data.until)+' · Brasília':data.footer||'Seleção de '+shortDate(data.date),1012,1270,30,565,ice,500,true);
 }
 
@@ -194,6 +195,6 @@ function editorial(c,data,h,page,image){
   }
   c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,1210,936,2);c.globalAlpha=1;
   label('@universo.gryphon',72,1281,400,32);
-  label(story?'Leia no Universo Gryphon':page===data.items.length?'Link na bio':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
+  label(story||page===data.items.length?'Encontra lá no Grifo':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
   c.restore();
 }

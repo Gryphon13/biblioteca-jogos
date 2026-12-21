@@ -1,6 +1,6 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {sourceRule,newsOrder} from './noticias.js?v=ios49';
-import {shortDate} from './arte.js?v=ios48';
+import {shortDate} from './arte.js?v=ios57';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -33,7 +33,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     if(!items.length)return;
     const id=key+'-'+(['agenda','noticias'].includes(key)?date:week);
     rows.push({id,status:'idea',content:{editorial:true,kind,headline:clip(headline,64),subtitle,section,items,date,palette,
-      caption:suggestedCaption(caption,'\n\nNo Universo Gryphon. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,''))}});
+      caption:suggestedCaption(caption,'\n\nEncontra lá no Grifo. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,''))}});
   }
   const unique=(values,key)=>{const seen=new Set();return values.filter(v=>!seen.has(v[key])&&seen.add(v[key]))};
   const today=Date.parse(date);

@@ -70,6 +70,7 @@
 .cr-scale button:nth-child(1){font-size:15px}.cr-scale button:nth-child(2){font-size:19px}.cr-scale button:nth-child(3){font-size:23px}
 .cr-scale button[aria-pressed=true]{background:var(--selected);color:var(--ink)}
 #curadoria #cr-result:empty{display:none}
+#curadoria .cr-note .cr-feedback:not(:empty){margin:12px 0 0;padding:10px 12px;background:color-mix(in srgb,var(--cr-blue) 8%,transparent);border-radius:0 10px 10px 0}
 #curadoria details{font-size:inherit}
 #curadoria .cr-item{padding:0;margin:0;border:0;border-bottom:1px solid var(--ug-rule)}
 #curadoria .cr-item:last-child{border:0}

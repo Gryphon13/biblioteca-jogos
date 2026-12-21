@@ -1,7 +1,7 @@
-import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios56';
-import {studioLink} from './links.js?v=ios56';
-import {campaign} from './audiencia.js?v=ios56';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios48';
+import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios57';
+import {studioLink} from './links.js?v=ios57';
+import {campaign} from './audiencia.js?v=ios57';
+import {draw,money,shortDate,deadline} from './arte.js?v=ios57';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -49,11 +49,12 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
     const items=entries.filter(x=>!seen.has(x.title)&&seen.add(x.title)).slice(0,5);
     if(items.length!==5)return;
     const until=items.every(r=>r.until)?items.map(r=>r.until).sort()[0]:'';
-    add(key,'Garimpo do Gryphon',title,shop==='Humble'?'Humble · preços em dólar americano':shop+' · preços em reais','#ofertas',items,note,until);
+    const destination=key.match(/^garimpo-(psn|steam|xbox|nintendo|humble)$/)?.[1];
+    add(key,'Garimpo do Gryphon',title,shop==='Humble'?'Humble · preços em dólar americano':shop+' · preços em reais',destination?'#ofertas/'+destination:'#ofertas',items,note,until);
     const idea=ideas.at(-1);
     idea.id=key+'-'+(key==='garimpo-extra'?date:slot);
     idea.content.theme=(slot+ideas.length)%4;
-    idea.content.caption=idea.content.caption.replace('Link na bio.', 'Notas da crítica por plataforma e do público geral no Metacritic. Link na bio.');
+    idea.content.caption=idea.content.caption.replace('Link na bio.', 'Notas da crítica por plataforma e do público geral no Metacritic.\n\nQuer ver o que mais entrou em promoção? Encontra lá no Grifo. Link na bio.');
   }
   const offers=pool.filter(x=>x.currency==='BRL');
   const special=offers.filter(x=>x.low&&x.discount>=75&&x.score>=80);
@@ -412,6 +413,8 @@ export async function mountStudio(root,ctx){
     dirty=false;page=0;pictures=[];pages=[];story=false;pictureError=false;
     select.value=id;
     const readonly=current.status==='archived'?'readonly':'';
+    const sticker=c.kind==='Contraponto'?(c.music?.title?'Ler com música':'Ler o ensaio'):c.section?.startsWith('#ofertas')?'Ver ofertas':
+      c.section==='#games'||c.workId==='no-dawn'?'Conhecer No Dawn':c.section==='#lancamentos'?'Ver agenda':c.workId?'Abrir ficha':'Ver no site';
     editor.innerHTML=`<div class="studio-art">
         <div class="studio-switch"><button data-format="feed">Feed · 4:5</button><button data-format="story">Story · 9:16</button></div>
         <canvas aria-label="Prévia de ${esc(c.headline)}"></canvas>
@@ -420,6 +423,8 @@ export async function mountStudio(root,ctx){
         <small id="studio-size"></small>
         <div id="studio-story-tools" hidden>
           <button type="button" class="tool" id="story-email" disabled>Enviar arte do Story por e-mail</button>
+          <small>Texto sugerido para o adesivo de link · <strong>${sticker}</strong></small>
+          <button type="button" class="tool" id="story-sticker">Copiar texto do adesivo</button>
           <small id="story-hint"></small>
           <small id="story-message" role="status"></small>
         </div>
@@ -488,6 +493,7 @@ export async function mountStudio(root,ctx){
       <button class="tool" id="studio-link">Copiar link do Story</button></div></div>
       </fieldset>`;
     $('#story-email').onclick=sendStory;
+    $('#story-sticker').onclick=()=>copy(sticker);
     box.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{
       if(busy)return;
       story=b.dataset.format==='story';

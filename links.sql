@@ -85,7 +85,7 @@ insert into public.ug_links(slug,title,target) values
  ('psn','PS Store','#ofertas/psn'),('xbox','Xbox','#ofertas/xbox'),('steam','Steam','#ofertas/steam'),('nintendo','Nintendo','#ofertas/nintendo'),('humble','Humble','#ofertas/humble'),
  ('videos','Vídeos','#analises'),('agenda','Lançamentos','#lancamentos'),('nodawn','No Dawn','#games'),
  ('jogos','Biblioteca de jogos','#games-biblioteca'),('livros','Leituras','#livros'),('mesa','Board games','#mesa'),('lps','LPs','#colecoes'),
- ('indica','Gryphon indica','#indica'),('contraponto','Contraponto','#contraponto'),('contato','Fale com o Gryphon','#contato'),
+ ('indica','Na mira do Grifo','#indica'),('contraponto','Contraponto','#contraponto'),('contato','Fale com o Gryphon','#contato'),
  ('tool','Lateralus · Tool','#obra/lp-10315855');
 
 insert into public.ug_links(slug,title,target,origin)

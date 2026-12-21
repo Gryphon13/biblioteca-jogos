@@ -52,7 +52,7 @@ export function review(c,works,watchStates){
       <label>Já assistiu?<select name="watch_status"><option value="">Sem classificação</option>${options(watchStates)}</select></label>
       <label>Minha nota<select name="rating"><option value="">Sem nota</option>${[1,2,3,4,5].map(n=>`<option value="${n}">${n} de 5</option>`).join('')}</select></label>
       <label class="cx-wide">Comentário público opcional<textarea name="personal_note" rows="2" maxlength="400"></textarea></label>
-      <label class="cx-wide">Indico esta obra?<select required name="recommend"><option value="">Escolha antes de publicar</option><option value="yes">Sim, incluir em Gryphon indica</option><option value="no">Não, mostrar só a ficha vinculada</option></select></label>
+      <label class="cx-wide">Indico esta obra?<select required name="recommend"><option value="">Escolha antes de publicar</option><option value="yes">Sim, incluir em Na mira do Grifo</option><option value="no">Não, mostrar só a ficha vinculada</option></select></label>
       <small class="cx-wide">A aprovação publica a ficha e a relação nos dois sentidos. A nota, o comentário e o status preenchidos também serão públicos.</small>`}
     <button type="submit" class="cr-mint">${existing?'Aprovar e vincular':'Aprovar e publicar'}</button>
     <button type="button" data-state="dismissed">Dispensar</button>
@@ -204,7 +204,7 @@ export function manageConnections(root,{works,links,request,watchStates,reload,f
         }
         const payload={...c.candidate,...data,recommended:data.recommend==='yes',genres:[...new Set((data.genres||'').split(',').map(v=>v.trim()).filter(Boolean))]};
         await request('rpc/ug_approve_connection','POST',{proposal:c.id,review:payload});
-        await reload(data.existing?'Ficha vinculada.':payload.recommended?'Ficha publicada em Gryphon indica.':'Ficha publicada e vinculada.');
+        await reload(data.existing?'Ficha vinculada.':payload.recommended?'Ficha publicada em Na mira do Grifo.':'Ficha publicada e vinculada.');
       }
     }catch(err){
       msg.textContent=/existente|works_distinct/.test(err.message)?'Já existe uma ficha. Atualize a página e confira a versão.':'Não foi possível salvar. Confira os campos e tente novamente.';

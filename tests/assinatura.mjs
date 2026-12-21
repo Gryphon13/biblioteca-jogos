@@ -17,7 +17,7 @@ for(const total of [1,4,5]){
   for(const photo of [true,false]){
     const end=render('Contraponto',total,total,false,photo);
     const text=end.map(t=>t.text);
-    for(const s of ['Fábio Souza · Psicólogo','@fabiosouza.psi','@universo.gryphon','Link na bio'])assert.equal(text.filter(t=>t===s).length,1);
+    for(const s of ['Fábio Souza · Psicólogo','@fabiosouza.psi','@universo.gryphon','Encontra lá no Grifo'])assert.equal(text.filter(t=>t===s).length,1);
     assert(end.slice(0,-4).every(t=>t.y<1100));
     for(const p of [0,total-1])assert(!render('Contraponto',p,total).some(t=>t.text==='@fabiosouza.psi'));
     assert(!render('Na vitrola',total,total).some(t=>t.text==='@fabiosouza.psi'));

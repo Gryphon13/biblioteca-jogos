@@ -623,8 +623,9 @@ async function action(button){
   }
   if(key==='share'||key==='quote'){
     const address=location.origin+location.pathname+linkTo(row);
-    if(key==='share'&&navigator.share)return navigator.share({url:address,title:row.content.title});
-    await navigator.clipboard.writeText(key==='quote'?`“${row.content.quote}” — Fábio Souza, Contraponto\n${address}`:address);
+    const invite=row.id==='DVPHwQjkZbd'?'Quer ler Kafka ouvindo Liszt? Encontra lá no Grifo.':row.content.title+' · Encontra lá no Grifo.';
+    if(key==='share'&&navigator.share)return navigator.share({url:address,title:row.content.title,text:invite});
+    await navigator.clipboard.writeText(key==='quote'?`“${row.content.quote}” — Fábio Souza, Contraponto\n${address}`:invite+' '+address);
     app.toast('Copiado.');return;
   }
   if(key==='approve'||key==='remove'){

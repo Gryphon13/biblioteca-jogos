@@ -1,12 +1,12 @@
-import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios43';
+import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios56';
-import {mountStudio} from './divulgacao.js?v=ios56';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios57';
+import {mountStudio} from './divulgacao.js?v=ios57';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios56';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios57';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,6 +207,7 @@ export function routeUniverse(hash){
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
+  if(hash.startsWith('escolhas/'))hash='escolhas';
   if(hash.startsWith('painel/'))hash='painel';
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
   const isGames=Object.hasOwn(gameTabs,screen);
@@ -386,7 +387,7 @@ function paint(){
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
-      <p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
+      <p>Quando uma coisa me chama a atenção, eu grifo. Às vezes é uma frase. Às vezes é um disco inteiro.</p><p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
@@ -396,12 +397,12 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
-    const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Gryphon indica',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
-    html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Gryphon indica')}
+    const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
+    html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
       <input class="ug-search" aria-label="Buscar indicação" placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
-      <p>Obras que quero compartilhar, entre as que já conheço e as que estão na minha lista.</p>
+      <p>Tem coisa aqui que eu veria de novo hoje. E tem coisa que ainda não consegui ver nem a primeira vez. Se está na lista, por algum motivo me chamou a atenção.</p>
       ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button>':''}
       ${collectionFilters()}<div class="ug-rows ug-recs">${entries()}</div>`);
   }
@@ -412,6 +413,13 @@ function paint(){
       ${collectionFilters()}<div class="ug-rows">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
+  if(screen==='escolhas'&&location.hash.startsWith('#escolhas/')){
+    const pickId=location.hash.split('/')[1];
+    requestAnimationFrame(()=>{
+      const entry=[...root.querySelectorAll('[data-grifo]')].find(el=>el.dataset.grifo===pickId);
+      if(entry){entry.focus({preventScroll:true});entry.scrollIntoView({block:'center'})}
+    });
+  }
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);
     const cx=$('#cr-connections');
@@ -608,6 +616,32 @@ export function discussion(parent,id,title,kind){
   extra.refresh=()=>extra.innerHTML=explore(id,title);
   extra.refresh();
   section.prepend(extra);
+  if(findWork(id)?.published||kind==='Game'&&allGames().some(g=>g.id===id)){
+    const grifo=picks.find(p=>p.id&&(p.work_id===id||kind==='Game'&&byId(p.work_id)?.kind==='Game'&&gameKey(byId(p.work_id).title)===id));
+    const actions=document.createElement('div');
+    actions.className='ug-actions ug-share';
+    actions.innerHTML='<button class="tool" type="button">Compartilhar ficha</button>';
+    const target='https://www.universogryphon.com.br/#obra/'+encodeURIComponent(id);
+    const invite=id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
+    actions.querySelector('button').onclick=async()=>{
+      try{
+        if(navigator.share)return await navigator.share({url:target,title,text:invite});
+        await navigator.clipboard.writeText(invite+' '+target);app.toast('Convite e link copiados.');
+      }catch(error){
+        if(error.name==='AbortError')return;
+        const field=actions.querySelector('input')||document.createElement('input');
+        field.readOnly=true;field.value=target;field.setAttribute('aria-label','Endereço da ficha');actions.append(field);field.select();
+      }
+    };
+    if(grifo){
+      const entry=document.createElement('a');
+      entry.className='ug-link';entry.href='#escolhas/'+encodeURIComponent(grifo.id);
+      entry.textContent='Grifo nosso · '+date(grifo.picked_at)+' →';
+      entry.onclick=()=>{$('#info').close();close()};
+      actions.append(entry);
+    }
+    section.prepend(actions);
+  }
   attachVideos(section,{...byId(id),id,title,kind},app,()=>feed);
   section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};
   parent.append(section);
@@ -711,7 +745,7 @@ function edit(w={}){
     <label>Edições · uma por linha<textarea name="editions" placeholder="Ano, editora ou selo, formato, código">${esc(w.editions?.join('\n'))}</textarea></label>
     ${viewingFields(w)}
     <label><input type="checkbox" name="collected" ${w.collected!==false?'checked':''}> Faz parte do acervo</label>
-    <label><input type="checkbox" name="recommended" ${w.recommended?'checked':''}> Exibir em Gryphon indica</label>
+    <label><input type="checkbox" name="recommended" ${w.recommended?'checked':''}> Exibir em Na mira do Grifo</label>
     <label><input type="checkbox" name="published" ${w.published?'checked':''}> Confirmo a ficha para publicação</label>
     ${submit('Salvar ficha')}</form>`);
   bindViewing();

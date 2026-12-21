@@ -1,6 +1,6 @@
 import {managePress} from './noticias.js?v=ios49';
 import {manageChannels} from './canais.js?v=ios49';
-import {manageLinks} from './links.js?v=ios56';
+import {manageLinks} from './links.js?v=ios57';
 const paths={pulse:'M2 12h5l3-9 4 18 3-9h5',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',chart:'M4 20V11 M12 20V4 M20 20V8',books:'M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',send:'M22 2 2 10l9 3 3 9zM11 13 22 2',feather:'M4 20 16 8 M7 17l1-6 7-7a4 4 0 0 1 6 6l-7 7zM12 12h6',chat:'M6 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2zM7 9h10M7 13h6',person:'M5 21a7 7 0 0 1 14 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',plus:'M4 12h16M12 4v16',x:'M6 6l12 12M6 18 18 6',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',camera:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 7h.1',check:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 12l3 3 7-7',exit:'M10 4H4v16h6M9 12h13m-5-5 5 5-5 5',info:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v6M12 7h.1',down:'M12 2v13m-5-5 5 5 5-5M4 17v4h16v-4',mail:'M2 5h20v14H2zM2 5l10 8L22 5',calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',alert:'M12 2 1 21h22zM12 9v5m0 3h.1',tag:'M2 3h10l10 10-9 9L2 11zM7 7h.1'};
 paths.chain='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2';
 paths.play='M3 5h18v14H3zM10 9l5 3-5 3z';
@@ -88,9 +88,32 @@ function counts({tasks:t,issues}){
   }
 }
 let flight,seq=0;
+const receipts=new Map();
+export function verificationText(data,section){
+  const item=data.items.find(i=>i.id===section);
+  const message=data.message?.replace(/\s*Confira os detalhes abaixo\.?/gi,'').trim();
+  if(!item)return message||'Consulta concluída.';
+  if(['news','video'].includes(section)){
+    const failed=item.more?.find(t=>t.startsWith('Falharam'));
+    if(item.detail==='Coleta atrasada'){
+      return 'A última edição tem mais de quatro horas. A próxima coleta depende do agendador do GitHub. O site mantém a edição anterior.'+
+        (failed?' '+failed:' Nenhuma fonte registrou falha na última edição.');
+    }
+    if(failed)return failed+'. A próxima coleta tentará novamente.';
+    if(item.state==='ok')return 'Em dia. '+item.detail+'. Nenhuma falha registrada.';
+    return item.detail+'. '+(item.more?.find(t=>t.startsWith('Mostrando'))||'A próxima coleta é automática.');
+  }
+  if(['xbox','psn'].includes(section)){
+    const when=item.at?' de '+fmt(item.at)+' (Brasília)':'';
+    return item.state==='ok'?'Catálogo atualizado. '+item.detail+' na edição'+when+'.':
+      'Consulta do registro'+when+'. '+(item.state==='waiting'?'A primeira coleta está pendente.':'O último catálogo válido continua no site.')+
+      ' Este botão consulta o registro. A coleta é feita automaticamente pelo agendador.';
+  }
+  return message||item.detail||'Consulta concluída.';
+}
 export async function refreshBadge(app){
   if(!app.owner()){
-    seq++;flight=null;
+    seq++;flight=null;receipts.clear();
     delete $('account-button').dataset.pending;
     $('manage-count').hidden=true;
     $('manage-count').textContent='';
@@ -126,16 +149,19 @@ const groups=[
 function operation(i){
   if(i.id==='import'&&i.state==='error')return '<button data-check="import">Tentar importar novamente</button>';
   const route={links:['painel/links','Abrir Central de links'],connections:['painel/conexoes','Revisar conexões'],ig:['divulgacao','Central de divulgação'],feed:['divulgacao','Ver histórico de envios'],mac:['contraponto/curadoria','Conferir versões'],substack:['contraponto/curadoria','Revisar links'],cp:['contraponto/curadoria','Ver textos'],garimpo:['divulgacao','Revisar seleção'],scores:['biblioteca','Abrir biblioteca']};
-  if(['news','video'].includes(i.id))return '<button data-check="verify">Verificar novamente</button>';
+  if(['news','video'].includes(i.id))return '<button data-check="verify">Consultar última coleta</button>';
   if(i.id==='links')return '<a href="#painel/links">Abrir Central de links →</a> <button data-check="verify">Verificar novamente</button>';
   if(route[i.id])return `<a href="#${route[i.id][0]}">${route[i.id][1]} →</a>`;
+  if(['xbox','psn'].includes(i.id))return '<button data-check="verify">Consultar último registro</button>';
   if(['error','warn'].includes(i.state))return '<button data-check="verify">Verificar novamente</button>';
   return '';
 }
 function line(i){
+  const notes=i.more.map(t=>t.replace('Sem itens válidos na consulta ·','Sem itens para publicar nesta edição (isso não indica falha) ·'));
+  if(i.detail==='Coleta atrasada'&&['news','video'].includes(i.id))notes.unshift('O GitHub ainda não entregou uma nova edição. Consultar este registro não inicia a coleta.');
   const at=i.at?'<small>'+fmt(i.at)+'</small>':'';
   return `<details data-integration="${esc(i.id)}" class="cr-item" ${i.state==='error'?'open':''}><summary><div><strong>${esc(i.title)}</strong><small>${esc(i.detail)}</small></div>${badge(i.state)}${at}</summary>
-    <div class="cr-note">${i.more.map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>O histórico aparecerá quando a coleta enviar os primeiros dados.</p>'}${operation(i)}<p role="status" class="cr-feedback"></p></div></details>`;
+    <div class="cr-note">${notes.map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>O histórico aparecerá quando a coleta enviar os primeiros dados.</p>'}${operation(i)}<p role="status" class="cr-feedback"></p></div></details>`;
 }
 function history(records){
   const days=new Map(records.map(r=>[r.day,r]));
@@ -179,15 +205,15 @@ export function bindPanel(app){
     out.setAttribute('aria-busy','true');
     root.querySelectorAll('[data-check]').forEach(b=>b.disabled=true);
     const item=trigger?.closest('[data-integration]'),section=item?.dataset.integration;
-    const report=text=>{
-      if(!section){msg.textContent=text;return}
-      const row=[...out.querySelectorAll('[data-integration]')].find(el=>el.dataset.integration===section);
+    const report=(text,scope)=>{
+      if(!scope){msg.textContent=text;return}
+      const row=[...out.querySelectorAll('[data-integration]')].find(el=>el.dataset.integration===scope);
       if(!row){msg.textContent=text;return}
       row.open=true;row.querySelector('.cr-feedback').textContent=text;
     };
     const opened=[...out.querySelectorAll('details[open]')].map(el=>el.dataset.integration);
     msg.textContent='';
-    if(action!=='read')report('Verificando…');
+    if(action!=='read')report('Verificando…',section);
     try{
       const data=await request(app,action,section);
       if(!root.isConnected)return;
@@ -196,11 +222,16 @@ export function bindPanel(app){
       selectDay(out.querySelector('[data-day][aria-pressed=true]'));
       for(const row of out.querySelectorAll('[data-integration]'))if(opened.includes(row.dataset.integration))row.open=true;
       if(action!=='read'){
-        const result=data.message||'Consulta concluída. Confira o horário da última coleta.';
-        report(result);app.toast(result);
+        const text=verificationText(data,section);
+        receipts.set(section,{text,at:data.items.find(i=>i.id===section)?.at,stamp:fmt(Date.now())});
+      }
+      for(const [key,prev] of receipts){
+        const latest=data.items.find(i=>i.id===key);
+        if(key&&latest?.at!==prev.at)receipts.delete(key);
+        else report('Consulta de '+prev.stamp+' · '+prev.text,key);
       }
     }catch{
-      if(root.isConnected){report('Não foi possível atualizar. Confira a conexão e tente novamente.');if(!out.children.length)out.textContent='';}
+      if(root.isConnected){receipts.delete(section);report('Não foi possível atualizar. Confira a conexão e tente novamente.',section);if(!out.children.length)out.textContent='';}
     }finally{
       out.setAttribute('aria-busy','false');
       root.querySelectorAll('[data-check]').forEach(b=>b.disabled=false);
