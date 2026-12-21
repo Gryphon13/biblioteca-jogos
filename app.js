@@ -1,7 +1,7 @@
-import {startVisits,trackOpen} from './audiencia.js?v=ios54';
+import {startVisits,trackOpen} from './audiencia.js?v=ios55';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios49';
-import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios54';
-import {setupUniverse, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios54';
+import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios55';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios55';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -312,6 +312,7 @@ function wireLibrary(){
   });
 }
 function render() {
+  if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
   const active=activeGames();
   libraryState(active,hasPlayed,g=>showDetails({primary:g,versions:[g]}));
   updateControls();

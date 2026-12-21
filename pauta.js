@@ -93,6 +93,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     const introduction=lead===desc&&details.length>1&&hook===details.at(-1)?details.slice(0,-1).join(' '):lead;
     const cards=[card(first,introduction,source(w),tag,w.link),card(why,hook,'tipo:frase',w.title,w.link),card('E você?',ask,'tipo:pergunta',w.title,w.link)];
     add(key,kind,w.title,tag,'#'+section,cards,w.title+'\n\n'+clip(lead,270)+'\n\n'+ask,palette);
+    if(w.id&&rows.at(-1)?.id===key+'-'+week)rows.at(-1).content.workId=w.id;
     if(key==='album')rows.at(-1).content.music={artist:w.creator||''};
   }
   const indie=works.find(w=>w.id==='no-dawn');

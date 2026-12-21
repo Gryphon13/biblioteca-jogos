@@ -259,7 +259,17 @@ async function action(req){
     const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=in.(draft,approved)');
     check(row,'Salve a versão atual antes de enviar por e-mail.');
     if(!story)checkCaption(row.content);
-    const pack=kit(row.content,data.pages,story);
+    let shortcut=null;
+    if(story){
+      const [link]=await db('ug_links?select=slug&origin=eq.'+enc('post:'+data.id)).catch(()=>[]);
+      if(link){
+        const [state]=await db('ug_link_service?select=ready').catch(()=>[]);
+        const valid=await db('rpc/ng_go','POST',{code:link.slug,measure:false}).catch(()=>null);
+        if(valid)shortcut=state?.ready?'https://nogrifo.com.br/'+link.slug+'?via=ig':
+          'https://www.universogryphon.com.br/ir/?l='+link.slug+'&via=ig';
+      }
+    }
+    const pack=kit(row.content,data.pages,story,shortcut);
     check(pack,'Confira a música e as imagens antes de enviar.');
     check(await db(story?'rpc/ug_reservar_story':'rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
     const subject=story?' · Story para o Instagram':' · Artes e legenda para o Instagram';

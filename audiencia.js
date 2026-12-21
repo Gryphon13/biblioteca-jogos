@@ -2,7 +2,7 @@
 const pages={
   inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
   games:'Jogos independentes',biblioteca:'Biblioteca de jogos',colecoes:'LPs',livros:'Leituras',mesa:'Jogos de mesa',
-  sobre:'Sobre',escolhas:'Escolhas do Gryphon',indica:'Gryphon indica',comunidade:'Comunidade',contraponto:'Contraponto'
+  sobre:'Sobre',escolhas:'Grifo nosso',indica:'Gryphon indica',comunidade:'Comunidade',contraponto:'Contraponto'
 };
 const sources={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook',youtube:'YouTube',
   substack:'Substack',google:'Google',busca:'Outras buscas','no-dawn':'Divulgação de No Dawn',
@@ -39,6 +39,8 @@ export function sourceOf(search,referrer,standalone){
 export function pageOf(hash){
   if(hash===''||hash==='#')return 'inicio';
   const id=hash.slice(1);
+  if(id.startsWith('ofertas/'))return 'ofertas';
+  if(id.startsWith('obra/'))return id.startsWith('obra/game:')?'biblioteca':'colecoes';
   if(id==='games-biblioteca')return 'biblioteca';
   if(/^contraponto\/(ensaios|trilhas|salvos|autor|ler\/[\w-]+)$/.test(id))return 'contraponto';
   return Object.hasOwn(pages,id)?id:null;

@@ -1,5 +1,6 @@
-import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios52';
-import {campaign} from './audiencia.js?v=ios54';
+import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios55';
+import {studioLink} from './links.js?v=ios55';
+import {campaign} from './audiencia.js?v=ios55';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios48';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
@@ -92,7 +93,7 @@ function warning(data,prices){
 }
 export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
-  root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a>
+  root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a> · <a class="ug-link" href="#painel/links">Central de links ↗</a>
     <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div>
     <p>Revise as artes e a legenda. Você pode aprovar o envio direto para @universo.gryphon ou finalizar o post com música pelo iPhone.</p>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
@@ -434,7 +435,7 @@ export async function mountStudio(root,ctx){
         <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="148" ${readonly}></textarea></label>
       </div>
       <fieldset><strong id="studio-state"></strong>
-      <div id="ig-receipt"></div>
+      <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       <label>Legenda<textarea id="studio-text" aria-describedby="studio-count ig-tags" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"></small>
@@ -605,7 +606,10 @@ export async function mountStudio(root,ctx){
       catch{prompt('Copie o texto',text)}
     }
     $('#studio-copy').onclick=()=>copy(c.caption);
-    $('#studio-link').onclick=()=>copy(campaign('ig-gryphon',c.section));
+    if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
+      try{await navigator.clipboard.writeText(url);app.toast('Link copiado.')}catch{prompt('Copie o link',url)}
+    });
+    $('#studio-link').onclick=()=>copy($('#ng-story').dataset.share||campaign('ig-gryphon',c.section));
     preview();controls();loadPictures();
   }
   function ready(){

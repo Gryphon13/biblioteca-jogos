@@ -1,6 +1,6 @@
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios54';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios55';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -699,7 +699,9 @@ export function startPortal(refresh){
     if(tab==='ofertas'||tab==='favoritos')results();
   }
   function route(){
-    const hash=location.hash.slice(1);
+    const rawHash=location.hash.slice(1);
+    const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
+    const hash=shop?'ofertas':rawHash;
     const current=routeUniverse(hash);
     tab=hash==='games-biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
@@ -712,6 +714,7 @@ export function startPortal(refresh){
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
     query=source=subject=lens=format=platform=department=priceRange='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=pageSize();
+    if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
     if(tab==='ofertas'||tab==='favoritos')loadPSN();
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
     window.scrollTo(0,0);

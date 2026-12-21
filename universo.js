@@ -2,11 +2,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios43';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios49';
-import {mountStudio} from './divulgacao.js?v=ios54';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios55';
+import {mountStudio} from './divulgacao.js?v=ios55';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios54';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios55';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -80,7 +80,7 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
-  paint();refreshNews?.();
+  paint();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
   if(active&&$('#ug-modal').open&&byId(active))openWork(active,false);
@@ -164,13 +164,13 @@ export function homeChoice(){
   if(screen!=='inicio'){box.replaceChildren();return}
   const pick=picks.find(p=>byId(p.work_id)?.published)||initial;
   const w=byId(pick.work_id)||album;
-  box.innerHTML=`<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Escolha do Gryphon">
+  box.innerHTML=`<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
     ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
     <div class="ug-copy">
-      <div class="ug-overline"><i></i> Escolha do Gryphon</div>
+      <div class="ug-overline"><i></i> Grifo nosso</div>
       <h1>${esc(w.title)}</h1><div class="ug-credit">${esc([w.creator,w.kind==='LP'?'Álbum':w.kind].filter(Boolean).join('  ·  '))}</div>
       <blockquote>“${esc(pick.quote)}” <cite>— Gryphon</cite></blockquote>
-      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Escolhas anteriores</a></div>
+      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Arquivo de grifos</a></div>
     </div>
     <button class="ug-sleeve" data-work="${w.id}" aria-label="Abrir ${esc(w.title)}">${artwork(w,false)}</button>
   </section>`;
@@ -178,7 +178,21 @@ export function homeChoice(){
 function tabs(items){
   return Object.entries(items).map(([k,v])=>`<a href="#${k}" ${screen===k?'aria-current="page"':''}>${v}</a>`).join('');
 }
+let requestedWork='';
+export function openLinkedWork(){
+  if(!requestedWork||!location.hash.startsWith('#obra/'))return;
+  const w=findWork(requestedWork);
+  if(!w||w.published===false)return;
+  requestedWork='';
+  openWork(w.id);
+}
 export function routeUniverse(hash){
+  requestedWork='';
+  if(hash.startsWith('obra/')){
+    try{requestedWork=decodeURIComponent(hash.slice(5))}catch{}
+    hash=requestedWork.startsWith('game:')?'games-biblioteca':'colecoes';
+    queueMicrotask(openLinkedWork);
+  }
   const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
@@ -345,6 +359,7 @@ function renderContact(root){
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
     if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,works:()=>works.filter(w=>w.published),games:allGames});
     return;
@@ -370,9 +385,9 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Escolhas do Gryphon')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Esta é a primeira escolha do Gryphon.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
-    const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Gryphon indica',comunidade:'Da comunidade',escolhas:'Escolhas anteriores'})}</div>`;
+    const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Gryphon indica',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Gryphon indica')}
       <input class="ug-search" aria-label="Buscar indicação" placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
       <p>Obras que quero compartilhar, entre as que já conheço e as que estão na minha lista.</p>
@@ -543,7 +558,7 @@ function openWork(id,count=true){
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
-    ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Escolha do Gryphon</button></div>`:''}`);
+    ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`);
   if(isAdmin()&&onScreen(w.kind)){
     bindViewing();
     formAction(async data=>{
@@ -567,14 +582,14 @@ export function discussion(parent,id,title,kind){
     if(!g)return;
     const existing=works.find(w=>w.published&&w.kind==='Game'&&gameKey(w.title)===id);
     if(existing)return choose(existing.id);
-    modal('Escolha do Gryphon',`<form class="ug-form"><strong>${esc(g.title)}</strong>
-      <label>Frase da escolha<textarea name="quote" required maxlength="350"></textarea></label>
+    modal('Grifo nosso',`<form class="ug-form"><strong>${esc(g.title)}</strong>
+      <label>Frase do grifo<textarea name="quote" required maxlength="350"></textarea></label>
       ${submit('Publicar na capa')}</form>`);
     formAction(async data=>{
       const work_id=crypto.randomUUID();
       await request('works','POST',{id:work_id,title:g.title,kind:'Game',cover:g.cover||'',published:true,collected:false});
       await request('picks','POST',{work_id,quote:data.quote});
-      await saved('Nova escolha publicada.');location.hash='inicio';
+      await saved('Novo grifo publicado.');location.hash='inicio';
     });
   };
   const extra=document.createElement('section');
@@ -724,10 +739,10 @@ function edit(w={}){
 }
 function choose(id){
   const list=works.filter(w=>w.published);
-  modal('Escolha do Gryphon',`<form class="ug-form"><label>Ficha<select name="work_id">${list.map(w=>`<option value="${w.id}" ${w.id===id?'selected':''}>${esc(w.title)} · ${esc(w.creator||w.kind)}</option>`).join('')}</select></label>
-    <label>Frase da escolha<textarea name="quote" required maxlength="350"></textarea></label>
-    <small>A escolha atual vai para o arquivo. Para escolher um jogo da biblioteca, abra a ficha dele e use “Destacar na capa”.</small>${submit('Publicar na capa')}</form>`);
-  formAction(async data=>{await request('picks','POST',data);await saved('Nova escolha publicada.');location.hash='inicio'});
+  modal('Grifo nosso',`<form class="ug-form"><label>Ficha<select name="work_id">${list.map(w=>`<option value="${w.id}" ${w.id===id?'selected':''}>${esc(w.title)} · ${esc(w.creator||w.kind)}</option>`).join('')}</select></label>
+    <label>Frase do grifo<textarea name="quote" required maxlength="350"></textarea></label>
+    <small>O grifo atual vai para o arquivo. Para escolher um jogo da biblioteca, abra a ficha dele e use “Destacar na capa”.</small>${submit('Publicar na capa')}</form>`);
+  formAction(async data=>{await request('picks','POST',data);await saved('Novo grifo publicado.');location.hash='inicio'});
 }
 async function click(button){
   const d=button.dataset;
