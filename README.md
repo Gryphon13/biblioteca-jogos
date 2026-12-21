@@ -1,8 +1,16 @@
 # Universo Gryphon
 
-Na home, a escolha fica fixa até ser trocada. As anteriores ficam em **Escolhas do Gryphon**. Em **Games**, use Indies, Biblioteca, Agenda e Ofertas. Em **Coleções**, escolha Jogos, LPs, Leituras ou Board games.
+Na capa, **Grifo nosso** destaca uma obra até a próxima troca. As anteriores ficam no **Arquivo de grifos**. A seleção pessoal continua em **Gryphon indica**. Em **Games**, use Indies, Biblioteca, Agenda e Ofertas. Em **Coleções**, escolha Jogos, LPs, Leituras ou Board games.
 
 Entre na conta proprietária e abra **Curadoria e aprovações** para revisar rascunhos, cadastrar obras, trocar a escolha, aprovar ou remover contribuições. Para inserir uma edição, edite a ficha existente e acrescente uma linha em Edições. Para fixar uma notícia, use o botão junto da manchete. As indicações ganham a opção de classificação por nota quando alguma obra atinge três votos aprovados.
+
+## No Grifo
+
+Em **Curadoria → Central de links**, crie um atalho permanente ou uma campanha com data final opcional. Escolha uma seção, obra ou texto publicado. O nome do atalho é permanente. Para usar outra grafia, abra os detalhes e escolha **Criar outro atalho**. Você pode trocar o destino ou pausar o link sem apagar a contagem de aberturas.
+
+Escolha o canal antes de copiar e use **Comparar origens** para conferir os resultados. A contagem é de aberturas, não de pessoas. O QR Code tem origem própria e pode ser baixado em PNG. A divulgação gera atalhos para pautas salvas e continua dependendo de aprovação.
+
+**Integrações** acompanha o domínio curto e os destinos. Enquanto o domínio estiver indisponível, a Central gera novos links pelo endereço do Universo Gryphon. Esses links continuam válidos depois da ativação. Ambos os formatos precisam de JavaScript. Atalhos criados na Central são resolvidos pela página de endereço desconhecido do GitHub Pages e podem não mostrar uma prévia em aplicativos de mensagem.
 
 ## Biblioteca de jogos
 
