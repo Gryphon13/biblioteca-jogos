@@ -65,10 +65,14 @@ export function marketAgenda(list){agenda=list}
 const offers=w=>(index.get(ref(w))||[]).filter(x=>current(x));
 const ranked=w=>offers(w).sort((a,b)=>Number(!!a.member)-Number(!!b.member)||Number(a.currency==='USD')-Number(b.currency==='USD')||a.price-b.price);
 export function badge(w){
-  const alert=watch(ref(w));
-  if(alert&&offers(w).some(x=>hit(alert,x)))return '<small class="mk-sale">De olho · preço encontrado</small>';
-  const x=ranked(w).find(deal);
-  return x?`<small class="mk-sale">−${Number(x.discount)}% · ${esc(x.shop)} · ${priceText(x.price,x.currency)}${x.member?' · assinante':''}${x.condition?' · '+esc(x.condition):''}</small>`:'';
+  const list=ranked(w),alert=watch(ref(w));
+  const reached=alert&&list.find(x=>hit(alert,x));
+  const x=reached||list[0];
+  if(!x)return '';
+  const details=[x.shop,x.member?'assinante':'',x.condition&&x.condition!=='Novo'?x.condition:''];
+  if(deal(x))details.push('−'+Number(x.discount)+'%');
+  if(reached)details.push('De olho ✓');
+  return `<small class="${deal(x)?'mk-sale':'mk-regular'}"><b>${x.price===0?'Grátis':priceText(x.price,x.currency)}</b> · ${esc(details.filter(Boolean).join(' · '))}</small>`;
 }
 const filters=['Em promoção','Menor preço registrado','Com vídeos','Favoritos'];
 const options=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
@@ -98,7 +102,7 @@ function discovery(w,rows){
   const t=w.title,name=[t,w.creator].filter(Boolean).join(' '),k=ref(w),isbn=isbnOf(w);
   const lp=w.kind==='LP',board=w.kind==='Board game',game=k.startsWith('game:');
   const b=board&&boardInfo[norm(t)],disc=w.link?.match(/discogs\.com\/release\/(\d+)/)?.[1];
-  const q=game?t+' jogo':lp?name+' vinil':board?t+' jogo de tabuleiro':isbn||name+' livro';
+  const q=game?t+' jogo '+(device(w)||''):lp?name+' vinil':board?t+' jogo de tabuleiro':isbn||name+' livro';
   const typed=links.filter(l=>l.key===k&&l.label!=='Ocultar');
   let info=typed.map(l=>url(l.label==='Monitorar loja'?'Ver na loja':l.label,l.url)).join('');
   let news='',specific='',used='',newItems='';
@@ -135,11 +139,12 @@ function discovery(w,rows){
     if(w.kind!=='Livro')info+=['panini.com.br','editorajbc.com.br','pipocaenanquim.com.br'].map(s=>google('em '+s,'site:'+s+' '+t)).join('');
     used+=search('no Sebo Espaço Literário','https://www.seboespacoliterario.com.br/buscar?q=',t)+search('na Estante Virtual','https://www.estantevirtual.com.br/busca/',isbn||name)+google('no Sebo do Messias','site:sebodomessias.com.br/livro/ '+name);
   }
-  newItems+=search('na Amazon Brasil','https://www.amazon.com.br/s?k=',q)+search('novos no Mercado Livre','https://lista.mercadolivre.com.br/',q+' novo');
+  newItems+=search('novos no Mercado Livre','https://lista.mercadolivre.com.br/',q+' novo');
   used+=search('usados no Mercado Livre','https://lista.mercadolivre.com.br/',q+' usado');
   const related=(videos.get(k)||[]).map(x=>url(x.source+' · '+x.title,x.url)).join('');
   return (b?`<p>${b[0]} jogadores · ${b[1]} min · Complexidade ${b[2].toLowerCase()}</p>`:'')+
     box(lp?'Esta prensagem':'Esta edição',specific)+box('Sites e vídeos',info+related)+news+
+    `<div class="mk-amazon">${search('na Amazon Brasil','https://www.amazon.com.br/s?k=',q)}<small>Consulte o preço e a edição na Amazon.</small></div>`+
     box(lp?'Outras prensagens · novos':'Lojas · novos',newItems)+box('Usados e sebos',used);
 }
 

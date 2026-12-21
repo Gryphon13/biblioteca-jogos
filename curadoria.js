@@ -1,4 +1,4 @@
-import {privateMarket} from './acervo.js?v=ios60';
+import {privateMarket} from './acervo.js?v=ios61';
 import {managePress} from './noticias.js?v=ios49';
 import {manageChannels} from './canais.js?v=ios49';
 import {manageLinks} from './links.js?v=ios59';

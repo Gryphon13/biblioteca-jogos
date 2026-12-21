@@ -1,10 +1,11 @@
-import {marketDetail,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios60';
+import {destination as streamingTarget} from './assistir.js?v=ios61';
+import {marketDetail,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios61';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios60';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios61';
 import {mountStudio} from './divulgacao.js?v=ios59';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';
@@ -259,6 +260,16 @@ function scores(w,detail=false){
   if(!detail&&reviews(w.id).length)result.push('Comunidade '+communityScore(w.id));
   return result.join(' · ');
 }
+function serviceLinks(w){
+  const services=new Set(w.services||[]);
+  if(/^https:\/\/(?:www\.)?crunchyroll\.com\/(?:pt-br\/)?series\//i.test(w.link))services.add('Crunchyroll');
+  return Array.from(services,name=>{
+    const target=streamingTarget(w,name);
+    const note=w.id==='imdb-tt0325710'&&name==='Netflix'&&(!w.services_date||w.services_date<='2026-12-21')?' · indisponível na consulta de 21/12/2026':'';
+    const action=target.search?'Buscar':'Abrir';
+    return `<a class="ug-service-link" href="${url(target.url)}" target="_blank" rel="noopener noreferrer" aria-label="${action} ${esc(w.title)} · ${esc(name)}">${target.search?'Buscar ':''}${serviceLabel(name)}${note} <span aria-hidden="true">↗</span></a>`;
+  }).join('<span class="ug-separator" aria-hidden="true"> · </span>');
+}
 function recommendation(w){
   const genres=w.genres||[];
   const tags=(genre?[genre,...genres.filter(g=>g!==genre)]:genres).slice(0,2);
@@ -267,21 +278,25 @@ function recommendation(w){
   const line=[label(w.kind),year,...tags.map(label)].filter(Boolean);
   if(!year&&w.creator)line.push(esc(w.creator));
   const stats=[state&&label(state),scores(w)].filter(Boolean).join(' · ');
-  const service=w.services?.length?w.services.map(serviceLabel).join(' · '):'';
-  return `<button class="ug-row" data-work="${esc(w.id)}">${artwork(w)}
-    <span class="ug-rec-copy"><strong>${esc(w.title)}</strong>
-    <small class="ug-genres">${line.join(' · ')}</small>
-    ${w.description?`<span class="ug-synopsis">${esc(w.description)}</span>`:''}
-    ${stats?`<small>${stats}</small>`:''}
-    ${onScreen(w.kind)?`<small class="ug-platform">${service||'Onde assistir'} ›</small>`:''}</span></button>`;
+  const service=onScreen(w.kind)?serviceLinks(w):'';
+  return `<article class="ug-row ug-pick-row">
+    <button class="ug-open-pick" data-work="${esc(w.id)}">
+      ${artwork(w)}
+      <span class="ug-rec-copy"><strong>${esc(w.title)}</strong>
+      <small class="ug-genres">${line.join(' · ')}</small>
+      ${w.description?`<span class="ug-synopsis">${esc(w.description)}</span>`:''}
+      ${stats?`<small>${stats}</small>`:''}
+      ${onScreen(w.kind)&&!service?'<small class="ug-platform">Onde assistir ›</small>':''}</span>
+    </button>
+    ${service?`<small class="ug-platform">${service}</small>`:''}</article>`;
 }
 function streaming(w){
   const search='https://www.justwatch.com/br/busca?q='+encodeURIComponent(w.title.startsWith('Samurai X:')?'Rurouni Kenshin':w.title);
   const catalog=w.watch_url||search;
-  const services=w.services?.length?w.services.map(serviceLabel).join(' · '):'Sem oferta confirmada para esta versão no Brasil.';
+  const services=serviceLinks(w)||'Sem oferta confirmada para esta versão no Brasil.';
   const updated=w.services_date?`<small>Consulta em ${date(w.services_date+'T12:00:00')}. O catálogo pode mudar.</small>`:'';
   return `<section class="ug-watch"><h3>Onde assistir · Brasil</h3><p>${services}</p>
-    <div class="ug-actions">${w.link?.includes('crunchyroll.com/')?link(w.link,'Abrir na Crunchyroll'):''}
+    <div class="ug-actions">
     ${link(catalog,w.watch_url?'Ver opções no JustWatch':'Buscar no JustWatch')}</div>${updated}</section>`;
 }
 function viewingFields(w){

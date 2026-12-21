@@ -36,3 +36,17 @@
  .mk-options{display:grid;grid-template-columns:2fr 3fr;align-items:stretch}
  .mk-options button{font-size:14px;line-height:1.2;padding:8px 5px;min-height:44px;white-space:normal}
 }
+.ug-recs .ug-pick-row{min-width:0;row-gap:0}
+.ug-pick-row .ug-open-pick{display:grid;grid-column:1/-1;grid-template-columns:subgrid;column-gap:inherit;align-items:start;width:100%;padding:0;text-align:left;color:inherit;background:none;border:0;white-space:normal}
+.ug-pick-row .ug-platform{grid-column:2}
+@supports not (grid-template-columns:subgrid){.ug-pick-row .ug-open-pick{grid-template-columns:auto minmax(0,1fr)}}
+.ug-rec-copy{min-width:0;overflow-wrap:anywhere}
+.ug-service-link{position:relative;z-index:2;display:inline-block;padding:8px 0;max-width:100%;color:var(--muted);text-decoration:none;font-size:14px;line-height:1.5}
+.ug-service-link:hover,.ug-service-link:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.ug-service-link span{font-size:.85em}
+.ug-pick-row .ug-platform{margin-top:0}
+.ug-separator{margin-inline:3px}
+@media(max-width:760px){.ug-service-link{padding:11px 0;min-height:44px}}
+
+.mk-regular,.ug-row small.mk-regular{display:block;margin-top:5px;color:var(--muted);font-weight:550;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.mk-regular b,.mk-sale b,.ug-row small:is(.mk-regular,.mk-sale) b{font-family:inherit;font-size:inherit;font-weight:650;color:inherit;font-variant-numeric:tabular-nums}

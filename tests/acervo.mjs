@@ -37,3 +37,16 @@ const product=`<script type="application/ld+json">{"@type":"Product","name":"Abb
 assert.equal(parse({w:lp},product).condition,'Usado');
 assert.equal(parse({w:lp},product.replace('InStock','OutOfStock')),null);
 console.log('Preços, edições, plataformas, metas, iMusic, usados e sebos OK');
+
+// Visitantes veem preço mesmo quando não há desconto. A meta permanece no aparelho.
+const {badge,marketFeed,catalogGames}=await import('../acervo.js');
+globalThis.document={querySelectorAll:()=>[],querySelector:()=>null};
+catalogGames([game]);
+const plain={...row,discount:0,seen:new Date().toISOString()};
+marketFeed([],{games:[plain]});
+assert.match(badge(game),/mk-regular.*10,50.*PS Store/);
+marketFeed([],{games:[{...plain,price:999,discount:25},plain]});
+assert.match(badge(game),/mk-sale.*9,99.*PS Store.*25%/);
+marketFeed([],{games:[{...plain,seen:'2000-01-01'}]});
+assert.equal(badge(game),'');
+delete globalThis.document;

@@ -1,0 +1,10 @@
+import {destination} from '../assistir.js';
+import assert from 'node:assert/strict';
+const anime={id:'cr-GRGGPG93R',title:'Fullmetal Alchemist: Brotherhood',link:'https://www.crunchyroll.com/pt-br/series/GRGGPG93R/fullmetal-alchemist-brotherhood'};
+assert.equal(destination(anime,'Netflix').url,'https://www.netflix.com/title/70204981');
+assert.equal(destination(anime,'Crunchyroll').url,anime.link);
+assert.ok(destination({...anime,link:'https://www.crunchyroll.com.evil.net/series/ABC/'},'Crunchyroll').search);
+const rental='Apple TV (aluguel ou compra)';
+assert.notEqual(destination({id:'imdb-tt0119683'},rental).url,destination({id:'imdb-tt1707386'},rental).url);
+assert.equal(destination({id:'future',title:'X & Y'},'Netflix').url,'https://www.netflix.com/search?q=X%20%26%20Y');
+console.log('Streaming por edição e busca identificada OK');
