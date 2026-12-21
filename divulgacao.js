@@ -1,4 +1,4 @@
-import {pauta} from './pauta.js?v=ios44';
+import {pauta,musicMode,musicQuery,musicURL} from './pauta.js?v=ios46';
 import {campaign} from './audiencia.js?v=ios27';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios44';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -93,7 +93,7 @@ export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a>
     <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div>
-    <p>A arte muda conforme você edita a capa ou uma página. A legenda acompanha o post no Instagram e fica fora da imagem. Só o envio confirmado aqui publica no feed de @universo.gryphon.</p>
+    <p>Revise as artes e a legenda. Você pode aprovar o envio direto para @universo.gryphon ou finalizar o post com música pelo iPhone.</p>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
     <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
     <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
@@ -106,7 +106,7 @@ export async function mountStudio(root,ctx){
   const active=()=>isAdmin()&&box.isConnected;
   const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
-  let jobs=[],peak=19,reserves=[];
+  let jobs=[],peak=19,reserves=[],kits=[],historyReady=false;
   const jobFor=id=>jobs.find(j=>j.post===id);
   const locked=id=>['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
   const dateTime=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -122,12 +122,32 @@ export async function mountStudio(root,ctx){
   }
   function refreshPublish(){
     const j=jobFor(current.id),block=locked(current.id);
-    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
+    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
     $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')}
       ${/^https:\/\/(www\.)?instagram\.com\//.test(j.link)?`<a class="ug-link" href="${esc(j.link)}" target="_blank" rel="noopener">Ver publicação ↗</a>`:''}`:'';
     if(block)$('#ig-swap').hidden=true;
     $('#ig-cancel').hidden=busy||j?.state!=='queued';
-    $('#ig-form').hidden=block||story||dirty||!['draft','approved'].includes(current.status)||!!$('#studio-alert').textContent;
+    const c=current.content,music=musicMode(c),track=c.music||{};
+    const savedPost=!dirty&&['draft','approved'].includes(current.status);
+    const unavailable=block||story||!historyReady||!savedPost;
+    const problem=!!$('#studio-alert').textContent;
+    $('#ig-delivery-box').hidden=story;
+    $('#ig-delivery').disabled=block||busy||!historyReady||current.status==='archived';
+    $('#ig-music').hidden=!music;
+    for(const input of box.querySelectorAll('[data-music]'))input.readOnly=$('#ig-delivery').disabled;
+    $('#ig-track-copy').disabled=!track.title?.trim();
+    const listen=$('#ig-listen');
+    listen.hidden=!musicQuery(track)&&!track.url;
+    listen.href=musicURL(track);
+    listen.textContent=musicURL(track)===track.url?'Ouvir referência ↗':'Buscar gravação ↗';
+    $('#ig-form').hidden=music||unavailable||problem;
+    $('#ig-phone').hidden=block||story||current.status==='archived';
+    $('#ig-email').disabled=unavailable||busy||problem||music&&!track.title?.trim();
+    $('#ig-manual').disabled=unavailable||busy;
+    const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
+    $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
+      music&&!track.title?.trim()?'Informe a faixa antes de enviar por e-mail.':
+      sent?'Enviado ao seu e-mail em '+dateTime(sent)+' (Brasília).':'O envio para seu e-mail mantém o estado da pauta.';
     if(block){
       for(const id of ['studio-reset','studio-approve','studio-archive','studio-save'])$('#'+id).hidden=true;
     }
@@ -141,10 +161,47 @@ export async function mountStudio(root,ctx){
   async function history(){
     jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link&order=updated.desc');
     if(!active())return;
-    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
+    historyReady=true;
+    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
     box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
     controls();
     if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
+  }
+  function feedImages(content){
+    const images=[],canvas=document.createElement('canvas');
+    for(let i=0;i<=pictures.length;i++){
+      draw(canvas,content,false,i,pictures[Math.max(0,i-1)]);
+      images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
+    }
+    return images;
+  }
+  async function phone(action){
+    const {id,content,revision}=current;
+    if(!active()||busy||dirty||locked(id)||story||$('#ig-phone').hidden||$('#ig-'+action).disabled)return;
+    const email=action==='email',link=$('#ig-permalink').value.trim();
+    if(!email&&!confirm('Você já publicou “'+content.headline+'” no Instagram? Isso vai registrar a publicação no histórico e bloquear novos envios desta pauta.'))return;
+    busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
+    const msg=$('#ig-message');
+    msg.textContent=email?'Preparando as artes e a legenda…':'Registrando no histórico…';
+    try{
+      if(email){
+        const pages=feedImages(content);
+        const {accepted}=await instagram({action,id,revision,pages});
+        kits.unshift({post:id,revision,accepted});
+        msg.textContent='Envio aceito pela Brevo. Confira seu e-mail com a legenda e '+(pages.length===1?'a arte.':pages.length+' artes numeradas.')+' Nada foi publicado no Instagram.';
+      }else{
+        const result=await instagram({action,id,revision,link});
+        current.status='approved';current.revision=result.revision;
+        saved=saved.map(row=>row.id===id?structuredClone(current):row);
+        jobs.unshift({post:id,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
+        msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.';
+        await history().catch(()=>{});
+      }
+    }catch(e){msg.textContent=e.message||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.'}
+    finally{
+      busy=false;select.disabled=false;$('fieldset').disabled=false;
+      if(active()){list();controls()}
+    }
   }
   async function enqueue(cancel=false){
     if(!active()||busy||dirty)return;
@@ -164,12 +221,7 @@ export async function mountStudio(root,ctx){
       if(cancel)await instagram({action:'cancel',id,revision});
       else{
         await instagram({action:'status'});
-        const images=[];
-        const canvas=document.createElement('canvas');
-        for(let i=0;i<=pictures.length;i++){
-          draw(canvas,content,false,i,pictures[Math.max(0,i-1)]);
-          images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
-        }
+        const images=feedImages(content);
         if(current.status==='draft'){
           const rows=await app.api('/rest/v1/ug_divulgacao?id=eq.'+id+'&revision=eq.'+revision+'&status=eq.draft',{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({status:'approved'})});
           if(!rows?.length)throw Error('A versão mudou. Recarregue para revisar.');
@@ -344,6 +396,17 @@ export async function mountStudio(root,ctx){
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       <label>Legenda<textarea id="studio-text" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"></small>
+      <div id="ig-delivery-box">
+        <label>Como publicar<select id="ig-delivery"><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
+        <div id="ig-music" hidden>
+          <small>Você adiciona a música no Instagram antes de compartilhar. Estes dados vão no e-mail. Revise à parte as menções à música nas artes e na legenda.</small>
+          <label>Nome da faixa<input data-music="title" maxlength="200" placeholder="Escolha uma faixa"></label>
+          <div class="ig-credits"><label>Compositor<input data-music="composer" maxlength="160"></label>
+          <label>Intérprete<input data-music="artist" maxlength="160"></label></div>
+          <label>Link da gravação (opcional)<input type="url" data-music="url" maxlength="600" placeholder="YouTube, Spotify, Apple Music ou Tidal"></label>
+          <div class="ug-actions"><button class="tool" id="ig-track-copy">Copiar faixa para buscar</button><a class="ug-link" id="ig-listen" target="_blank" rel="noopener noreferrer"></a></div>
+        </div>
+      </div>
       <details><summary>Conferir seleção e fontes</summary>
       <p>Seleção de ${shortDate(c.date)}${c.until?' · até '+deadline(c.until)+' (Brasília)':''}</p>
       ${c.items.map(i=>`<p>${external(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>`:esc(i.title)} ${i.price!=null?money(i):''} ${i.low?'· Menor preço observado no site':''}
@@ -364,6 +427,14 @@ export async function mountStudio(root,ctx){
         <small id="ig-slot"></small>
         <button class="tool" id="ig-send">Aprovar e publicar</button>
       </div>
+      <div id="ig-phone" hidden>
+        <button class="tool" id="ig-email">Enviar artes e legenda por e-mail</button>
+        <small id="ig-hint"></small>
+        <details><summary>Registrar publicação pelo celular</summary>
+        <p>Use depois de compartilhar. A confirmação só atualiza o histórico e bloqueia outro envio.</p>
+        <label>Link da publicação (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
+        <button class="tool" id="ig-manual">Já publiquei no Instagram</button></details>
+      </div>
       <small role="status" id="ig-message"></small>
       <div id="studio-files"  hidden><p>Para publicar manualmente, salve os arquivos. No Story, cole o endereço no adesivo de link.</p>
       <div class="ug-actions"><button class="tool" id="studio-download">Salvar arte</button>
@@ -373,11 +444,26 @@ export async function mountStudio(root,ctx){
       </fieldset>`;
     box.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{story=b.dataset.format==='story';preview();controls()});
     function change(){
+      $('#ig-message').textContent='';
       c.headline=$('#studio-head').value;
       c.caption=$('#studio-text').value;
       dirty=JSON.stringify(c)!==JSON.stringify(source().content);
       controls();
     }
+    $('#ig-delivery').value=musicMode(c)?'music':'automatic';
+    $('#ig-delivery').onchange=e=>{c.delivery=e.target.value;change()};
+    for(const input of box.querySelectorAll('[data-music]')){
+      const key=input.dataset.music;
+      input.value=c.music?.[key]||'';
+      input.oninput=()=>{c.music={...c.music,[key]:input.value.trim()};change()};
+    }
+    $('#ig-track-copy').onclick=async()=>{
+      const query=musicQuery(c.music);
+      try{await navigator.clipboard.writeText(query);app.toast('Faixa copiada para buscar no Instagram.')}
+      catch{prompt('Copie para buscar no Instagram',query)}
+    };
+    $('#ig-email').onclick=()=>phone('email');
+    $('#ig-manual').onclick=()=>phone('manual');
     for(const btn of box.querySelectorAll('[data-page]'))btn.onclick=()=>{page=Number(btn.dataset.page);preview();controls()};
     $('#studio-theme').value=c.palette||'azul';
     $('#studio-theme').onchange=e=>{c.palette=e.target.value;change();preview()};
@@ -495,7 +581,7 @@ export async function mountStudio(root,ctx){
       edit(row.id);list();
       app.toast(status==='approved'?'Aprovado. Você já pode salvar a arte.':status==='archived'?'Arquivado.':'Rascunho salvo.');
     }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
-    finally{busy=false;select.disabled=false;if($('fieldset'))$('fieldset').disabled=false}
+    finally{busy=false;select.disabled=false;if($('fieldset'))$('fieldset').disabled=false;controls()}
   }
   select.onchange=()=>{
     if(dirty&&!confirm('Descartar as alterações ainda não salvas?'))select.value=current.id;
@@ -504,8 +590,10 @@ export async function mountStudio(root,ctx){
   try{
     saved=await request('ug_divulgacao?select=*&order=updated_at.desc');
     if(!active())return;
-    list();
+    kits=await request('ug_kit_email?select=post,revision,accepted').catch(()=>[]);
+    if(!active())return;
     await history();
+    list();
     const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([
       ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
       request('cp_articles?select=id,content&status=eq.published').catch(()=>[]),

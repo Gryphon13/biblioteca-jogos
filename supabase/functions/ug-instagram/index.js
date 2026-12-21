@@ -1,3 +1,4 @@
+import {withMusic,postLink,kit} from './kit.js';
 import {reminder,current,fingerprint,rotate,shouldRotate} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
@@ -88,12 +89,12 @@ async function ready(token,id){
 async function cleanup(files){
   if(files?.length)await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>{});
 }
-async function notice(subject,content,route='divulgacao'){
+async function notice(subject,content,route='divulgacao',attachment){
   const {email}=await api('/auth/v1/admin/users/'+ownerId);
   check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
     sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
-    textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#'+route
+    attachment,textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#'+route
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
 }
@@ -157,6 +158,7 @@ async function run(){
   try{
     const [row]=await db('ug_divulgacao?id=eq.'+job.post+'&revision=eq.'+job.revision+'&status=eq.approved');
     check(row?.approved_at,'A versão não está aprovada.');
+    check(!withMusic(row.content),'Finalize a publicação com música pelo aplicativo.');
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
     const token=await account();
     await validate(row.content);
@@ -229,9 +231,28 @@ async function action(req){
     check(job,'Agendamento indisponível ou envio já iniciado.');
     await cleanup(job.files);return reply({ok:true});
   }
+  if(data.action==='manual'){
+    const permalink=postLink(data.link);
+    check(permalink!==false,'Confira o link da publicação no Instagram.');
+    const revision=await db('rpc/ug_publicado_no_app','POST',{p:data.id,v:data.revision,permalink});
+    check(revision,'Essa versão mudou, já está agendada ou já foi publicada. Confira o histórico.');
+    return reply({revision});
+  }
+  if(data.action==='email'){
+    const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=in.(draft,approved)');
+    check(row,'Salve a versão atual antes de enviar por e-mail.');
+    const pack=kit(row.content,data.pages);
+    check(pack,'Confira a música e as imagens antes de enviar.');
+    check(await db('rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
+    await notice(row.content.headline.replace(/[\r\n]+/g,' ')+' · Artes e legenda para o Instagram',pack.body,'divulgacao',pack.attachment);
+    const accepted=new Date().toISOString();
+    await db('ug_kit_email'+filter,'PATCH',{accepted}).catch(()=>{});
+    return reply({accepted});
+  }
   check(data.action==='queue','Comando inválido.');
   const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved');
   check(row?.approved_at,'Salve e aprove a versão atual antes de publicar.');
+  check(!withMusic(row.content),'Para incluir música, finalize a publicação no aplicativo.');
   const at=data.due?Date.parse(data.due):Date.now();
   check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');
   const n=1+row.content.items.filter(i=>i.scene).length;

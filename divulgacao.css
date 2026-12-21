@@ -53,3 +53,14 @@
 #studio-phrase textarea{min-height:115px}
 #studio-pager{max-width:100%;flex-wrap:wrap;justify-content:center}
 .studio-art{min-width:0}
+
+#ig-delivery-box,#ig-music,#ig-phone{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#ig-delivery-box,#ig-phone{background:var(--control-bg);padding:16px;border:1px solid var(--ug-rule);border-radius:20px}
+#ig-delivery-box select{margin-top:8px;white-space:normal}
+#ig-music .ig-credits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}
+#ig-music .ug-actions{align-items:center;margin:0}
+#ig-listen{padding:10px 0}
+#ig-phone #ig-email{background:#2457aa;color:white;justify-content:center;white-space:normal}
+#ig-phone details{padding:14px 0 0;border-bottom:0}
+#ig-phone summary{color:var(--accent)}
+#ig-manual{margin-top:14px;white-space:normal}

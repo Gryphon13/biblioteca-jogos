@@ -1,6 +1,12 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {sourceRule,newsOrder} from './noticias.js?v=ios44';
 import {shortDate} from './arte.js?v=ios44';
+export const musicMode=c=>c.delivery?c.delivery==='music':['Contraponto','Na vitrola'].includes(c.kind);
+export const musicQuery=({title,artist,composer}={})=>[title,artist||composer].filter(Boolean).join(' ').trim();
+export function musicURL(m={}){
+  if(/^https:\/\/(?:www\.|music\.|open\.)?(?:youtube\.com|youtu\.be|spotify\.com|music\.apple\.com|tidal\.com)\//i.test(m.url))return m.url;
+  return 'https://music.youtube.com/search?q='+encodeURIComponent(musicQuery(m));
+}
 const clean=v=>String(v||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
 const pt=v=>/\b(o|aos|que|para|pela|pelos|não|tem|seu|sua|uma|por|com|jogo|você|mais|sobre|dos|das|entre|aqui|quando|depois|essa|antes|neste|chega|novo|jogadores|filme|lançamento|esta|foi|são|em|está|como|da|do|no|na)\b|[ãõç]/i.test(v)&&!(/\b(the|how|their|here's|from|you|new|this|will|and|with|your|his|was|that|into|are)\b/i.test(v)&&!/[ãõç]|\b(para|com|que|dos|das|uma|pela|por)\b/i.test(v));
 function clip(v,n=164){
@@ -41,6 +47,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     if(music)cards.push(card('Pra ouvir enquanto lê',music,'tipo:musica','Trilha de leitura',essay.youtube));
     add('coluna','Contraponto',essay.title,'Fábio Souza   ·   Psicanálise e cultura','#contraponto/ler/'+essay.id,cards,
       clip(first[0],320)+'\n\nO texto completo está no Contraponto.'+(music?'\n\nMinha escolha pra leitura foi '+music+'.':''),'vinho');
+    if(cards.length)rows.at(-1).content.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
   }
   const screen=['Anime','Filme','Série'];
   const sets=[
@@ -76,6 +83,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     const introduction=lead===desc&&details.length>1&&hook===details.at(-1)?details.slice(0,-1).join(' '):lead;
     const cards=[card(first,introduction,source(w),tag,w.link),card(why,hook,'tipo:frase',w.title,w.link),card('E você?',ask,'tipo:pergunta',w.title,w.link)];
     add(key,kind,w.title,tag,'#'+section,cards,w.title+'\n\n'+clip(lead,270)+'\n\n'+ask,palette);
+    if(key==='album')rows.at(-1).content.music={artist:w.creator||''};
   }
   const indie=works.find(w=>w.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus   ·   Jogo de cartas','#games',[
