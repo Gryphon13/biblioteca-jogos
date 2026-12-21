@@ -1862,7 +1862,8 @@
   "imagePage": "https://store.steampowered.com/app/3253630/",
   "artChecked": "2026-12-19",
   "summary": "\"Gal Guardians: Servants of the Dark\" é o segundo título da série Gal Guardians de jogos de ação e aventura 2D com inspiração gótica.",
-  "studio": "INTI CREATES CO., LTD."
+  "studio": "INTI CREATES CO., LTD.",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Karous : The Blur of Re:venant – New Order (JP)",
@@ -1871,7 +1872,8 @@
   "url": "https://en.wikipedia.org/wiki/Karous",
   "context": "Tiro com rolagem vertical · RS34",
   "artChecked": "2026-12-19",
-  "summary": "Karous (カラス, karasu, \"crows\") is a vertical-scrolling shooter video game developed by MileStone Inc. for the Sega NAOMI platform and released in…"
+  "summary": "Karous (カラス, karasu, \"crows\") is a vertical-scrolling shooter video game developed by MileStone Inc. for the Sega NAOMI platform and released in…",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Kimiiro Patra IF (JP)",
@@ -1879,7 +1881,8 @@
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · Entergram",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Mago: Hyperdelicious Edition",
@@ -1887,7 +1890,8 @@
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Plataforma · Dream Potion Games, Resistance Studio",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Metroid Ravenous",
@@ -1899,7 +1903,11 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Metroid_Ravenous",
   "artChecked": "2026-12-19",
-  "summary": "Metroid Ravenous is an upcoming action-adventure game developed by MercurySteam and Nintendo EPD and published by Nintendo for the Nintendo Switch 2…"
+  "summary": "Metroid Ravenous is an upcoming action-adventure game developed by MercurySteam and Nintendo EPD and published by Nintendo for the Nintendo Switch 2…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/metroid-ravenous-switch-2/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Mirth Island",
@@ -1915,7 +1923,12 @@
   "summary": "Mirth Island é um jogo de aventura rítmico aconchegante em que você joga como Dodo, um jovem pato, que volta para casa…",
   "studio": "Clay Game Studio",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mirth-island/9PM7CJHG3KTF",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/mirth-island-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Seasons of Books and Keys",
@@ -1923,7 +1936,8 @@
   "platform": "PC, Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · iMel",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Taito Milestones 5 (JP)",
@@ -1931,7 +1945,8 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/Taito#Compilations",
   "context": "Shoot 'em up · Hamster Corporation",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Tropico 7",
@@ -1947,7 +1962,8 @@
   "summary": "Tudo ou nada!",
   "studio": " Gaming Minds Studios",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Until Dawn 2",
@@ -1975,7 +1991,11 @@
   "summary": "Torne-se um acólito da Inquisição neste cRPG sombrio e narrativo.",
   "studio": "Owlcat Games",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/warhammer-40-000-dark-heresy/9P1J4TL3M04Q"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Witchbrook",
