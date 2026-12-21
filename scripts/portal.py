@@ -76,10 +76,11 @@ if __name__=='__main__' and os.getenv('GITHUB_ACTIONS'):
         prior.setdefault(item['url'],item)
 now = dt.datetime.now(dt.timezone.utc)
 DEEPMIND_RETRY = feeds['Google DeepMind'] + '?hl=en'
+ENWORLD_HOME = 'https://www.enworld.org/'
 MAX_FEED_BYTES = 5_000_000
 
 def get(u):
-    options = ['--compressed'] if u in (feeds['Google DeepMind'], DEEPMIND_RETRY) else []
+    options = ['--compressed'] if u in (feeds['Google DeepMind'], DEEPMIND_RETRY, feeds['EN World'], ENWORLD_HOME) else []
     data = subprocess.check_output(['curl','-fsSL',*options,'--proto','=https','--max-filesize',
                                     str(MAX_FEED_BYTES),'--max-time','20','--retry','1',u])
     # Some caches serve gzip without declaring the content encoding.
@@ -174,16 +175,39 @@ def jbc_article(item,link,title):
             and link.startswith('https://news.google.com/rss/articles/')
             and not re.search(r'^Blog Banzai JBC|^Mangá .* - Mangás JBC| #\d+$',title,re.I))
 
+def enworld_frontpage(raw):
+    # Articles and forum discussions both use /threads/. Only take editorial cards.
+    seen=set()
+    for card in raw.split('class="porta-article-item')[1:]:
+        header=re.search(r'<a\b[^>]*class="porta-article-header"[^>]*>',card)
+        stamp=re.search(r'<time\b[^>]*>',card)
+        if not header or not stamp:continue
+        link=url.urljoin(ENWORLD_HOME,attr(header[0],'href'))
+        if not link.startswith(ENWORLD_HOME+'threads/') or link in seen:continue
+        title=re.search(r'<big>\s*<b>(.*?)</b>\s*</big>',card,re.S)
+        if not title or not clean(title[1]):continue
+        try:date=dt.datetime.strptime(attr(stamp[0],'datetime'),'%Y-%m-%dT%H:%M:%S%z')
+        except ValueError:continue
+        image=re.search(r"""background-image:\s*url\(['"]?(https://www\.enworld\.org/ewr-porta/attachments/[^'"\s)]+)""",card)
+        seen.add(link)
+        yield dict(title=clean(title[1]),url=link,date=date.isoformat(),
+                   image=image[1] if image else prior.get(link,{}).get('image',''))
+        if len(seen)>=16:break
+
 def feed(source,backup=False):
     rows=[]
     try:
         address=feeds[source]
         if backup and source=='Google DeepMind':
             address=DEEPMIND_RETRY
+        elif backup and source=='EN World':
+            address=ENWORLD_HOME
         elif backup:
             address=JBC_SEARCH if source=='JBC' else 'https://news.google.com/rss/search?q=site%3Ataleofpainters.com+when%3A90d&hl=en-US&gl=US&ceid=US%3Aen'
         raw=get(address).lstrip(' \ufeff\r\n\t')
-        if source in ('Prime 1 Studio','Tsume Art','XM Studios'):
+        if source=='EN World' and backup:
+            rows=list(enworld_frontpage(raw))
+        elif source in ('Prime 1 Studio','Tsume Art','XM Studios'):
             rows=colecionismo.makers(source,raw,feeds[source],clean,xm_seen,now)
         elif source=='Anthropic':
             for block in raw.split('<time>')[1:]:
@@ -225,8 +249,12 @@ def feed(source,backup=False):
                 if not link.startswith('https://www.omelete.com.br/'):continue
                 rows.append(dict(url=link,title=clean(entry.findtext('.//{*}title')),image=entry.findtext('{*}image/{*}loc',''),date=entry.findtext('.//{*}publication_date')))
         else:
-            for item in ET.fromstring(raw).findall('.//item'):
+            root=ET.fromstring(raw)
+            if source=='EN World' and root.findtext('channel/link','').rstrip('/')!=ENWORLD_HOME.rstrip('/'):
+                raise ValueError('Canal diferente da página editorial da EN World')
+            for item in root.findall('.//item'):
                 link=item.findtext('link','').replace('http://','https://',1)
+                if source=='EN World' and not link.startswith(ENWORLD_HOME+'threads/'):continue
                 if source=='Google DeepMind' and not link.startswith(('https://deepmind.google/blog/','https://blog.google/')):continue
                 title=clean(item.findtext('title'))
                 if not link.startswith('https://') or not title or re.search(r'/descontos/|/deals/|/guides/',link):continue
@@ -261,7 +289,7 @@ def feed(source,backup=False):
                 rows.append(dict(title=title,url=link,image=html.unescape(image),date=date,tags=tags,summary=summary))
                 if len(rows)>=16:break
     except Exception as e:
-        if source not in ('JBC','Tale of Painters','Google DeepMind') or backup:failures.add(source)
+        if source not in ('JBC','Tale of Painters','Google DeepMind','EN World') or backup:failures.add(source)
         print(source,str(e)[:130])
     valid=[]
     for a in rows:
@@ -284,9 +312,9 @@ def feed(source,backup=False):
             a.update(source=source,date=date.isoformat())
             valid.append(a)
         except (ValueError,TypeError,AttributeError):pass
-    if source=='Google DeepMind':
+    if source in ('Google DeepMind','EN World'):
         if not valid and not backup:
-            print(source,'RSS sem itens válidos, tentando a versão em inglês')
+            print(source,'RSS sem itens válidos, tentando outra consulta ao site oficial')
             return feed(source,backup=True)
         if not valid:failures.add(source)
         elif backup:alternates.add(source)
@@ -355,7 +383,7 @@ if __name__=='__main__':
         for a in group:
             title=a['title'].casefold()
             if 'news.google.com/' in a['url'] and re.search(r'^busca:|archives? [-–] page|archives?$|^downbeat news$|^tributes & obituaries|^artigos e notícias|busca de cards',title):continue
-            if source=='EN World' and re.search(r' thread$|describe your last|^it.s time to vote',title):continue
+            if source=='EN World' and a.get('tags')=='Tabletop General':continue
             if source=='JBC' and url.urlsplit(a['url']).hostname in ('editorajbc.com.br','www.editorajbc.com.br') and title in unique and 'news.google.com/' in unique[title]['url']:
                 unique[title]=a
             unique.setdefault(title,a)

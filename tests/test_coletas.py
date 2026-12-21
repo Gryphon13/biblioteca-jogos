@@ -80,6 +80,49 @@ class DeepMind(unittest.TestCase):
             with self.assertRaises(ValueError):
                 portal.get(portal.feeds[self.source])
 
+class ENWorld(unittest.TestCase):
+    source='EN World'
+
+    def setUp(self):
+        when=portal.now.strftime('%a, %d %b %Y %H:%M:%S +0000')
+        self.rss=f"""<rss><channel><link>https://www.enworld.org/</link>
+          <item><title>RPG &amp; aventuras</title><pubDate>{when}</pubDate>
+          <link>https://www.enworld.org/threads/example.42/</link>
+          <description>Um livro novo com aventuras para a sua mesa de RPG.</description>
+          </item></channel></rss>"""
+        self.card=f"""<div class="porta-article-item ">
+          <a class="porta-article-header" href="/threads/example.42/">
+          <time datetime="{portal.now.strftime('%Y-%m-%dT%H:%M:%S+0000')}"></time></a>
+          <big><b>RPG &amp; aventuras</b></big></div>"""
+        self.addCleanup(portal.failures.clear)
+        self.addCleanup(portal.alternates.clear)
+
+    def test_editorial_feed(self):
+        with patch.object(portal,'get',return_value=self.rss) as get:
+            row,=portal.feed(self.source)
+        get.assert_called_once_with('https://www.enworld.org/ewr-porta/index.rss')
+        self.assertEqual((row['area'],row['topic']),('Mesa','RPG'))
+        self.assertIn('aventuras',row['summary'])
+        self.assertFalse(portal.failures or portal.alternates)
+
+    def test_unavailable_or_wrong_channel(self):
+        forum=self.rss.replace('enworld.org/</link>','enworld.org/forums/tabletop-general.2/</link>')
+        for bad in (TimeoutError(),forum):
+            page=self.card*2+self.card.replace('/threads/', 'https://example.org/threads/')
+            with patch.object(portal,'get',side_effect=[bad,page]) as get:
+                row,=portal.feed(self.source)
+                self.assertEqual(get.call_args.args[0],portal.ENWORLD_HOME)
+                self.assertEqual(row['title'],'RPG & aventuras')
+                self.assertEqual(row['url'],'https://www.enworld.org/threads/example.42/')
+                self.assertIn(self.source,portal.alternates)
+                self.assertNotIn(self.source,portal.failures)
+
+    def test_both_unavailable(self):
+        with patch.object(portal,'get',side_effect=[TimeoutError(),'<html>indisponível</html>']):
+            self.assertEqual(portal.feed(self.source),[])
+        self.assertIn(self.source,portal.failures)
+        self.assertNotIn(self.source,portal.alternates)
+
 class Catalogs(unittest.TestCase):
     def test_windows(self):
         now = dt.datetime(2026,12,20,6,11,tzinfo=dt.timezone.utc)

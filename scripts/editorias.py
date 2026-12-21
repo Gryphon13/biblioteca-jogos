@@ -51,7 +51,7 @@ add('Mesa','Board games',{'Ludopedia':'site:ludopedia.com.br/topico/ (lançament
 add('Mesa','Board games',{'Devir':'https://devir.com.br/feed/','Devir TV':'UCtCdBRZDibbHLPOODwrCDfg',
     'Galápagos':'site:galapagosjogos.com.br/blogs','Meeple BR':'site:meeplebr.com/blog'},True)
 add('Mesa','RPG',{'Formação Fireball':'UCbBZVgrtHSVtU1rAt2Dv60Q','Critical Role':'UCpXBGqwsBkpvcYjsJBQ7LEQ',
-    'EN World':'https://www.enworld.org/forums/news.2/index.rss'})
+    'EN World':'https://www.enworld.org/ewr-porta/index.rss'})
 add('Mesa','RPG',{'Jambô':'site:jamboeditora.com.br (Tormenta OR RPG) -loja','Jambô Editora':'UCs5YmJw0bNinbxBjNjTjZ_w','Paizo':'site:paizo.com/community/blog'},True)
 add('Mesa','D&D',{'D&D Beyond':'https://www.dndbeyond.com/posts','Dungeons & Dragons':'UCi-PULMg2eD_v5AO0PlW4sg'},True)
 add('Mesa','Magic',{'Wizards of the Coast':'site:magic.wizards.com/pt-br/news','Magic: The Gathering':'UC8ZGymAvfP97qJabgqUkz4A'},True)
