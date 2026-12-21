@@ -768,10 +768,10 @@
   "platform": "iOS, Android",
   "url": "https://en.wikipedia.org/wiki/ReStory",
   "context": "Simulação · Mandragora",
-  "artChecked": "2026-12-21",
   "image": "https://upload.wikimedia.org/wikipedia/en/e/e2/ReStory-_Chill_Electronics_Repairs_steam_art.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/ReStory",
+  "artChecked": "2026-12-21",
   "summary": "ReStory: Chill Electronics Repairs is a job simulation game developed by Mandragora and published by tinyBuild."
  },
  {
@@ -787,7 +787,8 @@
   "artChecked": "2026-12-18",
   "summary": "DUNGEON ARTIFACT is a title that fuses authentic card game mechanics with the deep complexity of roguelike deck-building.",
   "studio": "いとこん",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Vivid World (JP)",
@@ -822,7 +823,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/armatus/9NQPJ4M6SMDF",
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/armatus-switch-2/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "BrokenLore: Ascend",
@@ -840,7 +842,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/brokenlore-ascend/9PHFLVF3BMKG"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Ember & Blade",
@@ -903,7 +906,8 @@
   "studio": "Mike Ten",
   "steamBR": "2027-01-11",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "High Roller Penny",
@@ -992,7 +996,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/lucky-luke-the-lonesome-cowboy-collection/9NTFJ5QRJJV4",
    "XBO": "https://www.xbox.com/pt-BR/games/store/lucky-luke-the-lonesome-cowboy-collection/9NTFJ5QRJJV4"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "13Z: The Zodiac Trials",
@@ -1009,7 +1014,11 @@
   "studio": "Mixed Realms",
   "steamBR": "2027-01-14",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/JP5784-PPSA40160_00-13ZTZTGAME000000"
+  },
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Bounty Sisters (WW)",
@@ -1044,7 +1053,8 @@
   "studio": "Gemdrops, Inc.",
   "steamBR": "2027-01-13",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Sturmjäger",
@@ -1065,7 +1075,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sturmjager/9NJ60GWQMQPN",
    "Switch": "https://www.nintendo.com/pt-br/store/products/sturmjager-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Terranigma",
@@ -1086,7 +1097,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/terranigma/9MZX3798RG96",
    "Switch": "https://www.nintendo.com/pt-br/store/products/terranigma-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-21"
  },
  {
   "title": "Ananta",
@@ -1330,7 +1342,8 @@
   "summary": "Afie seu facão e chame seus amigos.",
   "studio": "Vertigo Games",
   "steamBR": "2027-01-21",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Broken Sword: The Smoking Mirror – Reforged",
@@ -1338,7 +1351,8 @@
   "platform": "PC, OSX, LIN, Switch, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Broken_Sword:_The_Smoking_Mirror",
   "context": "Aventura point-and-click · Revolution Software",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Crystals of Irm",
@@ -1354,7 +1368,11 @@
   "summary": "Crystals Of Irm é um RPG da velha escola com um sistema de combate distinto e elementos de rastejamento de masmorras.",
   "studio": "David Schütze",
   "steamBR": "2027-01-20",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/crystals-of-irm-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Demon Tides",
@@ -1368,7 +1386,8 @@
   "imagePage": "https://store.steampowered.com/app/2585890/",
   "artChecked": "2026-12-19",
   "summary": "Explore os mares abertos e desvende os segredos sombrios do reino enquanto atravessa dezenas de locais com estilo, dominando a arte da…",
-  "studio": "Fabraz"
+  "studio": "Fabraz",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "DevilConnection",
@@ -1382,7 +1401,8 @@
   "imagePage": "https://store.steampowered.com/app/3054820/",
   "artChecked": "2026-12-19",
   "summary": "Punish the little bastard demon and being punished too! Kemo-Summoning Adventure Game",
-  "studio": "ChaoGames"
+  "studio": "ChaoGames",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Dungeons & Dragons: Long Rest Tavern",
@@ -1428,7 +1448,11 @@
   "summary": "Saia de um casulo sob a luz de uma estrela sinistra.",
   "studio": "Deep Denizens",
   "steamBR": "2027-01-21",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/hark-the-ghoul/9NK3M66QZN38"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Janet DeMornay Is A Slumlord (and a witch)",
@@ -1460,7 +1484,8 @@
   "summary": "Coloque suas engrenagens para girar em uma cativante aventura monocromática em que você joga como Lelu, um pequeno, mas determinado brinquedo de…",
   "studio": "jamierowan",
   "steamBR": "2027-01-21",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Panzer Dragoon II Zwei : Remake",
@@ -1469,7 +1494,8 @@
   "url": "https://en.wikipedia.org/wiki/Panzer_Dragoon_II_Zwei",
   "context": "Shoot 'em up (rail) · MegaPixel Studio, Storm Trident",
   "artChecked": "2026-12-18",
-  "summary": "Panzer Dragoon II Zwei is a 1996 rail shooter game developed by Team Andromeda and published by Sega for the Sega Saturn…"
+  "summary": "Panzer Dragoon II Zwei is a 1996 rail shooter game developed by Team Andromeda and published by Sega for the Sega Saturn…",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "RollerCoaster Tycoon Wonderworks",
@@ -1532,7 +1558,13 @@
   "summary": "Destrua, atire e restaure mitos e criaturas em um combate roguelite fluido e veloz, em um deslumbrante mundo desenhado à mão em…",
   "studio": "Potato Kid",
   "steamBR": "2027-01-21",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/talaka/9NXKBDWBSFKJ",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/talaka/9NXKBDWBSFKJ",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/talaka-switch-2/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Temtem : Swarm",
@@ -1541,7 +1573,11 @@
   "url": "https://en.wikipedia.org/wiki/Temtem",
   "context": "Ação, Roguelike · Crema, GGTech Studios",
   "artChecked": "2026-12-19",
-  "summary": "Temtem is a massively multiplayer online role-playing game (MMORPG) developed by Spanish developer Crema, and published by Humble Bundle. It was released…"
+  "summary": "Temtem is a massively multiplayer online role-playing game (MMORPG) developed by Spanish developer Crema, and published by Humble Bundle. It was released…",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/temtem-swarm-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Lenin Street Geek Shop",
