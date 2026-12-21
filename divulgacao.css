@@ -61,9 +61,9 @@
 #ig-music .ug-actions{align-items:center;margin:0}
 #ig-listen{padding:10px 0}
 #ig-phone #ig-email{background:#2457aa;color:white;justify-content:center;white-space:normal}
-#ig-phone details{padding:14px 0 0;border-bottom:0}
-#ig-phone summary{color:var(--accent)}
-#ig-manual{margin-top:14px;white-space:normal}
+#ig-record{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid var(--ug-rule);background:var(--control-bg);border-radius:20px}
+#ig-record #ig-manual{justify-content:center;white-space:normal;background:#126954;color:#fff;font-weight:650}
+#ig-record label{margin-top:4px}
 #studio-story-tools{display:grid;gap:8px;width:min(100%,335px);text-align:center}
 #studio-story-tools #story-email{background:#2457aa;color:#fff;justify-content:center;white-space:normal}
 #story-message:empty,#ig-tags:empty{display:none}

@@ -1,4 +1,4 @@
-import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios51';
+import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios52';
 import {campaign} from './audiencia.js?v=ios27';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios48';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -75,7 +75,7 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
     return {...w,line:shot?.line,cover:shot?.scene||w.cover};
   });
   ideas.push(...pauta({works:ctx.works(),games,articles,news:news?.items||[],releases:releases||[],
-    rules:Object.fromEntries(rules.map(r=>[r.name,r])),date,week:w,pick,recent}));
+    rules:Object.fromEntries(rules.map(r=>[r.name,r])),date,week:w,pick,recent,saved}));
   return ideas;
 }
 function warning(data,prices){
@@ -132,7 +132,7 @@ export async function mountStudio(root,ctx){
     const savedPost=!dirty&&['draft','approved'].includes(current.status);
     const unavailable=block||story||!historyReady||!savedPost;
     const problem=!!$('#studio-alert').textContent;
-    $('#ig-delivery-box').hidden=story;
+    $('#ig-delivery-box').hidden=story||j?.state==='sent';
     $('#ig-delivery').disabled=block||busy||!historyReady||current.status==='archived';
     $('#ig-music').hidden=!music;
     for(const input of box.querySelectorAll('[data-music]'))input.readOnly=$('#ig-delivery').disabled;
@@ -152,7 +152,9 @@ export async function mountStudio(root,ctx){
       'Você recebe a arte vertical e o endereço para a figurinha de link. A publicação fica com você.';
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
-    $('#ig-manual').disabled=unavailable||busy;
+    $('#ig-record').hidden=block||!['draft','approved'].includes(current.status);
+    $('#ig-manual').disabled=!savedPost||!historyReady||busy||block;
+    $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':'Só atualiza o histórico do feed. A postagem não será repetida.';
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
       music&&!track.title?.trim()?'Informe a faixa antes de enviar por e-mail.':
@@ -173,6 +175,7 @@ export async function mountStudio(root,ctx){
     historyReady=true;
     $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
     box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
+    if(current)list();
     controls();
     if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
   }
@@ -205,7 +208,8 @@ export async function mountStudio(root,ctx){
   }
   async function phone(action){
     const {id,content,revision}=current;
-    if(!active()||busy||dirty||locked(id)||story||$('#ig-phone').hidden||$('#ig-'+action).disabled)return;
+    if(!active()||busy||dirty||locked(id)||$('#ig-'+action).disabled)return;
+    if(action==='email'?story||$('#ig-phone').hidden:$('#ig-record').hidden)return;
     const email=action==='email',link=$('#ig-permalink').value.trim();
     if(!email&&!confirm('Você já publicou “'+content.headline+'” no Instagram? Isso vai registrar a publicação no histórico e bloquear novos envios desta pauta.'))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
@@ -266,13 +270,14 @@ export async function mountStudio(root,ctx){
   }
   function list(){
     const rows=[...saved,...pending()];
-    select.innerHTML=['draft','idea','approved','archived'].map((state,i)=>{
-      const group=rows.filter(r=>r.status===state);
-      return !group.length?'':`<optgroup label="${['Para revisar','Sugestões da semana','Aprovados','Arquivo'][i]}">${group.map(({id,content:c})=>`<option value="${esc(id)}">${esc(c.kind)} · ${esc(c.headline)} · ${shortDate(c.date)}</option>`).join('')}</optgroup>`;
+    const groupOf=row=>jobFor(row.id)?.state==='sent'?'sent':row.status;
+    select.innerHTML=['draft','idea','approved','sent','archived'].map((state,i)=>{
+      const group=rows.filter(r=>groupOf(r)===state);
+      return !group.length?'':`<optgroup label="${['Para revisar','Sugestões da semana','Aprovados','Publicados no Instagram','Arquivo'][i]}">${group.map(({id,content:c})=>`<option value="${esc(id)}">${esc(c.kind)} · ${esc(c.headline)} · ${shortDate(c.date)}</option>`).join('')}</optgroup>`;
     }).join('');
     select.disabled=busy||!rows.length;
     if(current)select.value=current.id;
-    else if(select.value)edit(select.value);
+    else if(select.value&&(loaded||rows.some(r=>groupOf(r)==='draft')))edit(select.value);
     else if(loaded)editor.textContent='Sem ideias disponíveis agora. Recarregue para tentar novamente.';
   }
   let page=0,pages=[],pictures=[],batch=null;
@@ -379,7 +384,8 @@ export async function mountStudio(root,ctx){
     $('#ig-retry').hidden=!pictureError;
     const approved=current.status==='approved'&&!dirty;
     const archived=current.status==='archived';
-    $('#studio-state').textContent=dirty?'Alterações não salvas':statusNames[current.status];
+    const published=jobFor(current.id)?.state==='sent';
+    $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
     $('#studio-alert').textContent=note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
     const tags=hashtagCount(c.caption);
     $('#studio-count').textContent=c.caption.length+' / 2.200 caracteres · '+tags+' / 5 hashtags';
@@ -428,6 +434,7 @@ export async function mountStudio(root,ctx){
         <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="148" ${readonly}></textarea></label>
       </div>
       <fieldset><strong id="studio-state"></strong>
+      <div id="ig-receipt"></div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       <label>Legenda<textarea id="studio-text" aria-describedby="studio-count ig-tags" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"></small>
@@ -456,7 +463,12 @@ export async function mountStudio(root,ctx){
         <button id="studio-replace" class="tool">Preparar nova seleção</button>
         <button id="studio-reset" class="tool">Voltar a rascunho</button>
         <button id="studio-archive" class="tool">Arquivar</button></div>
-      <div id="ig-receipt"></div><button class="tool" id="ig-cancel" hidden>Cancelar agendamento</button>
+      <div id="ig-record" hidden>
+        <button type="button" class="tool" id="ig-manual" aria-describedby="ig-record-hint">Já publiquei no Instagram</button>
+        <small id="ig-record-hint"></small>
+        <label>Link da publicação (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
+      </div>
+      <button class="tool" id="ig-cancel" hidden>Cancelar agendamento</button>
       <div id="ig-form" hidden>
         <label>Feed · @universo.gryphon<select id="ig-mode"><option value="now">Publicar agora</option><option value="manual">Escolher horário de Brasília</option><option value="smart">Sugerir melhor horário</option></select></label>
         <input type="datetime-local" id="ig-date" aria-label="Data e horário de Brasília" hidden>
@@ -466,10 +478,6 @@ export async function mountStudio(root,ctx){
       <div id="ig-phone" hidden>
         <button class="tool" id="ig-email">Enviar artes e legenda por e-mail</button>
         <small id="ig-hint"></small>
-        <details><summary>Registrar publicação pelo celular</summary>
-        <p>Use depois de compartilhar. A confirmação só atualiza o histórico e bloqueia outro envio.</p>
-        <label>Link da publicação (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
-        <button class="tool" id="ig-manual">Já publiquei no Instagram</button></details>
       </div>
       <small role="status" id="ig-message"></small>
       <div id="studio-files"  hidden><p>Para publicar manualmente, salve os arquivos. No Story, cole o endereço no adesivo de link.</p>

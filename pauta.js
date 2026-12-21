@@ -27,7 +27,7 @@ const source=x=>x.cover||x.reference_cover||x.heroImage||x.image||'tipo:obra';
 function card(title,line,scene,tag,url){
   return {title:clip(title,104),line:clip(line,180),scene,tag:clip(tag,52),url};
 }
-export function pauta({works,games,articles,news,releases,rules,date,week,pick,recent}){
+export function pauta({works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
   const rows=[];
   function add(key,kind,headline,subtitle,section,items,caption,palette='azul'){
     if(!items.length)return;
@@ -46,7 +46,10 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
     planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,x.url)),
     'Qual desses vocês estão esperando?\n\n'+planned.map(x=>shortDate(x.date)+' · '+x.title+' · '+x.platform).join('\n')+'\n\nAs datas ainda podem mudar.');
-  const essay=pick('article',articles.map(r=>({...r.content,id:r.id})));
+  // Um mesmo ensaio pode ter outro título na arte e outro número de semana.
+  const used=new Set(saved.filter(r=>r.status!=='archived').map(r=>r.content.section));
+  const essays=articles.filter(r=>!used.has('#contraponto/ler/'+r.id));
+  const essay=essays.length?pick('article',essays.map(r=>({...r.content,id:r.id}))):null;
   if(essay){
     const first=essay.original?.split(/\n|#/).filter(s=>s.trim()).slice(0,2)||[];
     const music=[essay.track,essay.composer,essay.artist].filter(Boolean).join(' · ');

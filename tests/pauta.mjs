@@ -19,3 +19,12 @@ for(const r of rows){
  for(const i of r.content.items)assert(i.title&&i.line&&i.line.length<=180&&i.scene);
 }
 console.log('Pautas em português, fotos, referências, carrosséis e aprovação OK');
+const essayInput={works:[],games:[],articles,news:[],releases:[],rules:{},date,week:2,pick:(_,list)=>list[0],recent:new Set()};
+const saved=rows.find(x=>x.id==='coluna-1');
+for(const status of ['draft','approved']){
+  const next=pauta({...essayInput,saved:[{...saved,status}]});
+  assert(!next.some(r=>r.content.kind==='Contraponto'));
+}
+const other={...articles[0],id:'outro'};
+const next=pauta({...essayInput,articles:[...articles,other],saved:[{...saved,status:'approved'}]});
+assert.equal(next.find(r=>r.content.kind==='Contraponto').content.section,'#contraponto/ler/outro');

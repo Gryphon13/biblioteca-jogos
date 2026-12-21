@@ -3,7 +3,7 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
 import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios49';
-import {mountStudio} from './divulgacao.js?v=ios51';
+import {mountStudio} from './divulgacao.js?v=ios52';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios27';
