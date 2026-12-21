@@ -1,3 +1,4 @@
+import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -269,7 +270,7 @@ function archive(view){
       $('#cp-rows').onchange=update;update();
     }
   };
-  $('.cp-filters')?.addEventListener('input',display);
+  $('.cp-filters')?.addEventListener('input',()=>rearrange($('#cp-rows'),display,'.cp-row'));
   display();
   if(admin)$('#cp-import').onchange=async e=>{
     try{

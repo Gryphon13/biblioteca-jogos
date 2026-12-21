@@ -31,6 +31,7 @@ export function serviceLabel(value){
   return `<bdi data-hue="${tone}">${escapeText(name)}</bdi>${escapeText(String(value).slice(name.length))}`;
 }
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+export const toneFor=value=>tones.get(key(value));
 export function label(value){
   const tone=tones.get(key(value))||'indigo';
   return `<bdi data-hue="${tone}">${escapeText(value)}</bdi>`;

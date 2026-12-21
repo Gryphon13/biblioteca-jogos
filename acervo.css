@@ -95,3 +95,64 @@
  .ug-collection-tools:has(.reading-types) #ug-clear{width:100%;min-height:34px}
  .book-volumes{padding-right:0}
 }
+
+/* Seleções públicas e ferramentas pessoais */
+.ug-choices,.ug-library-tools,.ug-send,.ug-selection footer,.ug-selection header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ug-library-tools,.ug-selection header,.ug-selection footer{justify-content:space-between}
+.ug-library-tools{margin:2px 0 14px}
+.ug-choices{grid-column:1/-1;flex-basis:100%;min-width:0}
+.ug-library-tools .ug-choices{flex:auto}
+#news-tools .ug-choices{margin:10px 0 2px}
+.ug-choices button,.ug-option button{color:var(--label-color,var(--accent));font-size:15px;min-height:44px;padding:0 15px;line-height:1.25;font-weight:600;white-space:nowrap;border-radius:24px;background:color-mix(in srgb,var(--panel) 40%,transparent);border:1px solid var(--ug-rule)}
+.ug-choices button[aria-pressed=true],.ug-option button[aria-pressed=true]{background:color-mix(in srgb,currentColor 14%,var(--panel));border-color:currentColor;box-shadow:inset 0 0 0 .5px currentColor}
+.ug-choices button:hover,.ug-option button:hover{border-color:currentColor}
+#filters #platform-filter[hidden],#ug-market[hidden],#ug-body form>[hidden],#share-games[hidden]{display:none!important}
+.ug-selected{grid-column:1/-1;flex-basis:100%;font-weight:600;font-size:14px}
+.ug-selection[open]{display:flex;flex-direction:column;gap:14px;width:min(560px,calc(100vw - 24px));max-height:min(87dvh,820px);padding:20px;overflow:auto;color:var(--text)}
+.ug-selection header{flex-wrap:nowrap}
+.ug-selection header h2{font-size:23px;letter-spacing:-.04em;margin:0}
+.ug-selection header button{width:44px;height:44px;font-size:30px;line-height:1;border-radius:50%;background:var(--control-bg)}
+.ug-selection p,.ug-selection small{font-size:14px;line-height:1.45;color:var(--muted);margin:0}
+.ug-selection small:empty{display:none}
+.ug-scroll{overflow:auto;overscroll-behavior:contain;min-height:128px;padding:0 4px}
+.ug-scroll h3{margin:8px 0}
+.ug-option{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px;padding-block:6px;border-top:1px solid var(--ug-rule);font-size:15px;overflow-wrap:anywhere}
+.ug-option button{color:var(--muted);font-size:14px;padding:0 12px}
+.ug-option button[aria-pressed=true]{color:var(--label-green)}
+.ug-option [data-action=exclude][aria-pressed=true]{color:var(--label-red)}
+.ug-selection :is(button,.tool),#ug-combine,.ug-share,#share-games{min-height:44px}
+.ug-selection textarea,.ug-selection select,#cr-covers select{background:var(--control-bg);border:1px solid var(--ug-rule);border-radius:14px;padding:10px;color:var(--text);font:inherit;font-size:16px;max-width:100%}
+.ug-selection textarea{min-height:110px;height:min(320px,37dvh);line-height:1.5;resize:vertical}
+.ug-send .tool{flex:auto;justify-content:center;font-size:14px;text-decoration:none;padding:9px 12px}
+.ug-send [data-wa]{color:var(--label-green)}
+.ug-send label{font-size:14px}
+.ug-missing :is(strong,small){display:block}
+.ug-missing small:first-child{color:var(--label-amber)}
+.ug-cover-preview{display:block;max-width:160px;max-height:180px;margin:auto}
+@media(max-width:760px){
+ .ug-choices{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%;padding:3px 1px}
+ .ug-choices button{padding:0 12px;font-size:14px}
+ .ug-selection[open]{padding:14px;gap:10px}
+ .ug-option button{padding:0 9px}
+ #ug-combine,.ug-share{font-size:14px;padding-inline:10px;justify-content:center;flex:1 1 auto}
+ .ug-collection-tools:has(#ug-state) .ug-choices{width:100%}
+ #ug-clear{grid-column:1/-1}
+}
+.ug-collection-tools .tool,.ug-edit-art .tool,.ug-selection .tool{order:0}
+#cr-covers .ug-actions{margin-block:16px}
+#cr-covers .ug-missing small:first-child{color:var(--label-amber)}
+#cr-covers [role=status]{font-size:.94em}
+.ug-edit-art .tool[hidden]{display:none}
+@media(max-width:900px){
+ #universe .ug-collection-tools:has(#ug-state) #ug-combine{grid-row:3;grid-column:1/-1}
+ #universe .ug-collection-tools:has(.ug-share):has(#ug-state) #ug-combine{grid-column:1}
+ #universe .ug-collection-tools:has(#ug-state) .ug-share{grid-column:2;grid-row:3;white-space:normal}
+}
+.ug-library-tools .tool{order:0;min-height:44px}
+@media(max-width:760px){
+ .ug-library-tools .ug-choices{flex:1 1 100%;max-width:100%}
+ .ug-library-tools .tool{flex:1 1 auto;justify-content:center}
+ .ug-library-tools .ug-choices button{flex:1 0 auto}
+}
+.ug-selection input[type=search]{min-height:44px;padding:10px 14px;border-radius:22px;background:var(--control-bg);border:1px solid var(--ug-rule);color:var(--text);font-size:16px;width:100%}
+.ug-option[hidden]{display:none}

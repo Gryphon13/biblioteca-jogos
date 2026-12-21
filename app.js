@@ -1,8 +1,10 @@
+import {rearrange} from './leituras.js?v=ios65';
+import {choices,shareList,gameTags,matchesTags,selectTags} from './selecao.js?v=ios65';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
 import {startVisits,trackOpen} from './audiencia.js?v=ios59';
-import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios49';
-import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios64';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios64';
+import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios65';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios65';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios65';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -246,11 +248,35 @@ function setView(list){
   $('#rows').setAttribute('aria-pressed',String(list));
 }
 $('#filters').insertAdjacentHTML('afterbegin',marketFilter('market-filter',''));
+const platformSelect=$('#platform-filter');
+platformSelect.hidden=true;
+$('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
+$('.ug-library-tools').onclick=e=>{
+  const b=e.target.closest('[data-platform-choice]');
+  if(!b||platformSelect.value===b.dataset.platformChoice)return;
+  platformSelect.value=b.dataset.platformChoice;
+  platformSelect.dispatchEvent(new Event('change'));
+};
+$('#share-games').onclick=()=>{
+  if(!ownerAccess||!session?.user)return;
+  shareList('games-biblioteca',visibleGroups.map(({primary,versions})=>({title:primary.title,
+    platform:[...new Set(versions.map(g=>consoleFor(g)||g.platform))].join(' / ')})));
+};
+let gameMix={include:[],exclude:[]};
+const genresFor=g=>gameTags(gameData(g).genres);
+$('#ug-game-genres').onclick=()=>{
+  const active=activeGames();
+  const values=[...new Set(active.flatMap(genresFor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  selectTags({title:'Combinar gêneros',groups:[{name:'Gêneros dos jogos',values,...gameMix}],
+    count:([mix])=>filteredGames(active,mix).length,
+    apply:([mix])=>{gameMix=mix;render(true)}});
+};
 const filters=Array.from(document.querySelectorAll('#filters select'));
 function resetFilters(){
+  gameMix={include:[],exclude:[]};
   for(const el of filters)el.value='';
   $('#search').value='';
-  render();
+  render(true);
 }
 function switchTab(value){
   cups=value;
@@ -264,8 +290,10 @@ function switchTab(value){
 function updateControls(){
   const selectedFilters=filters.filter(el=>el.value);
   $('#filter-text').textContent='Filtros'+(selectedFilters.length?' ('+selectedFilters.length+')':'');
-  $('#refine').hidden=!selectedFilters.length&&!$('#search').value;
-  $('#refine span').textContent=selectedFilters.map(el=>el.selectedOptions[0].text).join(' · ');
+  const tags=[...gameMix.include,...gameMix.exclude.map(v=>'Sem '+v)];
+  $('#ug-game-genres').textContent='Gêneros'+(tags.length?' ('+tags.length+')':'')+' ⌄';
+  $('#refine').hidden=!selectedFilters.length&&!$('#search').value&&!tags.length;
+  $('#refine span').textContent=[...selectedFilters.map(el=>el.selectedOptions[0].text),...tags].join(' · ');
 }
 function wireLibrary(){
   $('#scenery').onerror=()=>{$('#scenery').hidden=true};
@@ -295,7 +323,7 @@ function wireLibrary(){
   document.querySelectorAll('.reset').forEach(b=>b.onclick=resetFilters);
   for(const el of [$('#search'),...filters,$('#sort-filter')]){
     el.addEventListener(el.id==='search'?'input':'change',()=>{
-      render();
+      render(true);
       if(window.scrollY>$('.game-grid').offsetTop-$('.controls').offsetHeight)window.scrollTo(0,$('.game-grid').offsetTop-$('.controls').offsetHeight);
     });
   }
@@ -313,7 +341,13 @@ function wireLibrary(){
     if(e.key==='Escape'&&!$('#filters').hidden)$('#filters-toggle').click();
   });
 }
-function render() {
+function filteredGames(active,mix){
+  const search=titleKey($('#search').value);
+  const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
+  const list=active.filter(g=>(!(mix.include.length||mix.exclude.length)||matchesTags(genresFor(g),mix.include,mix.exclude))&&(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
+  return groupGames(list).filter(gr=>meets(gr.primary,$('#market-filter').value));
+}
+function render(animate=false) {
   if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
   const active=activeGames();
   catalogGames(active);
@@ -328,11 +362,10 @@ function render() {
   $('#stat-finished').textContent=groupStat(allGroups,g=>g.completion==='zerado'||g.completion==='platinado'||g.status==='zerado');
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
-  const search=titleKey($('#search').value);
-  tintSelect($('#platform-filter'));tintSelect($('#console-filter'));
-  const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
-  const list=active.filter(g=>(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
-  const groups=groupGames(list).filter(gr=>meets(gr.primary,$('#market-filter').value));
+  tintSelect($('#console-filter'));
+  const platform=platformSelect.value;
+  $('#ug-game-genres').hidden=!active.some(g=>gameData(g).genres);
+  const groups=filteredGames(active,gameMix);
   const sort=$('#sort-filter').value, byTitle=(a,b)=>a.primary.title.localeCompare(b.primary.title,'pt-BR');
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};
@@ -345,8 +378,13 @@ function render() {
   const unchanged=groups.length===visibleGroups.length&&groups.every((g,i)=>g.primary.id===visibleGroups[i].primary.id);
   const previousSize=unchanged?$('#game-grid').childElementCount:0;
   visibleGroups=groups;
-  $('#game-grid').replaceChildren();
-  appendGames(Math.max(36,previousSize));
+  const grid=$('#game-grid');
+  const fill=()=>{grid.replaceChildren();appendGames(Math.max(36,previousSize))};
+  if(animate===true&&!$('#library').hidden)rearrange(grid,fill,'.game-card');
+  else fill();
+  document.querySelectorAll('[data-platform-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.platformChoice===platform)));
+  $('#share-games').hidden=!ownerAccess;
+  $('#share-games').disabled=!groups.length;
   $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
   $('#account-label').textContent=session?'Minha conta':'Entrar';
   $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+($('#account-button').dataset.pending==='1'?' pendência':' pendências'):''));
@@ -377,7 +415,7 @@ function renderCard({versions, primary:g}, index) {
   const footer=!ownerAccess?'':multi
     ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span><div>${versions.map(v=>`<button type="button" data-edit="${escapeHtml(v.id)}">Editar ${escapeHtml(consoleFor(v)||'versão')}</button>`).join('')}</div></div>`
     : `<div class="card-footer"><select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
-  return `<article class="game-card">
+  return `<article class="game-card" data-motion-id="${escapeHtml(g.id)}">
     <div class="card-main mk-entry">
       <div class="card-visual">
         ${cover?`<img src="${escapeHtml(cover)}" alt="" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}
@@ -666,7 +704,7 @@ async function boot(){
   $('#more-games').onclick=()=>appendGames();
   $('#game-grid').onchange=e=>{const consoleSelect=e.target.closest('[data-console]');if(consoleSelect){setQuickConsole(consoleSelect.dataset.console,consoleSelect.value);return}const statusSelect=e.target.closest('[data-status]');if(statusSelect)setQuickStatus(statusSelect.dataset.status,statusSelect.value)};
   document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.closest('.card-visual')){img.style.display='none';const ph=img.nextElementSibling;if(ph)ph.style.display='block';}},true);
-  $('#group-toggle').onclick=()=>{try{localStorage.setItem(GROUP_KEY,groupMode()?'separado':'junto')}catch{}render()};
+  $('#group-toggle').onclick=()=>{try{localStorage.setItem(GROUP_KEY,groupMode()?'separado':'junto')}catch{}render(true)};
   $('#triage-button').onclick=()=>{$('#sheet').close();openTriage()};
   $('#close-triage').onclick=()=>{$('#triage-dialog').close();render()};
   $('#triage-dialog').addEventListener('close',()=>{flushTriageNotes();render()});

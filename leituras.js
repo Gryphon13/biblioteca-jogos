@@ -39,11 +39,11 @@ const timing={duration:400,easing:'cubic-bezier(.3,.05,.2,1)'};
 const motion=el=>el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Deslocamento curto mesmo quando dois itens estavam a muitas telas de distância.
-export function rearrange(root,update){
+export function rearrange(root,update,selector='.mk-entry,.ug-pick-row'){
   if(!motion(root))return update();
-  const visible=()=>Array.from(root.querySelectorAll('.mk-entry')).map(el=>[el,el.getBoundingClientRect()])
+  const visible=()=>Array.from(root.querySelectorAll(selector)).map(el=>[el,el.getBoundingClientRect()])
     .filter(([,r])=>r.bottom>0&&r.top<innerHeight);
-  const key=el=>el.dataset.series||el.querySelector('[data-work]')?.dataset.work;
+  const key=el=>el.dataset.motionId||el.dataset.series||el.querySelector('[data-work]')?.dataset.work||el.querySelector('a[href]')?.href;
   const old=new Map(visible().map(([el,r])=>[key(el),r]));
   update();
   for(const [el,r] of visible()){

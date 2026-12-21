@@ -28,7 +28,7 @@ const links=[
   ['','Visão geral','home','blue'],['integracoes','Integrações','pulse','mint','issues'],
   ['acessos','Acessos ao site','chart','purple'],['aprovacoes','Comunidade','chat','amber','community'],
   ['catalogar','Catalogar jogos','books','blue'],['de-olho','De olho','star','mint'],
-  ['acervo','Acervo','books','purple','works'],['noticias','Notícias fixadas','pin','blue'],
+  ['acervo','Acervo','books','purple','works'],['capas','Revisar capas','books','amber'],['noticias','Notícias fixadas','pin','blue'],
   ['conexoes','Conexões','books','amber'],['fontes','Fontes de notícias','book','blue'],
   ['canais','Canais de vídeo','play','mint'],
   ['links','Central de links','chain','mint'],
@@ -58,6 +58,7 @@ export function layout({approvals,library,news,audiencePanel,count}){
     '':`<div id="cr-summary" class="cr-box" aria-live="polite">Conferindo as pendências…</div>${tools}${pins}`,
     integracoes:`<div class="cr-bar"><div><h2>Integrações</h2><small id="cr-stamp">Horário de Brasília</small></div><button data-check="verify">${icon('refresh')}Verificar agora</button></div>
       <div role="status" id="cr-result"></div><div id="cr-monitor">Consultando os registros…</div><div class="cr-box" id="cr-prices"></div>`,
+    capas:card('Revisar capas','<div id="cr-covers"></div>'),
     catalogar:card('Catalogação rápida de jogos','<div id="cr-games" class="mk"></div>'),
     'de-olho':'<div class="cr-box" id="cr-watch"></div>',
     aprovacoes:card('Comunidade',approvals),acervo:tools+card('Acervo',library),
