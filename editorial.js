@@ -98,6 +98,6 @@ export function allowedVideo(x,channels){
 
 // O idioma é uma escolha editorial do canal. Títulos em inglês também aparecem em canais brasileiros.
 export function videoPriority(channel,id){
-  if(channel?.language==='pt'||channel?.priority_videos?.includes(id))return 1;
-  return Number(channel?.priority||0);
+  if(channel?.priority_videos?.includes(id))return 1;
+  return Number(channel?.priority??(channel?.language==='pt'?1:0));
 }

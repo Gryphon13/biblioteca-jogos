@@ -1,4 +1,4 @@
-import {areas} from './editorial.js?v=ios42';
+import {areas} from './editorial.js?v=ios44';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states={active:'Ativo',watch:'Em observação',paused:'Pausado',archived:'Arquivado'};
@@ -64,7 +64,7 @@ export async function manageChannels(root,app){
     <div class="vc-filters"><input type="search" aria-label="Buscar canal" placeholder="Buscar canal">
     <select aria-label="Situação"><option value="">Todas as situações</option>${options(states,'')}</select>
     <select aria-label="Categoria"><option value="">Todas as categorias</option>${options(names(Object.keys(areas)),'')}</select></div>
-    <small>Em português, a prioridade é sempre alta. Nos demais idiomas, você pode destacar um canal ou um vídeo que ofereça algo único.</small>
+    <small>Canais em português começam com prioridade alta. Você pode ajustar qualquer canal e destacar vídeos individualmente.</small>
     <small>Em observação, o canal fica só aqui. Ative para incluí-lo na próxima coleta. Os Shorts têm um filtro próprio.</small>
     <p class="vc-message" role="status"></p><div id="vc-list"></div>`;
   const $=s=>root.querySelector(s),msg=$('.vc-message'),output=$('#vc-list');
@@ -77,8 +77,8 @@ export async function manageChannels(root,app){
      ${add?'':'<button type="button" data-latest>Consultar última publicação</button>'}
      <label>Situação<select name="state">${options(states,c.state)}</select></label>
      <label>Idioma principal<select name="language">${options(languages,c.language)}</select></label>
-     <label>Prioridade<select name="priority" ${c.language==='pt'?'disabled':''}>${options(c.language==='pt'?priority:levels,c.priority)}</select></label>
-     <label class="vc-exceptions" ${c.language==='pt'?'hidden':''}>Vídeos com prioridade alta
+     <label>Prioridade<select name="priority">${options(c.language==='pt'?priority:levels,c.priority)}</select></label>
+     <label class="vc-exceptions">Vídeos com prioridade alta
        <textarea rows="3" name="exceptions" autocapitalize="off" spellcheck="false" placeholder="Um link do YouTube por linha">${(c.priority_videos||[]).map(id=>'https://youtu.be/'+esc(id)).join('\n')}</textarea>
        <small>Vale para vídeos deste canal já coletados pelo site. Apague o link para voltar à prioridade do canal.</small>
      </label>
@@ -108,10 +108,7 @@ export async function manageChannels(root,app){
     if(field.name==='area')form.elements.topic.innerHTML=topics({area:field.value});
     if(field.name==='language'){
       const pt=field.value==='pt',select=form.elements.priority;
-      if(pt)select.dataset.previous=select.value;
-      select.disabled=pt;
-      select.innerHTML=options(pt?priority:levels,pt?1:(select.dataset.previous||0));
-      form.querySelector('.vc-exceptions').hidden=pt;
+      select.innerHTML=options(pt?priority:levels,select.value);
     }
   };
   root.onclick=async e=>{
@@ -152,7 +149,7 @@ export async function manageChannels(root,app){
       const channel=form.dataset.id,add=!!form.elements.namedItem('name');
       const c=add?draft:list.find(x=>x.channel===channel);
       if(!c||c.channel!==channel)throw Error('Confira o canal novamente.');
-      const changes={state:data.state,area:data.area,topic:data.topic,language:data.language,priority:data.language==='pt'?1:Number(data.priority),priority_videos:videoIds(data.exceptions),shorts:!!data.shorts,lives:!!data.lives};
+      const changes={state:data.state,area:data.area,topic:data.topic,language:data.language,priority:Number(data.priority),priority_videos:videoIds(data.exceptions),shorts:!!data.shorts,lives:!!data.lives};
       if(add){
         changes.name=data.name.trim();changes.channel=channel;
         if(!changes.name||list.some(x=>norm(x.name)===norm(changes.name)))throw Error('Escolha um nome único.');

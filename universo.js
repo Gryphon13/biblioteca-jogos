@@ -1,9 +1,9 @@
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios43';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
-import {attachVideos} from './videoteca.js?v=ios42';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios42';
-import {mountStudio} from './divulgacao.js?v=ios27';
+import {attachVideos} from './videoteca.js?v=ios44';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios44';
+import {mountStudio} from './divulgacao.js?v=ios44';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios27';

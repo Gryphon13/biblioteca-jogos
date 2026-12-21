@@ -1,9 +1,9 @@
-import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios42';
+import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios44';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios27';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios43';
-import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios42';
-import {channelReport} from './canais.js?v=ios42';
-import {updateVideoConfig} from './videoteca.js?v=ios42';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios44';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios44';
+import {channelReport} from './canais.js?v=ios44';
+import {updateVideoConfig} from './videoteca.js?v=ios44';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';

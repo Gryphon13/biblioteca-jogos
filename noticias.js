@@ -21,19 +21,19 @@ export async function managePress(root,app){
     const all=await app.api(path+'?select=*&order=name',{access:false});
     if(!root.isConnected||!app.owner())return;
     all.sort((a,b)=>a.name.localeCompare(b.name,'pt'));
-    root.insertAdjacentHTML('beforeend',`<small>Em português, a prioridade é sempre alta. Para realçar uma matéria específica, use “Fixar na seleção” na página de notícias.</small>
+    root.insertAdjacentHTML('beforeend',`<small>As fontes em português começam com prioridade alta. Ajuste cada fonte como preferir. Para realçar uma matéria específica, use “Fixar na seleção” na página de notícias.</small>
       <div class="cx-tools"><input type="search" aria-label="Buscar fonte" placeholder="Buscar fonte"><select aria-label="Idioma da fonte"><option value="">Todos os idiomas</option><option value="pt">Português</option><option value="en">Inglês</option></select></div><div class="cx-press"></div>`);
     const input=root.querySelector('input'),language=root.querySelector('select'),box=root.querySelector('.cx-press');
     const summary=()=>{
       const group=all.filter(s=>!language.value||s.language===language.value).filter(s=>s.name.toLowerCase().includes(input.value.trim().toLowerCase()));
       status.textContent=group.length+' fontes · '+group.filter(s=>counts[s.name]).length+' com conteúdo · '+group.reduce((n,s)=>n+(counts[s.name]||0),0)+' matérias na edição';
       box.innerHTML=group.map(c=>`<label><span>${esc(c.name)}<small>${c.language==='pt'?'Português':'Inglês'} · ${counts[c.name]||0} na edição</small></span>
-      ${c.language==='pt'?'<strong class="cr-mint">Alta</strong>':`<select aria-label="Prioridade de ${esc(c.name)}" data-source="${esc(c.name)}">${['Baixa · Nicho','Normal · Referência','Alta · Conteúdo único'].map((name,i)=>`<option value="${i-1}" ${i-1===c.priority?'selected':''}>${name}</option>`).join('')}</select>`}</label>`).join('');
+      ${`<select aria-label="Prioridade de ${esc(c.name)}" data-source="${esc(c.name)}">${['Baixa','Normal','Alta'].map((name,i)=>`<option value="${i-1}" ${i-1===c.priority?'selected':''}>${name}</option>`).join('')}</select>`}</label>`).join('');
     };
     root.refresh=input.oninput=language.onchange=summary;summary();
     box.onchange=async e=>{
       const el=e.target,c=all.find(s=>s.name===el.dataset.source);
-      if(!c||c.language==='pt')return;
+      if(!c)return;
       el.disabled=true;
       try{
         if(!await app.ensureSession()||!app.owner())throw Error();

@@ -39,7 +39,9 @@ const rare=videoIds('https://youtu.be/6N5V2lszRos?t=5\nhttps://www.youtube.com/w
 assert.deepEqual(rare,['6N5V2lszRos']);
 assert.throws(()=>videoIds('https://example.org/watch?v=6N5V2lszRos'));
 assert.deepEqual(videoIds(''),[]);
-assert.equal(videoPriority({language:'pt',priority:-1}),1);
+assert.equal(videoPriority({language:'pt',priority:-1}),-1);
+assert.equal(videoPriority({language:'pt',priority:0}),0);
+assert.equal(videoPriority({language:'pt'}),1);
 assert.equal(videoPriority({language:'other',priority:0}),0);
 const niche={priority:-1,priority_videos:rare};
 assert.equal(videoPriority(niche,'6N5V2lszRos'),1);

@@ -115,3 +115,5 @@
  .cx-scan button{grid-area:auto}
  .cx-open>*{flex:1 1 auto}
 }
+#curadoria .cr-feedback:empty{display:none}
+#curadoria .cr-feedback:not(:empty){display:block;border-left:3px solid var(--cr-blue);padding-left:12px;color:var(--text);line-height:1.45}

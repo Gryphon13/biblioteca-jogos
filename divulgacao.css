@@ -45,3 +45,11 @@
 #ig-history button{border:none;background:none;text-align:left}
 #studio-phrase textarea{resize:vertical}
 #ig-form button:first-letter{text-transform:uppercase}
+#studio-tools{width:100%;display:grid;gap:12px;min-width:0}
+#studio-tools details{padding:10px 0}
+#studio-tools summary{cursor:pointer;color:var(--accent)}
+#studio-tools small{display:block;margin-top:10px}
+#studio-tools input[type=file]{padding:9px}
+#studio-phrase textarea{min-height:115px}
+#studio-pager{max-width:100%;flex-wrap:wrap;justify-content:center}
+.studio-art{min-width:0}

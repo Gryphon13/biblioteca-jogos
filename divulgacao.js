@@ -1,5 +1,6 @@
+import {pauta} from './pauta.js?v=ios44';
 import {campaign} from './audiencia.js?v=ios27';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios27';
+import {draw,money,shortDate,deadline} from './arte.js?v=ios44';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -29,7 +30,7 @@ function catalog(base,psn,xbox){
   }
   return result;
 }
-function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs){
+function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules){
   const ideas=[],date=today(),w=week();
   function add(key,kind,headline,subtitle,section,items,copy,until=''){
     if(!items.length)return;
@@ -63,27 +64,17 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs){
     const offset=(slot%2)*Math.max(0,rows.length-5);
     editionOf('garimpo-'+key,shop,rows.slice(offset).concat(rows.slice(0,offset)),shop+' em oferta','Fui dar uma olhada nas promoções da '+shop+'. Qual desses vale começar no fim de semana?');
   }
-  const next=(releases||[]).filter(x=>x.date>=date&&x.title.length<65).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
-  add('agenda','Agenda','Vem aí nos games','Datas previstas · sujeitas a alteração','#lancamentos',next.map(x=>({title:x.title,date:x.date,url:x.url,tag:shortDate(x.date)})),'Qual desses vocês estão esperando?');
-  const stories=(news?.items||[]).filter(r=>!r.video&&fresh(r.date)&&r.title.length<92);
-  const sources=new Set();
-  add('noticias','Notícias','Pra ler hoje','Do feed do Universo Gryphon','#inicio',stories.filter(r=>!sources.has(r.source)&&sources.add(r.source)).slice(0,4).map(r=>({title:r.title,url:r.url,tag:r.source})),'Separei algumas leituras de hoje. O que mais chamou a atenção de vocês?');
-  const works=ctx.works();
   function pick(metric,rows){
     const top=(stats?.items||[]).filter(s=>s.metric===metric).sort((a,b)=>b.hits-a.hits).map(s=>rows.find(r=>s.label===r.title)).find(Boolean);
     return top||rows[w%rows.length];
   }
-  const essay=pick('article',articles.map(r=>({id:r.id,title:r.content.title})));
-  if(essay)add('coluna','Contraponto','Uma pausa pra ler','Psicanálise e cultura · Contraponto','#contraponto/ler/'+essay.id,[essay],'Pra quem ainda não conhece o Contraponto, começaria por este texto.');
-  for(const [key,kind,name,section] of [['album','LP','Pra ouvir','colecoes'],['book','Livro','Pra ler','livros'],['board','Board game','Pra reunir a turma','mesa'],['game','Game','Pra jogar','games-biblioteca']]){
-    const work=pick(key,kind==='Game'?ctx.games():works.filter(x=>x.collected&&(x.kind===kind||key==='book'&&['HQ','Mangá'].includes(x.kind))));
-    if(work)add(key,({album:'Na vitrola',book:'Da minha estante',board:'Jogos à mesa',game:'Fim de semana'})[key],name,work.creator||kind,'#'+section,[{title:work.title,url:work.link}],`Resolvi tirar um da estante hoje. Alguém aqui conhece?`+(work.creator?'\n'+work.creator:''));
-  }
-  const screen=works.filter(x=>x.recommended&&['Filme','Série','Anime'].includes(x.kind));
-  const film=screen[w%screen.length];
-  if(film)add('tela','Vale o play?',film.kind+' da semana','Gryphon indica','#indica',[{title:film.title,url:film.link}],'Pra quem está procurando algo pra assistir. Já viram?');
-  const indie=works.find(r=>r.id==='no-dawn');
-  if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus · Games','#games',[{title:'No Dawn',url:indie.link}],'Um amigo meu está fazendo um jogo. Coloquei o trailer e as imagens lá no site. Se gostarem, já dá pra colocar na lista de desejos da Steam.');
+  const keyOf=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+  const games=ctx.games().map(w=>{
+    const shot=pool.find(i=>keyOf(i.title)===keyOf(w.title));
+    return {...w,line:shot?.line,cover:shot?.scene||w.cover};
+  });
+  ideas.push(...pauta({works:ctx.works(),games,articles,news:news?.items||[],releases:releases||[],
+    rules:Object.fromEntries(rules.map(r=>[r.name,r])),date,week:w,pick,recent}));
   return ideas;
 }
 function warning(data,prices){
@@ -102,9 +93,9 @@ export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a>
     <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div>
-    <p>Revise a arte e a legenda. Só o envio confirmado aqui publica no feed de @universo.gryphon.</p>
+    <p>A arte muda conforme você edita a capa ou uma página. A legenda acompanha o post no Instagram e fica fora da imagem. Só o envio confirmado aqui publica no feed de @universo.gryphon.</p>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
-    <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · O que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
+    <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
     <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
     <div class="studio-layout"><aside><label for="studio-list">Sua pauta</label>
     <select id="studio-list" disabled><option>Buscando rascunhos…</option></select>
@@ -140,7 +131,8 @@ export async function mountStudio(root,ctx){
     if(block){
       for(const id of ['studio-reset','studio-approve','studio-archive','studio-save'])$('#'+id).hidden=true;
     }
-    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-line'))input.readOnly=block||busy||current.status==='archived';
+    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
+    for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
     const mode=$('#ig-mode').value;
     $('#ig-date').hidden=mode!=='manual';
     $('#ig-slot').textContent=mode==='smart'?'Sugestão · '+dateTime(schedule())+' (Brasília)':'';
@@ -175,7 +167,7 @@ export async function mountStudio(root,ctx){
         const images=[];
         const canvas=document.createElement('canvas');
         for(let i=0;i<=pictures.length;i++){
-          draw(canvas,content,false,i,pictures[i-1]);
+          draw(canvas,content,false,i,pictures[Math.max(0,i-1)]);
           images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
         }
         if(current.status==='draft'){
@@ -217,12 +209,23 @@ export async function mountStudio(root,ctx){
     for(const b of box.querySelectorAll('[data-format]'))b.setAttribute('aria-pressed',String(b.dataset.format===(story?'story':'feed')));
     $('#studio-size').textContent=story?'1080 × 1920 · Story':pictures.length?'1080 × 1350 · '+(n+1)+' de '+(pictures.length+1):'1080 × 1350 · Feed';
     $('#studio-phrase').hidden=!n;
+    $('#studio-tools').hidden=!content.editorial;
+    $('#studio-slide-field').hidden=!n;
+    const item=content.items[n?n-1:0];
+    if(content.editorial){
+      $('#studio-restore').hidden=!item.originalScene;
+      $('#studio-slide').value=item.title;
+      $('#studio-tag-name').textContent=n?'Referência da página':'Subtítulo da capa';
+      $('#studio-tag').value=(n?item.tag:content.subtitle)||'';
+      $('#studio-line').maxLength=180;
+      $('#studio-picture').textContent=n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
+    }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
       $('#studio-phrase b').textContent=content.items[n-1].title;
       if($('#studio-line').value!==content.items[n-1].line)$('#studio-line').value=content.items[n-1].line;
     }
-    draw(canvas,content,story,n,pictures[n-1]);
+    draw(canvas,content,story,n,pictures[Math.max(0,n-1)]);
     file=null;pages=[];
     const token=batch={},name=current.id;
     const blob=(node,suffix)=>new Promise(resolve=>node.toBlob(buffer=>resolve(buffer&&new File([buffer],name+'-'+suffix+'.png',{type:'image/png'}))));
@@ -237,7 +240,7 @@ export async function mountStudio(root,ctx){
         const files=[],offscreen=document.createElement('canvas');
         for(let index=0;index<=pictures.length;index++){
           if(batch!==token||!active())return;
-          draw(offscreen,content,false,index,pictures[index-1]);
+          draw(offscreen,content,false,index,pictures[Math.max(0,index-1)]);
           const part=await blob(offscreen,suffix(index));
           if(!part)return;
           files.push(part);
@@ -247,14 +250,22 @@ export async function mountStudio(root,ctx){
       make();
     }
   }
-  const scenes=new Map();
+  const scenes=new Map();let loading=0;
   let pictureError=false;
   function loadPictures(){
     pictureError=false;
     const slides=current.content.items.filter(i=>i.scene);
-    const target=current;
+    const target=current,seq=++loading;
     if(!slides.length)return;
-    Promise.all(slides.map(async item=>{
+    Promise.allSettled(slides.map(async item=>{
+      if(item.scene.startsWith('tipo:'))return null;
+      if(/^cp:[\w-]+$/.test(item.scene)){
+        const [data]=await request('cp_images?select=jpeg&position=eq.0&article=eq.'+item.scene.slice(3));
+        const img=new Image();img.src='data:image/jpeg;base64,'+data.jpeg;await img.decode();return img;
+      }
+      if(item.scene.startsWith('data:image/jpeg;base64,')){
+        const img=new Image();img.src=item.scene;await img.decode();return img;
+      }
       if(external(item.scene)){
         if(scenes.has(item.scene))return scenes.get(item.scene);
         const img=new Image();
@@ -264,25 +275,27 @@ export async function mountStudio(root,ctx){
         scenes.set(item.scene,img);
         return img;
       }
-      if(!/^covers\/[a-z0-9-]+\.(jpg|png|webp)$/i.test(item.scene))throw Error();
+      if(!/^covers\/[a-z0-9._ ()%-]+\.(jpe?g|png|webp)$/i.test(item.scene))throw Error();
       const img=new Image();img.src=item.scene;
       await img.decode();return img;
     })).then(images=>{
-      if(target!==current||!active())return;
-      pictures=images;preview();controls();
-    }).catch(()=>{if(target===current&&active()){pictureError=true;controls()}});
+      if(seq!==loading||target!==current||!active())return;
+      const failed=images.flatMap((v,i)=>v.status==='rejected'?[i+1]:[]);
+      pictureError=failed.length?failed.join(', '):false;
+      pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);preview();controls();
+    }).catch(()=>{if(seq===loading&&target===current&&active()){pictureError=true;if(target.content.editorial){pictures=Array(slides.length).fill(null);preview()}controls()}});
   }
   function controls(){
     if(!current||!active())return;
     const c=current.content;
-    const note=pictureError?'Não foi possível abrir todas as cenas.':c.items.some(i=>i.scene)&&pictures.length!==c.items.length?'Carregando cenas…':warning(c,prices);
+    const note=pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':c.items.some(i=>i.scene)&&pictures.length!==c.items.length?'Carregando cenas…':warning(c,prices);
     $('#ig-retry').hidden=!pictureError;
     const approved=current.status==='approved'&&!dirty;
     const archived=current.status==='archived';
     $('#studio-state').textContent=dirty?'Alterações não salvas':statusNames[current.status];
     $('#studio-alert').textContent=note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
     $('#studio-count').textContent=c.caption.length+' / 2.200';
-    const valid=c.items.every(i=>!i.scene||i.line?.trim())&&c.caption.trim()&&c.caption.length<=2200&&c.headline.trim();
+    const valid=c.items.every(i=>!i.scene||i.line?.trim()&&i.title?.trim())&&c.caption.trim()&&c.caption.length<=2200&&c.headline.trim();
     $('#studio-save').hidden=archived||(!dirty&&current.status!=='idea');
     $('#studio-save').disabled=!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
@@ -310,6 +323,14 @@ export async function mountStudio(root,ctx){
         <button data-page="0">Capa</button>${c.items.map((item,i)=>`<button aria-label="${esc(item.title)}" data-page="${i+1}">${i+1}</button>`).join('')}</div>
         <small id="studio-size"></small>
         <button class="tool" id="ig-swap" hidden>Trocar este jogo</button>
+        <div id="studio-tools" hidden>
+          <label id="studio-slide-field">Título da página<input id="studio-slide" maxlength="104"></label>
+          <label><span id="studio-tag-name"></span><input id="studio-tag" maxlength="72"></label>
+          <label>Paleta<select id="studio-theme"><option value="azul">Azul</option><option value="vinho">Bordô</option><option value="bosque">Verde</option><option value="ocre">Cobre</option></select></label>
+          <details><summary>Trocar foto</summary><small id="studio-picture"></small>
+          <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto" id="studio-photo">
+          <button type="button" id="studio-type" class="tool">Usar só texto</button> <button type="button" id="studio-restore" class="tool">Restaurar imagem</button></details>
+        </div>
         <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="148" ${readonly}></textarea></label>
       </div>
       <fieldset><strong id="studio-state"></strong>
@@ -351,6 +372,35 @@ export async function mountStudio(root,ctx){
       controls();
     }
     for(const btn of box.querySelectorAll('[data-page]'))btn.onclick=()=>{page=Number(btn.dataset.page);preview();controls()};
+    $('#studio-theme').value=c.palette||'azul';
+    $('#studio-theme').onchange=e=>{c.palette=e.target.value;change();preview()};
+    $('#studio-slide').oninput=e=>{if(page){c.items[page-1].title=e.target.value;change();preview()}};
+    $('#studio-tag').oninput=e=>{if(page)c.items[page-1].tag=e.target.value;else c.subtitle=e.target.value;change();preview()};
+    const reloadScene=()=>{pictures=[];page=0;change();loadPictures();preview();controls()};
+    $('#studio-type').onclick=()=>{
+      const item=c.items[Math.max(page-1,0)];
+      item.originalScene??=item.scene;item.scene='tipo:frase';reloadScene();
+    };
+    $('#studio-restore').onclick=()=>{
+      const item=c.items[Math.max(page-1,0)];
+      if(item.originalScene){item.scene=item.originalScene;delete item.originalScene;reloadScene()}
+    };
+    $('#studio-photo').onchange=async e=>{
+      const photo=e.target.files[0],item=c.items[Math.max(page-1,0)];
+      if(!photo||busy||locked(id)||current.status==='archived')return;
+      e.target.value='';
+      try{
+        const img=await createImageBitmap(photo);
+        const canvas=document.createElement('canvas'),scale=Math.min(1,1350/Math.max(img.width,img.height));
+        canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);img.close();
+        let jpeg=canvas.toDataURL('image/jpeg',.87);
+        for(const quality of [.78,.66,.52,.38])if(jpeg.length>385000)jpeg=canvas.toDataURL('image/jpeg',quality);
+        if(jpeg.length>385000||jpeg.length<100)throw Error();
+        if(current.content!==c||busy||locked(id))return;
+        item.originalScene??=item.scene;item.scene=jpeg;reloadScene();
+      }catch{app.toast('Não consegui abrir essa foto. Tente uma imagem menor em JPEG ou PNG.')}
+    };
     $('#studio-line').oninput=e=>{
       if(!page||busy)return;
       c.items[page-1].line=e.target.value;
@@ -449,17 +499,17 @@ export async function mountStudio(root,ctx){
     if(!active())return;
     list();
     await history();
-    const [base,psn,xbox,releases,news,assets,articles,stats]=await Promise.all([
+    const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([
       ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
       request('cp_articles?select=id,content&status=eq.published').catch(()=>[]),
-      request('rpc/ug_dashboard','POST',{days:30}).catch(()=>null)
+      request('rpc/ug_dashboard','POST',{days:30}).catch(()=>null),request('ug_news_sources?select=*').catch(()=>[])
     ]);
     if(!active())return;
     prices=catalog(base,psn,xbox);
     const hours=stats?.items?.filter(i=>i.metric==='hour'&&+i.label>=9&&+i.label<=22&&i.hits>=5).sort((a,b)=>b.hits-a.hits);
     if(hours?.length)peak=Number(hours[0].label);
     reserves=(assets?.entries||[]).map(i=>({...prices.get(i.id),...i})).filter(i=>i.shop);
-    ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs);
+    ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules);
     loaded=true;list();controls();
     $('#studio-info').textContent=pending().length+' sugestões · Garimpo na segunda e na quinta, com extras para quedas de preço.';
   }catch{

@@ -1,4 +1,4 @@
-import {isShort,videoKind,videoPriority} from './editorial.js?v=ios42';
+import {isShort,videoKind,videoPriority} from './editorial.js?v=ios44';
 
 let config,archive,expires=0;
 export function updateVideoConfig(settings){config=settings}

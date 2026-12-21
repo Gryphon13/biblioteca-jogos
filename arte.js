@@ -49,6 +49,7 @@ export function draw(canvas,data,story=false,page=0,image=null){
   const h=story?1920:1350,top=story?205:0;
   canvas.width=1080;canvas.height=h;
   const c=canvas.getContext('2d');
+  if(data.editorial)return editorial(c,data,h,page,image);
   c.fillStyle='#08152f';c.fillRect(0,0,1080,h);
   if(!page){
     c.save();
@@ -125,4 +126,69 @@ export function draw(canvas,data,story=false,page=0,image=null){
   c.fillStyle='rgba(174,205,255,.25)';c.fillRect(68,1198,944,2);
   text('@universo.gryphon',68,1270,32,355);
   text(data.until?'Até '+deadline(data.until)+' · Brasília':data.footer||'Seleção de '+shortDate(data.date),1012,1270,30,565,ice,500,true);
+}
+
+// As páginas editoriais usam a mesma composição na prévia, na exportação e no envio.
+function editorial(c,data,h,page,image){
+  const colors={vinho:['#23121d','#652338','#ffc7af'],bosque:['#0a2221','#155048','#baf1c8'],azul:['#0a172c','#154877','#94daff'],ocre:['#301c15','#784225','#ffda94']};
+  const [bg,tone,accent]=colors[data.palette]||colors.azul;
+  const ink='#fffbf5',serif=data.kind==='Contraponto';
+  const item=data.items[page?page-1:0],story=h>1400,offset=story?218:0;
+  const g=c.createLinearGradient(0,0,850,h);
+  g.addColorStop(0,tone);g.addColorStop(.78,bg);
+  c.fillStyle=g;c.fillRect(0,0,1080,h);
+  c.save();c.translate(0,offset);
+  function font(size,bold,classic=false){
+    c.font=(bold?'700 ':'400 ')+size+'px '+(classic?'Georgia, serif':'-apple-system, BlinkMacSystemFont, Arial, sans-serif');
+  }
+  function label(t,x,y,max,size,color=ink,align='left'){
+    font(size,true);c.fillStyle=color;c.textAlign=align;c.fillText(t,x,y,max);
+  }
+  function paragraph(t,y,maxHeight,size,bold,classic,color=ink){
+    let lines;
+    do{
+      font(size,bold,classic);lines=[''];
+      for(const word of t.trim().split(/\s+/)){
+        const i=lines.length-1,next=(lines[i]+' '+word).trim();
+        if(lines[i]&&c.measureText(next).width>932)lines.push(word);
+        else lines[i]=next;
+      }
+      if(lines.length*size*1.17<=maxHeight||size<=22)break;
+      size-=2;
+    }while(true);
+    c.fillStyle=color;c.textAlign='left';
+    lines.forEach((line,i)=>c.fillText(line,72,y+size*(.88+i*1.17),932));
+    return y+size*1.17*lines.length;
+  }
+  c.save();c.translate(69,53);c.scale(1.42,1.42);c.fillStyle=accent;
+  c.fill(new Path2D('M1 5l22 8 8-5 13 5 3 8-9-3-8 6 8 1-5 12-11 7-9-10 10 3 5-7-12 2-9-8 16 2-18-9 16 2L1 5Z M5 4h25l-8 5z'));c.restore();
+  label('Universo Gryphon',155,100,450,36);
+  label(data.kind.toLocaleUpperCase('pt-BR'),1008,99,435,30,accent,'right');
+  if(image){
+    const w=936,box=page?530:610,iw=image.naturalWidth,ih=image.naturalHeight;
+    const scale=iw/ih<1.26?Math.min(w/iw,box/ih):Math.max(w/iw,box/ih);
+    c.save();c.beginPath();c.roundRect(72,154,w,box,26);c.clip();c.fillStyle=bg;c.fillRect(72,154,w,box);
+    c.drawImage(image,540-scale*iw/2,154+(box-scale*ih)/2,scale*iw,scale*ih);c.restore();
+  }else{
+    c.save();c.translate(75,180);c.strokeStyle=accent;c.lineWidth=4;
+    if(item.scene==='tipo:musica'){
+      for(let i=0;i<78;i++){
+        const y=18+92*Math.pow(Math.sin(i*.28),2)*Math.abs(Math.cos(i*.71));
+        c.beginPath();c.moveTo(i*12,130-y);c.lineTo(i*12,130+y);c.stroke();
+      }
+    }else{
+      for(let i=0;i<12;i++){
+        c.globalAlpha=1-i*.068;c.strokeRect(i*20,i*12,174+i*25,215-i*10);
+      }
+    }
+    c.restore();
+  }
+  const start=image?(page?744:832):505;
+  label(page?item.tag||data.kind:data.subtitle,72,start,930,32,accent);
+  const y=paragraph(page?item.title:data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
+  if(page)paragraph(item.line,y+20,1186-y-20,image?44:55,false,serif);
+  c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,1210,936,2);c.globalAlpha=1;
+  label('@universo.gryphon',72,1281,400,32);
+  label(story?'Leia no Universo Gryphon':page===data.items.length?'Link na bio':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
+  c.restore();
 }
