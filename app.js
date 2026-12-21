@@ -674,10 +674,29 @@ async function boot(){
   $('#triage-notes').addEventListener('input',onTriageNotes);
   $('#triage-prev').onclick=()=>moveTriage(-1);$('#triage-next').onclick=()=>moveTriage(1);
   $('#triage-edit').onclick=()=>{flushTriageNotes();const id=triageList[triageIndex];$('#triage-dialog').close();openEditor(id)};
+  $('#export-all').onclick=async e=>{
+    if(!ownerAccess)return;
+    const button=e.currentTarget,status=$('#export-status');
+    button.disabled=true;
+    status.textContent='Preparando arquivo privado…';
+    try{
+      if(!await ensureSession()||!ownerAccess)throw Error();
+      const r=await fetch(config.supabaseUrl+'/functions/v1/ug-backup',{
+        method:'POST',headers:apiHeaders(),cache:'no-store',redirect:'error',body:'{}',signal:AbortSignal.timeout(100000)
+      });
+      if(!r.ok||!r.headers.get('content-type')?.startsWith('application/zip'))throw Error();
+      const blob=await r.blob();
+      if(!ownerAccess||!blob.size)throw Error();
+      const date=new Date().toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'});
+      downloadFile('universo-gryphon-'+date+'.zip',blob,'application/zip');
+      status.textContent='Download iniciado. O arquivo contém dados privados.';
+    }catch{status.textContent='Falha ao preparar a cópia. Verifique a conexão e entre novamente.'}
+    finally{button.disabled=false}
+  };
   $('#export-json').onclick=exportJson;$('#export-csv').onclick=exportCsv;
   $('#otp-form').onsubmit=confirmCode;
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
-  $('#account-button').onclick=()=>{$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
+  $('#account-button').onclick=()=>{$('#export-status').textContent='';$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
   render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
   startVisits({api,owner:()=>ownerAccess});

@@ -60,8 +60,9 @@ Em todo o site (classificação rápida e editor), tocar numa opção já marcad
 
 ## Backup
 
-- **Manual:** em **Minha conta**, baixe o backup completo (JSON) ou uma planilha (CSV).
-- **Automático:** desativado de propósito. Como o repositório é público, uma cópia diária aqui ficaria visível e guardaria no histórico versões antigas das anotações, mesmo depois de editadas ou apagadas no site. Para backup automático, use um repositório privado separado.
+Em **Minha conta → Backup do Universo Gryphon**, a conta proprietária pode baixar o ZIP com o conteúdo sincronizado e as planilhas. Os botões JSON e CSV logo abaixo continuam exclusivos da biblioteca de jogos. O [manual](docs/MANUAL.md#cópia-pessoal) explica como abrir, conferir e recuperar os arquivos.
+
+O diário público contém apenas referências do GitHub. Os arquivos pessoais permanecem fora do Git.
 
 ## Segurança
 

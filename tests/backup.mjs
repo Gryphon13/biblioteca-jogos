@@ -1,0 +1,17 @@
+import assert from 'node:assert/strict';
+import {columns,contents} from '../supabase/functions/ug-backup/export.js';
+const db=Object.fromEntries(Object.keys(columns).map(k=>[k,[]]));
+db.games=[{data:{title:'Jogo',notes:'=1+1'}},{data:{title:'Removido',deletedAt:'2026-12-01'}}];
+db.works=[{title:'Álbum',kind:'LP',collected:true},{title:'Título "1"',kind:'Mangá',collected:true,editions:['ISBN 1']},{title:'Filme',recommended:true}];
+db.cp_desk=[{content:{title:'Ensaio',original:'Texto em revisão'},status:'draft'}];
+const f=contents(db,new Date().toISOString());
+assert.equal(Object.keys(f).filter(k=>k.endsWith('.csv')).length,8);
+assert.match(f['Contraponto.csv'],/Texto em revisão/);
+assert.match(f['Jogos.csv'],/'=1\+1/);
+assert.doesNotMatch(f['Jogos.csv'],/Removido/);
+assert.match(f['Leituras.csv'],/Título ""1""/);
+assert.doesNotMatch(f['Leituras.csv'],/Álbum/);
+assert.match(f['Indicacoes.csv'],/Filme/);
+assert.deepEqual(JSON.parse(f['universo.json']).data,db);
+assert.doesNotMatch(JSON.stringify(columns),/email|owner_id|token|password|secret|contributions|cp_comments|ug_ig_access|link_hits/);
+console.log('Cópia privada, planilhas, rascunhos e seleção de campos OK');

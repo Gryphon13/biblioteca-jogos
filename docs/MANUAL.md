@@ -55,12 +55,31 @@ Horários de Brasília, conforme a configuração conferida em 21/12/2026. A fil
 | Login ou e-mail não chega | Teste o site principal, depois o envio para a própria conta. | Verifique redirecionamentos do Auth, remetente no Brevo e registros de entrega. Nunca inclua o código de acesso no Git. |
 | Conteúdo ou postagem ausente | Confira rascunhos, aprovação e revisão. | Consulte o histórico de execução antes de tentar de novo. Para o Contraponto, verifique a pasta autorizada no Mac e o vínculo com o Instagram correto. |
 
+## Cópia pessoal
+
+**Pelo site.** Entre como proprietário e abra **Minha conta → Backup do Universo Gryphon → Baixar acervo completo (.zip)**. Espere a sincronização terminar antes de baixar. Descompacte o arquivo em uma pasta privada. No iPhone, abra o ZIP no app Arquivos. No Mac, dê dois cliques. Os botões avulsos de JSON e CSV no fim do painel continuam exportando apenas jogos.
+
+**Pelo Mac.** O agente local salva em **iCloud Drive → Universo Gryphon → Backups**. A instalação gera uma primeira cópia. Depois verifica a cada hora cheia e ao iniciar a sessão se o fechamento das 22h de Brasília está pendente. Se o Mac ficou indisponível, faz uma cópia com os dados atuais quando possível. Não consegue reconstruir o estado de um dia em que esteve desligado. Cada data de gravação recebe no máximo um ZIP. Os anteriores ficam guardados e ocupam espaço no iCloud. Se trocar de Mac, confirme que os ZIPs foram sincronizados antes de apagar qualquer coisa.
+
+| Dentro do ZIP | Como usar |
+|---|---|
+| Jogos, LPs, Leituras e Jogos-de-mesa | Uma linha por registro. Abra no Numbers ou Excel usando UTF-8 e ponto e vírgula. Em Leituras, cada volume conserva seu ISBN e sua nota. |
+| Indicacoes e Todas-as-fichas | Uma indicação pode pertencer ao acervo. A lista geral inclui fichas privadas e pendentes. Não some as linhas de todas as planilhas como se fossem itens distintos. |
+| Contraponto e Grifo-nosso | Textos de trabalho, músicas, links e escolhas anteriores. |
+| universo.json | Fonte para recuperação assistida. Guarda IDs, contagens, jogos inclusive excluídos, vínculos, edições, prioridades, metas da conta, divulgação, revisões e imagens internas do Contraponto. |
+
+O ZIP é privado e não tem senha. Não o publique no GitHub. Não contém credenciais de acesso, mensagens de contato, comentários da comunidade, análises de visitantes, arquivos locais pendentes de sincronização ou cópias de todas as capas e mídias externas. Preços e feeds são consultados novamente. O site não oferece restauração automática por upload.
+
+**Para manutenção.** O [exportador](../supabase/functions/ug-backup/export.js) define os dados incluídos. A [função de leitura](../supabase/functions/ug-backup/index.js) valida a sessão da conta proprietária ou a chave dedicada ao dispositivo. No repositório, o verificador do dispositivo fica desativado por padrão. Para substituir o Mac, gere localmente uma chave aleatória de 32 bytes em hexadecimal com acesso restrito ao usuário. Implante apenas o resumo SHA-256 dessa sequência, sem quebra de linha, no módulo de dispositivo da função. A substituição invalida a chave anterior. Nunca envie a chave ao repositório ou a um chat.
+
+O [instalador](../mac/instalar.py) pressupõe a chave local em `~/Library/Application Support/Universo Gryphon/backup.key`. A [rotina](../mac/acervo.py) verifica a integridade do ZIP, a presença das tabelas e as contagens das planilhas antes de salvar. Consulte `resultado.json` e `erros.log` na mesma pasta local. Em caso de falha, confira a conexão, o espaço do iCloud e a permissão de escrita. Para restaurar, trabalhe com uma cópia do JSON em ambiente isolado, preserve as relações de IDs e revise as filas antes de qualquer envio. Não restaure estados de publicação como ordens de envio.
+
 ## Recuperação e limites
 
 1. Guarde uma cópia do que ainda existe antes de restaurar. Se houver risco de republicação, suspenda os envios e anote quais estavam ativos.
 2. No diário, escolha a data. Abra **Baixar o código** ou crie uma ramificação baseada naquele ponto. Teste a versão separadamente. Para corrigir o site atual, publique a correção em `main` sem apagar o histórico.
 3. Confira o banco e as mídias separadamente. Os arquivos SQL documentam partes da instalação e da evolução. Executá-los em bloco sobre o banco atual pode causar conflitos. Para perda de dados, restaure em ambiente separado e compare IDs, edições, notas e relações antes de gravar.
-4. No Supabase, confira Auth, Storage, agendamentos, permissões e funções. Na revisão inicial, estavam publicadas `contraponto-import`, `ug-instagram`, `ug-precos`, `ug-channel`, `ug-contato`, `ug-monitor`, `cp-obsidian` e `cp-boletim`. Só as três primeiras tinham pasta de código neste repositório. As demais precisam ser preservadas separadamente.
+4. No Supabase, confira Auth, Storage, agendamentos, permissões e funções. Na revisão inicial, estavam publicadas `contraponto-import`, `ug-instagram`, `ug-precos`, `ug-channel`, `ug-contato`, `ug-monitor`, `cp-obsidian` e `cp-boletim`. Só as três primeiras tinham pasta de código neste repositório. A função de exportação `ug-backup` foi acrescentada depois deste inventário e também está versionada. As demais precisam ser preservadas separadamente.
 5. Valide como visitante e como proprietário. Teste uma ficha, uma edição, um preço e um link curto. Confirme que rascunhos e notas privadas continuam restritos. Reative os envios depois da conferência.
 
 O diário inclui versões do código e referências públicas. O banco, as mídias fora do Git, os dados locais de visitantes e as contas externas exigem proteção própria. Nunca adicione ao repositório credenciais, cópias pessoais, mensagens de terceiros ou arquivos de sessão.
