@@ -45,3 +45,8 @@ assert.equal(emails.length,1);
 assert.deepEqual(emails[0].to,[{email:'owner@example.invalid'}]);
 assert.deepEqual(emails[0].attachment,pack.attachment);
 console.log('Story · envio privado simulado, link, trilha, anexo único e limite de reenvio OK');
+const one=kit(content,pages,true,null,'Qual desses\nvocês estão esperando?','Ver agenda');
+assert.match(one.body,/Qual desses vocês estão esperando\?/);
+assert.match(one.body,/Ver agenda/);
+assert(!one.body.includes(content.caption));
+assert(!kit(content,pages,true,null,'x'.repeat(91)));

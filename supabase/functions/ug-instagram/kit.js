@@ -6,7 +6,7 @@ export function postLink(input){
   const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reel)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
   return path?'https://www.instagram.com/'+path[1]+'/':false;
 }
-export function kit(content,pages,story=false,shortcut=null){
+export function kit(content,pages,story=false,shortcut=null,caption,sticker){
   const n=story?1:1+content.items.filter(i=>i.scene).length;
   if(!Array.isArray(pages)||pages.length!==n||n>6||
     pages.some(s=>typeof s!=='string'||s.length>2800000||!s.startsWith('/9j/')||s.length%4!==0||/[^A-Za-z0-9+/=]/.test(s)))return null;
@@ -18,6 +18,9 @@ export function kit(content,pages,story=false,shortcut=null){
     'https://music.youtube.com/search?q='+encodeURIComponent(search));
   const name=content.headline.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,50);
   if(story){
+    const phrase=String(caption??'').replace(/\s+/gu,' ').trim();
+    if(phrase.length>90)return null;
+    const label=['Ler com música','Ler o ensaio','Ver ofertas','Conhecer No Dawn','Ver agenda','Abrir ficha','Ver no site'].includes(sticker)?sticker:'';
     const section=/^#[a-zA-Z0-9_/-]+$/.test(content.section)?content.section:'#inicio';
     const link=shortcut||'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section;
     const body=[
@@ -25,6 +28,9 @@ export function kit(content,pages,story=false,shortcut=null){
       'Salve a imagem vertical no Fotos. No Instagram, confira se está em @universo.gryphon e toque em + e em Story. Selecione a imagem sem recortar.',
       'Em Figurinhas, escolha Link e cole este endereço:',
       link,
+      label?'Texto do adesivo · '+label:'',
+      phrase?'Legenda do Story':'',
+      phrase,
       music?'Se a gravação estiver disponível, use a figurinha Música e procure por “'+search+'”.\n'+song+'\n'+listen:'',
       'Revise o Story e compartilhe quando quiser. Este e-mail não altera a publicação do feed.'
     ].filter(Boolean).join('\n\n');

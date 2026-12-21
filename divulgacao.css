@@ -68,3 +68,9 @@
 #studio-story-tools #story-email{background:#2457aa;color:#fff;justify-content:center;white-space:normal}
 #story-message:empty,#ig-tags:empty{display:none}
 #ug-studio #ig-tags{color:var(--accent);font-weight:650}
+#ug-studio #story-text{min-height:80px;line-height:1.45;resize:vertical}
+#studio-story-tools label{text-align:left}
+#studio-story-tools button{justify-content:center;white-space:normal}
+#studio-story-tools #story-copy{background:#2457aa;color:white}
+#studio-story-tools #story-status:empty{display:none}
+#studio-story-tools #story-status{color:var(--accent)}

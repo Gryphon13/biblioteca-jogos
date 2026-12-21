@@ -269,7 +269,7 @@ async function action(req){
           'https://www.universogryphon.com.br/ir/?l='+link.slug+'&via=ig';
       }
     }
-    const pack=kit(row.content,data.pages,story,shortcut);
+    const pack=kit(row.content,data.pages,story,shortcut,data.storyCaption,data.sticker);
     check(pack,'Confira a música e as imagens antes de enviar.');
     check(await db(story?'rpc/ug_reservar_story':'rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
     const subject=story?' · Story para o Instagram':' · Artes e legenda para o Instagram';

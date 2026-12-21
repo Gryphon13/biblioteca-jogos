@@ -23,26 +23,46 @@ function clip(v,n=164){
   const i=Math.max(a.lastIndexOf('. '),a.lastIndexOf('? '),a.lastIndexOf('! '));
   return i>66?a.slice(0,i+1):a+'…';
 }
+export function fullSentence(value,max=180){
+  const text=clean(value).replace(/([.!?])(?=[A-ZÁÉÍÓÚÃÕÇ])/gu,'$1 ');
+  let result='';
+  for(const part of text.split(/(?<=[.!?])\s+/u)){
+    if(!part||/…|\.\.\./.test(part)||!/[.!?]$/.test(part)||part.length<8)break;
+    const next=(result+' '+part).trim();
+    if(next.length>max)break;
+    result=next;
+  }
+  return result;
+}
+export function storyCaption(c){
+  if(c.section==='#lancamentos')return 'Qual desses vocês estão esperando?';
+  if(c.section?.startsWith('#ofertas'))return 'Qual desses vale colocar na biblioteca?';
+  if(c.kind==='Contraponto')return c.music?.title?'Já experimentou ler um texto com a trilha que escolhi?':'Um texto meu pra ler com calma.';
+  if(c.kind==='Independentes')return 'Curte jogo de cartas? Dá uma olhada no No Dawn.';
+  if(c.kind==='Notícias')return 'Qual dessas notícias chamou sua atenção?';
+  return ({'Jogos à mesa':'Quem jogaria uma partida com você?','Na vitrola':'Por qual faixa você começaria?','Da minha estante':'Já leu? Quero saber o que achou.','Vale o play?':'Já viu? Me conta o que achou.','Fim de semana':'O que vocês vão jogar no fim de semana?'})[c.kind]||'Encontra lá no Grifo.';
+}
+export const oneLine=value=>String(value??'').replace(/\s+/gu,' ').trim();
 const source=x=>x.cover||x.reference_cover||x.heroImage||x.image||'tipo:obra';
 function card(title,line,scene,tag,url){
-  return {title:clip(title,104),line:clip(line,180),scene,tag:clip(tag,52),url};
+  return {title:clip(title,104),line:fullSentence(line)||((clean(line).length<=180&&!/…|\.\.\./.test(line))?clean(line):''),scene,tag:clip(tag,52),url};
 }
 export function pauta({works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
   const rows=[];
   function add(key,kind,headline,subtitle,section,items,caption,palette='azul'){
-    if(!items.length)return;
+    if(!items.length||items.some(i=>!i.line))return;
     const id=key+'-'+(['agenda','noticias'].includes(key)?date:week);
     rows.push({id,status:'idea',content:{editorial:true,kind,headline:clip(headline,64),subtitle,section,items,date,palette,
       caption:suggestedCaption(caption,'\n\nEncontra lá no Grifo. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,''))}});
   }
   const unique=(values,key)=>{const seen=new Set();return values.filter(v=>!seen.has(v[key])&&seen.add(v[key]))};
   const today=Date.parse(date);
-  const headlines=unique(news.filter(n=>!n.video&&Date.parse(n.date)>today-86400000&&n.title.length<105)
+  const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&Date.parse(n.date)>today-86400000&&n.title.length<105)
     .map(n=>({...n,...(rules[n.source]||sourceRule(n.source))})).filter(n=>n.language==='pt'&&pt(n.title+' '+(n.summary||''))&&pt(n.summary))
     .sort(newsOrder),'source').slice(0,4);
   add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#inicio',headlines.map(n=>card(n.title,n.summary,source(n),n.source,n.url)),
     'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+headlines.map(n=>n.title+' · '+n.source).join('\n'));
-  const planned=releases.filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const planned=releases.map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
     planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,x.url)),
     'Qual desses vocês estão esperando?\n\n'+planned.map(x=>shortDate(x.date)+' · '+x.title+' · '+x.platform).join('\n')+'\n\nAs datas ainda podem mudar.');
@@ -56,8 +76,8 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     const cards=first.map((s,i)=>card(i?'Um trecho do ensaio':essay.title,s,i||!essay.images?'tipo:frase':'cp:'+essay.id,'Fábio Souza',essay.substack_url));
     if(music)cards.push(card('Pra ouvir enquanto lê',music,'tipo:musica','Trilha de leitura',essay.youtube));
     add('coluna','Contraponto',essay.title,'Fábio Souza   ·   Psicanálise e cultura','#contraponto/ler/'+essay.id,cards,
-      clip(first[0],320)+'\n\nO texto completo está no Contraponto.'+(music?'\n\nMinha escolha pra leitura foi '+music+'.':''),'vinho');
-    if(cards.length)rows.at(-1).content.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
+      (fullSentence(first[0],320)||essay.title)+'\n\nO texto completo está no Contraponto.'+(music?'\n\nMinha escolha pra leitura foi '+music+'.':''),'vinho');
+    if(rows.at(-1)?.id==='coluna-'+week)rows.at(-1).content.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
   }
   const screen=['Anime','Filme','Série'];
   const sets=[
@@ -92,9 +112,9 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     const hook=hooks[w.title]||(pt(note)&&note!==lead?note:details.length>1&&pt(details.at(-1))?details.at(-1):angle);
     const introduction=lead===desc&&details.length>1&&hook===details.at(-1)?details.slice(0,-1).join(' '):lead;
     const cards=[card(first,introduction,source(w),tag,w.link),card(why,hook,'tipo:frase',w.title,w.link),card('E você?',ask,'tipo:pergunta',w.title,w.link)];
-    add(key,kind,w.title,tag,'#'+section,cards,w.title+'\n\n'+clip(lead,270)+'\n\n'+ask,palette);
+    add(key,kind,w.title,tag,'#'+section,cards,w.title+'\n\n'+(fullSentence(lead,270)||cards[0].line)+'\n\n'+ask,palette);
     if(w.id&&rows.at(-1)?.id===key+'-'+week)rows.at(-1).content.workId=w.id;
-    if(key==='album')rows.at(-1).content.music={artist:w.creator||''};
+    if(key==='album'&&rows.at(-1)?.id===key+'-'+week)rows.at(-1).content.music={artist:w.creator||''};
   }
   const indie=works.find(w=>w.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus   ·   Jogo de cartas','#games',[

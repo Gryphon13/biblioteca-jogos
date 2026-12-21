@@ -6,7 +6,14 @@ from urllib.parse import urlencode, urlsplit, unquote
 from portal import get, clean, excerpt
 
 def summary(text,title):
-    return excerpt(clean(text or ''),title)
+    # A legenda precisa de uma frase inteira, ainda que a prévia de notícias seja menor.
+    body=re.sub(r'(?<=[!?\.])(?=[A-ZÁÉÍÓÚ])',' ',clean(text or ''))
+    parts=re.split(r'(?<=[.!?])\s+',body)
+    for part in parts:
+        if (12<=len(part)<=180 and part.endswith(('.','!','?')) and '…' not in part
+                and '...' not in part and excerpt(part,title)):
+            return part
+    return excerpt(body,title)
 
 def steam_info(item):
     info=item.get('basic_info') or item
@@ -32,7 +39,7 @@ def describe(games):
     apps={}
     pages={}
     for game in games:
-        if game.get('summary'):continue
+        if game.get('summary') and not game['summary'].endswith(('…','...')):continue
         page=game.get('imagePage') or game['url']
         app=re.fullmatch(r'https://store\.steampowered\.com/app/(\d+)/?',page)
         if app:
@@ -48,7 +55,8 @@ def describe(games):
             data=json.loads(get('https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?'+urlencode({'input_json':json.dumps(q)})))
             for item in data['response']['store_items']:
                 for game in apps.get(item.get('appid'),[]):
-                    game.update(steam_info(item))
+                    info=steam_info(item)
+                    if info['summary']:game.update(info)
         except (ValueError,KeyError,subprocess.SubprocessError):continue
     titles=[name for name,rows in pages.items() if not rows[0].get('summary')]
     for start in range(0,len(titles),15):

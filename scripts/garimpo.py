@@ -31,10 +31,8 @@ def line(text,title):
     s=' '.join(s.split())
     if not re.search(r'\b(de|na|que|seu|uma|para|com|em|por|um|nos|mais|os|você|dos|no|das|da)\b',s,re.I):return ''
     if key(s)==key(title) or len(s)<38 or re.search(r'\b(compre|adquira|expansão requer|requer o jogo|inclui os seguintes)\b',s,re.I):return ''
-    sentence=re.split(r'(?<=[.!?])\s',s)[0]
-    if len(sentence)>=38:s=sentence
-    if len(s)>146 or len(s.split())>24:s=' '.join(s[:146].rsplit(' ',1)[0].split()[:23]).rstrip('.,:;')+'…'
-    return s
+    return next((part for part in re.split(r'(?<=[.!?])\s+',s) if 38<=len(part)<=146 and
+                 part.endswith(('.','!','?')) and '…' not in part and '...' not in part), '')
 
 def info(r):
     title=r['title']
@@ -73,7 +71,7 @@ def build():
     def enrich(pair):
         r,meta=pair
         try:
-            if r['id'] in cache:return {**cache[r['id']],**meta}
+            if r['id'] in cache and line(cache[r['id']].get('line'),r['title']):return {**cache[r['id']],**meta}
             data=info(r)
             if data:
                 scene,summary,url=data
