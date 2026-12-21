@@ -1,5 +1,5 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
-import {sourceRule,newsOrder} from './noticias.js?v=ios44';
+import {sourceRule,newsOrder} from './noticias.js?v=ios49';
 import {shortDate} from './arte.js?v=ios48';
 export const musicMode=c=>c.delivery?c.delivery==='music':['Contraponto','Na vitrola'].includes(c.kind);
 export const musicQuery=({title,artist,composer}={})=>[title,artist||composer].filter(Boolean).join(' ').trim();

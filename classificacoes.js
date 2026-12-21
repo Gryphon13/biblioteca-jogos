@@ -9,7 +9,7 @@ const groups={
   amber:['Interrompi','Samurai','Histórico','Leituras','Livro','Livros','Vinil','Sinfônico','História','Alocação de trabalhadores','Negociação','Solo'],
   pink:['Anime','Romance','Comédia','Tela','Cinema','Séries','Animes','Pop','Poesia','Mangá','Mangás','Narração de histórias','Humor'],
   orange:['Distopia','Western','Humble','Mesa','Board games','Board game','RPG','TCG','D&D','Magic','Grunge','Drama','Force sua sorte','Dados','Super-heróis'],
-  mint:['Animação','Musical','Mistério','Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],
+  mint:['Colecionismo','Estátuas','Action figures','Customs e pintura','Animação','Musical','Mistério','Mobile','iOS','Android','Informática','Linux','HQs','HQ','MPB','Literatura','Alianças','Colocação de peças','Coleção de conjuntos'],
   indigo:['Filme','Seinen','Fantasia sombria','Games','Game','Rock progressivo','Metal','Policial','Suspense','Filosofia','Votação','Campanha','Trilha sonora'],
   lime:['Donghua','Psicológico','Áudio e Hi-Fi','Infantil','Arte','Técnico','Não ficção','Infantojuvenil','Maioria de área','Contratos','Jogo em equipe']
 };
@@ -52,6 +52,10 @@ const platforms=[
 ];
 export function storyLabels(item,section,subject){
   const area=section||item.area;
+  if(area==='Colecionismo'){
+    const tag=subject||['Customs e pintura','Estátuas','Action figures'].find(k=>item.categories?.includes(k));
+    return tag?[tag]:[area];
+  }
   const mentioned=text=>platforms.filter(([,pattern])=>pattern.test(text)).map(([name])=>name);
   const names=mentioned(item.title);
   if(area!=='Games'){

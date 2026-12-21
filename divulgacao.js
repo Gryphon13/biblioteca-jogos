@@ -1,4 +1,4 @@
-import {pauta,musicMode,musicQuery,musicURL} from './pauta.js?v=ios48';
+import {pauta,musicMode,musicQuery,musicURL} from './pauta.js?v=ios49';
 import {campaign} from './audiencia.js?v=ios27';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios48';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);

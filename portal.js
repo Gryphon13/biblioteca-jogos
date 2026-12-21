@@ -1,9 +1,9 @@
-import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios44';
-import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios27';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios48';
-import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios44';
-import {channelReport} from './canais.js?v=ios44';
-import {updateVideoConfig} from './videoteca.js?v=ios44';
+import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
+import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios49';
+import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
+import {channelReport} from './canais.js?v=ios49';
+import {updateVideoConfig} from './videoteca.js?v=ios49';
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safe=v=>/^https:\/\//i.test(v)?esc(v):'';
@@ -77,6 +77,7 @@ function preference(x){
 }
 // Fixed paths and palette names only. Labels carry the accessible names.
 const symbols={
+  Colecionismo:['teal','M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10M8 4l9 5'],
   Música:['purple','M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 0 1 6 0'],
   Leituras:['blue','M12 6C8 3 5 3 2 4v15q5-1 10 2 5-3 10-2V4q-5-1-10 2v15'],
   Mesa:['blue','M4 3h16v18H4zM8 8h.1m7.9 8h.1M12 12h.1'],
@@ -231,7 +232,7 @@ function picture(x,lazy=true){
 function byline(x){
   const section=fields.includes(filter)?filter:'';
   const labels=storyLabels(x,section,subject).map(label);
-  return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
+  return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${x.catalog?'Detectado em ':''}${stamp(x.date)}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
 }
 function card(x){
   if(!x.platform&&!x.shop)return editorialRow(x);
@@ -452,7 +453,7 @@ const narrowed=()=>filter!=='Tudo'||source||subject||format||lens;
 let filteredPicks=[];
 function selectFiltered(list){
   const n=tab==='analises'?3:4;
-  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0)+(!source?2*(x.priority||0):0);
+  const rank=x=>(safe(x.image)?4:0)+(x.area===filter?2:0)+(x.summary?1:0)+(!source?2*(x.priority||0):0)-(x.catalog?4:0);
   const ranked=[...list].sort((a,b)=>rank(b)-rank(a));
   const seen=new Set();
   const first=ranked.filter(x=>{
@@ -599,6 +600,17 @@ function results(){
   }
   if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query));
   let intro='';
+  if(filter==='Colecionismo')intro=`<details class="collector-links">
+    <summary>Fabricantes e comunidades</summary>
+    <nav aria-label="Fabricantes de colecionáveis">${[
+      ['Iron Studios','ironstudios.com.br/blogs/news'],['Sideshow','www.sideshow.com/blog'],['XM Studios','xm-studios.com/'],
+      ['Prime 1 Studio','www.prime1studio.com/news'],['Tsume Art','www.tsume-art.com/en/blog'],
+      ['Hot Toys','www.hottoys.com.hk/'],['Kotobukiya','www.kotobukiya.co.jp/en/']
+    ].map(([name,url])=>`<a class="ug-direct" href="https://${url}" ${external}>${name} ↗</a>`).join('')}</nav>
+    <nav aria-label="Grupos de colecionadores no Facebook">
+      <a class="ug-direct" href="https://www.facebook.com/groups/1469082506736546" ${external}>RaddTitan · Facebook ↗</a>
+      <a class="ug-direct" href="https://www.facebook.com/groups/804794606363063/" ${external}>Batman Statue Collector · Facebook ↗</a>
+    </nav></details>`;
   if(filter==='Mesa'&&(!subject||subject==='RPG'))intro='<a class="ug-direct" href="https://www.instagram.com/druidaciborgue/" '+external+'>RPG · Druida Ciborgue no Instagram ↗</a>';
   if(subject==='Inteligência artificial')intro=`<section class="radar pane"><h3>${symbol('Inteligência artificial')}Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${symbol(k||'Todas')}${k||'Todas'}</button>`).join('')}</div></section>`;
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';

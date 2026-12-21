@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {areas,enrich} from '../editorial.js';
+import {storyLabels} from '../classificacoes.js';
+import {sourceRule} from '../noticias.js';
+const tags=(text,area='Colecionismo')=>enrich({area,source:'Canal'},text,[],{}).categories;
+assert.deepEqual(areas.Colecionismo,['Estátuas','Action figures','Customs e pintura']);
+assert.deepEqual(tags('custom wolverine statue close up'),['Colecionismo','Estátuas','Customs e pintura']);
+assert(tags('garage kit em resina','Tela').includes('Colecionismo'));
+assert(tags('hot toys action figure','Games').includes('Action figures'));
+assert(!tags('custom pc com pintura personalizada','Tecnologia').includes('Colecionismo'));
+assert(!tags('estatua na praca','Tela').includes('Colecionismo'));
+assert.deepEqual(storyLabels({area:'Colecionismo',title:'Wolverine',categories:tags('custom wolverine statue')}),['Customs e pintura']);
+assert.equal(sourceRule('Sala de Justiça').priority,1);
+assert.equal(sourceRule('Marvel Toy News').priority,-1);
+console.log('Filtros, cores e prioridades de Colecionismo OK');

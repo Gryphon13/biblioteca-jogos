@@ -4,9 +4,13 @@ export const areas={
   Leituras:['Livros','HQs','Mangás'],
   Tela:['Cinema','Séries','Animes'],
   Mesa:['Board games','RPG','TCG','Magic','D&D'],
+  Colecionismo:['Estátuas','Action figures','Customs e pintura'],
   Tecnologia:['Informática','Hardware','Apple','Celulares','Inteligência artificial']
 };
 const subjects={
+  Estátuas:/\b(estatuas?|statues?|dioramas?|bustos?|busts?|maquettes?|premium format|resin statue|polystone)\b/,
+  'Action figures':/\b(action ?figures?|figuras? (articuladas?|de acao)|hot toys|sixth scale figures?|marvel legends|collectible figures?|sh figuarts|bonecos? articulados?)\b/,
+  'Customs e pintura':/\b(customs?|customiz\w*|customis\w*|garage kits?|kitbash\w*|repaints?|repainting|escultura|sculpting|pintura|pintando|painting|impressao 3d|3d printed)\b/,
   Rock:/\b(rock|punk|grunge|metal|tool|radiohead)\b/,Metal:/\b(metal|metallica|megadeth)\b/,
   Jazz:/\bjazz\b/,Clássica:/\b(classical|classica|sinfonia|orquestra|opera|bach|mozart|beethoven)\b/,
   Vinil:/\b(vinil|vinyl|lps?|discogs|turntable)\b/,'Áudio e Hi-Fi':/\b(hi fi|headphones?|speakers?|audio|fones?)\b/,
@@ -20,6 +24,7 @@ export function enrich(x,text,flags,platforms){
   const [games,tech,hardware,apple,ai,screen,sale]=flags;
   const area=x.area||(tech||ai?'Tecnologia':screen&&!/\b(games?|jogos?|steam|xbox|ps5|switch)\b/.test(text)?'Tela':'Games');
   const categories=new Set([area,x.topic].filter(Boolean));
+  if(subjects['Action figures'].test(text)||/\b(iron studios|prime 1 studio|tsume art|xm studios|kotobukiya|garage kits?|sideshow collectibles|estatuas? (colecionaveis|de resina|custom)|statue review|bonecos? colecionaveis)\b/.test(text))categories.add('Colecionismo');
   if(games&&!x.area||/\b(videogames?|steam|xbox|ps5|playstation|nintendo)\b/.test(text)){
     if(area!=='Tela'||x.area)categories.add('Games');
   }

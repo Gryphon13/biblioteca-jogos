@@ -1,4 +1,4 @@
-import {areas} from './editorial.js?v=ios44';
+import {areas} from './editorial.js?v=ios49';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const states={active:'Ativo',watch:'Em observação',paused:'Pausado',archived:'Arquivado'};

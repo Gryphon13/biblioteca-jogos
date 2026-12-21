@@ -117,3 +117,9 @@
 }
 #curadoria .cr-feedback:empty{display:none}
 #curadoria .cr-feedback:not(:empty){display:block;border-left:3px solid var(--cr-blue);padding-left:12px;color:var(--text);line-height:1.45}
+
+.collector-links{grid-column:1/-1;margin:0 0 16px;border-block:1px solid var(--ug-rule)}
+.collector-links summary{cursor:pointer;color:var(--accent);font-size:15px;font-weight:600;padding:13px 0}
+.collector-links nav{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;padding:0 0 8px}
+.collector-links nav+nav{border-top:1px solid var(--ug-rule);padding-top:6px}
+.collector-links a.ug-direct{font-size:14px;min-height:44px}

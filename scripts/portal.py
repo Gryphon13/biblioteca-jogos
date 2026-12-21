@@ -1,5 +1,6 @@
 """Build the public news snapshot. No credentials or personal data needed."""
 from editorias import sources
+import colecionismo
 import concurrent.futures as futures
 import datetime as dt
 import email.utils
@@ -64,6 +65,7 @@ feeds.update({k:v['url'] for k,v in sources.items()})
 base = Path('data/portal.json')
 old = json.loads(base.read_text()) if base.exists() else {}
 prior = {a['url']:a for a in old.get('items',[])}
+xm_seen = dict(old.get('xm_seen',{}))
 # The publishing job restores the last edition over the checkout. Seed new
 # sources even when their feed cannot be reached on the first scheduled run.
 if __name__=='__main__' and os.getenv('GITHUB_ACTIONS'):
@@ -162,7 +164,9 @@ def feed(source,backup=False):
     rows=[]
     try:
         raw=get(JBC_SEARCH if backup else feeds[source]).lstrip(' \ufeff\r\n\t')
-        if source=='Anthropic':
+        if source in ('Prime 1 Studio','Tsume Art','XM Studios'):
+            rows=colecionismo.makers(source,raw,feeds[source],clean,xm_seen,now)
+        elif source=='Anthropic':
             for block in raw.split('<time>')[1:]:
                 date=block.split('</time>')[0]
                 link=re.search(r'<a[^>]+(?:tileLink|details-title)[^>]+href="(/news/[^"]+)"[^>]*>(.*?)</a>',block,re.S)
@@ -189,7 +193,7 @@ def feed(source,backup=False):
                 image=re.search(r'src="(/sites/[^"]+)"',block)
                 if not title or not date:continue
                 rows.append(dict(title=clean(title[2]),url='https://www.concerto.com.br'+title[1],image='https://www.concerto.com.br'+image[1] if image else '',date=dt.datetime.strptime(date[1],'%d/%m/%Y').isoformat()+'Z'))
-        elif source in ('The Verge','Apple Newsroom'):
+        elif source in ('The Verge','Apple Newsroom','Iron Studios'):
             for item in ET.fromstring(raw).findall('{*}entry')[:16]:
                 link=item.find('{*}link').get('href')
                 content=item.findtext('{*}content','')
@@ -212,6 +216,7 @@ def feed(source,backup=False):
                     date=dt.datetime.strptime(item.findtext('pubDate'),'%b %d, %Y').replace(tzinfo=dt.timezone.utc).isoformat()
                 if backup and (not jbc_article(item,link,title.rsplit(' - ',1)[0]) or date<(now-dt.timedelta(days=45)).isoformat()):continue
                 if 'news.google.com/' in link:
+                    if source in colecionismo.DOMAINS and not colecionismo.from_maker(source,item):continue
                     title=title.rsplit(' - ',1)[0]
                     if title.lower()=='untitled' or title.startswith(('- ','Fórum |')):continue
                     if re.search(r'política de privacidade|termos de uso|leilão|compre agora|frete grátis|loja oficial',title,re.I):continue
@@ -220,7 +225,7 @@ def feed(source,backup=False):
                 images=[i.get('url') for i in item if i.tag.split('}')[-1] in ('content','enclosure','thumbnail') and i.get('url','').startswith('https://') and ('image' in i.get('type','image') or i.get('medium')=='image') and 'video' not in i.get('type','')]
                 body=' '.join(i.text or '' for i in item if i.tag.split('}')[-1] in ('description','encoded'))
                 images.extend(re.findall(r'<img[^>]*?src="(https://[^"]+)',body))
-                image=next((i for i in images if 'tracking' not in i and 'pixel.' not in i and 'gravatar' not in i),'')
+                image=next((i for i in images if 'tracking' not in i and 'pixel.' not in i and 'gravatar' not in i and '/emoji/' not in i),'')
                 summary=excerpt(item.findtext('description') or next((i.text for i in item if i.tag.endswith('}encoded')), ''),title)
                 if source=='Outer Space' and (not image or not summary):
                     image=image or prior.get(link,{}).get('image','')
@@ -242,6 +247,12 @@ def feed(source,backup=False):
         try:
             date=dt.datetime.fromisoformat(a['date'].replace('Z','+00:00')).astimezone(dt.timezone.utc)
             if date>now+dt.timedelta(minutes=15) or not a.get('title') or not a.get('url','').startswith('https://'):continue
+            if not colecionismo.relevant(source,a['title']):continue
+            if source=='Iron Studios' and not a.get('image') and a['url'].startswith('https://ironstudios.com.br/blogs/news/') and len(valid)<4:
+                a['image']=prior.get(a['url'],{}).get('image','')
+                if not a['image']:
+                    try:a['image']=article_meta(a['url']).get('og:image','')
+                    except Exception:pass
             if source in sources:
                 a.update({k:v for k,v in sources[source].items() if k!='url' and v})
                 if source=='Omelete':
@@ -319,8 +330,8 @@ if __name__=='__main__':
         else:
             items.extend(group[:10 if source in sources else 18])
     items.sort(key=lambda x:x['date'],reverse=True)
-    if items!=old.get('items') or config!=old.get('channels'):
-        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items,channels=config,checks=old.get("checks",{})),ensure_ascii=False,separators=(',',':'))+'\n')
+    if items!=old.get('items') or config!=old.get('channels') or xm_seen!=old.get('xm_seen',{}):
+        base.write_text(json.dumps(dict(updated=now.isoformat(),items=items,channels=config,xm_seen=xm_seen,checks=old.get("checks",{})),ensure_ascii=False,separators=(',',':'))+'\n')
 
     from saude import record
     for video,name in [(False,'news'),(True,'video')]:
