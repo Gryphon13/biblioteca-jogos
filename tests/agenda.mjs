@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {destinations,platformNames,localRelease,fromInstagram,radarSelection} from '../agenda.js';
+import {pageOf} from '../audiencia.js';
+const games=JSON.parse(readFileSync(new URL('../data/releases.json',import.meta.url)));
+for(const game of games){
+  const {links,primary}=destinations(game,platformNames(game.platform));
+  assert(!primary.includes('wikipedia.org'));
+  assert(links.at(-1).url.startsWith('https://www.youtube.com/'));
+  for(const {url} of links)assert.equal(new URL(url).protocol,'https:');
+}
+const ember=localRelease({title:'Ember & Blade',platform:'PC, OSX, LIN',date:'2027-01-08'});
+assert.equal(ember.date,'2027-01-07');
+const details=destinations(ember,platformNames(ember.platform));
+assert.equal(details.primary,'https://emberandblade.line.games/');
+assert.equal(details.links[0].url,'https://store.steampowered.com/app/3470500/');
+assert.deepEqual(details.links[0].labels,['PC','macOS','Linux']);
+assert(details.links.at(-1).url.includes('watch?v='));
+const armatus=destinations({title:'Armatus'},['PS5','PC','Switch 2','Xbox Series']);
+assert.equal(armatus.links.length,5);
+assert(!armatus.links.some(l=>l.search));
+const test=destinations({title:'Uma & Outra (JP)',stores:{PS5:'https://store.playstation.com.example.com/pt-br/product/TEST'}},['PS5','Switch','Xbox One']);
+assert(test.search&&test.links.every(l=>l.search&&l.url.includes('Uma%20%26%20Outra')));
+assert.equal(pageOf('#lancamentos/radar'),'lancamentos');
+assert(fromInstagram('?utm_source=instagram','',''));
+assert(fromInstagram('','https://l.instagram.com/',''));
+assert(fromInstagram('','','iPhone Instagram 345'));
+assert(!fromInstagram('','https://fakeinstagram.com/',''));
+const old=[{title:'A',tag:'02/01 · PS5',year:2026,month:12}];
+assert.equal(radarSelection(old,[])[0].date,'2027-01-02');
+assert.equal(radarSelection(old,[{title:'A',date:'2027-01-04'}])[0].date,'2027-01-04');
+console.log('Agenda, seleção do Instagram e links de plataforma OK');

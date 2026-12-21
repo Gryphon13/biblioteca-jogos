@@ -1,12 +1,13 @@
+import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios57b';
-import {mountStudio} from './divulgacao.js?v=ios58';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios59';
+import {mountStudio} from './divulgacao.js?v=ios59';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios57';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios59';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -158,13 +159,18 @@ function artwork(w,lazy=true){
   const ref=!!w.reference_cover&&!w.cover&&img;
   return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}" ${w.reference_cover?'data-reference':''}`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
 }
+export function latestRadar(){
+  return app.api('/rest/v1/rpc/latest_radar',{method:'POST',body:'{}',access:false,signal:AbortSignal.timeout(7500)});
+}
 export function homeChoice(){
   columnCall(screen==='inicio');
   const box=$('#choice');
   if(screen!=='inicio'){box.replaceChildren();return}
   const pick=picks.find(p=>byId(p.work_id)?.published)||initial;
   const w=byId(pick.work_id)||album;
-  box.innerHTML=`<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
+  const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
+    ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os jogos do post <b aria-hidden="true">→</b></span></a>':'';
+  box.innerHTML=`${shortcut}<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
     ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
     <div class="ug-copy">
       <div class="ug-overline"><i></i> Grifo nosso</div>

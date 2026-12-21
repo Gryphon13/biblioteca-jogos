@@ -1,7 +1,7 @@
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';
-const sections={inicio:'Capa e notícias',analises:'Vídeos',ofertas:'Todas as ofertas',lancamentos:'Agenda',games:'Independentes · No Dawn',
+const sections={inicio:'Capa e notícias',analises:'Vídeos',ofertas:'Todas as ofertas',lancamentos:'Agenda','lancamentos/radar':'No radar',games:'Independentes · No Dawn',
  'games-biblioteca':'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games',indica:'Na mira do Grifo',escolhas:'Grifo nosso · Arquivo',
  comunidade:'Comunidade',sobre:'Sobre',contato:'Contato',contraponto:'Contraponto','contraponto/trilhas':'Trilhas','contraponto/autor':'Autor'};
 for(const store of ['PSN','Steam','Xbox','Nintendo','Humble'])sections['ofertas/'+store.toLowerCase()]='Ofertas · '+store;

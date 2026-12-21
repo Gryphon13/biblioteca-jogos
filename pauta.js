@@ -1,4 +1,5 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
+import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder} from './noticias.js?v=ios49';
 import {shortDate} from './arte.js?v=ios57';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
@@ -62,9 +63,9 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     .sort(newsOrder),'source').slice(0,4);
   add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#inicio',headlines.map(n=>card(n.title,n.summary,source(n),n.source,n.url)),
     'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+headlines.map(n=>n.title+' · '+n.source).join('\n'));
-  const planned=releases.map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  const planned=releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
-    planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,x.url)),
+    planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,destinations(x,platformNames(x.platform)).primary)),
     'Qual desses vocês estão esperando?\n\n'+planned.map(x=>shortDate(x.date)+' · '+x.title+' · '+x.platform).join('\n')+'\n\nAs datas ainda podem mudar.');
   // Um mesmo ensaio pode ter outro título na arte e outro número de semana.
   const used=new Set(saved.filter(r=>r.status!=='archived').map(r=>r.content.section));

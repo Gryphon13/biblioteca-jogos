@@ -96,6 +96,12 @@ async def collect():
                         products[row['id']] = row
             if len(products) < total*.8:
                 raise ValueError('Preços incompletos ou páginas duplicadas')
+            # Reutiliza a sessão já aberta, sem comprometer os descontos.
+            try:
+                from agenda_links import ps_batch
+                await asyncio.wait_for(ps_batch(pages[0]),timeout=65)
+            except Exception as exc:
+                print("Agenda PS Store mantida:",type(exc).__name__)
             return list(products.values()), total
         finally:
             await browser.close()

@@ -1,6 +1,7 @@
+import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios58';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios59';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -33,11 +34,7 @@ const radar=['Ferramentas','Atualizações','Comparativos','Aplicações','Grát
 const archive=['Notícias','Assistir depois','Tutoriais','Jogos e ofertas','Concluídos'];
 let subject='',lens='',prefs={},finished=new Set();
 let agendaPlatform='',agendaHighlight='',offerOrder='discount';
-const platformLabels={
-  PS4:'PS4',PS5:'PS5',Switch:'Switch','Switch 2':'Switch 2',
-  XBO:'Xbox One','Xbox Series':'Xbox Series',PC:'PC',OSX:'macOS',LIN:'Linux',
-  iOS:'iOS',Android:'Android',Luna:'Luna'
-};
+let lastPost=[],radarState='loading';
 const agendaPlatforms={
   PlayStation:['PS4','PS5'],
   Nintendo:['Switch','Switch 2'],
@@ -287,25 +284,36 @@ const releaseDate=date=>new Date(date+'T12:00:00');
 const shortDate=date=>releaseDate(date).toLocaleDateString('pt-BR');
 const formatPrice=cents=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
 
-function platformNames(value){
-  return String(value||'').split(',').map(platform=>{
-    const name=platform.trim().replace(/\s*\[.*?\]\s*$/,'');
-    return platformLabels[name]||name;
-  }).filter(Boolean);
+function steamNote(item){
+  if(!item.steamBR)return '';
+  const day=item.steamBR!==item.date?' · '+shortDate(item.steamBR):'';
+  return (item.earlyAccess?'Acesso antecipado · ':'')+'Steam Brasil'+day;
+}
+function gameLinks(item,links){
+  const actions=links.map(({labels,url,search,steam,separate})=>{
+    const video=labels[0]==='trailer';
+    const name=video?'trailer no YouTube':labels.join(' / ')+(steam?' na Steam':'');
+    const text=video?(search?'Buscar trailer':'Trailer'):labels.map(label).join(' / ')+(steam?' · Steam':separate?' · outra data':'');
+    const title=(search?'Buscar ':'Abrir ')+item.title+' · '+name;
+    return `<a href="${safe(url)}" ${external} aria-label="${esc(title)}" title="${esc(title)}">${search&&!video?'Buscar ':''}${text}<span aria-hidden="true">↗</span></a>`;
+  });
+  return `<div class="game-links">${actions.join('')}</div>`;
 }
 function agendaRow(item,showDate=false){
   const heading=showDate?'h3':'h4';
-  return `<article class="news-row agenda-row">
-    <a class="news-link" href="${safe(item.url)}" ${external}>
-      ${editorialImage(item,'news-thumb')}
+  const {primary,links,search}=destinations(item,platformNames(item.platform));
+  const image=safe(item.image)?`<a class="news-thumb" href="${safe(primary)}" ${external} aria-hidden="true" tabindex="-1">${picture(item)}</a>`:'';
+  return `<article class="news-row agenda-row ${item.radar?'radar-game':''}">
+    <div class="news-link">${image}
       <div class="news-copy">
-        <${heading}>${esc(item.title)}</${heading}>
+        <${heading}><a href="${safe(primary)}" ${external}>${esc(item.title)}${search?'<small> · Buscar</small>':''}</a></${heading}>
         ${editorialSummary(item)}
-        <small class="by">${platformNames(item.platform).map(label).join(' · ')}</small>
         ${showDate&&item.date?`<time class="by" datetime="${esc(item.date)}">${shortDate(item.date)}</time>`:''}
+        ${item.steamBR?'<small class="by">'+steamNote(item)+'</small>':item.fromPost?'<small class="by">Data do post</small>':''}
       </div>
-    </a>
+    </div>
     ${bookmark(item)}
+    ${gameLinks(item,links)}
   </article>`;
 }
 function agendaDay([date,entries],today){
@@ -327,14 +335,16 @@ function upcomingReleases(today){
   const steam=(store.games||[]).filter(item=>item.shop==='Steam'&&item.date&&!names.has(key(item.title)));
   const calendar=releases.map(item=>{
     const art=steamByTitle.get(key(item.title));
+    if(art&&key(item.title))item={...item,steam:art.url};
     if(art?.summary&&!item.summary)item={...item,summary:art.summary};
     if(item.image||!safe(art?.image))return item;
     return {...item,image:art.image,imageSource:'Steam',imagePage:art.url};
   });
   const accepted=agendaPlatforms[agendaPlatform];
   const recent=filter==='Recentes';
-  return [...calendar,...steam]
-    .filter(item=>(recent?item.date<today:item.date>=today)&&(!accepted||platformNames(item.platform).some(name=>accepted.includes(name))))
+  const posted=filter==='No radar';
+  return (posted?radarSelection(lastPost,calendar):[...calendar,...steam])
+    .filter(item=>(posted||(recent?item.date<today:item.date>=today))&&(!accepted||platformNames(item.platform).some(name=>accepted.includes(name))))
     .sort((a,b)=>(recent?b.date.localeCompare(a.date):a.date.localeCompare(b.date))||a.title.localeCompare(b.title,'pt-BR'));
 }
 function groupAgenda(list){
@@ -467,7 +477,7 @@ function selectFiltered(list){
   return [...new Set([...first,...ranked])].slice(0,n);
 }
 function highlightItems(){
-  if(tab==='lancamentos')return query?[]:releaseHighlights();
+  if(tab==='lancamentos')return query||filter==='No radar'?[]:releaseHighlights();
   if(query)return [];
   if(narrowed()&&['inicio','analises'].includes(tab))return filteredPicks;
   if(tab==='inicio')return hero;
@@ -492,6 +502,7 @@ function highlights(){
   const heading=agenda?'Lançamentos em destaque':label?'Destaques · '+esc(label):video?'Vídeos em destaque':'Destaques';
   const edition=agenda?' agenda-edition':video?' video-edition':'';
   const metadata=agenda?releaseByline:byline;
+  const game=agenda?destinations(item,platformNames(item.platform)):null;
   target.innerHTML=`<section class="news-edition${edition}" aria-label="${heading}">
     <div class="news-edition-head">
       <h2>${heading}</h2>
@@ -502,14 +513,15 @@ function highlights(){
       </div>` : ''}
     </div>
     <article class="news-feature">
-      <a href="${safe(item.url)}" ${external} ${watch(item)} id="featured-article">
+      <a href="${safe(game?.primary||item.url)}" ${external} ${watch(item)} id="featured-article">
         ${editorialImage(item,'news-feature-art',false)}
         <div class="news-feature-copy">
-          <h1>${esc(item.title)}</h1>
+          <h1>${esc(item.title)}${game?.search?'<small> · Buscar</small>':''}</h1>
           ${editorialSummary(item)}
-          ${metadata(item)}
+          ${agenda?`<time class="by" datetime="${esc(item.date)}">${shortDate(item.date)}${item.steamBR?' · '+steamNote(item):''}</time>`:metadata(item)}
         </div>
       </a>
+      ${game?gameLinks(item,game.links):''}
       ${bookmark(item)}${tab==='inicio'?newsPin(item):''}${youtube(item)}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
@@ -525,7 +537,7 @@ function tools(){
   const offers=tab==='ofertas';
   const media=['inicio','analises'].includes(tab);
   const video=tab==='analises';
-  const tags=media?['Tudo',...fields]:tab==='favoritos'?['Tudo',...archive]:agenda?['Próximos','Recentes']:[];
+  const tags=media?['Tudo',...fields]:tab==='favoritos'?['Tudo',...archive]:agenda?['Próximos','Recentes','No radar']:[];
   const sources=[...new Set(items.filter(x=>!!x.video===video&&(filter==='Tudo'||x.categories.includes(filter))).map(x=>x.source))].sort();
   if(source&&!sources.includes(source))sources.push(source);
   const select=(id,label,placeholder,values,value)=>`<select id="${id}" aria-label="${label}"><option value="">${placeholder}</option>${values.map(a=>`<option ${value===a?'selected':''}>${esc(a)}</option>`).join('')}</select>`;
@@ -585,7 +597,7 @@ function results(){
   if(tab==='lancamentos'){
     list=upcomingReleases(today);
   }else if(tab==='ofertas')list=currentOffers();
-  else if(tab==='favoritos')list=saved.map(a=>store.games?.find(x=>x.url===a.url)||(a.platform?a:classify(a))).filter(x=>{
+  else if(tab==='favoritos')list=saved.map(a=>a.platform&&a.price==null?(releases.find(x=>x.title===a.title&&x.platform===a.platform)||localRelease(a)):store.games?.find(x=>x.url===a.url)||(a.platform?a:classify(a))).filter(x=>{
     if(filter==='Tudo')return true;
     if(filter==='Concluídos')return finished.has(x.url);
     if(finished.has(x.url))return false;
@@ -602,7 +614,7 @@ function results(){
     if(!narrowed()&&!query)list=diversify(list,highlightItems());
     highlights();
   }
-  if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query));
+  if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and'))));
   let intro='';
   if(filter==='Colecionismo')intro=`<details class="collector-links">
     <summary>Fabricantes e comunidades</summary>
@@ -619,7 +631,7 @@ function results(){
   if(subject==='Inteligência artificial')intro=`<section class="radar pane"><h3>${symbol('Inteligência artificial')}Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${symbol(k||'Todas')}${k||'Todas'}</button>`).join('')}</div></section>`;
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   if(tab==='ofertas'){
-    const eligible=available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query)));
+    const eligible=available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and')))));
     const options=['',...shops];
     intro=`<div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
       const count=k?eligible.filter(x=>x.shop===k).length:eligible.length;
@@ -651,12 +663,16 @@ function results(){
   const note=[subject,format,source,department,platform,priceRange,status].filter(Boolean)
     .map(v=>tab==='ofertas'&&(v===source||v===platform)?label(v):esc(v)).join(' · ');
   const agenda=tab==='lancamentos';
+  const posted=agenda&&filter==='No radar';
+  if(posted)intro='<p class="radar-note">O que vem por aí? · Seleção do Instagram</p>';
+  const missing=posted&&radarState==='fetching'?'Carregando os jogos do post…':posted&&radarState==='failed'?
+    'Não foi possível abrir a seleção. Toque em No radar para tentar novamente.':'Nenhum resultado para esta seleção.';
   const entries=agenda?groupAgenda(list):list;
   const rows=entries.slice(0,limit).map(entry=>agenda?agendaDay(entry,today):card(entry)).join('');
   const listClass=agenda?'news-list agenda-list':tab==='favoritos'?'stories saved-stories':'news-list';
   feed.innerHTML=`<div class="fresh">${note}</div>${intro}
     <div class="${listClass}">${rows}</div>
-    ${!list.length&&!highlightItems().length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':'Nenhum resultado para esta seleção.'}</p>`:''}
+    ${!list.length&&!highlightItems().length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':missing}</p>`:''}
     ${limit<entries.length?`<button id="more" class="tool">${agenda?'Mostrar mais datas':'Mostrar mais'}</button>`:''}
     `;
   if(shopOffset&&feed.querySelector(".ug-shops"))feed.querySelector(".ug-shops").scrollLeft=shopOffset;
@@ -698,10 +714,20 @@ export function startPortal(refresh){
     psnTried=!!psn;
     if(tab==='ofertas'||tab==='favoritos')results();
   }
+  async function loadRadar(){
+    if(radarState==='fetching')return;
+    radarState='fetching';
+    try{
+      lastPost=await latestRadar();
+      radarState='ready';
+    }catch{radarState='failed'}
+    if(tab==='lancamentos'&&filter==='No radar')results();
+  }
   function route(){
     const rawHash=location.hash.slice(1);
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
-    const hash=shop?'ofertas':rawHash;
+    const posted=rawHash==='lancamentos/radar';
+    const hash=posted?'lancamentos':shop?'ofertas':rawHash;
     const current=routeUniverse(hash);
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
@@ -713,7 +739,9 @@ export function startPortal(refresh){
     });
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
-    query=source=subject=lens=format=platform=department=priceRange='';filter=tab==='lancamentos'?'Próximos':'Tudo';limit=pageSize();
+    query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
+    if(posted){agendaPlatform='';loadRadar()}
+    limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
     if(tab==='ofertas'||tab==='favoritos')loadPSN();
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
@@ -771,6 +799,13 @@ export function startPortal(refresh){
       });
     }else if(d.game)openGame(collection.find(g=>g.id===d.game));
     else if(d.topic){
+      if(tab==='lancamentos'&&(d.topic==='No radar'||filter==='No radar')){
+        history.replaceState(history.state,'',d.topic==='No radar'?'#lancamentos/radar':'#lancamentos');
+        if(d.topic==='No radar'){
+          query=agendaPlatform='';$('#agenda-platform').value=$('#find-news').value='';tintSelect($('#agenda-platform'));
+          loadRadar();
+        }
+      }
       slide=videoSlide=0;filter=d.topic;lens='';limit=pageSize();
       if(tab==='inicio'||tab==='analises'){
         subject=source='';
@@ -870,7 +905,7 @@ export function startPortal(refresh){
       }
       else{
         const knownArt=new Map(releases.filter(item=>item.image).map(item=>[releaseKey(item),item]));
-        releases=data.map(item=>{
+        releases=data.map(localRelease).map(item=>{
           const previous=knownArt.get(releaseKey(item));
           if(previous?.context&&!item.context)item={...item,context:previous.context};
           if(previous?.summary&&!item.summary)item={...item,summary:previous.summary,studio:previous.studio};

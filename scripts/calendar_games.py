@@ -143,6 +143,12 @@ for year in range(today.year,(today+dt.timedelta(days=180)).year+1):
 if games:
     enrich(games)
     describe(games)
+    try:
+        from agenda_links import enrich_links,steam_dates
+        steam_dates(games)
+        enrich_links(games,old_games,today)
+    except Exception as error:
+        print('Lojas indisponíveis, mantendo a agenda:',type(error).__name__)
     print(f'{len(games)} launches, {sum(bool(x.get("image")) for x in games)} with covers, '
           f'{sum(bool(x.get("heroImage")) for x in games)} with screenshots')
     destination.write_text(json.dumps(games,ensure_ascii=False,indent=1)+'\n')
