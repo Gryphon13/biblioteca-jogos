@@ -35,19 +35,52 @@ export function ranges(volumes){
   return runs.map(([a,b])=>a===b?a:a+'–'+b).join(', ');
 }
 
+const timing={duration:400,easing:'cubic-bezier(.3,.05,.2,1)'};
+const motion=el=>el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Deslocamento curto mesmo quando dois itens estavam a muitas telas de distância.
 export function rearrange(root,update){
-  if(!root.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return update();
-  const visible=()=>Array.from(root.children).filter(el=>!el.hidden).map(el=>[el,el.getBoundingClientRect()])
+  if(!motion(root))return update();
+  const visible=()=>Array.from(root.querySelectorAll('.mk-entry')).map(el=>[el,el.getBoundingClientRect()])
     .filter(([,r])=>r.bottom>0&&r.top<innerHeight);
   const key=el=>el.dataset.series||el.querySelector('[data-work]')?.dataset.work;
   const old=new Map(visible().map(([el,r])=>[key(el),r]));
   update();
   for(const [el,r] of visible()){
     const prev=old.get(key(el));
-    const limit=n=>Math.max(-24,Math.min(24,n));
-    const x=prev?limit(prev.left-r.left):0,y=prev?limit(prev.top-r.top):10;
+    const limit=n=>Math.max(-36,Math.min(36,n));
+    const x=prev?limit(prev.left-r.left):0,y=prev?limit(prev.top-r.top):20;
+    if(!x&&!y)continue;
     el.animate([{transform:'translate('+x+'px,'+y+'px)',opacity:prev?.top===r.top?1:.4},
-      {transform:'none',opacity:1}],{duration:225,easing:'cubic-bezier(.22,.68,.25,1)'});
+      {transform:'none',opacity:1}],timing);
   }
+}
+
+const active=new WeakMap();
+export function toggleVolumes(panel,expand){
+  const previous=active.get(panel);
+  if(previous&&motion(panel)){
+    previous.reverse();
+    panel.inert=!expand;
+    return;
+  }
+  previous?.cancel();
+  active.delete(panel);
+  panel.inert=!expand;
+  if(!motion(panel)){panel.hidden=!expand;return}
+  panel.hidden=false;
+  // A lista acompanha a abertura. Volumes fora da tela não aceleram o movimento.
+  const height=Math.min(panel.scrollHeight,Math.max(innerHeight,innerHeight-panel.getBoundingClientRect().top));
+  const frames=[
+    {maxHeight:'0px',opacity:.4,transform:'translateY(-20px)'},
+    {maxHeight:height+'px',opacity:1,transform:'none'}
+  ];
+  const animation=panel.animate(expand?frames:frames.reverse(),{...timing,fill:'both'});
+  active.set(panel,animation);
+  animation.onfinish=()=>{
+    if(active.get(panel)!==animation)return;
+    panel.hidden=panel.inert;
+    animation.cancel();
+    active.delete(panel);
+  };
 }

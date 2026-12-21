@@ -76,9 +76,16 @@
 .book-stack:has([aria-expanded=true]) .stack-chevron{transform:rotate(180deg);color:var(--accent)}
 .book-volumes{grid-column:1/-1;padding-inline:clamp(10px,2vw,22px);border-left:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 4%,transparent)}
 .book-volumes[hidden]{display:none}
+.book-volumes{overflow:clip;grid-auto-rows:max-content;align-content:start}
+.reading-change{margin:0 0 16px;border-block:1px solid var(--ug-rule)}
+.reading-change summary{padding:13px 0;cursor:pointer;font-size:15px;font-weight:650;color:var(--accent)}
+.reading-change form{display:grid;gap:12px;padding:2px 0 16px}
+.reading-change input{flex-shrink:0}
+.reading-change button{min-height:44px}
+.reading-change button:disabled{opacity:.5;cursor:default}
 .book-volumes [data-fold]{grid-column:1/-1;justify-self:center;min-height:44px}
 @media(prefers-reduced-motion:no-preference){
- .book-fan .book,.stack-chevron{transition:transform .21s ease-out}
+ .book-fan .book,.stack-chevron{transition:transform .4s cubic-bezier(.3,.05,.2,1)}
  .book-stack:has([aria-expanded=true]) .book-fan .book:last-child{transform:translateY(-5%)}
  .reading-types button{transition:border-color .18s,background-color .18s}
 }

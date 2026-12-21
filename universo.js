@@ -1,5 +1,5 @@
 import {destination as streamingTarget} from './assistir.js?v=ios61';
-import {shelves,ranges,rearrange} from './leituras.js?v=ios62';
+import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios64';
 import {marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios62';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
@@ -522,14 +522,12 @@ function paint(){
         const header=fold?fold.parentElement.previousElementSibling:e.target.closest('.book-stack');
         if(!header||e.target.closest('a'))return;
         const panel=header.nextElementSibling,button=header.querySelector('button');
-        const expand=panel.hidden;
+        const expand=button.getAttribute('aria-expanded')!=='true';
         if(expand)opened.add(header.dataset.series);
         else opened.delete(header.dataset.series);
         button.setAttribute('aria-expanded',String(expand));
-        panel.hidden=!expand;
         if(fold){button.focus({preventScroll:true});header.scrollIntoView({block:'center',behavior:'instant'})}
-        if(expand&&panel.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-          panel.animate([{opacity:.3,transform:'translateY(-8px)'},{opacity:1,transform:'none'}],{duration:210,easing:'ease-out'});
+        toggleVolumes(panel,expand);
       };
     }
     if($('#ug-type'))$('#ug-type').onchange=e=>{
@@ -629,6 +627,44 @@ function explore(id,title){
       ${search('Mesa','https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=',world[4])}
     </div>`:''}`;
 }
+function readingStack(w){
+  if(!w.published||!w.collected)return;
+  return shelves(works.filter(x=>x.published&&x.collected&&x.kind===w.kind))
+    .find(group=>group.volumes?.some(v=>v.work.id===w.id));
+}
+function reclassify(w,stack){
+  return `<details class="reading-change">
+    <summary>Reclassificar</summary>
+    <form class="ug-form">
+      <label>Tipo de leitura<select name="kind">${options(reading,w.kind)}</select></label>
+      ${stack?`<label><input type="checkbox" name="all"> Aplicar aos ${stack.volumes.length} volumes de ${esc(stack.name)}</label>`:''}
+      ${submit('Salvar classificação')}
+    </form>
+  </details>`;
+}
+function bindReadingChange(w,stack){
+  const form=$('.reading-change form'),select=form.elements.kind;
+  const sync=()=>{
+    form.querySelector('button').disabled=select.value===w.kind;
+    tintSelect(select);
+  };
+  select.onchange=sync;
+  sync();
+  formAction(async ({kind,all})=>{
+    if(!reading.includes(kind)||kind===w.kind)return;
+    if(!isAdmin()||!await app.ensureSession()||!isAdmin())throw Error('Entre novamente para continuar.');
+    const ids=all&&stack?stack.volumes.map(v=>v.work.id):[w.id];
+    const result=await app.api('/rest/v1/works?select=id,kind&kind=eq.'+encodeURIComponent(w.kind)+'&id=in.('+ids.join(',')+')',{
+      method:'PATCH',access:true,headers:{Prefer:'return=representation'},body:JSON.stringify({kind})
+    });
+    if(result?.length!==ids.length||!result.every(x=>x.kind===kind)){
+      await saved('A classificação mudou em outra sessão. Confira os volumes na lista.');
+      return;
+    }
+    if(all&&stack)opened.delete(stack.key);
+    await saved(ids.length>1?ids.length+' volumes reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.');
+  });
+}
 function openWork(id,count=true){
   if(id.startsWith('cp:')){
     $('#info').close();close();
@@ -648,10 +684,13 @@ function openWork(id,count=true){
     else if(w.kind==='LP'||reading.includes(w.kind)||['Board game','RPG de mesa'].includes(w.kind))trackOpen('work',w.id);
   }
   const editions=(w.editions||[]).filter(Boolean);
+  const canClassify=isAdmin()&&reading.includes(w.kind);
+  const stack=canClassify&&readingStack(w);
   modal(w.title,`<div class="ug-detail">${artwork(w)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
     <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    ${canClassify?reclassify(w,stack):''}
     ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
     ${w.personal_note?`<p><strong>Gryphon</strong> · ${esc(w.personal_note)}</p>`:''}
     ${isAdmin()&&onScreen(w.kind)?`<form class="ug-form ug-viewing">${viewingFields(w)}${submit('Salvar classificação')}</form>`:''}
@@ -665,6 +704,7 @@ function openWork(id,count=true){
     ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`);
+  if(canClassify)bindReadingChange(w,stack);
   if(isAdmin()&&onScreen(w.kind)){
     bindViewing();
     formAction(async data=>{
