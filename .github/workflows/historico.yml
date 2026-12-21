@@ -1,0 +1,40 @@
+name: Histórico diário do Universo Gryphon
+on:
+  schedule:
+    - cron: '37 3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/historico.yml']
+permissions:
+  contents: write
+concurrency:
+  group: historico-gryphon
+  cancel-in-progress: false
+jobs:
+  registrar:
+    if: github.repository == 'Gryphon13/biblioteca-jogos' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Recuperar o histórico sem baixar todas as edições do portal
+        run: |
+          git fetch --no-tags --unshallow --filter=blob:none origin main
+          if git ls-remote --exit-code origin refs/heads/historico; then
+            git fetch --no-tags origin refs/heads/historico
+            git worktree add --detach ../diario FETCH_HEAD
+          else
+            git worktree add --orphan -b historico ../diario
+          fi
+      - name: Fechar o dia anterior e publicar apenas o diário
+        run: |
+          python3 docs/diario.py ../diario
+          cd ../diario
+          git add -- README.md ????-??-??.md
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m "Fecha o diário até $(ls ????-??-??.md | tail -1 | cut -c1-10)"
+            git push origin HEAD:refs/heads/historico
+          fi

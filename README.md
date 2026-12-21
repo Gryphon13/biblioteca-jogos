@@ -1,5 +1,7 @@
 # Universo Gryphon
 
+**[Manual do site e recuperação](docs/MANUAL.md)** · [Histórico diário](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) · [Rotinas e falhas](https://github.com/Gryphon13/biblioteca-jogos/actions)
+
 Na capa, **Grifo nosso** destaca uma obra até a próxima troca. As anteriores ficam no **Arquivo de grifos**. A seleção pessoal continua em **Na mira do Grifo**. Em **Games**, use Indies, Biblioteca, Agenda e Ofertas. Em **Coleções**, escolha Jogos, LPs, Leituras ou Board games.
 
 Entre na conta proprietária e abra **Curadoria e aprovações** para revisar rascunhos, cadastrar obras, trocar a escolha, aprovar ou remover contribuições. Para inserir uma edição, edite a ficha existente e acrescente uma linha em Edições. Para fixar uma notícia, use o botão junto da manchete. As indicações ganham a opção de classificação por nota quando alguma obra atinge três votos aprovados.

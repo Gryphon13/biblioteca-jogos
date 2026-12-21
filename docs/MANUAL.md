@@ -1,0 +1,76 @@
+# Manual do Universo Gryphon
+
+[Site](https://www.universogryphon.com.br/) · [Curadoria](https://www.universogryphon.com.br/#painel) · [Diário por data](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) · [Execuções](https://github.com/Gryphon13/biblioteca-jogos/actions)
+
+## Se você está voltando ao projeto
+
+Primeiro, abra **Minha conta → Curadoria e aprovações → Integrações**. Veja a última coleta bem-sucedida e as pendências. Depois, consulte o diário na data desejada. Cada página aponta para o código e para a edição dos dados públicos que existia no fim daquele dia. Para continuar em outra conversa, envie o link deste manual e a data do último dia que funcionou bem.
+
+## O que fazer no dia a dia
+
+| Quero… | Caminho e efeito |
+|---|---|
+| Conferir uma obra | Em **Coleções**, toque na capa ou no título. A ficha reúne os dados editoriais, sua avaliação e os links disponíveis. |
+| Cadastrar uma obra | Em **Curadoria → Acervo**, procure antes pelo título ou ISBN. Para outra edição da mesma obra, edite a ficha. Para outro volume de uma série, crie uma ficha e use o mesmo nome da edição seguido de “Volume 2”, por exemplo. |
+| Ver uma série | Em **Leituras**, filtre por tipo, preço ou gênero. Toque na pilha para abrir os volumes encontrados. A capa da frente é a do menor número exibido. Uma busca específica pode retornar o volume sozinho. |
+| Achar um preço | Use **Com preço**. Toque no valor para ir ao produto. Na pilha, confira o número do volume junto ao preço. O verde indica desconto. Veja a edição, o estado, o frete e os tributos na loja. |
+| Acompanhar uma oferta | Abra **De olho** na ficha. Visitantes guardam as metas no navegador. A conta proprietária sincroniza as suas e pode receber e-mail. Em **Games → Ofertas**, “Do meu acervo” limita a seleção. |
+| Completar jogos | Em **Curadoria → Catalogar jogos**, escolha a fila. Versões agrupadas continuam com notas, plataformas e progresso individuais. |
+| Alterar a capa | Use **Trocar escolha**. A escolha atual fica em **Grifo nosso**. O arquivo guarda as anteriores. As indicações de filmes, séries e animes ficam em **Na mira do Grifo**. |
+| Editar o que o site recomenda | **Fontes de notícias** e **Canais de vídeo** controlam prioridade. Em **Notícias fixadas**, desafixar libera espaço na seleção. **Conexões** reúne relações entre obras para revisar. |
+| Publicar ou moderar | Revise **Comunidade**, **Contraponto** e **Central de divulgação** separadamente. Antes de repetir um envio, confira a publicação no destino. Uma aprovação no site não publica por si só um texto no Substack. |
+| Compartilhar | Em **Central de links**, escolha o destino e o canal. Confira o endereço curto em uma janela sem login. Em **Acessos ao site**, consulte a origem e as seções visitadas. |
+
+## Onde cada parte fica
+
+| Peça | Responsabilidade | Onde procurar |
+|---|---|---|
+| GitHub Pages | Entrega o site principal da raiz de `main`. O domínio principal fica no [CNAME](../CNAME). | [Página inicial](../index.html), [aplicação](../app.js), [cache](../sw.js) e [configuração pública](../boot.js) |
+| No Grifo | Resolve os atalhos cadastrados na Central. O endereço principal também oferece o caminho de contingência. | [Repositório do domínio curto](https://github.com/Gryphon13/nogrifo), [redirecionamento](../ir/go.js), [Central](../links.js), [banco](../links.sql) |
+| Conteúdo público | Notícias, canais, lançamentos, catálogos de lojas, videoteca e Garimpo. As coletas publicam na ramificação `edicoes`. A pasta local de dados também contém versões iniciais. | [Rotina](../.github/workflows/portal.yml), [coletores](../scripts), [dados recentes](https://github.com/Gryphon13/biblioteca-jogos/tree/edicoes/data), [portal](../portal.js) |
+| Biblioteca e coleções | Os jogos ficam em `games`, a visão pública em `game_cards`. As fichas, edições e indicações ficam em `works`, as escolhas em `picks`. As pilhas são calculadas na tela. | [Biblioteca](../app.js), [coleções](../universo.js), [séries](../leituras.js), [streaming](../assistir.js), [agenda](../agenda.js) |
+| Preços | `ug_prices` guarda preços com data. `ug_market_links` guarda ajustes e `ug_watch` as metas da conta. A vitrine descarta preços vencidos ou com mais de 72 horas. | [Regras](../mercado.js), [vitrine](../acervo.js), [lojas](../supabase/functions/ug-precos/lojas.js), [agendamento](../precos.sql) |
+| Supabase | Auth confirma o e-mail. Postgres aplica permissões de acesso. Storage guarda arquivos enviados. A configuração dos serviços e o conteúdo pessoal vivem fora do repositório. | [Esquema inicial](../supabase.sql), [universo](../universo.sql), [revisão de segurança](../SECURITY.md) e painéis do projeto |
+| Contraponto | O perfil profissional alimenta rascunhos. Obsidian sincroniza versões. A coluna associa a música a cada ensaio. A revisão do Substack e o seu link são separados. | [Editor](../contraponto.js), [importação](../supabase/functions/contraponto-import), [histórico](../contraponto.sql) e aplicativo Contraponto no Mac |
+| Divulgação | Revisões, legendas, imagens, autorização de envio e retorno da Meta. Mantenha a aprovação antes de enviar. | [Central](../divulgacao.js), [artes](../arte.js), [pautas](../pauta.js), [publicador](../supabase/functions/ug-instagram) |
+| Curadoria | Saúde das fontes, acessos, sugestões e moderação. Brevo atende e-mail e avisos. A configuração dos remetentes fica nos painéis das contas. | [Painel](../curadoria.js), [estatísticas](../audiencia.js), [sugestões](../conexoes.js), [contato](../contato.sql) |
+
+## Quando as tarefas rodam
+
+Horários de Brasília, conforme a configuração conferida em 21/12/2026. A fila do provedor pode atrasar uma execução.
+
+- O portal tenta atualizar notícias e vídeos nos minutos 12 e 42. A rodada do minuto 12 inclui agenda, ofertas rápidas e Garimpo. Os catálogos completos têm controle de intervalo e nova tentativa em [saúde das coletas](../scripts/saude.py).
+- Os preços físicos rodam no minuto 17. A livraria recebe ISBNs agrupados em lotes. O acervo de leitura roda em quatro partes, com prioridade para metas. A iMusic e o sebo também usam rodízio. A Vinil Records tem consulta pelo catálogo público, com fontes alternativas quando falha.
+- O monitor geral roda no minuto 36. A fila do Instagram é consultada a cada minuto. Os acessos do Contraponto e do site são verificados separadamente.
+- Na segunda-feira, a busca semanal de conexões começa às 3h, a importação do Contraponto às 9h e o resumo às 9h30. A pauta é preparada às segundas e quintas às 10h.
+- O [diário](../.github/workflows/historico.yml) fecha o dia anterior às 00h37. A execução manual em **Actions → Histórico diário → Run workflow** respeita os dias já fechados. O registro usa o histórico do Git. Alterações feitas só nos painéis externos precisam ser anotadas neste manual.
+
+## Se algo parar
+
+| Sintoma | Primeiro teste | Próxima verificação |
+|---|---|---|
+| Site antigo ou fora do ar | Abra a página sem login e compare com a última publicação em **Pages**. | Confira o DNS no Registro.br, domínio personalizado e HTTPS. Para mudanças de interface, confirme se as versões das importações e do cache estão alinhadas. |
+| Notícias ou lojas atrasadas | Veja o horário em Integrações. Abrir o último registro não força uma coleta. | Confira a execução de **Atualizar Gryphon Games** e os arquivos em `edicoes`. A coleta de preços das coleções usa o Supabase. |
+| Falta preço ou capa | Confira o ISBN, o artista, o formato e a loja na ficha. | Produto esgotado, prensagem incerta e fonte indisponível são situações distintas. Uma busca de loja não garante disponibilidade. |
+| Login ou e-mail não chega | Teste o site principal, depois o envio para a própria conta. | Verifique redirecionamentos do Auth, remetente no Brevo e registros de entrega. Nunca inclua o código de acesso no Git. |
+| Conteúdo ou postagem ausente | Confira rascunhos, aprovação e revisão. | Consulte o histórico de execução antes de tentar de novo. Para o Contraponto, verifique a pasta autorizada no Mac e o vínculo com o Instagram correto. |
+
+## Recuperação e limites
+
+1. Guarde uma cópia do que ainda existe antes de restaurar. Se houver risco de republicação, suspenda os envios e anote quais estavam ativos.
+2. No diário, escolha a data. Abra **Baixar o código** ou crie uma ramificação baseada naquele ponto. Teste a versão separadamente. Para corrigir o site atual, publique a correção em `main` sem apagar o histórico.
+3. Confira o banco e as mídias separadamente. Os arquivos SQL documentam partes da instalação e da evolução. Executá-los em bloco sobre o banco atual pode causar conflitos. Para perda de dados, restaure em ambiente separado e compare IDs, edições, notas e relações antes de gravar.
+4. No Supabase, confira Auth, Storage, agendamentos, permissões e funções. Na revisão inicial, estavam publicadas `contraponto-import`, `ug-instagram`, `ug-precos`, `ug-channel`, `ug-contato`, `ug-monitor`, `cp-obsidian` e `cp-boletim`. Só as três primeiras tinham pasta de código neste repositório. As demais precisam ser preservadas separadamente.
+5. Valide como visitante e como proprietário. Teste uma ficha, uma edição, um preço e um link curto. Confirme que rascunhos e notas privadas continuam restritos. Reative os envios depois da conferência.
+
+O diário inclui versões do código e referências públicas. O banco, as mídias fora do Git, os dados locais de visitantes e as contas externas exigem proteção própria. Nunca adicione ao repositório credenciais, cópias pessoais, mensagens de terceiros ou arquivos de sessão.
+
+## Marcos anteriores ao diário
+
+| Período | Entrega |
+|---|---|
+| 28 e 29 de setembro de 2026 | Biblioteca, sincronização, capas, troféus, agrupamento de versões e exportação dos jogos. |
+| Outubro e novembro | Catalogação rápida, classificação e filtros de mídia. |
+| 17 e 18 de dezembro | Renovação do portal, expansão de Games para Universo Gryphon, coleções, comunidade e novas editorias. |
+| 19 e 20 de dezembro | Contraponto, indicações, divulgação, monitoramento de integrações, automações e revisão editorial. |
+| 21 de dezembro | Domínios, Central de links, streaming direto, agenda, preços, De olho, pilhas numeradas e filtros animados em Leituras. |
