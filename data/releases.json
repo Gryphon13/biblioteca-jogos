@@ -763,6 +763,18 @@
   "earlyAccess": false
  },
  {
+  "title": "ReStory",
+  "date": "2026-12-21",
+  "platform": "iOS, Android",
+  "url": "https://en.wikipedia.org/wiki/ReStory",
+  "context": "Simulação · Mandragora",
+  "artChecked": "2026-12-21",
+  "image": "https://upload.wikimedia.org/wikipedia/en/e/e2/ReStory-_Chill_Electronics_Repairs_steam_art.jpg",
+  "imageSource": "Wikipédia",
+  "imagePage": "https://en.wikipedia.org/wiki/ReStory",
+  "summary": "ReStory: Chill Electronics Repairs is a job simulation game developed by Mandragora and published by tinyBuild."
+ },
+ {
   "title": "Dungeon Artifact (JP)",
   "date": "2026-12-24",
   "platform": "Switch, PS4",
@@ -974,6 +986,8 @@
   "artChecked": "2026-12-18",
   "summary": "Calce as botas de Lucky Luke, o caubói que \"dispara mais rápido que sua própria sombra\".",
   "studio": "Graphite Lab, Implicit Conversions",
+  "steamBR": "2027-01-13",
+  "earlyAccess": false,
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/lucky-luke-the-lonesome-cowboy-collection/9NTFJ5QRJJV4",
    "XBO": "https://www.xbox.com/pt-BR/games/store/lucky-luke-the-lonesome-cowboy-collection/9NTFJ5QRJJV4"
@@ -1046,7 +1060,12 @@
   "summary": "Sturmjäger is a sci-fi shoot 'em up built for pure, adrenaline-fueled arcade action.",
   "studio": "Byteproduct",
   "steamBR": "2027-01-14",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sturmjager/9NJ60GWQMQPN",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/sturmjager-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Terranigma",
@@ -1062,7 +1081,12 @@
   "summary": "Uma temática marcante.",
   "studio": "Clear River Games",
   "steamBR": "2027-01-14",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/terranigma/9MZX3798RG96",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/terranigma-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Ananta",
@@ -1087,7 +1111,8 @@
   "url": "https://en.wikipedia.org/wiki/Fitness_Boxing",
   "context": "Fitness, Rhythm, Esporte · Imagineer",
   "artChecked": "2026-12-19",
-  "summary": "Fitness Boxing is a fitness video game developed and published by Imagineer for the Nintendo Switch. The game was released on December…"
+  "summary": "Fitness Boxing is a fitness video game developed and published by Imagineer for the Nintendo Switch. The game was released on December…",
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Stranger Than Heaven",
@@ -1103,7 +1128,8 @@
   "summary": "Uma saga de cinquenta anos de ação e aventura, de homens que não têm aonde ir, lutando desesperadamente para encontrar um lar.",
   "studio": "RGG Studio",
   "steamBR": "2027-01-15",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "TankRat",
@@ -1135,7 +1161,11 @@
   "summary": "Reúna aliados, enfrente as sombras e revele os segredos de Vonimir.",
   "studio": "Lemport",
   "steamBR": "2027-01-17",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/arisen-force-vonimir-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Cook, Serve, Delicious! : Re-Mustard!",
@@ -1160,7 +1190,11 @@
   "summary": "Curse of the Crimson Stag é um thriller de mistério narrativo em que você explora a linha tênue entre eventos sobrenaturais e uma tragédia do passado.",
   "studio": "ONE-O-ONE GAMES",
   "steamBR": "2027-01-18",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/curse-of-the-crimson-stag/9NJ95PDLR0GK"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Construction Simulator: Evolution",
@@ -1204,7 +1238,12 @@
   "imagePage": "https://store.steampowered.com/app/1709050/",
   "artChecked": "2026-12-19",
   "summary": "Um jogo de construção de baralhos com synthwave e neon no mais puro estilo dos anos 1980.",
-  "studio": "Wildboy Studios"
+  "studio": "Wildboy Studios",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/nitro-kid/9PMLM4Z7T8JM",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/nitro-kid-switch/"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Teach my Little Sister How to Drive",
@@ -1226,7 +1265,11 @@
   "imagePage": "https://store.steampowered.com/app/1154030/",
   "artChecked": "2026-12-19",
   "summary": "Nemesis, Deusa da Retribuição, está fora de controle.",
-  "studio": "Grimlore Games"
+  "studio": "Grimlore Games",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/titan-quest-ii/9NW45BDHKNMQ"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Cats in the Shell",
@@ -1250,7 +1293,11 @@
   "url": "https://en.wikipedia.org/wiki/Storyteller_(video_game)",
   "context": "Quebra-cabeça, Aventura · Daniel Benmergui",
   "artChecked": "2026-12-19",
-  "summary": "Storyteller is a puzzle video game designed by Daniel Benmergui and published by Annapurna Interactive. The game was released on March 23…"
+  "summary": "Storyteller is a puzzle video game designed by Daniel Benmergui and published by Annapurna Interactive. The game was released on March 23…",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/storyteller-special-edition/9NF3F10R67PC"
+  },
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Usual June",
@@ -1266,7 +1313,8 @@
   "summary": "Enfrente monstros, fale com fantasmas e desvende um mistério que ameaça obliterar uma cidade inteira em Usual June, um jogo de ação…",
   "studio": "Finji",
   "steamBR": "2027-01-20",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-21"
  },
  {
   "title": "Arizona Sunshine",
