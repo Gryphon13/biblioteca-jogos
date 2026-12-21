@@ -91,3 +91,27 @@
  .cx-row summary{grid-template-columns:52px minmax(0,1fr) 11px;gap:10px}
  .cx-press strong{text-align:left}
 }
+
+/* Conexões entre obras */
+.cx-mode{font-weight:680}
+.cx-adaptacao{color:var(--cr-blue)}
+.cx-universo{color:var(--cr-mint)}
+.cx-dialogo{color:var(--cr-purple)}
+.cx-guide{line-height:1.6;font-size:.95em;margin:1em 0}
+.cx-guide .cx-mode{margin-right:.3em}
+.cx-scan{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:18px;margin:20px 0;border-radius:18px;border:1px solid var(--ug-rule);background:var(--cr-hover)}
+.cx-scan div{display:grid;gap:6px;min-width:0}
+.cx-scan progress{width:100%;height:9px;accent-color:var(--cr-mint)}
+.cx-scan button{grid-area:1/2/3/3}
+.cx-open{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.cx-art{display:grid;place-items:center;background:var(--cr-hover);color:var(--muted);font-size:1.4em;font-weight:650;aspect-ratio:1;border-radius:12px}
+.cx-row summary small{display:block;line-height:1.45;margin-top:4px;overflow-wrap:anywhere}
+.cx-row summary strong,[data-cp-links] .ug-row{overflow-wrap:anywhere}
+.cx-tools input:last-child{grid-column:auto}
+.cx-edit select,.cx-tools select,.cx-tools input,.cx-edit textarea{min-width:0;width:100%;max-width:100%}
+[data-cp-links]:empty{display:none}
+@media(max-width:680px){
+ .cx-scan{grid-template-columns:minmax(0,1fr);gap:10px;padding:14px}
+ .cx-scan button{grid-area:auto}
+ .cx-open>*{flex:1 1 auto}
+}

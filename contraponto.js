@@ -328,11 +328,10 @@ function conversation(row){
 }
 function connections(row){
   const data=row.content;
-  const terms=norm([data.original,data.expanded,data.references,data.album,data.track].join(' '));
-  const matches=app.findWorks().filter(w=>w.title.length>5&&terms.includes(norm(w.title))).slice(0,5);
   const others=published().filter(a=>a.id!==row.id&&tags(a.content.tags).some(t=>tags(data.tags).includes(t))).slice(0,2);
-  return `${data.references||matches.length?`<h2>Obras em diálogo</h2>${prose(data.references)}
-    <div class="cp-actions">${matches.map(w=>`<button class="tool" data-work="${esc(w.id)}">${esc(w.title)} ›</button>`).join('')}</div>`:''}
+  const id='cp:'+row.id;
+  return `${data.references?`<h2>Obras em diálogo</h2>${prose(data.references)}`:''}
+    <div data-cp-links="${esc(id)}">${app.columnLinks(id)}</div>
     ${others.length?`<h2>Continue lendo</h2>${others.map(a=>rowCard(a)).join('')}`:''}`;
 }
 function attachReader(row,preview){

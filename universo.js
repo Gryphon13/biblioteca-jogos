@@ -1,11 +1,11 @@
-import {manageConnections,connectList} from './conexoes.js?v=ios42';
-let connections=[],connectionError=false;
+import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios43';
+let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios42';
 import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios42';
 import {mountStudio} from './divulgacao.js?v=ios27';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios27';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios27';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios27';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -69,16 +69,19 @@ export async function updateUniverse(){
   try{
     const data=await Promise.all([getAll('works?select=*&order=title,id'),getAll('picks?select=*&order=picked_at.desc,id'),
       request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
-      getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state')+'&order=id').catch(()=>null)]);
+      getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
+      getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null)]);
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
-    connectionError=data[4]===null;connections=data[4]||[];
+    nodes=(data[5]||[]).map(n=>({...n,published:true}));
+    connectionError=data[4]===null||data[5]===null;connections=data[4]||[];
     offline=false;
   }catch{
     if(generation!==seq)return;
     offline=true;
   }
   paint();refreshNews?.();
+  document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
   if(active&&$('#ug-modal').open&&byId(active))openWork(active,false);
   if($('#info').open)$('#info .ug-talk')?.refresh?.();
@@ -386,7 +389,7 @@ function paint(){
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);
     const cx=$('#cr-connections');
-    if(cx)manageConnections(cx,{works,links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
+    if(cx)manageConnections(cx,{works:connectionWorks(),links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
     const count=connections.filter(c=>c.state==='pending').length;
     if(count)$('#curadoria a[href="#painel/conexoes"]').insertAdjacentHTML('beforeend','<b>'+count+'</b>');
   }
@@ -469,29 +472,32 @@ export function collectionLink(title){
   })||world&&valid.find(w=>world[0].test(norm(w.title)));
   return match?`<button data-work="${esc(match.id)}" class="ug-direct">${match.kind==='Indie'?'Independente':'Acervo'} · ${esc(match.title)} ›</button>`:'';
 }
+function connectionWorks(){
+  const games=new Map(allGames().map(g=>[g.id,g]));
+  if(!isAdmin())return works.concat(nodes.filter(n=>n.kind==='Contraponto'),
+    Array.from(games.values(),g=>({...g,published:true})));
+  return works.concat(nodes.map(w=>w.kind==='Game'?{...w,cover:games.get(w.id)?.cover}:w));
+}
+function linkedRows(id){
+  if(!connections.some(c=>c.state==='approved'&&(c.origin===id||c.target===id)))return '';
+  return connectList(id,connections,connectionWorks()).map(({work,relation,modality})=>row(work,'',
+    `<small>${modeLabel(modality)} · ${esc(work.kind)}</small><small>${esc(relation)}</small>`)).join('');
+}
+function columnLinks(id){
+  const rows=linkedRows(id);
+  return rows?'<h2>Conexões</h2>'+rows:'';
+}
 function explore(id,title){
   const world=worlds.find(([pattern])=>pattern.test(norm(title)));
   const phrase=norm(title);
   const match=name=>world?world[0].test(norm(name)):phrase.length>=4&&(' '+norm(name)+' ').includes(' '+phrase+' ');
-  const linked=connectList(id,connections,works);
-  const unique=new Set([phrase,...linked.map(x=>norm(x.work.title))]);
-  const matches=[...works.filter(w=>w.published&&w.collected),...allGames()].filter(w=>{
-    if(w.id===id||!match(w.title)||unique.has(norm(w.title)))return false;
-    unique.add(norm(w.title));return true;
-  });
-  const kinds=new Set();
-  const first=matches.filter(w=>{
-    if(kinds.has(w.kind))return false;
-    kinds.add(w.kind);return true;
-  });
-  const related=[...new Set([...first,...matches])].slice(0,4);
+  const linked=linkedRows(id);
   const media=feed.filter(x=>!x.video&&match(x.title)).slice(0,3);
   const deals=offers.filter(x=>match(x.title)&&(!x.until||Date.parse(x.until)>Date.now())).slice(0,3);
-  if(!linked.length&&!world&&!related.length&&!media.length&&!deals.length)return '';
+  if(!linked&&!world&&!media.length&&!deals.length)return '';
   const search=(label,base,q)=>link(base+encodeURIComponent(q),label);
   return `<h3>Explore também${world?' · '+world[1]:''}</h3>
-    ${linked.map(({work,relation})=>row(work,'',`<small class="cx-from">${esc(work.kind)} · ${esc(relation)}</small>`)).join('')}
-    ${related.map(w=>row(w)).join('')}
+    ${linked}
     ${media.map(x=>link(x.url,(x.video?'Vídeo':'Notícia')+' · '+x.source+' · '+x.title)).join('')}
     ${deals.map(x=>link(x.url,'Oferta · '+x.shop+' · '+x.title+' · −'+x.discount+'%')).join('')}
     ${world?`<small>Buscar em outros catálogos</small><div class="ug-actions">
@@ -503,6 +509,11 @@ function explore(id,title){
     </div>`:''}`;
 }
 function openWork(id,count=true){
+  if(id.startsWith('cp:')){
+    $('#info').close();close();
+    location.hash='contraponto/ler/'+id.slice(3);
+    return;
+  }
   const w=findWork(id);
   if(!w)return;
   $('#info').close();
@@ -746,7 +757,7 @@ async function click(button){
 export function setupUniverse(context){
   app=context;
   accountSetup();
-  setupColumn({...context,isAdmin,getAll,request,openWork,findWorks:()=>works.filter(w=>w.published&&w.collected)});
+  setupColumn({...context,isAdmin,getAll,request,openWork,columnLinks});
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
