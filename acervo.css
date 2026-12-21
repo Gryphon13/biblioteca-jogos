@@ -163,3 +163,26 @@
 }
 .ug-selection input[type=search]{min-height:44px;padding:10px 14px;border-radius:22px;background:var(--control-bg);border:1px solid var(--ug-rule);color:var(--text);font-size:16px;width:100%}
 .ug-option[hidden]{display:none}
+
+/* Compartilhamento público */
+button.ug-public-share{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;vertical-align:middle;
+  min-width:44px;min-height:44px;font-family:inherit;font-size:14px;font-weight:600;line-height:1.2;letter-spacing:normal;cursor:pointer
+}
+button.ug-public-share:not(.tool){
+  width:44px;height:44px;border:0;background:transparent;padding:0;border-radius:50%;
+  color:var(--accent);margin:0 0 0 4px;font-size:16px
+}
+button.ug-public-share svg{position:static;width:19px;height:19px;flex:none}
+.cp-shell button.ug-public-share:not(.tool),.ug-copy button.ug-public-share:not(.tool){color:inherit}
+.ug-item-actions{display:flex;flex-direction:column;align-items:center}
+.ug-item-actions button.ug-public-share:not(.tool){margin:0;color:var(--muted)}
+.ug-item-actions .ug-public-share svg{width:17px;height:17px}
+.ug-feature-main{position:relative}
+.ug-feature-main .news-feature-copy{min-height:88px;padding-right:46px}
+.ug-feature-main .ug-item-actions{position:absolute;bottom:0;right:0}
+.ug-feature-main .ug-item-actions .save{position:static}
+button.ug-public-share:not(.tool):is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 10%,transparent);color:var(--accent)}
+.ug-send-public p{overflow-wrap:anywhere}
+.ug-send-public .tool{flex:1;justify-content:center;text-decoration:none}
+#news-tools{scroll-margin-top:18px}

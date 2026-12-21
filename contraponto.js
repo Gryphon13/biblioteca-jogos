@@ -1,3 +1,4 @@
+import {pageURL,shareButton,sharePublic} from './compartilhar.js?v=ios68';
 import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -30,6 +31,8 @@ const published = () => articles.filter(a=>a.status==='published');
 const get = id => articles.find(a=>a.id===id);
 const saved = id => localStorage.getItem('cp-saved-'+id)==='1';
 const linkTo = row => '#contraponto/ler/'+row.id;
+const articleURL=row=>pageURL(linkTo(row).slice(1));
+const invitation=row=>row.id==='DVPHwQjkZbd'?'Quer ler Kafka ouvindo Liszt? Encontra lá no Grifo.':row.content.title+' · Encontra lá no Grifo.';
 const instagram = data => /^https:\/\/(?:www\.)?instagram\.com\//.test(data.source);
 const external = 'target="_blank" rel="noopener noreferrer"';
 const dateLabel = value => value ? new Date(value.slice(0,10)+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}) : '';
@@ -243,7 +246,7 @@ function archive(view){
   if(view==='salvos')list=list.filter(row=>saved(row.id));
   const topics=[...new Set(list.flatMap(row=>tags(row.content.tags)))].sort((a,b)=>a.localeCompare(b,'pt'));
   const options=all=>Object.entries(all).map(([key,name])=>`<option value="${esc(key)}">${esc(name)}</option>`).join('');
-  root().innerHTML=`<div class="cp-shell"><header class="cp-mast"><h1>Contraponto</h1>
+  root().innerHTML=`<div class="cp-shell"><header class="cp-mast"><h1>Contraponto${shareButton(pageURL(view==='ensaios'?'contraponto':'contraponto/'+view),'Contraponto')}</h1>
     <p>Psicanálise, arte e cultura <i>·</i> por Fábio Souza</p></header>${tabs(view)}
     ${failed?'<p role="alert">Falha ao carregar a coluna. <button data-cp="retry">Tentar novamente</button></p>':''}
     ${view==='autor'?author():`${admin?`${deskPanel(list)}<div class="cp-actions">
@@ -400,7 +403,7 @@ function readArticle(row,preview=false){
     <label>Fundo<select name="paper"><option value="auto">Do site</option><option value="light">Claro</option><option value="sepia">Sépia</option><option value="dark">Escuro</option></select></label>
     <button data-cp="focus">Alternar concentração</button></div></details></div>
     <progress class="cp-progress" value="0" max="1" aria-label="Progresso de leitura"></progress>
-    <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}</h1>
+    <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}${draft?'':shareButton(articleURL(row),d.title,'',invitation(row))}</h1>
     ${d.subtitle?`<p>${esc(d.subtitle)}</p>`:''}
     <small>Fábio Souza　·　${dateLabel(d.date||row.published_at)}　·　${minutes(d)} de leitura</small></header>
     ${d.transcript&&d.images>1?music(d)+gallery(row):gallery(row)+music(d)}
@@ -623,10 +626,10 @@ async function action(button){
     button.textContent=saved(row.id)?'Remover dos salvos':'Salvar para ler';return;
   }
   if(key==='share'||key==='quote'){
-    const address=location.origin+location.pathname+linkTo(row);
-    const invite=row.id==='DVPHwQjkZbd'?'Quer ler Kafka ouvindo Liszt? Encontra lá no Grifo.':row.content.title+' · Encontra lá no Grifo.';
-    if(key==='share'&&navigator.share)return navigator.share({url:address,title:row.content.title,text:invite});
-    await navigator.clipboard.writeText(key==='quote'?`“${row.content.quote}” — Fábio Souza, Contraponto\n${address}`:invite+' '+address);
+    if(row.status!=='published')return;
+    const address=articleURL(row);
+    if(key==='share')return sharePublic(address,row.content.title,invitation(row));
+    await navigator.clipboard.writeText(`“${row.content.quote}” — Fábio Souza, Contraponto\n${address}`);
     app.toast('Copiado.');return;
   }
   if(key==='approve'||key==='remove'){

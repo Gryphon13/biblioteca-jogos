@@ -1,10 +1,11 @@
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios68';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios67';
+import {choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios67';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
-import {startVisits,trackOpen} from './audiencia.js?v=ios66';
+import {startVisits,trackOpen} from './audiencia.js?v=ios68';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios67';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios67';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios68';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios68';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -248,6 +249,7 @@ function setView(list){
   $('#rows').setAttribute('aria-pressed',String(list));
 }
 $('#filters').insertAdjacentHTML('afterbegin',marketFilter('market-filter',''));
+$('#category').parentElement.insertAdjacentHTML('beforeend',shareButton(pageURL('games-biblioteca'),'Biblioteca de jogos'));
 const platformSelect=$('#platform-filter');
 platformSelect.hidden=true;
 $('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
@@ -259,18 +261,21 @@ $('.ug-library-tools').onclick=e=>{
 };
 $('#share-games').onclick=()=>{
   if(!ownerAccess||!session?.user)return;
-  const options=Object.fromEntries(Object.entries(gameFields).map(([key,id])=>[key,$('#'+id+'-filter').value]));
   const market=$('#market-filter').value;
   shareList('games-biblioteca',visibleGroups.map(({primary,versions})=>({title:primary.title,
     platform:[...new Set(versions.map(g=>consoleFor(g)||g.platform))].join(' / ')})),{
-      ...options,genero:gameMix.include,sem:gameMix.exclude,itens:market,
-      trofeus:cups?'sim':'',versoes:groupMode()?'juntas':'separadas',
+      ...gameFilters(),
       id:selectedIds(visibleGroups.flatMap(gr=>gr.versions.map(g=>g.id)),$('#search').value,market,sharedGames)
     },api);
 };
 const gameFields={plataforma:'platform',console:'console',midia:'format',status:'status',prioridade:'priority',ordem:'sort'};
 let sharedGames=null,sharedGrouping=null;
 let gameMix={include:[],exclude:[]};
+function gameFilters(){
+  const options=Object.fromEntries(Object.entries(gameFields).map(([key,id])=>[key,$('#'+id+'-filter').value]));
+  return {...options,genero:gameMix.include,sem:gameMix.exclude,itens:$('#market-filter').value,
+    trofeus:cups?'sim':'',versoes:groupMode()?'juntas':'separadas'};
+}
 const genresFor=g=>gameTags(gameData(g).genres);
 $('#ug-game-genres').onclick=()=>{
   const active=activeGames();
@@ -417,6 +422,10 @@ function render(animate=false) {
   if(animate===true&&!$('#library').hidden)rearrange(grid,fill,'.game-card');
   else fill();
   document.querySelectorAll('[data-platform-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.platformChoice===platform)));
+  const publicFilters=gameFilters();
+  if(publicFilters.ordem==='title')delete publicFilters.ordem;
+  if(publicFilters.versoes==='juntas')delete publicFilters.versoes;
+  $('.controls .ug-public-share').dataset.publicUrl=collectionURL(selectionLink('games-biblioteca',publicFilters));
   $('#share-games').hidden=!ownerAccess;
   $('#share-games').disabled=!groups.length;
   $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';

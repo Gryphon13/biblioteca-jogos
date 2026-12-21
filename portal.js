@@ -1,3 +1,4 @@
+import {feedURL,feedRoute,shareButton} from './compartilhar.js?v=ios68';
 import {rearrange} from './leituras.js?v=ios65';
 import {choices,selectionRoute} from './selecao.js?v=ios67';
 import {current as freshOffer} from './mercado.js?v=ios60';
@@ -5,7 +6,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios67';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios67';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios68';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios67';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -221,12 +222,12 @@ function newsGroups(list){
 }
 const marked=x=>saved.some(y=>y.url===x.url&&y.title===x.title);
 let buttons=[];
-function bookmark(x){
+function bookmark(x,address=x.url){
   let id=buttons.findIndex(a=>a.url===x.url&&a.title===x.title);
   if(id<0)id=buttons.length;
   buttons[id]=x;
   const on=marked(x);
-  return `<button class="save glass" data-save="${id}" aria-pressed="${on}" title="${on?'Remover dos favoritos':'Salvar nos favoritos'}" aria-label="${on?'Remover dos favoritos':'Salvar nos favoritos'}">${svg('bookmark')}</button>`;
+  return `<div class="ug-item-actions"><button class="save glass" data-save="${id}" aria-pressed="${on}" title="${on?'Remover dos favoritos':'Salvar nos favoritos'}" aria-label="${on?'Remover dos favoritos':'Salvar nos favoritos'}">${svg('bookmark')}</button>${shareButton(address,x.title)}</div>`;
 }
 function picture(x,lazy=true){
   if(!safe(x.image))return '';
@@ -318,7 +319,7 @@ function agendaRow(item,showDate=false){
         ${item.steamBR?'<small class="by">'+steamNote(item)+'</small>':item.fromPost?'<small class="by">Data do post</small>':''}
       </div>
     </div>
-    ${bookmark(item)}
+    ${bookmark(item,primary)}
     ${gameLinks(item,links)}
   </article>`;
 }
@@ -519,7 +520,7 @@ function highlights(){
         <button data-step="1" aria-label="Próximo destaque">›</button>
       </div>` : ''}
     </div>
-    <article class="news-feature">
+    <article class="news-feature"><div class="ug-feature-main">
       <a href="${safe(game?.primary||item.url)}" ${external} ${watch(item)} id="featured-article">
         ${editorialImage(item,'news-feature-art',false)}
         <div class="news-feature-copy">
@@ -528,8 +529,10 @@ function highlights(){
           ${agenda?`<time class="by" datetime="${esc(item.date)}">${shortDate(item.date)}${item.steamBR?' · '+steamNote(item):''}</time>`:metadata(item)}
         </div>
       </a>
+      ${bookmark(item,game?.primary||item.url)}
+      </div>
       ${game?gameLinks(item,game.links):''}
-      ${bookmark(item)}${tab==='inicio'?newsPin(item):''}${youtube(item)}
+      ${tab==='inicio'?newsPin(item):''}${youtube(item)}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
       ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-motion-id="${esc(choice.title)}" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
@@ -538,6 +541,35 @@ function highlights(){
       </button>`).join('')}
     </aside>` : ''}
   </section>`;
+}
+function sectionLink(){
+  if(tab==='lancamentos')return feedURL(tab,{periodo:filter==='Próximos'?'':filter,plataforma:agendaPlatform});
+  if(tab==='ofertas')return feedURL(tab,{
+    loja:source,plataforma:platform,categoria:department,condicao:condition,precos:saleType,
+    faixa:priceRange,ordem:offerOrder==='price'?offerOrder:'',acervo:scope
+  });
+  return feedURL(tab,{tema:filter==='Tudo'?'':filter,assunto:subject,fonte:source,formato:format,foco:lens});
+}
+function restoreFilters(read){
+  if(tab==='lancamentos'){
+    filter=read('periodo',['No radar','Recentes'])||'Próximos';
+    agendaPlatform=read('plataforma',Object.keys(agendaPlatforms));
+  }else if(tab==='ofertas'){
+    source=read('loja');
+    platform=read('plataforma',['PlayStation','Xbox','Switch','Switch 2','PC']);
+    department=read('categoria',['Games','LPs','Leitura','Jogos de mesa',...available().map(x=>x.department)]);
+    condition=read('condicao',['Novo','Usado','Sebo','Estado a confirmar']);
+    saleType=read('precos',['Incluir preços sem desconto']);
+    priceRange=read('faixa',Object.keys(ranges));
+    offerOrder=read('ordem',Object.keys(offerOrders))||'discount';
+    scope=read('acervo',['Do meu acervo']);
+  }else{
+    filter=read('tema',fields)||'Tudo';
+    subject=read('assunto',areas[filter]||[]);
+    format=read('formato',tab==='analises'?modes:newsModes.filter(x=>x!=='Para você'));
+    source=read('fonte');
+    if(subject==='Inteligência artificial')lens=read('foco',radar);
+  }
 }
 function tools(){
   const agenda=tab==='lancamentos';
@@ -551,6 +583,7 @@ function tools(){
   const platformSelect=agenda?choices([['','Todas'],...Object.keys(agendaPlatforms).map(v=>[v,v])],agendaPlatform,'data-agenda-choice','Plataforma'):'';
   const departments=[...new Set(['Games','LPs','Leitura','Jogos de mesa',...available().map(x=>x.department).filter(Boolean)])];
   const stores=[...new Set([...shops,...available().map(x=>x.shop)])];
+  if(offers&&source&&!stores.includes(source))stores.push(source);
   const selectors=offers?
     select('offer-scope','Acervo','Todo o catálogo',['Do meu acervo'],scope)+
     select('offer-condition','Condição','Todas as condições',['Novo','Usado','Sebo','Estado a confirmar'],condition)+
@@ -565,7 +598,7 @@ function tools(){
   const topicsMarkup=offers
     ? Object.entries(offerOrders).map(([order,label])=>`<button data-offer-order="${order}" aria-pressed="${offerOrder===order}">${label}</button>`).join('')
     : tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${symbol(t)}${media&&t!=='Tudo'?label(t):t}</button>`).join('');
-  $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}</h2>
+  $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}${shareButton(sectionLink(),sections[tab])}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}${platformSelect}`;
@@ -604,6 +637,8 @@ function moveResults(){
   },'.news-row,.news-feature,.news-choice,.mk-desk');
 }
 function results(){
+  const share=$('#news-tools .ug-public-share');
+  if(share)share.dataset.publicUrl=sectionLink();
   let list;
   if(tab==='favoritos'&&filter==='De olho'){
     if($('#feed form :focus')&&$('#feed .mk-desk'))return;
@@ -751,7 +786,8 @@ export function startPortal(refresh,libraryRoute){
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
   function route(){
-    const {page:rawHash,selection}=selectionRoute(location.hash.slice(1));
+    const {page,selection}=selectionRoute(location.hash.slice(1));
+    const {page:rawHash,read}=feedRoute(page);
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const posted=rawHash==='lancamentos/radar';
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
@@ -768,12 +804,16 @@ export function startPortal(refresh,libraryRoute){
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
     scope=condition=saleType=query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
-    if(posted){agendaPlatform='';loadRadar()}
+    if(tab==='lancamentos')agendaHighlight=agendaPlatform='';
+    if(tab==='ofertas')offerOrder='discount';
+    if(read)restoreFilters(read);
+    if(filter==='No radar')loadRadar();
     limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
     if(['ofertas','favoritos','biblioteca'].includes(tab)||countHits()||location.hash==='#painel/de-olho')loadPSN();
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
-    window.scrollTo(0,0);
+    if(read&&tab==='inicio')$('#news-tools').scrollIntoView({block:'start'});
+    else window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',route);
   portal.addEventListener('error', event=>{

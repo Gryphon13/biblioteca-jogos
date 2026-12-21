@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {shareButton,pageURL,feedURL,feedRoute,collectionURL,sharePublic} from '../compartilhar.js';
+import {selectionLink} from '../selecao.js';
+import {pageOf} from '../audiencia.js';
+
+const short='https://nogrifo.com.br/';
+const site='https://www.universogryphon.com.br/#';
+assert.equal(pageURL('games'),short+'nodawn');
+assert.equal(pageURL('obra/game%3Adoom'),site+'obra/game%3Adoom');
+assert.equal(pageOf('#obra/game%3Adoom'),'biblioteca');
+for(const path of ['painel','painel/links','divulgacao','favoritos','contraponto/revisar/123','contraponto/curadoria','contraponto/salvos','obra/xyz?token=secret','__proto__']){
+  assert.equal(shareButton(pageURL(path),'Privado'),'');
+  assert.equal(feedURL(path,{}),'');
+}
+assert.equal(shareButton('javascript:alert(1)','x'),'');
+assert.equal(shareButton('https://user:password@example.com/','x'),'');
+assert.ok(shareButton('https://example.com/','" <img>').includes('&quot; &lt;img&gt;'));
+assert.equal(collectionURL(selectionLink('colecoes',{itens:'De olho'})),short+'lps');
+assert.equal(collectionURL(selectionLink('colecoes',{sem:'Infantil'})),site+'colecoes?sem=Infantil');
+assert.equal(feedURL('ofertas',{loja:'PS Store'}),short+'psn');
+assert.equal(feedURL('lancamentos',{periodo:'No radar'}),short+'radar');
+assert.equal(feedURL('inicio',{formato:'Para você',query:'teste',email:'teste'}),short+'noticias');
+for(const section of ['inicio','analises']){
+  const topic='Áudio e Eletrônicos',source='Canal A & B';
+  const address=feedURL(section,{tema:topic,fonte:source,busca:'privada'});
+  assert.ok(!address.includes('privada'));
+  const hash=new URL(address).hash;
+  assert.equal(pageOf(hash),section);
+  const {read}=feedRoute(hash.slice(1));
+  assert.equal(read('tema',[topic]),topic);
+  assert.equal(read('tema',['Games']),'');
+  assert.equal(read('fonte'),source);
+}
+assert.equal(feedRoute('inicio?fonte=%3Cimg%3E').read('fonte'),'');
+assert.equal(feedRoute('ofertas?ordem=price').read('ordem',['price']),'price');
+assert.equal(feedRoute('lancamentos?plataforma=Xbox').read('plataforma',['Xbox']),'Xbox');
+let captured;
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{share:async data=>{captured=data}}});
+await sharePublic(pageURL('games'),'No Dawn');
+assert.deepEqual(captured,{url:short+'nodawn',title:'No Dawn',text:'No Dawn'});
+navigator.share=async()=>{throw new DOMException('Cancelado','AbortError')};
+await sharePublic(pageURL('games'),'No Dawn');
+console.log('Compartilhamento público OK');

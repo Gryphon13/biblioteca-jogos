@@ -1,4 +1,5 @@
-import {matchesTags,choices,selectTags,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios67';
+import {shareButton,pageURL,collectionURL} from './compartilhar.js?v=ios68';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios67';
 import {coverReview,rememberImage} from './capas.js?v=ios65';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
@@ -9,10 +10,10 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios67';
-import {mountStudio} from './divulgacao.js?v=ios67';
+import {mountStudio} from './divulgacao.js?v=ios68';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios65';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios66';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios68';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios68';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -23,7 +24,7 @@ const art=u=>/^covers\/[\w.-]+\.(jpg|webp|png)$/i.test(u)?u:url(u);
 const link=(href,label)=>url(href)?`<a class="ug-link" href="${url(href)}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 const options=(list,chosen)=>list.map(k=>`<option ${k===chosen?'selected':''}>${esc(k)}</option>`).join('');
 const channelLink=()=>$('.site-footer .ug-channel').outerHTML;
-const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}</h1></div>`;
+const heading=(k,t)=>`<div class="ug-head"><span>${esc(k)}</span><h1>${esc(t)}${screen==='games'?'':shareButton(pageURL(screen),t)}</h1></div>`;
 const kinds=['Game','Música','Livro','HQ','Mangá','Board game','RPG de mesa','Anime','Filme','Série'];
 const collectionTabs={biblioteca:'Jogos',colecoes:'LPs',livros:'Leituras',mesa:'Board games'};
 const gameTabs={games:'Indies','games-biblioteca':'Biblioteca',lancamentos:'Agenda',ofertas:'Ofertas'};
@@ -185,7 +186,7 @@ export function homeChoice(){
       <div class="ug-overline"><i></i> Grifo nosso</div>
       <h1>${esc(w.title)}</h1><div class="ug-credit">${esc([w.creator,w.kind==='LP'?'Álbum':w.kind].filter(Boolean).join('  ·  '))}</div>
       <blockquote>“${esc(pick.quote)}” <cite>— Gryphon</cite></blockquote>
-      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Arquivo de grifos</a></div>
+      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Arquivo de grifos</a>${shareButton(pageURL(pick.id?'escolhas/'+encodeURIComponent(pick.id):'obra/'+encodeURIComponent(w.id)),'Grifo nosso · '+w.title)}</div>
     </div>
     <button class="ug-sleeve" data-work="${w.id}" aria-label="Abrir ${esc(w.title)}">${artwork(w,false)}</button>
   </section>`;
@@ -470,7 +471,7 @@ function paint(){
     html=`<div class="ug-between ug-game-heading">${heading('Games','Independentes')}${channelLink()}</div>`+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
       ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
       <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>Gratuito para jogar · Em desenvolvimento para Windows, macOS, Linux, iOS e Android.</p>':''}
-      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button></div></div></article>${w.id===indie.id?noDawn():''}`).join('');
+      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button>${shareButton(pageURL(w.id===indie.id?'games':'obra/'+encodeURIComponent(w.id)),w.title,'Compartilhar')}</div></div></article>${w.id===indie.id?noDawn():''}`).join('');
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
@@ -484,7 +485,7 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title):''}</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
@@ -552,7 +553,12 @@ function paint(){
       market.hidden=true;
       market.insertAdjacentHTML('beforebegin',choices(Array.from(market.options,(o,i)=>[o.value,i?o.text:'Todos',tones[i]]),mkFilter,'data-market-choice','Itens do acervo'));
     }
+    const publicFilters=()=>({
+      tipo:mediaType||typesIn,semTipo:typesOut,genero:genresIn,sem:genresOut,
+      itens:mkFilter,status:viewFilter,servico:provider
+    });
     function syncFilters(){
+      root.querySelector('.ug-head .ug-public-share').dataset.publicUrl=collectionURL(selectionLink(screen,publicFilters()));
       tintSelect($('#ug-state'));tintSelect($('#ug-service'));
       $('#ug-clear').hidden=!filtered();
       const summary=tools.querySelector('.ug-selected');
@@ -575,8 +581,7 @@ function paint(){
       if(!isAdmin())return;
       const rows=selectedRows();
       shareList(screen,rows,{
-        tipo:mediaType||typesIn,semTipo:typesOut,genero:genresIn,sem:genresOut,
-        itens:mkFilter,status:viewFilter,servico:provider,
+        ...publicFilters(),
         id:selectedIds(rows.map(w=>w.id),query,mkFilter,sharedIds)
       },app.api);
     };
@@ -826,19 +831,8 @@ export function discussion(parent,id,title,kind){
     const grifo=picks.find(p=>p.id&&(p.work_id===id||kind==='Game'&&byId(p.work_id)?.kind==='Game'&&gameKey(byId(p.work_id).title)===id));
     const actions=document.createElement('div');
     actions.className='ug-actions ug-share';
-    actions.innerHTML='<button class="tool" type="button">Compartilhar ficha</button>';
-    const target='https://www.universogryphon.com.br/#obra/'+encodeURIComponent(id);
     const invite=id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
-    actions.querySelector('button').onclick=async()=>{
-      try{
-        if(navigator.share)return await navigator.share({url:target,title,text:invite});
-        await navigator.clipboard.writeText(invite+' '+target);app.toast('Convite e link copiados.');
-      }catch(error){
-        if(error.name==='AbortError')return;
-        const field=actions.querySelector('input')||document.createElement('input');
-        field.readOnly=true;field.value=target;field.setAttribute('aria-label','Endereço da ficha');actions.append(field);field.select();
-      }
-    };
+    actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',invite);
     if(grifo){
       const entry=document.createElement('a');
       entry.className='ug-link';entry.href='#escolhas/'+encodeURIComponent(grifo.id);
@@ -846,7 +840,8 @@ export function discussion(parent,id,title,kind){
       entry.onclick=()=>{$('#info').close();close()};
       actions.append(entry);
     }
-    section.prepend(actions);
+    parent.querySelector(':scope > .ug-share')?.remove();
+    parent.prepend(actions);
   }
   attachVideos(section,{...byId(id),id,title,kind},app,()=>feed);
   section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};

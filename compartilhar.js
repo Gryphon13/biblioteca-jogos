@@ -1,0 +1,100 @@
+// Derive links from public routes only. Never copy the browser URL or session.
+const site='https://www.universogryphon.com.br/#';
+const paths=new Map(Object.entries({
+  games:'nodawn','games-biblioteca':'jogos',colecoes:'lps',mesa:'mesa',livros:'livros',
+  escolhas:'arquivo',indica:'indica',contato:'contato',contraponto:'contraponto',
+  inicio:'noticias',analises:'videos',lancamentos:'agenda','lancamentos/radar':'radar',
+  ofertas:'ofertas','ofertas/psn':'psn','ofertas/steam':'steam','ofertas/xbox':'xbox',
+  'ofertas/nintendo':'nintendo','ofertas/humble':'humble'
+}));
+export function pageURL(page){
+  if(paths.has(page))return 'https://nogrifo.com.br/'+paths.get(page);
+  if(/^(sobre|comunidade|contraponto\/(trilhas|autor)|(?:obra|escolhas|contraponto\/ler)\/[^/?#]+)$/.test(page))return site+page;
+  return '';
+}
+export function collectionURL(link){
+  const hash=link.slice(site.length);
+  return link.startsWith(site)&&/^(games-biblioteca|livros|colecoes|mesa|indica)(\?|$)/.test(hash)?pageURL(hash)||link:'';
+}
+
+const filters={
+  inicio:['tema','assunto','fonte','formato','foco'],analises:['tema','assunto','fonte','formato','foco'],
+  lancamentos:['periodo','plataforma'],ofertas:['loja','plataforma','categoria','condicao','precos','faixa','ordem','acervo']
+};
+export function feedURL(page,values){
+  if(!Object.hasOwn(filters,page))return '';
+  const params=new URLSearchParams();
+  for(const key of filters[page]){
+    const value=values[key];
+    if(value&&value!=='Para você')params.set(key,value);
+  }
+  if(!params.size)return pageURL(page);
+  if(page==='ofertas'&&params.size===1&&params.has('loja')){
+    const shop=params.get('loja');
+    const url=pageURL('ofertas/'+(shop==='PS Store'?'psn':shop.toLowerCase()));
+    if(url)return url;
+  }
+  if(page==='lancamentos'&&values.periodo==='No radar'&&params.size===1)return pageURL('lancamentos/radar');
+  return site+page+'?'+params;
+}
+export function feedRoute(raw){
+  const [page]=raw.split('?');
+  if(!Object.hasOwn(filters,page)||page===raw)return {page:raw};
+  const params=new URLSearchParams(raw.slice(page.length+1));
+  return {page,read(key,allowed){
+    const value=params.get(key);
+    if(!value||!filters[page].includes(key))return '';
+    // Dynamic source names arrive after the initial route, when the feeds load.
+    if(key==='fonte'||key==='loja')return /^[^<>\u0000-\u001f]{1,120}$/u.test(value)?value:'';
+    return allowed?.includes(value)?value:'';
+  }};
+}
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+function safe(url){
+  try{
+    const u=new URL(url);
+    return u.protocol==='https:'&&!u.username&&!u.password;
+  }catch{return false}
+}
+export function shareButton(url,title,label='',text=''){
+  if(!safe(url))return '';
+  const name=esc('Compartilhar '+title);
+  return `<button type="button" class="ug-public-share${label?' tool':''}" data-public-url="${esc(url)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}" title="${name}" aria-label="${name}">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
+}
+
+export async function sharePublic(url,title,text=''){
+  if(!safe(url))return;
+  const data={title,url,text:text||title};
+  if(navigator.share){
+    try{return await navigator.share(data)}
+    catch(error){if(error.name==='AbortError')return}
+  }
+  const box=document.createElement('dialog');
+  box.className='account-dialog ug-selection ug-send-public';
+  box.setAttribute('aria-label','Compartilhar');
+  box.innerHTML=`<header><h2>Compartilhar</h2><button type="button" aria-label="Fechar">×</button></header>
+    <p></p><input aria-label="Link para compartilhar" readonly>
+    <div class="ug-send"><button class="tool" type="button">Copiar link</button>
+    <a class="tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><small role="status"></small>`;
+  const input=box.querySelector('input'),status=box.querySelector('small');
+  box.querySelector('p').textContent=title;
+  input.value=url;
+  input.onclick=()=>input.select();
+  box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(data.text+'\n'+url);
+  box.querySelector('button').onclick=()=>box.close();
+  box.querySelector('.ug-send button').onclick=async()=>{
+    try{await navigator.clipboard.writeText(url);status.textContent='Link copiado.'}
+    catch{input.focus();input.select();status.textContent='Link selecionado. Use a opção Copiar do seu aparelho.'}
+  };
+  box.onclose=()=>box.remove();
+  document.body.append(box);
+  box.showModal();
+}
+
+if(typeof document!=='undefined')document.addEventListener('click',event=>{
+  const button=event.target.closest('button.ug-public-share');
+  if(!button)return;
+  const {publicUrl,shareTitle,shareText}=button.dataset;
+  sharePublic(publicUrl,shareTitle,shareText);
+});

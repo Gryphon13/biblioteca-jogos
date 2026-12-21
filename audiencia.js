@@ -38,10 +38,11 @@ export function sourceOf(search,referrer,standalone){
 }
 export function pageOf(hash){
   if(hash===''||hash==='#')return 'inicio';
-  const id=hash.slice(1).replace(/^(colecoes|livros|mesa|indica|games-biblioteca)\?.*$/,'$1');
+  const id=hash.slice(1).replace(/^(colecoes|livros|mesa|indica|games-biblioteca|inicio|analises|lancamentos|ofertas)\?.*$/,'$1');
   if(id==='lancamentos/radar')return 'lancamentos';
   if(id.startsWith('ofertas/'))return 'ofertas';
-  if(id.startsWith('obra/'))return id.startsWith('obra/game:')?'biblioteca':'colecoes';
+  if(id.startsWith('escolhas/'))return 'escolhas';
+  if(id.startsWith('obra/'))return /^obra\/game(:|%3A)/i.test(id)?'biblioteca':'colecoes';
   if(id==='games-biblioteca')return 'biblioteca';
   if(/^contraponto\/(ensaios|trilhas|salvos|autor|ler\/[\w-]+)$/.test(id))return 'contraponto';
   return Object.hasOwn(pages,id)?id:null;
