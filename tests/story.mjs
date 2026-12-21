@@ -1,0 +1,47 @@
+import assert from 'node:assert/strict';
+import {kit} from '../supabase/functions/ug-instagram/kit.js';
+import {campaign} from '../audiencia.js';
+const content={kind:'Contraponto',headline:'Diante da lei',caption:'Legenda do carrossel',section:'#contraponto/ler/abc_d',items:[{scene:'x'}],music:{title:'Nuages gris',artist:'Zimerman'}};
+const pages=['/9j/AAAA'];
+const pack=kit(content,pages,true);
+assert.deepEqual(pack.attachment,[{name:'Story-Diante-da-lei.jpg',content:pages[0]}]);
+assert(pack.body.includes(campaign('ig-gryphon',content.section)));
+assert.match(pack.body,/Nuages gris Zimerman/);
+assert(!pack.body.includes(content.caption));
+assert(kit({...content,music:null},pages,true));
+assert(!kit({...content,section:'https://example.invalid'},pages,true).body.includes('example.invalid'));
+assert(!kit(content,pages));
+assert(!kit(content,[...pages,...pages],true));
+assert(!kit(content,['bad'],true));
+const emails=[];
+let handler,recorded=false;
+globalThis.Deno={env:{get:key=>({SUPABASE_URL:'https://example.invalid',CP_BREVO_KEY:'test'})[key]},serve:f=>{handler=f}};
+const owner=(await import('node:fs')).readFileSync(new URL('../supabase/functions/ug-instagram/index.js',import.meta.url),'utf8').match(/const ownerId='([^']+)'/)[1];
+globalThis.fetch=async(url,opt)=>{
+  if(url.endsWith('/auth/v1/user'))return Response.json({id:opt.headers.Authorization==='Bearer owner'?owner:'other'});
+  if(url.includes('/ug_divulgacao?')&&opt.method==='GET')return Response.json([{content,approved_at:'2026-01-01'}]);
+  if(url.endsWith('/rpc/ug_publicado_no_app'))return Response.json(3);
+  if(url.endsWith('/rpc/ug_reservar_story'))return Response.json(!recorded);
+  if(url.includes('/auth/v1/admin/users/'))return Response.json({email:'owner@example.invalid'});
+  if(url==='https://api.brevo.com/v3/smtp/email'){emails.push(JSON.parse(opt.body));return Response.json({})}
+  if(url.includes('/ug_story_email?')&&opt.method==='PATCH'){recorded=true;return Response.json([])}
+  throw Error('Operação inesperada');
+};
+await import('../supabase/functions/ug-instagram/index.js');
+const send=(auth,action='story')=>handler(new Request('https://example.invalid',{method:'POST',headers:{authorization:'Bearer '+auth},
+  body:JSON.stringify({action,id:'pauta-1',revision:2,pages,email:'ignored@example.invalid'})}));
+content.caption='#Contraponto #UniversoGryphon #Psicanálise #Kafka #Liszt #NuagesGris';
+for(const action of ['email','queue']){
+  const res=await send('owner',action);
+  assert.equal(res.status,400);
+  assert.match((await res.json()).message,/5 hashtags/);
+}
+assert.equal((await send('owner','manual')).status,200);
+assert.equal((await send('other')).status,403);
+assert.equal((await send('owner')).status,200);
+assert(recorded);
+assert.equal((await send('owner')).status,400);
+assert.equal(emails.length,1);
+assert.deepEqual(emails[0].to,[{email:'owner@example.invalid'}]);
+assert.deepEqual(emails[0].attachment,pack.attachment);
+console.log('Story · envio privado simulado, link, trilha, anexo único e limite de reenvio OK');

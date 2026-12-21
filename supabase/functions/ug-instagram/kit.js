@@ -6,17 +6,30 @@ export function postLink(input){
   const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reel)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
   return path?'https://www.instagram.com/'+path[1]+'/':false;
 }
-export function kit(content,pages){
-  const n=1+content.items.filter(i=>i.scene).length;
+export function kit(content,pages,story=false){
+  const n=story?1:1+content.items.filter(i=>i.scene).length;
   if(!Array.isArray(pages)||pages.length!==n||n>6||
     pages.some(s=>typeof s!=='string'||s.length>2800000||!s.startsWith('/9j/')||s.length%4!==0||/[^A-Za-z0-9+/=]/.test(s)))return null;
-  const music=withMusic(content)?content.music:null;
-  if(withMusic(content)&&!music?.title?.trim())return null;
+  const music=withMusic(content)&&content.music?.title?.trim()?content.music:null;
+  if(!story&&withMusic(content)&&!music)return null;
   const song=music?[music.title,music.composer,music.artist].filter(Boolean).join(' · '):'';
   const search=music?[music.title,music.artist||music.composer].filter(Boolean).join(' '):'';
   const listen=music&&(/^https:\/\/(?:www\.|music\.|open\.)?(?:youtube\.com|youtu\.be|spotify\.com|music\.apple\.com|tidal\.com)\//i.test(music.url)?music.url:
     'https://music.youtube.com/search?q='+encodeURIComponent(search));
   const name=content.headline.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,50);
+  if(story){
+    const section=/^#[a-zA-Z0-9_/-]+$/.test(content.section)?content.section:'#inicio';
+    const link='https://gryphon13.github.io/biblioteca-jogos/?utm_source=instagram&utm_content=ig-gryphon'+section;
+    const body=[
+      content.kind+' · '+content.headline,
+      'Salve a imagem vertical no Fotos. No Instagram, confira se está em @universo.gryphon e toque em + e em Story. Selecione a imagem sem recortar.',
+      'Em Figurinhas, escolha Link e cole este endereço:',
+      link,
+      music?'Se a gravação estiver disponível, use a figurinha Música e procure por “'+search+'”.\n'+song+'\n'+listen:'',
+      'Revise o Story e compartilhe quando quiser. Este e-mail não altera a publicação do feed.'
+    ].filter(Boolean).join('\n\n');
+    return {body,attachment:[{name:'Story-'+name+'.jpg',content:pages[0]}]};
+  }
   const attachment=pages.map((content,i)=>({name:String(i+1).padStart(2,'0')+'-'+name+'.jpg',content}));
   const body=[
     content.kind+' · '+content.headline,

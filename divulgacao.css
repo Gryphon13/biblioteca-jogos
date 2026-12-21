@@ -64,3 +64,7 @@
 #ig-phone details{padding:14px 0 0;border-bottom:0}
 #ig-phone summary{color:var(--accent)}
 #ig-manual{margin-top:14px;white-space:normal}
+#studio-story-tools{display:grid;gap:8px;width:min(100%,335px);text-align:center}
+#studio-story-tools #story-email{background:#2457aa;color:#fff;justify-content:center;white-space:normal}
+#story-message:empty,#ig-tags:empty{display:none}
+#ug-studio #ig-tags{color:var(--accent);font-weight:650}

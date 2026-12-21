@@ -1,11 +1,12 @@
 import {withMusic,postLink,kit} from './kit.js';
-import {reminder,current,fingerprint,rotate,shouldRotate} from './access.js';
+import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
 const base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const ig=env('UG_INSTAGRAM_ID'),seed=env('UG_INSTAGRAM_TOKEN');
 const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
 const host='https://graph.facebook.com/v25.0/';
+const checkCaption=content=>check((content.caption.match(/[#＃][\p{L}\p{M}\p{N}_]+/gu)?.length||0)<=5,'Use até 5 hashtags na legenda do feed.');
 const cors={'Access-Control-Allow-Origin':'https://gryphon13.github.io','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
 const reply=(obj,status=200)=>Response.json(obj,{status,headers:cors});
 class Issue extends Error{}
@@ -158,6 +159,7 @@ async function run(){
   try{
     const [row]=await db('ug_divulgacao?id=eq.'+job.post+'&revision=eq.'+job.revision+'&status=eq.approved');
     check(row?.approved_at,'A versão não está aprovada.');
+    checkCaption(row.content);
     check(!withMusic(row.content),'Finalize a publicação com música pelo aplicativo.');
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
     const token=await account();
@@ -193,6 +195,19 @@ async function upload(path,file){
   const r=await fetch(base+'/storage/v1/object/ug-posts/'+path,{method:'POST',headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'image/jpeg'},body:arr});
   check(r.ok,'Não foi possível salvar a imagem aprovada.');
 }
+// Diagnóstico do agendador, só leitura. Sem criar mídia ou trocar credenciais.
+async function diagnostic(){
+  const secret=env('UG_META_APP_SECRET');
+  const publisher=await account();
+  const reader=await current(env('CONTRAPONTO_INSTAGRAM_TOKEN'),(await db('ug_ig_access?profile=eq.fabiosouza.psi'))[0]);
+  await readingAccount(reader,true);
+  const [publish,read,limit]=await Promise.allSettled([
+    inspect(publisher,secret,false),inspect(reader,secret,true),
+    graph(publisher,ig+'/content_publishing_limit?fields=quota_usage')
+  ]);
+  return {accounts:true,publishScope:publish.status==='fulfilled',readOnlyScope:read.status==='fulfilled',
+    quotaReadable:typeof limit.value?.data?.[0]?.quota_usage==='number'};
+}
 async function action(req){
   if(req.method==='OPTIONS')return new Response(null,{headers:cors});
   if(req.method!=='POST')return reply({},405);
@@ -200,6 +215,7 @@ async function action(req){
   if(bearer){
     if(!await db('rpc/ug_worker_ok','POST',{bearer}))return reply({},403);
     const {action}=await req.json();
+    if(action==='diagnostic')return reply(await diagnostic());
     if(action==='digest')await digest();
     else if(action==='maintenance')await maintenance();
     else if(action==='contraponto-access')await maintenance(true);
@@ -238,20 +254,24 @@ async function action(req){
     check(revision,'Essa versão mudou, já está agendada ou já foi publicada. Confira o histórico.');
     return reply({revision});
   }
-  if(data.action==='email'){
+  if(data.action==='email'||data.action==='story'){
+    const story=data.action==='story';
     const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=in.(draft,approved)');
     check(row,'Salve a versão atual antes de enviar por e-mail.');
-    const pack=kit(row.content,data.pages);
+    if(!story)checkCaption(row.content);
+    const pack=kit(row.content,data.pages,story);
     check(pack,'Confira a música e as imagens antes de enviar.');
-    check(await db('rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
-    await notice(row.content.headline.replace(/[\r\n]+/g,' ')+' · Artes e legenda para o Instagram',pack.body,'divulgacao',pack.attachment);
+    check(await db(story?'rpc/ug_reservar_story':'rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
+    const subject=story?' · Story para o Instagram':' · Artes e legenda para o Instagram';
+    await notice(row.content.headline.replace(/[\r\n]+/g,' ')+subject,pack.body,'divulgacao',pack.attachment);
     const accepted=new Date().toISOString();
-    await db('ug_kit_email'+filter,'PATCH',{accepted}).catch(()=>{});
+    await db((story?'ug_story_email':'ug_kit_email')+filter,'PATCH',{accepted}).catch(()=>{});
     return reply({accepted});
   }
   check(data.action==='queue','Comando inválido.');
   const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved');
   check(row?.approved_at,'Salve e aprove a versão atual antes de publicar.');
+  checkCaption(row.content);
   check(!withMusic(row.content),'Para incluir música, finalize a publicação no aplicativo.');
   const at=data.due?Date.parse(data.due):Date.now();
   check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');

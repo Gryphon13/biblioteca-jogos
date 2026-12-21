@@ -1,4 +1,4 @@
-import {pauta,musicMode,musicQuery,musicURL} from './pauta.js?v=ios49';
+import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption} from './pauta.js?v=ios51';
 import {campaign} from './audiencia.js?v=ios27';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios48';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -34,8 +34,9 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
   const ideas=[],date=today(),w=week();
   function add(key,kind,headline,subtitle,section,items,copy,until=''){
     if(!items.length)return;
-    const caption=copy+'\n\n'+items.map(item=>item.title+(item.price!=null?' — '+money(item)+' · '+item.shop:item.tag?' · '+item.tag:'')).join('\n')+
-      (until?'\n\nAté '+deadline(until)+' (Brasília).':'')+'\n\nLink na bio. #UniversoGryphon'+(key.startsWith('garimpo')?' #GarimpoDoGryphon':'');
+    const body=copy+'\n\n'+items.map(item=>item.title+(item.price!=null?' — '+money(item)+' · '+item.shop:item.tag?' · '+item.tag:'')).join('\n')+
+      (until?'\n\nAté '+deadline(until)+' (Brasília).' :'');
+    const caption=suggestedCaption(body,'\n\nLink na bio. #UniversoGryphon'+(key.startsWith('garimpo')?' #GarimpoDoGryphon':''));
     ideas.push({id:key+'-'+(key==='noticias'||key==='agenda'||key.startsWith('garimpo-')?date:w),status:'idea',content:{kind,headline,subtitle,section,date,items,caption,until}});
   }
   const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>Date.now()-28*86400000)).flatMap(x=>x.content.items.map(i=>i.title)));
@@ -106,7 +107,7 @@ export async function mountStudio(root,ctx){
   const active=()=>isAdmin()&&box.isConnected;
   const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
-  let jobs=[],peak=19,reserves=[],kits=[],historyReady=false;
+  let jobs=[],peak=19,reserves=[],kits=[],storyKits=[],historyReady=false;
   const jobFor=id=>jobs.find(j=>j.post===id);
   const locked=id=>['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
   const dateTime=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -140,9 +141,17 @@ export async function mountStudio(root,ctx){
     listen.hidden=!musicQuery(track)&&!track.url;
     listen.href=musicURL(track);
     listen.textContent=musicURL(track)===track.url?'Ouvir referência ↗':'Buscar gravação ↗';
-    $('#ig-form').hidden=music||unavailable||problem;
+    const excessTags=hashtagCount(c.caption)>5;
+    $('#ig-form').hidden=music||unavailable||problem||excessTags;
     $('#ig-phone').hidden=block||story||current.status==='archived';
-    $('#ig-email').disabled=unavailable||busy||problem||music&&!track.title?.trim();
+    $('#studio-story-tools').hidden=!story||current.status==='archived';
+    $('#story-email').disabled=!story||!savedPost||busy||problem||!file;
+    const storySent=storyKits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
+    $('#story-hint').textContent=!savedPost?'Salve o rascunho para enviar o Story.':
+      problem?$('#studio-alert').textContent:storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
+      'Você recebe a arte vertical e o endereço para a figurinha de link. A publicação fica com você.';
+    for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
+    $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
     $('#ig-manual').disabled=unavailable||busy;
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
@@ -174,6 +183,25 @@ export async function mountStudio(root,ctx){
       images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
     }
     return images;
+  }
+  async function sendStory(){
+    if(!active()||!story||busy||dirty||$('#studio-story-tools').hidden||$('#story-email').disabled)return;
+    const {id,revision}=current;
+    const msg=$('#story-message');
+    busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
+    msg.textContent='Preparando o Story…';
+    try{
+      const canvas=$('canvas');
+      if(canvas.width!==1080||canvas.height!==1920)throw Error('Aguarde a prévia vertical.');
+      const pages=[canvas.toDataURL('image/jpeg',.92).split(',')[1]];
+      const {accepted}=await instagram({action:'story',id,revision,pages});
+      storyKits.unshift({post:id,revision,accepted});
+      msg.textContent='Envio aceito pela Brevo. Confira a arte e o link no seu e-mail. Nada foi publicado no Instagram.';
+    }catch(e){msg.textContent=e.message||'Não foi possível enviar. Confira seu e-mail antes de repetir.'}
+    finally{
+      busy=false;
+      if(active()){select.disabled=false;$('fieldset').disabled=false;controls()}
+    }
   }
   async function phone(action){
     const {id,content,revision}=current;
@@ -353,12 +381,14 @@ export async function mountStudio(root,ctx){
     const archived=current.status==='archived';
     $('#studio-state').textContent=dirty?'Alterações não salvas':statusNames[current.status];
     $('#studio-alert').textContent=note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
-    $('#studio-count').textContent=c.caption.length+' / 2.200';
+    const tags=hashtagCount(c.caption);
+    $('#studio-count').textContent=c.caption.length+' / 2.200 caracteres · '+tags+' / 5 hashtags';
+    $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
     const valid=c.items.every(i=>!i.scene||i.line?.trim()&&i.title?.trim())&&c.caption.trim()&&c.caption.length<=2200&&c.headline.trim();
     $('#studio-save').hidden=archived||(!dirty&&current.status!=='idea');
     $('#studio-save').disabled=!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
-    $('#studio-approve').disabled=!valid||!!note;
+    $('#studio-approve').disabled=!valid||!!note||tags>5;
     $('#studio-files').hidden=!approved||!!note||!file;
     $('#studio-zip').hidden=!pages.length;
     $('#studio-all').hidden=!pages.length||!navigator.canShare?.({files:pages});
@@ -381,6 +411,11 @@ export async function mountStudio(root,ctx){
         <div id="studio-pager" class="studio-switch" role="group" aria-label="Páginas do carrossel" hidden>
         <button data-page="0">Capa</button>${c.items.map((item,i)=>`<button aria-label="${esc(item.title)}" data-page="${i+1}">${i+1}</button>`).join('')}</div>
         <small id="studio-size"></small>
+        <div id="studio-story-tools" hidden>
+          <button type="button" class="tool" id="story-email" disabled>Enviar arte do Story por e-mail</button>
+          <small id="story-hint"></small>
+          <small id="story-message" role="status"></small>
+        </div>
         <button class="tool" id="ig-swap" hidden>Trocar este jogo</button>
         <div id="studio-tools" hidden>
           <label id="studio-slide-field">Título da página<input id="studio-slide" maxlength="104"></label>
@@ -394,8 +429,9 @@ export async function mountStudio(root,ctx){
       </div>
       <fieldset><strong id="studio-state"></strong>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
-      <label>Legenda<textarea id="studio-text" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
+      <label>Legenda<textarea id="studio-text" aria-describedby="studio-count ig-tags" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"></small>
+      <small id="ig-tags" role="status"></small>
       <div id="ig-delivery-box">
         <label>Como publicar<select id="ig-delivery"><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
         <div id="ig-music" hidden>
@@ -442,9 +478,16 @@ export async function mountStudio(root,ctx){
       <button class="tool" id="studio-copy">Copiar legenda</button>
       <button class="tool" id="studio-link">Copiar link do Story</button></div></div>
       </fieldset>`;
-    box.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{story=b.dataset.format==='story';preview();controls()});
+    $('#story-email').onclick=sendStory;
+    box.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{
+      if(busy)return;
+      story=b.dataset.format==='story';
+      $('#ig-message').textContent='';$('#story-message').textContent='';
+      preview();controls();
+    });
     function change(){
       $('#ig-message').textContent='';
+      $('#story-message').textContent='';
       c.headline=$('#studio-head').value;
       c.caption=$('#studio-text').value;
       dirty=JSON.stringify(c)!==JSON.stringify(source().content);
@@ -578,7 +621,9 @@ export async function mountStudio(root,ctx){
       if(current.status==='idea'&&status==='archived')row=await write(row,status);
       if(!active())return;
       saved=[row,...saved.filter(s=>s.id!==row.id)];
+      const keepStory=story;
       edit(row.id);list();
+      if(keepStory){story=true;preview();controls()}
       app.toast(status==='approved'?'Aprovado. Você já pode salvar a arte.':status==='archived'?'Arquivado.':'Rascunho salvo.');
     }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
     finally{busy=false;select.disabled=false;if($('fieldset'))$('fieldset').disabled=false;controls()}
@@ -590,7 +635,7 @@ export async function mountStudio(root,ctx){
   try{
     saved=await request('ug_divulgacao?select=*&order=updated_at.desc');
     if(!active())return;
-    kits=await request('ug_kit_email?select=post,revision,accepted').catch(()=>[]);
+    [kits,storyKits]=await Promise.all(['ug_kit_email','ug_story_email'].map(table=>request(table+'?select=post,revision,accepted').catch(()=>[])));
     if(!active())return;
     await history();
     list();

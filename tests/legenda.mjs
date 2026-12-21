@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {hashtagCount,suggestedCaption} from '../pauta.js';
+const five='#Contraponto #UniversoGryphon #Psicanálise #Kafka #Liszt';
+assert.equal(hashtagCount(five),5);
+assert.equal(hashtagCount(five+'＃Nuages_gris'),6);
+assert.equal(hashtagCount('Um # sozinho. C# e #SãoPaulo #RPG2026'),2);
+const footer='\n\n#UniversoGryphon #GarimpoDoGryphon';
+assert.equal(suggestedCaption('Joguei hoje.',footer),'Joguei hoje.'+footer);
+const draft=suggestedCaption('#Um #Dois #Três #Quatro e #Cinco',footer);
+assert.equal(draft,'#Um #Dois #Três Quatro e Cinco'+footer);
+assert.equal(hashtagCount(draft),5);
+console.log('Legendas · cinco hashtags, acentos e rodapé OK');

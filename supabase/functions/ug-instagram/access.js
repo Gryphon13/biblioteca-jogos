@@ -68,7 +68,7 @@ async function meta(path,query,auth){
   if(!r.ok||data.error)throw Object.assign(new Error('Meta'),{code:Number(data.error?.code||r.status)});
   return data;
 }
-async function inspect(value,secret,reading){
+export async function inspect(value,secret,reading){
   const {data}=await meta('debug_token',{input_token:value},app+'|'+secret);
   if(!data?.is_valid||String(data.app_id)!==app||!data.scopes?.includes('instagram_basic')||
       data.scopes.includes('instagram_content_publish')===reading)throw new Error('Permissão');
