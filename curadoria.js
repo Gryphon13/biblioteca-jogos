@@ -122,6 +122,7 @@ const groups=[
 function operation(i){
   if(i.id==='import'&&i.state==='error')return '<button data-check="import">Tentar importar novamente</button>';
   const route={connections:['painel/conexoes','Revisar conexões'],ig:['divulgacao','Central de divulgação'],feed:['divulgacao','Ver histórico de envios'],mac:['contraponto/curadoria','Conferir versões'],substack:['contraponto/curadoria','Revisar links'],cp:['contraponto/curadoria','Ver textos'],garimpo:['divulgacao','Revisar seleção'],scores:['biblioteca','Abrir biblioteca']};
+  if(['news','video'].includes(i.id))return '<button data-check="verify">Verificar novamente</button>';
   if(route[i.id])return `<a href="#${route[i.id][0]}">${route[i.id][1]} →</a>`;
   if(['error','warn'].includes(i.state))return '<button data-check="verify">Verificar novamente</button>';
   return '';
