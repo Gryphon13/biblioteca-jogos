@@ -91,7 +91,7 @@ export async function manageLinks(root,app){
       <select id="ng-filter" aria-label="Filtrar links">${choices({'':'Todos',permanent:'Permanentes',campaign:'Campanhas',Ativo:'Ativos',Pausado:'Pausados',Encerrado:'Encerrados',Revisar:'Para revisar'})}</select>
       <select id="ng-sort" aria-label="Ordenar links">${choices({recent:'Recentes',popular:'Mais acessados',name:'A a Z'})}</select></div>
       <div id="ng-rows"></div></section>`;
-    $('#ng-period').value=period;$('#ng-period').onchange=e=>{period=+e.target.value;list();detail()};
+    $('#ng-period').value=period;$('#ng-period').onchange=e=>{period=+e.target.value;list();if(!$('#ng-form'))detail()};
     $('#ng-filter').value=group;$('#ng-filter').onchange=e=>{group=e.target.value;list()};
     $('#ng-sort').value=sort;$('#ng-sort').onchange=e=>{sort=e.target.value;list()};
     $('#ng-query').value=query;$('#ng-query').oninput=e=>{query=e.target.value;list()};
@@ -104,7 +104,7 @@ export async function manageLinks(root,app){
     const found=rows.filter(r=>(!group||r.kind===group||linkState(r)===group)&&normalize(r.title+' /'+r.slug+' '+r.target).includes(normalize(query.trim()))).map(r=>({...r,hits:metrics([r],period).hits}));
     if(sort==='popular')found.sort((a,b)=>b.hits-a.hits);
     if(sort==='name')found.sort((a,b)=>a.title.localeCompare(b.title,'pt-BR'));
-    $('#ng-rows').innerHTML=found.map(r=>`<article class="ng-row" data-slug="${r.slug}"><button data-ng="open" aria-label="Gerenciar ${esc(r.title)}"><strong>${esc(r.title)}</strong><span class="cr-blue">/${r.slug}</span><small>${status(r)} · ${r.kind==='campaign'?'Campanha':'Permanente'}${r.expires?' até '+stamp(r.expires):''}</small></button><div class="ng-num"><b>${num(r.hits)}</b><small>acessos</small></div><div class="ng-ops">${linkState(r)==='Ativo'?btn('copy','Copiar'):''}${btn('open','Detalhes')}</div></article>`).join('')||'<p class="cr-empty">Nenhum link corresponde aos filtros.</p>';
+    $('#ng-rows').innerHTML=found.map(r=>`<article class="ng-row" data-slug="${r.slug}"><button data-ng="open" aria-label="Gerenciar ${esc(r.title)}"><strong>${esc(r.title)}</strong><span class="cr-blue">/${r.slug}</span><small>${status(r)} · ${r.kind==='campaign'?'Campanha':'Permanente'}${r.expires?' até '+stamp(Date.parse(r.expires)-1):''}</small></button><div class="ng-num"><b>${num(r.hits)}</b><small>acessos</small></div><div class="ng-ops">${linkState(r)==='Ativo'?btn('copy','Copiar'):''}${btn('open','Detalhes')}</div></article>`).join('')||'<p class="cr-empty">Nenhum link corresponde aos filtros.</p>';
   }
   function reveal(){const el=$('#ng-focus');el.scrollIntoView({block:'start'});el.querySelector('input,button')?.focus({preventScroll:true})}
   function detail(){

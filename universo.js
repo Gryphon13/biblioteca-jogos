@@ -2,11 +2,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios43';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios55';
-import {mountStudio} from './divulgacao.js?v=ios55';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios56';
+import {mountStudio} from './divulgacao.js?v=ios56';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios43';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios55';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios56';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -184,6 +184,17 @@ export function openLinkedWork(){
   const w=findWork(requestedWork);
   if(!w||w.published===false)return;
   requestedWork='';
+  const background=w.kind==='Game'?'games-biblioteca':w.kind==='Indie'?'games':
+    w.kind==='Board game'?'mesa':reading.includes(w.kind)?'livros':w.kind==='LP'?'colecoes':'indica';
+  if(screen!==background){
+    const current=routeUniverse(background);
+    document.documentElement.dataset.section=current.section;
+    document.querySelectorAll('.topbar a:not(.brand)').forEach(a=>{
+      if(a.hash==='#'+current.nav)a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    });
+    $('#library').hidden=current.section!=='biblioteca';
+  }
   openWork(w.id);
 }
 export function routeUniverse(hash){
@@ -385,7 +396,7 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),' · '+(i?'':'Atual · ')+date(p.picked_at))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Gryphon indica',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Gryphon indica')}

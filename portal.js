@@ -1,6 +1,6 @@
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios55';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios56';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -703,7 +703,7 @@ export function startPortal(refresh){
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const hash=shop?'ofertas':rawHash;
     const current=routeUniverse(hash);
-    tab=hash==='games-biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
+    tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
     portal.hidden=!current.portal;
     $('#library').hidden=tab!=='biblioteca';
