@@ -1,6 +1,6 @@
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios53';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice} from './universo.js?v=ios54';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';

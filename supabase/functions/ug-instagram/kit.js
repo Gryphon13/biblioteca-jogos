@@ -19,7 +19,7 @@ export function kit(content,pages,story=false){
   const name=content.headline.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9]+/g,'-').slice(0,50);
   if(story){
     const section=/^#[a-zA-Z0-9_/-]+$/.test(content.section)?content.section:'#inicio';
-    const link='https://gryphon13.github.io/biblioteca-jogos/?utm_source=instagram&utm_content=ig-gryphon'+section;
+    const link='https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section;
     const body=[
       content.kind+' · '+content.headline,
       'Salve a imagem vertical no Fotos. No Instagram, confira se está em @universo.gryphon e toque em + e em Story. Selecione a imagem sem recortar.',

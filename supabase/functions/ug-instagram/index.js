@@ -95,7 +95,7 @@ async function notice(subject,content,route='divulgacao',attachment){
   check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
     sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
-    attachment,textContent:content+'\n\nhttps://gryphon13.github.io/biblioteca-jogos/#'+route
+    attachment,textContent:content+'\n\nhttps://www.universogryphon.com.br/#'+route
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
 }

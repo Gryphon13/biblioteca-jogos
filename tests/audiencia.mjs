@@ -8,6 +8,7 @@ for(const addr of ['https://www.universogryphon.com.br.example.org/','https://gr
   assert(!siteRoot(new URL(addr)));
 }
 for(const tag of ['ig-pessoal','ig-profissional','ig-gryphon','ig-bio','whatsapp','no-dawn']){
+  assert.equal(new URL(campaign(tag)).origin,'https://www.universogryphon.com.br');
   assert.equal(sourceOf(new URL(campaign(tag)).search,'',false),tag);
 }
 assert.equal(sourceOf('?utm_source=instagram&utm_content=something','',''),'instagram');

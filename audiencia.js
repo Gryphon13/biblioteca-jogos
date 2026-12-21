@@ -211,7 +211,7 @@ export function campaign(id,destination){
   const ig=Object.hasOwn(placements,id);
   const tag=ig?'instagram&utm_content='+(id==='ig-bio'?'link_in_bio':id):id;
   const section=destination|| (id==='no-dawn'?'#games':id==='ig-profissional'?'#contraponto':'');
-  return 'https://gryphon13.github.io/biblioteca-jogos/?utm_source='+tag+section;
+  return 'https://www.universogryphon.com.br/?utm_source='+tag+section;
 }
 export const audiencePanel=`<details id="ug-audience"><summary>Acessos ao site</summary>
   <div class="ug-actions"><select aria-label="Período dos acessos"><option value="1">Hoje</option>
