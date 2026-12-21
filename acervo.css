@@ -1,0 +1,38 @@
+.mk{margin:18px 0;color:var(--text);line-height:1.5;min-width:0;overflow-wrap:anywhere}
+.mk h3,.mk h4,.mk p{margin:12px 0 6px}
+.mk small,.mk label{display:block;color:var(--muted);font-size:.91em}
+.mk button,.mk input,.mk select{color:var(--text);border:1px solid var(--edge);background:color-mix(in srgb,var(--panel2) 74%,transparent);border-radius:14px;padding:10px 14px;min-height:44px;font:inherit;max-width:100%;white-space:normal}
+.mk :is(button,summary){cursor:pointer;font-weight:600}
+.mk :is(button,summary):hover,.mk button[aria-pressed=true],.mk a{color:var(--cr-blue)}
+.mk button:disabled{opacity:.55;cursor:default}
+.mk form,.mk-grid,.mk-list,.mk-desk article{display:grid;gap:10px;grid-template-columns:minmax(0,1fr);padding:10px 0}
+.mk label :is(input,select){width:100%;display:block;margin-top:6px;font-size:16px}
+.mk form button:not([type=button]){color:var(--cr-mint)}
+.mk details,.mk-desk article,.mk-price{border-top:1px solid var(--edge);margin:6px 0;padding:6px 0}
+.mk summary{font-size:1em;padding:10px 0;min-height:44px}
+.mk-list{padding:0 0 10px 12px;gap:2px}
+.mk a{display:block;text-decoration:none;font-weight:550;padding:8px 0}
+.mk a:hover{text-decoration:underline}
+.mk .mk-price button{font-size:.9em;margin-top:6px}
+.mk .mk-price a,.mk .mk-watch summary,.mk-sale,.ug-row small.mk-sale{color:var(--cr-mint)}
+.mk-sale,.ug-row small.mk-sale{display:block;margin-top:5px;font-weight:650;font-size:13px;line-height:1.4}
+.mk [role=status]:not(:empty){color:var(--cr-amber);padding-block:8px}
+.mk-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.mk-grid button{min-height:58px}
+#feed .mk-desk{max-width:760px}
+#feed .mk-desk article>button{text-align:left}
+@media(max-width:760px){
+ #universe .ug-collection-tools #ug-market{flex:1 0 100%;max-width:100%;width:100%}
+ .mk-list a{min-height:44px}
+ .mk .mk-watch input{font-size:16px}
+ #sheet-body:has(#market-filter){overflow-y:auto}
+}
+.mk-options{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 14px}
+.mk-options button{border-radius:22px;color:var(--text);border:1px solid var(--edge);font-size:.93rem;background:color-mix(in srgb,var(--panel2) 65%,transparent);padding:9px 15px;min-height:42px}
+.mk-options button[aria-pressed=true]{background:color-mix(in srgb,var(--cr-mint) 12%,var(--panel));border-color:var(--cr-mint);color:var(--cr-mint)}
+.mk-options button[aria-pressed=true]::before{content:'✓ ';font-weight:bold}
+@media(max-width:760px){
+ #feed .ug-shops button{white-space:normal;overflow-wrap:anywhere;line-height:1.28;min-width:0}
+ .mk-options{display:grid;grid-template-columns:2fr 3fr;align-items:stretch}
+ .mk-options button{font-size:14px;line-height:1.2;padding:8px 5px;min-height:44px;white-space:normal}
+}

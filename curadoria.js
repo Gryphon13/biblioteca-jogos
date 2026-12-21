@@ -1,3 +1,4 @@
+import {privateMarket} from './acervo.js?v=ios60';
 import {managePress} from './noticias.js?v=ios49';
 import {manageChannels} from './canais.js?v=ios49';
 import {manageLinks} from './links.js?v=ios59';
@@ -26,6 +27,7 @@ export function accountSetup(){
 const links=[
   ['','Visão geral','home','blue'],['integracoes','Integrações','pulse','mint','issues'],
   ['acessos','Acessos ao site','chart','purple'],['aprovacoes','Comunidade','chat','amber','community'],
+  ['catalogar','Catalogar jogos','books','blue'],['de-olho','De olho','star','mint'],
   ['acervo','Acervo','books','purple','works'],['noticias','Notícias fixadas','pin','blue'],
   ['conexoes','Conexões','books','amber'],['fontes','Fontes de notícias','book','blue'],
   ['canais','Canais de vídeo','play','mint'],
@@ -55,7 +57,9 @@ export function layout({approvals,library,news,audiencePanel,count}){
   const sections={
     '':`<div id="cr-summary" class="cr-box" aria-live="polite">Conferindo as pendências…</div>${tools}${pins}`,
     integracoes:`<div class="cr-bar"><div><h2>Integrações</h2><small id="cr-stamp">Horário de Brasília</small></div><button data-check="verify">${icon('refresh')}Verificar agora</button></div>
-      <div role="status" id="cr-result"></div><div id="cr-monitor">Consultando os registros…</div>`,
+      <div role="status" id="cr-result"></div><div id="cr-monitor">Consultando os registros…</div><div class="cr-box" id="cr-prices"></div>`,
+    catalogar:card('Catalogação rápida de jogos','<div id="cr-games" class="mk"></div>'),
+    'de-olho':'<div class="cr-box" id="cr-watch"></div>',
     aprovacoes:card('Comunidade',approvals),acervo:tools+card('Acervo',library),
     conexoes:'<section id="cr-connections" class="cr-box"></section>',fontes:'<section id="cr-press" class="cr-box"></section>',
     links:'<div id="ng-links">Consultando seus links…</div>',
@@ -193,6 +197,24 @@ function monitor(data,app){
 }
 export function bindPanel(app){
   const root=$('curadoria'),out=$('cr-monitor'),msg=$('cr-result');
+  privateMarket(app);
+  const games=$('cr-games');
+  if(games){
+    const queues=[['all','Tudo que falta'],['console','Definir console'],['format','Definir mídia'],['status','Definir status'],['every','Revisar todos']];
+    const refresh=()=>{
+      if(!games.isConnected||!app.owner())return;
+      games.innerHTML='<p>Escolha uma fila. Cada mudança é salva ao tocar na opção. Um jogo pode aparecer em mais de uma fila.</p><div class="mk-grid">'+queues.map(([key,title])=>{
+        const count=app.triageQueue(key).length;
+        return `<button data-queue="${key}" ${count?'':'disabled'}>${title} · ${count}</button>`;
+      }).join('')+'<button data-new-game>Novo jogo +</button></div>';
+    };
+    games.onclick=e=>{
+      if(!app.owner())return;
+      if(e.target.hasAttribute('data-new-game'))app.openEditor();
+      else if(e.target.dataset.queue)app.openTriage(e.target.dataset.queue);
+    };
+    root.refreshGames=refresh;refresh();
+  }
   if($('ng-links'))manageLinks($('ng-links'),app);
   if($('cr-press'))managePress($('cr-press'),app);
   if($('cr-sources'))manageChannels($('cr-sources'),app);
@@ -203,6 +225,7 @@ export function bindPanel(app){
   };
   async function check(action,trigger){
     if(!out||out.getAttribute('aria-busy')==='true')return;
+    if(action==='verify')privateMarket(app);
     out.setAttribute('aria-busy','true');
     root.querySelectorAll('[data-check]').forEach(b=>b.disabled=true);
     const item=trigger?.closest('[data-integration]'),section=item?.dataset.integration;

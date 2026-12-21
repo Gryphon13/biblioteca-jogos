@@ -1,9 +1,10 @@
+import {marketDetail,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios60';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios49';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios59';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios60';
 import {mountStudio} from './divulgacao.js?v=ios59';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios49';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios57';
@@ -27,7 +28,7 @@ const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cove
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
 let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
-let genre='',mediaType='',viewFilter='',provider='';
+let mkFilter="",genre='',mediaType='',viewFilter='',provider='';
 const reading=['Livro','HQ','Mangá'];
 let draftQuery='',generation=0,category='',listing='',order='recent',query='';
 const byId=id=>works.find(w=>w.id===id);
@@ -81,6 +82,7 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
+  loadMarket({...app,openWork},works,request);
   paint();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
@@ -222,7 +224,7 @@ export function routeUniverse(hash){
   menu.hidden=!isGames&&!isCollection;
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
-  viewFilter=provider=genre=mediaType=query=category=listing='';
+  mkFilter=viewFilter=provider=genre=mediaType=query=category=listing='';
   paint();homeChoice();
   return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
@@ -240,7 +242,7 @@ function collectionRow(w){
   const rating=w.rating?(w.creator?' · ':'')+'★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
-  return row(w,rating,`<small class="ug-genres">${classification}</small>${preview}`);
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${priceBadge(w)}${preview}`);
 }
 const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -322,17 +324,18 @@ function serviceOptions(){
 function collectionFilters(){
   return `<div class="ug-collection-tools">
     ${screen==='indica'?`<select id="ug-type" aria-label="Tipo de indicação"><option value="">Todos os tipos</option>${options([...new Set(works.filter(w=>w.published&&w.recommended).map(w=>w.kind))],mediaType)}</select>`:screen==='livros'?`<select id="ug-type" aria-label="Tipo de leitura"><option value="">Todos os tipos</option>${options(reading,mediaType)}</select>`:''}
-    <select id="ug-genre" ${screen==='indica'&&!genre&& !collection().some(w=>w.genres?.length)?'hidden':''} aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
+    ${screen==='indica'?'':marketFilter('ug-market',mkFilter)}
+    <select id="ug-genre"  ${screen==='indica'&&!genre&& !collection().some(w=>w.genres?.length)?'hidden':''} aria-label="${screen==='mesa'?'Mecânica':'Gênero'}">${genreOptions()}</select>
     ${screen==='indica'?`<select id="ug-state" aria-label="Classificação do Gryphon"><option value="">Todos os status</option>${options([...watchStates,'Sem classificação'],viewFilter)}</select>
     <select id="ug-service" aria-label="Onde assistir no Brasil">${serviceOptions()}</select>`:''}
-    <button class="ug-direct" id="ug-clear" ${query||genre||mediaType||viewFilter||provider?'':'hidden'}>Limpar filtros</button></div>`;
+    <button class="ug-direct" id="ug-clear" ${mkFilter||query||genre||mediaType||viewFilter||provider?'':'hidden'}>Limpar filtros</button></div>`;
 }
 function entries(){
   const needle=norm(query);
-  const list=collection().filter(w=>(!genre||w.genres?.includes(genre))&&
+  const list=collection().filter(w=>meets(w,mkFilter)&&(!genre||w.genres?.includes(genre))&&
     (!viewFilter||(watchState(w)||'Sem classificação')===viewFilter)&&(!provider||w.services?.includes(provider))&&
     norm([w.title,w.creator,...(w.services||[]),...(w.genres||[]),...(w.editions||[])].join(' ')).includes(needle));
-  if(!list.length&&(query||genre||mediaType||viewFilter||provider))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
+  if(!list.length&&(mkFilter||query||genre||mediaType||viewFilter||provider))return '<p role="status">Nenhuma obra encontrada com esses filtros.</p>';
   if(screen==='indica')return `<p role="status">${list.length} ${list.length===1?'indicação':'indicações'}</p>`+list.map(recommendation).join('');
   return list.length?list.map(collectionRow).join(''):`<p>${query?'Nenhuma obra encontrada.':'A coleção está em organização. As fichas aparecem aqui conforme forem confirmadas pelo Gryphon.'}</p><a class="ug-link" href="#comunidade">Indicar uma obra →</a>`;
 }
@@ -456,7 +459,7 @@ function paint(){
     const update=()=>{
       tintFilters();
       query=search.value;
-      if($('#ug-clear'))$('#ug-clear').hidden=!(query||genre||mediaType||viewFilter||provider);
+      if($('#ug-clear'))$('#ug-clear').hidden=!(mkFilter||query||genre||mediaType||viewFilter||provider);
       $('.ug-rows').innerHTML=entries();
     };
     search.oninput=update;
@@ -467,8 +470,9 @@ function paint(){
     };
     if($('#ug-state'))$('#ug-state').onchange=e=>{viewFilter=e.target.value;update()};
     if($('#ug-service'))$('#ug-service').onchange=e=>{provider=e.target.value;update()};
+    if($('#ug-market'))$('#ug-market').onchange=e=>{mkFilter=e.target.value;update()};
     if($('#ug-genre'))$('#ug-genre').onchange=e=>{genre=e.target.value;update()};
-    if($('#ug-clear'))$('#ug-clear').onclick=()=>{query=genre=mediaType=viewFilter=provider='';paint();$('#universe .ug-search').focus({preventScroll:true})};
+    if($('#ug-clear'))$('#ug-clear').onclick=()=>{mkFilter=query=genre=mediaType=viewFilter=provider='';paint();$('#universe .ug-search').focus({preventScroll:true})};
   }
 }
 const tracks=['The Grudge','Eon Blue Apocalypse','The Patient','Mantra','Schism','Parabol','Parabola','Ticks & Leeches','Lateralus','Disposition','Reflection','Triad','Faaip De Oiad'];
@@ -487,6 +491,7 @@ function listen(w){
 }
 let feed=[],offers=[];
 export function connectFeed(items,store){
+  marketFeed(items,store);
   feed=items;
   offers=(store.games||[]).filter(x=>x.discount>0);
   document.querySelectorAll('dialog[open] .ug-explore,dialog[open] .vg-links').forEach(el=>el.refresh());
@@ -577,7 +582,7 @@ function openWork(id,count=true){
     ${onScreen(w.kind)?streaming(w):''}
     ${w.genres?.length?`<p class="ug-genres">${w.genres.map(label).join(' · ')}</p>`:''}
     ${w.kind==='LP'&&w.reference_cover&&!w.cover?'<p><small>Capa de referência do álbum. A arte da prensagem do acervo pode variar.</small></p>':''}
-    ${listen(w)}
+    ${listen(w)}${w.collected?marketDetail(w):""}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
@@ -822,6 +827,9 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  document.addEventListener('ug-market',()=>{
+    if($('#ug-market')&&$('#universe .ug-rows'))$('#universe .ug-rows').innerHTML=entries();
+  });
   accountSetup();
   setupColumn({...context,isAdmin,getAll,request,openWork,columnLinks});
   $('#ug-about').onclick=()=>$('#account-dialog').close();

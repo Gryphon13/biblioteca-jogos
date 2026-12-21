@@ -1,0 +1,112 @@
+import {current,hit,denied,priceText} from '../../../mercado.js';
+import {sources,parse,seboLink} from './lojas.js';
+const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
+const iso=()=>new Date().toISOString(),enc=encodeURIComponent;
+async function api(path,method='GET',body){
+  const r=await fetch(base+path,{headers:{apikey:service,Authorization:'Bearer '+service,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},method,body:body&&JSON.stringify(body),signal:AbortSignal.timeout(12000)});
+  if(!r.ok)throw Error('Banco indisponível');
+  return r.json();
+}
+const db=(path,...args)=>api('/rest/v1/'+path,...args);
+async function get(url){
+  const r=await fetch(url,{signal:AbortSignal.timeout(8000),redirect:'error'});
+  if(!r.ok)throw Error('Loja indisponível');
+  return r.text();
+}
+async function collect(watches,links,result){
+  const works=await db('works?select=id,title,kind,creator,editions,cover&collected=eq.true&published=eq.true&order=id');
+  const list=works.flatMap(w=>sources(w,links));
+  const prev=await db('ug_prices?select=*'),lookup=new Map(prev.map(p=>[p.id,p]));
+  const hour=Math.floor(Date.now()/3600000);
+  const todo=[];
+  for(const [name,parts,cap] of [['iMusic',8,10],['Sebo Espaço Literário',24,14],['Martins Fontes Paulista',12,24]]){
+    const candidates=list.filter(p=>p.shop===name);
+    const priority=candidates.filter(p=>watches.some(w=>w.key===p.w.id));
+    const batch=candidates.filter((p,i)=>i%parts===hour%parts||(p.lp&&['Abbey Road','Dookie'].includes(p.w.title)&&!lookup.has(p.id)));
+    const first=priority.length?hour*3%priority.length:0;
+    todo.push(...new Set([...batch,...priority.slice(first),...priority.slice(0,first)].slice(0,cap)));
+  }
+  todo.push(...list.filter(p=>!p.isbn&&!p.lp&&!p.sebo&&(hour%6===0||!lookup.has(p.id))).slice(0,12));
+  result.total=list.length;result.queries=todo.length;
+  const remove=new Set(prev.filter(r=>!list.some(p=>p.id===r.id)).map(r=>r.id));
+  const rows=[];
+  let backup;
+  async function readPage(p){
+    if(p.shop==='Vinil Records'){
+      backup??=get('https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/data/store.json').then(JSON.parse).catch(()=>null);
+      const store=await backup;
+      const entry=store?.vinyl?.[p.url];
+      if(entry&&Date.now()-Date.parse(store.vinylDate)<48*3600000)
+        return '<script type="application/ld+json">'+JSON.stringify(entry)+'</script>';
+    }
+    return get(p.url);
+  }
+  for(let i=0;i<todo.length;i+=4)await Promise.all(todo.slice(i,i+4).map(async p=>{
+    try{
+      const html=await readPage(p);
+      const product=p.sebo&&seboLink(p.w,html);
+      const item=p.sebo?(product&&parse({...p,url:product},await get(product))):parse(p,html);
+      if(!item){remove.add(p.id);return}
+      const checked=iso(),date=checked.slice(0,10);
+      const prevItem=lookup.get(p.id)?.item;
+      const history=(prevItem?.url===item.url?prevItem.history:[]).filter(a=>a[0]!==date).slice(-89);
+      history.push([date,item.price]);
+      rows.push({id:p.id,work:p.w.id,item:{...item,seen:checked,history},checked});
+    }catch{result.errors[p.shop]=(result.errors[p.shop]||0)+1}
+  }));
+  if(rows.length)await db('ug_prices?on_conflict=id','POST',rows);
+  for(const id of remove){
+    lookup.delete(id);
+    await db('ug_prices?id=eq.'+enc(id),'DELETE');
+  }
+  for(const p of rows)lookup.set(p.id,p);
+  const items=[...lookup.values()].map(p=>p.item).filter(x=>current(x));
+  result.prices=items.length;
+  return items;
+}
+async function alerts(watches,items,links,result){
+  if(watches.some(w=>w.key.startsWith('game:'))){
+    for(const name of ['store','psn','xbox']){
+      try{
+        const d=JSON.parse(await get('https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/data/'+name+'.json'));
+        for(const x of d.games)if(current(x,name==='store'?d.checked:{[x.shop]:d.checked})&&watches.some(w=>hit(w,x)))items.push(x);
+      }catch{result.errors[name]=1}
+    }
+  }
+  const claims=[];
+  for(const w of watches){
+    const best=items.filter(x=>hit(w,x)&&!denied(links,w.key,x.url)).sort((a,b)=>a.price-b.price)[0];
+    if(!best)continue;
+    const at=iso();
+    const path='ug_watch?key=eq.'+enc(w.key)+'&created_at=eq.'+enc(w.created_at);
+    const claim=await db(path+'&notified_at=is.null','PATCH',{notified_at:at});
+    if(claim.length)claims.push({path:path+'&notified_at=eq.'+enc(at),line:[w.title,best.shop,best.platform,best.condition,best.edition,best.description,priceText(best.price)].filter(Boolean).join(' · ')+'\n'+best.url});
+  }
+  if(!claims.length)return;
+  try{
+    const {email}=await api('/auth/v1/admin/users/e5723e52-41e4-46cd-85cb-37ae533251d4');
+    const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
+      sender:{name:'Universo Gryphon',email},to:[{email}],subject:'De olho · preço encontrado no seu acervo',
+      textContent:claims.map(c=>c.line).join('\n\n')+'\n\nConfira a edição e o frete na loja. Para criar outro alerta, acesse https://www.universogryphon.com.br/#painel/de-olho'
+    }),signal:AbortSignal.timeout(12000)});
+    if(!r.ok)throw Error();
+    result.sent=claims.length;
+  }catch{
+    result.errors.Brevo=1;
+    for(const c of claims)await db(c.path,'PATCH',{notified_at:null});
+  }
+}
+Deno.serve(async req=>{
+  const bearer=req.headers.get('x-ug-cron');
+  if(req.method!=='POST'||!bearer||!await db('rpc/ug_worker_ok','POST',{bearer}))return new Response('',{status:403});
+  const started=iso(),result={errors:{},sent:0};
+  const path='ug_price_runs?id=is.true';
+  await db(path,'PATCH',{started});
+  try{
+    const watches=await db('ug_watch?select=*&notified_at=is.null'),links=await db('ug_market_links?select=*');
+    const items=await collect(watches,links,result);
+    await alerts(watches,items,links,result);
+  }catch{result.errors.coleta=1}
+  await db(path,'PATCH',{finished:iso(),result});
+  return Response.json(result);
+});

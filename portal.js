@@ -1,7 +1,9 @@
+import {current as freshOffer} from './mercado.js?v=ios60';
+import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios60';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios49';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios49';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios59';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios60';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios49';
 import {channelReport} from './canais.js?v=ios49';
 import {updateVideoConfig} from './videoteca.js?v=ios49';
@@ -29,9 +31,9 @@ try{saved=JSON.parse(localStorage.getItem('gg-saved')||'[]')}catch{}
 const fields=Object.keys(areas);
 const modes=['Análises','Notícias','Tutoriais e dicas','Recomendações','Entrevistas','Documentários','Trailers','Apresentações e performances','Ensaios','Partidas e campanhas','Podcasts e lives','Shorts'];
 const newsModes=['Para você','Resumo do dia','Promoções','Análises','Fontes oficiais'];
-let format='',platform='',priceRange='',department='';
+let scope='',condition='',saleType='',format='',platform='',priceRange='',department='';
 const radar=['Ferramentas','Atualizações','Comparativos','Aplicações','Grátis'];
-const archive=['Notícias','Assistir depois','Tutoriais','Jogos e ofertas','Concluídos'];
+const archive=['De olho','Notícias','Assistir depois','Tutoriais','Jogos e ofertas','Concluídos'];
 let subject='',lens='',prefs={},finished=new Set();
 let agendaPlatform='',agendaHighlight='',offerOrder='discount';
 let lastPost=[],radarState='loading';
@@ -185,7 +187,7 @@ export function detailLinks(g){
   const line=[d.year,d.studio,d.genres].filter(Boolean).map(esc).join(' · ');
   return `<div class="extras">${line?`<p>${line}</p>`:''}
   ${d.main||d.full?`<p>Tempo médio · ${[d.main&&'Campanha '+Math.round(d.main)+' h',d.full&&'100% '+Math.round(d.full)+' h'].filter(Boolean).join(' · ')}</p>`:''}
-  <a ${external} href="https://www.metacritic.com/search/${q}/">Metacritic ↗</a> · <a ${external} href="https://www.youtube.com/results?search_query=${q}+official+trailer">Buscar trailer ↗</a>
+  <a ${external} href="https://www.metacritic.com/search/${q}/">Metacritic ↗</a>
   ${d.hltb?` · <a ${external} href="https://howlongtobeat.com/game/${Number(d.hltb)}">HowLongToBeat ↗</a>`:''}
   </div>`;
 }
@@ -368,7 +370,7 @@ function offerSearch(item){
   return offerTerms.get(item);
 }
 function available(){
-  return (store.games||[]).filter(item=>item.discount>0&&item.price!=null&&(!item.until||Date.parse(item.until)>Date.now()));
+  return [...(store.games||[]).filter(item=>(item.discount>0||item.seen)&&freshOffer(item,store.checked)),...activePrices()];
 }
 let liveURLs,offersByTitle;
 function indexOffers(){
@@ -384,11 +386,11 @@ function indexOffers(){
 function offerRow(item){
   const shop=item.shop||'Steam';
   const expired=!liveURLs.has(item.url);
-  const owned=(!item.department||item.department==='Games')&&collection.some(g=>key(g.title)===key(item.title)&&(!g.platform||platformNames(g.platform).some(p=>item.platform==='PlayStation'?/^(PS|PlayStation)/.test(p):p===item.platform)));
-  const other=(offersByTitle.get(key(item.title))||[]).filter(x=>x.shop!==shop&&x.department===item.department);
-  const details=[expired?'Oferta arquivada':'',item.member?'Para assinantes':'',owned?'Na biblioteca':'',item.until?'Até '+stamp(item.until):''].filter(Boolean).map(esc);
+  const owned=onShelf(item);
+  const other=(offersByTitle.get(key(item.title))||[]).filter(x=>x.shop!==shop&&x.department===item.department&&x.condition===item.condition&&x.work===item.work&&(!item.work||x.edition===item.edition));
+  const details=[expired?'Oferta arquivada':'',item.member?'Para assinantes':'',owned?'Do meu acervo':'',item.condition,item.edition,item.description,item.seen?'Conferido em '+shortDate(item.seen.slice(0,10)):'',item.until?'Até '+stamp(item.until):''].filter(Boolean).map(esc);
   const info=[label(shop==='Xbox'?'Xbox Store':shop),...platformNames(item.platform).map(label),...details].join(' · ');
-  const history=store.history?.[item.id]||[];
+  const history=item.history||store.history?.[item.id]||[];
   return `<article class="news-row offer-row">
     <a class="news-link" href="${safe(item.url)}" ${external}>
       ${editorialImage(item,'news-thumb')}
@@ -411,7 +413,8 @@ function offerRow(item){
   </article>`;
 }
 function eligibleOffer(x,shop){
-  return (!department||x.department===department)&&(!shop||x.shop===shop)&&(!platform||x.platform===platform)&&
+  return (!scope||onShelf(x))&&(!condition||(x.condition||'Novo')===condition)&&
+    (saleType==='Incluir preços sem desconto'||x.discount>0)&&(!department||(x.department||'Games')===department)&&(!shop||x.shop===shop)&&(!platform||x.platform===platform)&&
     (!priceRange||(priceRange==='Assinantes'?x.member:brl(x)<=ranges[priceRange]));
 }
 function currentOffers(shop=source){
@@ -542,9 +545,12 @@ function tools(){
   if(source&&!sources.includes(source))sources.push(source);
   const select=(id,label,placeholder,values,value)=>`<select id="${id}" aria-label="${label}"><option value="">${placeholder}</option>${values.map(a=>`<option ${value===a?'selected':''}>${esc(a)}</option>`).join('')}</select>`;
   const platformSelect=agenda?select('agenda-platform','Plataforma','Todas as plataformas',Object.keys(agendaPlatforms),agendaPlatform):'';
-  const departments=[...new Set(available().map(x=>x.department).filter(Boolean))];
+  const departments=[...new Set(['Games','LPs','Leitura','Jogos de mesa',...available().map(x=>x.department).filter(Boolean)])];
   const stores=[...new Set([...shops,...available().map(x=>x.shop)])];
   const selectors=offers?
+    select('offer-scope','Acervo','Todo o catálogo',['Do meu acervo'],scope)+
+    select('offer-condition','Condição','Todas as condições',['Novo','Usado','Sebo'],condition)+
+    select('offer-sale','Descontos','Só promoções',['Incluir preços sem desconto'],saleType)+
     (departments.length>1?select('department','Categoria','Todas as categorias',departments,department):'')+
     select('outlet','Loja','Todas as lojas',stores,source)+
     select('platform','Plataforma','Todas as plataformas',['PlayStation','Xbox','Switch','Switch 2','PC'],platform)+
@@ -571,12 +577,18 @@ function tools(){
   };
   if(selectors){
     const read=id=>$('#'+id)?.value||'';
-    const count=()=>$('#news-filter').textContent=(offers?'Lojas e filtros':'Filtros')+([subject,source,format,platform,priceRange,department].some(Boolean)?' •':'');
+    const count=()=>$('#news-filter').textContent=(offers?'Lojas e filtros':'Filtros')+([subject,source,format,platform,priceRange,department,scope,condition,saleType].some(Boolean)?' •':'');
     const tintFilters=()=>{for(const id of offers?['outlet','platform']:['subject'])tintSelect($('#'+id))};
     count();tintFilters();
     for(const el of document.querySelectorAll('.ug-filters select'))el.onchange=()=>{
       tintFilters();
       source=read('outlet');subject=read('subject');format=read('format');
+      if(offers&&['department','offer-condition','outlet'].includes(el.id)&&
+        (['LPs','Leitura','Jogos de mesa'].includes(read('department'))||['Usado','Sebo'].includes(read('offer-condition'))||read('outlet')&&!shops.includes(read('outlet')))){
+        $('#offer-sale').selectedIndex=1;
+        if(['LPs','Leitura','Jogos de mesa'].includes(read('department')))$('#platform').selectedIndex=0;
+      }
+      scope=read('offer-scope');condition=read('offer-condition');saleType=read('offer-sale');
       department=read('department');platform=read('platform');priceRange=read('price-range');lens='';
       slide=videoSlide=0;count();limit=12;results();
     };
@@ -592,16 +604,20 @@ export function recommendations(){
 }
 function results(){
   let list;
+  if(tab==='favoritos'&&filter==='De olho'){
+    if($('#feed form :focus')&&$('#feed .mk-desk'))return;
+    $('#feed').innerHTML=watchList();return;
+  }
   if(tab==='ofertas'||tab==='favoritos')indexOffers();
   const today=localDay();
   if(tab==='lancamentos'){
     list=upcomingReleases(today);
   }else if(tab==='ofertas')list=currentOffers();
-  else if(tab==='favoritos')list=saved.map(a=>a.platform&&a.price==null?(releases.find(x=>x.title===a.title&&x.platform===a.platform)||localRelease(a)):store.games?.find(x=>x.url===a.url)||(a.platform?a:classify(a))).filter(x=>{
+  else if(tab==='favoritos')list=saved.map(a=>a.platform&&a.price==null?(releases.find(x=>x.title===a.title&&x.platform===a.platform)||localRelease(a)):activePrices().find(x=>x.url===a.url)||store.games?.find(x=>x.url===a.url)||(a.platform||a.work?a:classify(a))).filter(x=>{
     if(filter==='Tudo')return true;
     if(filter==='Concluídos')return finished.has(x.url);
     if(finished.has(x.url))return false;
-    if(filter==='Jogos e ofertas')return x.platform;
+    if(filter==='Jogos e ofertas')return x.platform||x.work;
     if(filter==='Tutoriais')return x.video&&x.kind===modes[2];
     return filter==='Notícias'?!x.platform&&!x.video:x.video;
   });
@@ -615,7 +631,7 @@ function results(){
     highlights();
   }
   if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and'))));
-  let intro='';
+  let intro=tab==='favoritos'&&countHits()?`<button class="tool" id="mk-hits">De olho · ${countHits()} com preço encontrado</button>`:'';
   if(filter==='Colecionismo')intro=`<details class="collector-links">
     <summary>Fabricantes e comunidades</summary>
     <nav aria-label="Fabricantes de colecionáveis">${[
@@ -632,12 +648,14 @@ function results(){
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   if(tab==='ofertas'){
     const eligible=available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and')))));
-    const options=['',...shops];
-    intro=`<div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
+    const options=['',...new Set([...shops,...activePrices().map(x=>x.shop)])];
+    intro=`<div class="mk-options"><button type="button" id="mk-shelf" aria-pressed="${!!scope}">Do meu acervo</button>
+      <button type="button" id="mk-all" title="Incluir preços sem desconto" aria-pressed="${!!saleType}">Sem desconto também</button></div>
+    <div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
       const count=k?eligible.filter(x=>x.shop===k).length:eligible.length;
-      return `<button data-shop="${k}" aria-pressed="${k===source}">${k?label(k==='PS Store'?'PSN':k):'Todas'} <span>${count}</span></button>`;
+      return `<button data-shop="${k}" aria-pressed="${k===source}">${k?label(({'PS Store':'PSN','Martins Fontes Paulista':'Martins Fontes','Sebo Espaço Literário':'Espaço Literário'})[k]||k):'Todas'} <span>${count}</span></button>`;
     }).join('')}</div>`;
-    if(source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
+    if(scope||condition||saleType||source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
   }
   if(tab==='ofertas'&&(!source||source==='PS Store')){
     const status=loadingPSN?'Carregando o catálogo da PSN…':psn?'PSN · '+shortDate(psn.checked)+' · Jogos, edições e extras':'PSN · Apenas destaques disponíveis';
@@ -660,7 +678,7 @@ function results(){
   const status=tab==='ofertas'?
     [store.updated?'Ofertas de '+shortDate(store.checked?.[source]||store.updated):'',(!source||source==='Humble')&&store.usd?'Humble em US$ · estimativa em reais pelo câmbio de '+shortDate(store.usd.date):'','Confirme na loja'].filter(Boolean).join(' · '):
     tab==='favoritos'?'Salvos neste aparelho':tab==='lancamentos'?'Datas previstas, sujeitas a alteração':format==='Para você'?'Seus jogos e interesses em destaque':format==='Resumo do dia'?'Últimas 24 horas':updated?'Atualizado em '+stamp(updated):'';
-  const note=[subject,format,source,department,platform,priceRange,status].filter(Boolean)
+  const note=[subject,format,source,department,condition,platform,priceRange,status].filter(Boolean)
     .map(v=>tab==='ofertas'&&(v===source||v===platform)?label(v):esc(v)).join(' · ');
   const agenda=tab==='lancamentos';
   const posted=agenda&&filter==='No radar';
@@ -685,6 +703,12 @@ export function startPortal(refresh){
     videoHero=pickVideos(items);slide=videoSlide=0;
     if(!portal.hidden){highlights();results()}
   });
+  document.addEventListener('ug-market',()=>{
+    if(tab==='ofertas'&&!$('#news-tools :focus')){
+      const value=$('#find-news')?.value||'';tools();$('#find-news').value=value;
+    }
+    if(tab==='ofertas'||tab==='favoritos'&&!$('#feed form :focus'))results();
+  });
   let baseStore={};
   function mergeStore(){
     store=baseStore;
@@ -694,6 +718,8 @@ export function startPortal(refresh){
         history:{...store.history,...data.history},checked:{...store.checked,[shop]:data.checked}};
     }
     connectFeed(items,store);
+    if(tab==="biblioteca")refresh();
+    if(location.hash==='#painel/de-olho')document.dispatchEvent(new Event('ug-market'));
   }
   async function loadPSN(){
     if(loadingPSN||psnTried)return;
@@ -712,7 +738,7 @@ export function startPortal(refresh){
     }));
     loadingPSN=false;
     psnTried=!!psn;
-    if(tab==='ofertas'||tab==='favoritos')results();
+    if(tab==='ofertas'||tab==='favoritos'&&!$('#feed form :focus'))results();
   }
   async function loadRadar(){
     if(radarState==='fetching')return;
@@ -739,11 +765,11 @@ export function startPortal(refresh){
     });
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
-    query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
+    scope=condition=saleType=query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
     if(posted){agendaPlatform='';loadRadar()}
     limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
-    if(tab==='ofertas'||tab==='favoritos')loadPSN();
+    if(['ofertas','favoritos','biblioteca'].includes(tab)||countHits()||location.hash==='#painel/de-olho')loadPSN();
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
     window.scrollTo(0,0);
   }
@@ -761,8 +787,14 @@ export function startPortal(refresh){
     const d=button.dataset;
     if(button.id==='edit-interests')return $('#tastes').showModal();
     if(d.lens!=null){slide=videoSlide=0;lens=d.lens;limit=12;return results()}
+    if(button.id==='mk-shelf'||button.id==='mk-all'){
+      const el=$(button.id==='mk-shelf'?'#offer-scope':'#offer-sale');
+      el.selectedIndex=el.selectedIndex?0:1;el.dispatchEvent(new Event('change'));
+      document.getElementById(button.id)?.focus({preventScroll:true});return;
+    }
+    if(button.id==='mk-hits'){filter='De olho';tools();return results()}
     if(button.id==='clear-shops'){
-      department=source=platform=priceRange=query='';
+      scope=condition=saleType=department=source=platform=priceRange=query='';
       limit=pageSize();tools();return results();
     }
     if(d.shop!=null){
@@ -868,7 +900,7 @@ export function startPortal(refresh){
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
     items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>{
       const c=item.video&&settings?.[item.source];
-      const fields=c?{area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:
+      const fields=c?{language:c.language,area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:
         item.video?{}:newsRules?.[item.source]||sourceRule(item.source);
       return classify({...item,...fields,summary:item.summary??oldSummaries.get(item.url)});
     });
@@ -914,6 +946,7 @@ export function startPortal(refresh){
           return {...item,image,heroImage,imageSource,imagePage};
         });
       }
+      if(name==='releases')marketAgenda(releases);
       if(tab==='lancamentos')highlights();
       if(tab==='ofertas'&&name==='store'&&!$('#news-tools :focus')){
         const value=$('#find-news').value;tools();$('#find-news').value=value;

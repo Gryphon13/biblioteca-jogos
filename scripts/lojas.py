@@ -196,6 +196,11 @@ def refresh(steam):
         data['usd']={'value':float(rate['bid']),'date':rate['create_date'][:10]}
     except Exception:print('Câmbio indisponível')
     data.update(catalog=2,games=games,history=history,checked=last,updated=max(last.values(),default=data['updated']))
+    try:
+        from acervo import update
+        update(data,today)
+    except Exception as error:
+        print('Consulta complementar do acervo indisponível',type(error).__name__)
     file.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'))+'\n')
 
     from saude import record

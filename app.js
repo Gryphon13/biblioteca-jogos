@@ -1,7 +1,8 @@
+import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios60';
 import {startVisits,trackOpen} from './audiencia.js?v=ios59';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios49';
-import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios59';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios59';
+import {startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios60';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios60';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -224,7 +225,7 @@ function showDetails({primary,versions}){
     const meta=[formatLabel(v),STATUS[v.status],t?.playtime,v.rating?'Gryphon ★ '+v.rating+'/5':''].filter(Boolean);
     return `<section><strong>${colorLabel(consoleFor(v)||v.platform)} · ${escapeHtml(meta.join(' · '))}</strong>${scoreHtml(v,true)}${trophyHtml(v)}${ownerAccess&&v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
   }).join('');
-  $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary));
+  $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary)+marketDetail(primary));
   discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
   $('#info').showModal();
   trackOpen('game',primary.id);
@@ -244,6 +245,7 @@ function setView(list){
   $('#tiles').setAttribute('aria-pressed',String(!list));
   $('#rows').setAttribute('aria-pressed',String(list));
 }
+$('#filters').insertAdjacentHTML('afterbegin',marketFilter('market-filter',''));
 const filters=Array.from(document.querySelectorAll('#filters select'));
 function resetFilters(){
   for(const el of filters)el.value='';
@@ -314,6 +316,8 @@ function wireLibrary(){
 function render() {
   if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
   const active=activeGames();
+  catalogGames(active);
+  $("#curadoria")?.refreshGames?.();
   libraryState(active,hasPlayed,g=>showDetails({primary:g,versions:[g]}));
   updateControls();
   spotlight(active);
@@ -328,7 +332,7 @@ function render() {
   tintSelect($('#platform-filter'));tintSelect($('#console-filter'));
   const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
   const list=active.filter(g=>(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
-  const groups=groupGames(list);
+  const groups=groupGames(list).filter(gr=>meets(gr.primary,$('#market-filter').value));
   const sort=$('#sort-filter').value, byTitle=(a,b)=>a.primary.title.localeCompare(b.primary.title,'pt-BR');
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};
@@ -383,14 +387,18 @@ function renderCard({versions, primary:g}, index) {
       <div class="card-body">
         <h3>${escapeHtml(g.title)}</h3>
         <div class="card-meta"><span>${platforms}${meta.length?' · '+escapeHtml(meta.join(' · ')):''}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
-        ${scoreHtml(g)}
+        ${scoreHtml(g)}${priceBadge(g)}
         ${rows}
       </div>
     </button>${footer}</article>`;
 }
 function consoleChoices(g) { return g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita']; }
 function needsTriage(g) { return !consoleFor(g) || g.format==='outro' || g.status==='nao_classificado'; }
-function triageQueue() { return activeGames().filter(needsTriage).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')||CONSOLE_ORDER.indexOf(consoleFor(a))-CONSOLE_ORDER.indexOf(consoleFor(b))); }
+let triageMode='all';
+function pendingGame(g,mode){
+  return mode==='console'?!consoleFor(g):mode==='format'?g.format==='outro':mode==='status'?g.status==='nao_classificado':mode==='every'?true:needsTriage(g);
+}
+function triageQueue(mode='all') { return activeGames().filter(g=>pendingGame(g,mode)).sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')||CONSOLE_ORDER.indexOf(consoleFor(a))-CONSOLE_ORDER.indexOf(consoleFor(b))); }
 const COMPLETION_OPTIONS=[['zerado','Zerei'],['platinado','Zerei e platinei']];
 const EXPANSION_OPTIONS=[['nao_tem','Não tem expansões'],['pendentes','Zerei, faltam expansões'],['jogadas','Joguei as expansões'],['nao_quero','Não pretendo jogar']];
 // Campos de escolha usados no editor e na classificação rápida. Tocar na opção já marcada desmarca (volta para "empty").
@@ -420,9 +428,9 @@ function fixForPlatform(obj) {
   if(obj.console && !consoleChoices(obj).includes(obj.console)) obj.console='';
   if(obj.platform==='Switch' && obj.completion==='platinado') obj.completion='zerado';
 }
-function openTriage() {
+function openTriage(mode='all') {
   if(!ownerAccess)return;
-  triageList=triageQueue().map(g=>g.id); triageIndex=0;
+  triageMode=mode;triageList=triageQueue(mode).map(g=>g.id); triageIndex=0;
   if(!triageList.length){ showToast('Nada pendente: todos os jogos já têm console, formato e status'); return; }
   renderTriage(); $('#triage-dialog').showModal();
 }
@@ -430,8 +438,8 @@ function triageGame() { return games.find(x=>x.id===triageList[triageIndex]); }
 function renderTriage() {
   const g=triageGame();
   if(!g){ $('#triage-dialog').close(); render(); return; }
-  const cover=coverOf(g), pending=triageList.filter(id=>{const x=games.find(y=>y.id===id);return x&&needsTriage(x)}).length;
-  $('#triage-progress').textContent=`${triageIndex+1} de ${triageList.length} · ${pending} pendentes`;
+  const cover=coverOf(g), pending=triageList.filter(id=>{const x=games.find(y=>y.id===id);return x&&pendingGame(x,triageMode)}).length;
+  $('#triage-progress').textContent=`${triageIndex+1} de ${triageList.length}`+(triageMode==='every'?' · revisão':` · ${pending} pendentes`);
   $('#triage-game').innerHTML=`<div class="triage-cover">${cover?`<img src="${escapeHtml(cover)}" alt="">`:`<span>${escapeHtml(initials(g.title))}</span>`}</div><div><span class="eyebrow">${g.platform==='Switch'?'NINTENDO':'PLAYSTATION'}</span><h3>${escapeHtml(g.title)}</h3>${trophyHtml(g)}</div>`;
   renderTriageChoices();
   const notes=$('#triage-notes'); notes.value=g.notes||''; notes.dataset.id=g.id;
@@ -633,7 +641,8 @@ async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw
 async function boot(){
   const returning=location.hash.includes('access_token=');
   setupUniverse({api,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
-    games:activeGames,scores,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
+    games:activeGames,scores,consoleFor,openEditor,openTriage,triageQueue,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
+  document.addEventListener('ug-market',()=>{if(!$('#library').hidden)render()});
   startPortal(()=>{if(games.length)render()});
   const seed=await fetch('data/games.json',{cache:'no-cache'}).then(r=>r.json()).catch(()=>[]);
   seedCovers=new Map(seed.filter(g=>g.cover).map(g=>[g.id,g.cover]));
