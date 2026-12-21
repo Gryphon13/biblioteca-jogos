@@ -186,7 +186,12 @@ function editorial(c,data,h,page,image){
   const start=image?(page?744:832):505;
   label(page?item.tag||data.kind:data.subtitle,72,start,930,32,accent);
   const y=paragraph(page?item.title:data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
-  if(page)paragraph(item.line,y+20,1186-y-20,image?44:55,false,serif);
+  const signature=data.kind==='Contraponto'&&!story&&page>0&&page===data.items.length;
+  if(page)paragraph(item.line,y+20,(signature?1098:1186)-y-20,image?44:55,false,serif);
+  if(signature){
+    label('Fábio Souza · Psicólogo',72,1166,524,36);
+    label('@fabiosouza.psi',1008,1166,390,36,accent,'right');
+  }
   c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,1210,936,2);c.globalAlpha=1;
   label('@universo.gryphon',72,1281,400,32);
   label(story?'Leia no Universo Gryphon':page===data.items.length?'Link na bio':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
