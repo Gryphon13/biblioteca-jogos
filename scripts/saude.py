@@ -25,11 +25,13 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(
 
 
 def due(check, now, event):
-    """Uma tentativa por janela de seis horas, mesmo se o agendador atrasar."""
+    """Coleta a cada seis horas. Se falhar, tenta de novo após pelo menos uma hora."""
     if event == 'workflow_dispatch' or not check.get('at'):
         return True
     if event != 'schedule':
         return False
+    if check.get('ok') is False:
+        return now-dt.datetime.fromisoformat(check['at']) >= dt.timedelta(hours=1)
     start = now.replace(hour=now.hour // 6 * 6, minute=12, second=0, microsecond=0)
     if now < start:
         start -= dt.timedelta(hours=6)
