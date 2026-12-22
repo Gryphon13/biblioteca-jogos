@@ -6,7 +6,7 @@ import {readingCovers} from '../capas.js';
 const host='https://www.universogryphon.com.br/';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-export function entries(works,games,texts){
+export function entries(works,games,texts,seed=[]){
   const pages=new Map();
   function add(id,title,summary,image,essay=null){
     if(!id||!title||/[/#?]/.test(id))return;
@@ -18,7 +18,18 @@ export function entries(works,games,texts){
     pages.set(route,{route,path,title,summary:summary.replace(/\s+/g,' ').trim().slice(0,220)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle}});
   }
   for(const w of works)if(w.published)add(w.id,w.title,[w.kind,w.creator,w.description].filter(Boolean).join(' · '),readingCovers(w)[0]);
-  for(const {data:g} of games)if(g?.title&&!g.deletedAt)add('game:'+norm(g.title),g.title,'Biblioteca de jogos · Universo Gryphon',g.cover);
+  // A Biblioteca recupera a arte local por id quando a ficha não tem capa própria.
+  const covers=new Map(seed.filter(g=>g.cover).map(g=>[g.id,g.cover]));
+  const titles=new Map();
+  for(const {data:g} of games){
+    if(!g?.title||g.deletedAt)continue;
+    const id='game:'+norm(g.title);
+    const current=titles.get(id)||{title:g.title};
+    if(/^https:\/\/[^\s]+$|^covers\/[\w.-]+$/.test(g.cover))current.cover ||= g.cover;
+    current.fallback ||= covers.get(g.id);
+    titles.set(id,current);
+  }
+  for(const [id,g] of titles)add(id,g.title,'Biblioteca de jogos · Universo Gryphon',g.cover||g.fallback);
   for(const a of texts)if(a.status==='published'){
     const d=a.content;
     add(a.id,d.title,d.subtitle||d.transcript||d.original||'Contraponto · Fábio Souza',d.cover,d);
@@ -62,7 +73,7 @@ async function build(out){
   }
   const data=await Promise.all(['works?published=eq.true&select=id,title,kind,creator,description,cover,reference_cover,editions,published','game_cards?select=data','cp_articles?status=eq.published&select=id,status,content'].map(all));
   if(data.some(x=>!x.length))throw Error('Consulta vazia');
-  const pages=entries(...data);
+  const pages=entries(...data,JSON.parse(await readFile('data/games.json','utf8')));
   if(new Set(pages.map(p=>p.path.toLowerCase())).size!==pages.length)throw Error('Conflito de endereços');
   for(const p of pages){
     const dir=resolve(out,p.path);

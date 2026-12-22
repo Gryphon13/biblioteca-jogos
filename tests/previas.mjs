@@ -14,3 +14,8 @@ assert.match(full,/Última frase. &lt;script&gt;/);
 assert.match(full,/href="\/#contraponto\/ler\/ensaio"/);
 assert.doesNotMatch(full,/abrir\.js|privado/);
 assert.match(html(pages[0]),/abrir\.js/);
+
+const game=cover=>({data:{id:'ps4',title:'X',cover}});
+const seed=[{id:'ps4',cover:'covers/local.jpg'}];
+assert.ok(entries([],[game()],[],seed)[0].cover.endsWith('/covers/local.jpg'));
+assert.equal(entries([],[game(),game('https://example.org/x')],[],seed)[0].cover,'https://example.org/x');
