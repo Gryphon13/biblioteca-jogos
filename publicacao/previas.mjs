@@ -56,7 +56,7 @@ export function html(p){
 <title>${title} · Universo Gryphon</title><link rel="canonical" href="${url}">
 <meta property="og:title" content="${title}"><meta property="og:url" content="${url}">
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
-<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
+${essay?`<meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${escape(p.cover)}">`:''}<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
 <meta name="twitter:card" content="summary_large_image">${essay?
   '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios125"></script>':
   '<script defer src="/publicacao/abrir.js"></script>'}
@@ -82,6 +82,18 @@ async function build(out){
   for(const p of pages){
     const dir=resolve(out,p.path);
     await mkdir(dir,{recursive:true});
+    // O robô do WhatsApp pode usar a capa mesmo sem acesso à loja.
+    if(p.essay&&p.cover.startsWith('https://store-images.s-microsoft.com/image/')){
+      const res=await fetch(p.cover,{redirect:'error',signal:AbortSignal.timeout(12000)}).catch(()=>null);
+      const size=Number(res?.headers.get('content-length'));
+      if(res?.ok&&size>0&&size<=2000000&&res.headers.get('content-type')?.startsWith('image/jpeg')){
+        const bytes=await res.arrayBuffer().then(b=>Buffer.from(b)).catch(()=>null);
+        if(bytes?.length===size&&bytes[0]===255&&bytes[1]===216&&bytes[2]===255){
+          await writeFile(resolve(dir,'capa.jpg'),bytes);
+          p.cover=host+p.path+'capa.jpg';
+        }
+      }
+    }
     if(p.route.startsWith('contraponto/ler/')&&p.cover===host+'icon-512.png'){
       const id=p.route.split('/').pop();
       const res=await fetch('https://yasqxdskeawmpexwwmjj.supabase.co/rest/v1/cp_images?select=jpeg&position=eq.0&article=eq.'+id,{headers:{apikey:key},signal:AbortSignal.timeout(15000)});

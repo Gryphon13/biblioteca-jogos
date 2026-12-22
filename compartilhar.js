@@ -11,15 +11,20 @@ const paths=new Map(Object.entries({
 }));
 let previews={};
 const originalRoute=new Map();
-if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.querySelector?.('meta[property="og:url"]')){
-  fetch('/previas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(index=>{
+let refreshing;
+function refreshPreviews(){
+  if(refreshing)return refreshing;
+  refreshing=fetch('/previas.json',{cache:'no-cache',signal:AbortSignal.timeout(2500)}).then(r=>r.ok?r.json():null).then(index=>{
+    if(!index||typeof index!=='object')return;
     previews=index;
     for(const [route,path] of Object.entries(index))originalRoute.set(site.slice(0,-1)+path,'#'+route);
     for(const b of document.querySelectorAll('[data-public-url]')){
       if(b.dataset.publicUrl.startsWith(site)){b.dataset.originalHash=b.dataset.publicUrl.slice(site.length-1);b.dataset.publicUrl=pageURL(b.dataset.publicUrl.slice(site.length))||b.dataset.publicUrl;}
     }
-  }).catch(()=>{});
+  }).catch(()=>{}).finally(()=>{refreshing=null});
+  return refreshing;
 }
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.querySelector?.('meta[property="og:url"]'))refreshPreviews();
 export function pageURL(page){
   if(Object.hasOwn(previews,page)&&/^(obra|ensaio)\/[\p{L}\p{N}_-]+\/$/u.test(previews[page]))return site.slice(0,-1)+previews[page];
   if(paths.has(page))return 'https://nogrifo.com.br/'+paths.get(page);
@@ -102,6 +107,12 @@ export function shareButton(url,title,label='',text='',kind='page'){
 
 export async function sharePublic(url,title,text='',kind='page'){
   if(!safe(url))return;
+  // A aba pode estar aberta desde antes da geração da página do novo ensaio.
+  if(kind==='article'&&url.startsWith(site+'contraponto/ler/')&&typeof document!=='undefined'){
+    const route=url.slice(site.length);
+    if(!Object.hasOwn(previews,route))await refreshPreviews();
+    url=pageURL(route)||url;
+  }
   const marked=taggedLink(url);
   const personal=canGroup();
   const outside=personal&&marked===url;
@@ -123,8 +134,11 @@ export async function sharePublic(url,title,text='',kind='page'){
     ${personal&&navigator.share?'<button class="tool" data-native type="button">Outros apps</button>':''}
     ${personal?'</div><div data-picker></div><small data-external></small><div class="ug-send"><button class="tool" type="button" data-copy-wa>Copiar para WhatsApp</button>':''}
     <a class="tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><small role="status"></small>`;
-  const input=box.querySelector('input'),status=box.querySelector('small');
+  const input=box.querySelector('input'),status=box.querySelector('[role=status]');
   box.querySelector('p').textContent=title;
+  if(personal&&kind==='article'&&new URL(url).hash.startsWith('#contraponto/ler/')){
+    box.querySelector('p').append(document.createElement('br'),'A página com a capa ainda não está disponível. Este link abre o ensaio, mas pode mostrar o ícone do site. Para usar a capa, tente novamente mais tarde.');
+  }
   input.value=url;
   input.onclick=()=>input.select();
   box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+wa);

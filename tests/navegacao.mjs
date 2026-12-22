@@ -114,6 +114,15 @@ const owner=(await fs.readFile('app.js','utf8')).match(/const OWNER_ID = '([^']+
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 const previous=window.fetch;
 // Imagens de teste locais. As solicitações externas seguem bloqueadas.
+// O HTML da capa usa src diretamente e não passa pelo setter da prévia.
+document.addEventListener('error',event=>{
+  const img=event.target;
+  if(img.matches?.('.ug-video-title img')&&img.src.startsWith('https://i.ytimg.com/')){
+    event.stopPropagation();
+    img.dataset.testUrl=img.src;
+    img.src='/icon-192.png';
+  }
+},true);
 const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
 Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){
   if((this.alt==='Miniatura do vídeo'||this.alt==='Imagem da notícia')&&!value.startsWith('blob:')){
@@ -496,6 +505,8 @@ await until("document.querySelector('.ug-video-title').href.endsWith('1234567890
 const smallVideo="document.querySelector('.ug-videos .news-choice-thumb img')";
 assert.equal(await inspect(smallVideo+".style.objectPosition"),videoPosition);
 assert.ok(await inspect(smallVideo+".closest('a').href.endsWith('abcdefghijk')"));
+await inspect(smallVideo+".scrollIntoView({block:'center',behavior:'instant'})");
+await until(smallVideo+"?.naturalWidth>0");
 assert.ok(await inspect(smallVideo+".offsetWidth>0 && "+smallVideo+".offsetWidth<=156"));
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
 await click('[data-video-pin]');

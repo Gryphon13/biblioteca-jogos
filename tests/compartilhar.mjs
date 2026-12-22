@@ -55,3 +55,14 @@ assert.equal(legacyItem('abcXYZ',sample,()=>''),undefined);
 navigator.share=async()=>{throw new DOMException('Cancelado','AbortError')};
 await sharePublic(pageURL('games'),'No Dawn');
 console.log('Compartilhamento público OK');
+
+// Uma aba aberta antes da geração do ensaio deve encontrar a capa ao compartilhar.
+const route='contraponto/ler/carteiro';
+const stale=pageURL(route);
+globalThis.document={querySelectorAll:()=>[]};
+globalThis.fetch=async()=>Response.json({[route]:'ensaio/um-jogo-de-carteiro-ABC/'});
+navigator.share=async data=>{captured=data};
+await sharePublic(stale,'Um jogo de carteiro','','article');
+assert.equal(captured.url,'https://www.universogryphon.com.br/ensaio/um-jogo-de-carteiro-ABC/');
+const {groupLink}=await import('../grupos.js');
+assert.equal(groupLink(captured.url,'123456abcdef'),captured.url+'?via=wa&g=123456abcdef');

@@ -1,4 +1,4 @@
-import {pageURL} from './compartilhar.js?v=ios125';
+import {pageURL} from './compartilhar.js?v=ios127';
 import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios123';
 import {studioLink} from './links.js?v=ios95';
 import {campaign,taggedLink} from './audiencia.js?v=ios125';

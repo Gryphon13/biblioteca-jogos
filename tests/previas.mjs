@@ -24,3 +24,7 @@ assert.match(post,/data-substack href="https:\/\/fabiosouzagyp.substack.com\/p\/
 assert.match(post,/data-receive href="https:\/\/fabiosouzagyp.substack.com\/subscribe"/);
 assert.doesNotMatch(post,/r=teste/);
 assert.doesNotMatch(full,/data-substack/);
+const cover='https://store-images.s-microsoft.com/image/capa?q=90&w=1280';
+const card=html(entries([],[],[{id:'publico',status:'published',content:{title:'Um jogo de carteiro',cover}}])[0]);
+assert.ok(card.includes('property="og:image" content="'+cover.replace('&','&amp;')+'"'));
+assert.doesNotMatch(card,/icon-512/);

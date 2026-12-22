@@ -1,7 +1,7 @@
 import {publicPost} from './publicacao/substack.js?v=ios125';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios124';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios125';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios127';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
