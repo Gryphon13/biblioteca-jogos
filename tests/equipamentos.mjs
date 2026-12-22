@@ -24,6 +24,11 @@ check('linux e windows',['Tecnologia','Sistemas operacionais']);
 assert(!check('apple tv apresenta serie',['Tela'],'Tela').includes(audio));
 assert.equal(sourceRule('Clube do Áudio e Vídeo').priority,1);
 assert.equal(describeList('colecoes',{sem:['Infantil']}).suggested,'lps-sem-infantil');
+for(const [prioridade,name] of [['1','alta'],['2','normal'],['3','baixa']]){
+  const game=describeList('games-biblioteca',{prioridade});
+  assert.ok(game.caption.includes('Prioridade '+name));
+  assert.equal(game.dest,'#games-biblioteca?prioridade='+prioridade);
+}
 assert.equal(describeList('livros',{tipo:'Mangá'}).suggested,'mangas');
 assert.equal(describeList('mesa',{id:['a','b']}).suggested,null);
 assert.deepEqual(describeList('colecoes',{genero:['Rock','Jazz']}),describeList('colecoes',{genero:['Jazz','Rock','Rock']}));

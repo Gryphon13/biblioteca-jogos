@@ -12,6 +12,11 @@ const placements={'ig-bio':'Bio do Universo Gryphon','ig-pessoal':'Story pessoal
 const key='ug-ultima-visita',optout='ug-sem-metricas';
 const protectedBrowser=()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
 const disabled=()=>{try{return protectedBrowser()||localStorage.getItem(optout)==='1'}catch{return true}};
+// Só o idioma principal, sem região, escrita ou lista de preferências.
+export function languageKey(tag){
+  const code=String(tag||'').toLowerCase().match(/^([a-z]{2,3})(?:-|$)/)?.[1];
+  return code && !['mul','zxx','mis'].includes(code)?code:'und';
+}
 export function sourceOf(search,referrer,standalone){
   const params=new URLSearchParams(search);
   const src=params.get('utm_source')?.toLowerCase();
@@ -160,7 +165,9 @@ export function startVisits({api,owner}){
     const fromShare=arrival&&first&&shared&&entry.hash===hash;
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
-    send('ug_count',{section_key,first_source});
+    const page={section_key,first_source};
+    if(first)page.lang_key=languageKey(navigator.language||navigator.languages?.[0]);
+    send('ug_count',page);
     if(fromShare){
       const wa=validGroup(group)?'owner_wa:'+group:'owner_wa';
       landing(hash,section_key,tag==='leitor'?'visit':first_source==='whatsapp'?wa:'owner');
@@ -186,14 +193,29 @@ function country(code){
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const short=day=>day.slice(5).split('-').reverse().join('/');
 const sum=(rows,field='hits')=>rows.reduce((n,row)=>n+Number(row[field]),0);
-function bars(title,rows,total=sum(rows)){
+function bars(title,rows,total=sum(rows),note=''){
   const row=({label,hits})=>{
     const percent=total?100*hits/total:0;
     return `<div class="aud-row"><span>${esc(label)}</span><b>${fmt(hits)}</b><small>${Math.round(percent)}%</small>
       <div><i style="width:${percent}%"></i></div></div>`;
   };
-  return `<section><h3>${title}</h3>${rows.length?rows.slice(0,5).map(row).join(''):'<small>Sem registros neste período.</small>'}
+  return `<section><h3>${title}</h3>${note?`<small>${esc(note)}</small>`:''}${rows.length?rows.slice(0,5).map(row).join(''):'<small>Sem registros neste período.</small>'}
     ${rows.length>5?`<details><summary>Mais ${rows.length-5}</summary>${rows.slice(5).map(row).join('')}</details>`:''}</section>`;
+}
+function languagePanel(rows,visits){
+  const reported=rows.filter(r=>languageKey(r.label)!=='und');
+  const languages=reported.map(({label,hits})=>{
+    let name=label.toUpperCase();
+    try{
+      const translated=new Intl.DisplayNames('pt-BR',{type:'language',fallback:'none'}).of(label);
+      if(translated)name=translated[0].toUpperCase()+translated.slice(1);
+    }catch{}
+    return {label:name,hits};
+  });
+  const known=sum(languages);
+  const note=known?`Idioma informado em ${fmt(known)} de ${fmt(visits)} visitas. Percentuais sobre as visitas com idioma informado.`:
+    'Só entram na contagem as visitas que informaram o idioma desde a atualização do site.';
+  return bars('Idioma preferido do navegador',languages,known,note);
 }
 function chart(title,points,hourly=false){
   const max=Math.max(1,...points.map(x=>x.value));
@@ -244,7 +266,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares}){
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
   const n=daily.length/2, previous=daily.slice(0,n), current=daily.slice(n);
-  const period=({1:'ontem',7:'7 dias anteriores',30:'30 dias anteriores',90:'90 dias anteriores'})[n];
+  const period=({1:'ontem',7:'7 dias anteriores',21:'21 dias anteriores',30:'30 dias anteriores',90:'90 dias anteriores'})[n];
   const comparable=since&&previous[0].day>=since;
   function tile(title,field){
     const count=sum(current,field),base=sum(previous,field);
@@ -270,6 +292,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares}){
     <small>Deslize os gráficos para ver mais. ${timed?fmt(timed)+' de '+fmt(sum(current,'visits'))+' visitas com horário. ':''}${n>1?'O traço indica dias sem histórico. ':''}O dia de hoje ainda está em andamento.</small>
     <div class="aud-columns">${bars('Seções por visualizações',grouped('page',pages))}
     ${bars('Origem das visitas',grouped('origin',sources))}${bars('País das visitas',grouped('country'))}
+    ${languagePanel(detail('language'),sum(current,'visits'))}
     ${bars('Instagram por link',instagram.sort((a,b)=>b.hits-a.hits))}</div>
     <section class="aud-dawn"><h3>No Dawn · Cliques</h3>
     <div>${Object.entries(actions).map(([key,label])=>`<span>${label}<b>${fmt(indie[key]||0)}</b></span>`).join('')}</div>
@@ -326,7 +349,7 @@ export function campaign(id,destination){
 }
 export const audiencePanel=`<details id="ug-audience"><summary>Acessos ao site</summary>
   <div class="ug-actions"><select aria-label="Período dos acessos"><option value="1">Hoje</option>
-    <option value="7" selected>Últimos 7 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
+    <option value="7" selected>Últimos 7 dias</option><option value="21">Últimos 21 dias</option><option value="30">Últimos 30 dias</option><option value="90">Últimos 90 dias</option></select>
     <button type="button" class="tool" data-refresh-audience>Atualizar</button></div>
   <details class="aud-links"><summary>Links para divulgar</summary><p>Escolha a página de destino e copie o link do canal onde vai postar.</p>
     <label for="aud-destino">Destino</label><select id="aud-destino" data-destination>

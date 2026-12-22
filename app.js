@@ -1,11 +1,11 @@
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios72';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios74';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios72';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios74';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
-import {startVisits,trackOpen} from './audiencia.js?v=ios72';
+import {startVisits,trackOpen} from './audiencia.js?v=ios74';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios73';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios73';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios74';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios74';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -464,7 +464,7 @@ function renderCard({versions, primary:g}, index) {
       <div class="card-visual">
         ${cover?`<img src="${escapeHtml(cover)}" alt="" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}
         <span class="placeholder" style="${cover?'display:none':''}">${escapeHtml(initials(g.title))}</span>
-        ${g.priority?`<span class="priority-pill">P${g.priority}</span>`:''}
+        ${g.priority?`<span class="priority-pill" title="Prioridade para jogar">${gamePriorities[g.priority]}</span>`:''}
       </div>
       <div class="card-body">
         <h3>${escapeHtml(g.title)}</h3><button class="mk-open" data-details="${index}" aria-label="Abrir ficha de ${escapeHtml(g.title)}"></button>
@@ -490,7 +490,7 @@ function choiceFields(platform) {
     {name:'console',label:'Console',empty:'',options:consoleChoices({platform}).map(c=>[c,c])},
     {name:'format',label:'Formato',empty:'outro',options:[['digital','Digital'],['fisico','Físico']]},
     {name:'status',label:'Status',empty:'nao_classificado',options:Object.entries(STATUS).filter(([v])=>v!=='nao_classificado')},
-    {name:'priority',label:'Prioridade para jogar',empty:'',options:[['1','Prioridade 1'],['2','Prioridade 2'],['3','Prioridade 3']]},
+    {name:'priority',label:'Prioridade para jogar',empty:'',options:Object.entries(gamePriorities)},
     {name:'completion',label:'Campanha',empty:'',options:sw?COMPLETION_OPTIONS.slice(0,1):COMPLETION_OPTIONS},
     {name:'expansions',label:'Expansões',empty:'',options:EXPANSION_OPTIONS}
   ];
@@ -569,7 +569,7 @@ function exportJson() {
   downloadFile(backupName('json'),JSON.stringify({exportedAt:new Date().toISOString(),games:games.map(normalized)},null,2),'application/json');
 }
 function exportCsv() {
-  const cols=[['Título',g=>g.title],['Plataforma',g=>g.platform],['Console',g=>consoleFor(g)],['Formato',formatLabel],['Status',g=>STATUS[g.status]||g.status],['Prioridade',g=>g.priority],['Nota',g=>g.rating||''],['Campanha',g=>g.completion],['Expansões',g=>g.expansions],['Não gostei',g=>g.disliked?'sim':''],['Pretendo voltar',g=>g.returnLater?'sim':''],['Troféus obtidos',g=>trophyProgress(g)?.earned??''],['Troféus total',g=>trophyProgress(g)?.total??''],['Platina',g=>trophiesFor(g)?.earnedByType.platinum??''],['Ouro',g=>trophiesFor(g)?.earnedByType.gold??''],['Prata',g=>trophiesFor(g)?.earnedByType.silver??''],['Bronze',g=>trophiesFor(g)?.earnedByType.bronze??''],['Anotações',g=>g.notes],['Excluído em',g=>g.deletedAt],['Atualizado em',g=>g.updatedAt]];
+  const cols=[['Título',g=>g.title],['Plataforma',g=>g.platform],['Console',g=>consoleFor(g)],['Formato',formatLabel],['Status',g=>STATUS[g.status]||g.status],['Prioridade',g=>gamePriorities[g.priority]||''],['Nota',g=>g.rating||''],['Campanha',g=>g.completion],['Expansões',g=>g.expansions],['Não gostei',g=>g.disliked?'sim':''],['Pretendo voltar',g=>g.returnLater?'sim':''],['Troféus obtidos',g=>trophyProgress(g)?.earned??''],['Troféus total',g=>trophyProgress(g)?.total??''],['Platina',g=>trophiesFor(g)?.earnedByType.platinum??''],['Ouro',g=>trophiesFor(g)?.earnedByType.gold??''],['Prata',g=>trophiesFor(g)?.earnedByType.silver??''],['Bronze',g=>trophiesFor(g)?.earnedByType.bronze??''],['Anotações',g=>g.notes],['Excluído em',g=>g.deletedAt],['Atualizado em',g=>g.updatedAt]];
   const cell=v=>{const t=String(v??'');return /[";\n\r]/.test(t)?`"${t.replace(/"/g,'""')}"`:t;};
   const rows=[cols.map(c=>c[0]).join(';'),...[...games].sort((a,b)=>a.title.localeCompare(b.title,'pt-BR')).map(g=>cols.map(c=>cell(c[1](g))).join(';'))];
   downloadFile(backupName('csv'),'﻿'+rows.join('\r\n'),'text/csv;charset=utf-8');

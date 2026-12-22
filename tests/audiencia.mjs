@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {siteRoot,sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen,trackShare} from '../audiencia.js';
+import {languageKey,audiencePanel,siteRoot,sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen,trackShare} from '../audiencia.js';
 globalThis.location=new URL("https://gryphon13.github.io/biblioteca-jogos/");
 for(const addr of ['https://www.universogryphon.com.br/','https://universogryphon.com.br/','https://gryphon13.github.io/biblioteca-jogos/']){
   assert(siteRoot(new URL(addr)));
@@ -27,6 +27,19 @@ const panel=renderAudience({...data,shares:{methods:{native:3,copy:2,whatsapp:1}
 assert.match(panel,/Compartilhamentos · 6 ações/);
 assert.match(panel,/Contraponto · &lt;Teste&gt;/);
 assert.match(panel,/WhatsApp aberto/);
+for(const [tag,code] of [['pt-BR','pt'],['pt-PT','pt'],['EN-ca','en'],['zh-Hant-TW','zh'],['fil-PH','fil'],['zxx','und'],[null,'und'],['en,pt','und'],['<img>','und']]){
+  assert.equal(languageKey(tag),code);
+}
+assert.match(audiencePanel,/value="21">Últimos 21 dias/);
+const languages=renderAudience({...data,daily:[...daily,...daily,...daily],items:[
+  {metric:'language',label:'pt',hits:6},{metric:'language',label:'en',hits:2},{metric:'language',label:'und',hits:2}
+]});
+assert.match(languages,/21 dias anteriores/);
+assert.match(languages,/Idioma informado em 8 de 35 visitas/);
+assert.match(languages,/Português<\/span><b>6<\/b><small>75%/);
+assert.match(languages,/Inglês<\/span><b>2<\/b><small>25%/);
+assert.match(renderAudience(data),/Idioma preferido do navegador[\s\S]*?Sem registros neste período/);
+Object.defineProperty(globalThis,'navigator',{configurable:true,value:{language:'en-CA',languages:['en-CA','de']}});
 const sent=[];
 globalThis.location=new URL('https://gryphon13.github.io/biblioteca-jogos/?utm_source=instagram&utm_content=ig-pessoal#contraponto/ler/test');
 globalThis.window=new EventTarget();
@@ -41,10 +54,12 @@ document.dispatchEvent(new Event('ug-article'));
 document.dispatchEvent(new Event('visibilitychange'));
 assert.equal(sent.length,2);
 assert.equal(sent.find(x=>x.section_key).first_source,'ig-pessoal');
+assert.deepEqual(sent.filter(x=>'lang_key' in x).map(x=>x.lang_key),['en']);
 assert.equal(sent.find(x=>x.kind_key).kind_key,'article');
 location.hash='#games';
 window.dispatchEvent(new Event('hashchange'));
 assert.equal(sent.at(-1).first_source,null);
+assert.ok(!('lang_key' in sent.at(-1)));
 owner=true;
 trackShare('copy','page','LPs');
 trackOpen('game','test');

@@ -1,5 +1,5 @@
 import {groupLink,groupPicker} from './grupos.js?v=ios72';
-import {taggedLink} from './audiencia.js?v=ios72';
+import {taggedLink} from './audiencia.js?v=ios74';
 import {shortURL,slugify} from './links.js?v=ios72';
 import {shelves,ranges} from './leituras.js?v=ios65';
 import {label,toneFor} from './classificacoes.js?v=ios67';
@@ -137,6 +137,7 @@ export function parts(text){
   if(part)result.push(part);
   return result.length===1?result:result.map((p,i)=>'*Universo Gryphon · '+(i+1)+'/'+result.length+'*\n'+p);
 }
+export const gamePriorities={'1':'Alta','2':'Normal','3':'Baixa'};
 const prefixes={colecoes:'lps',mesa:'mesa',livros:'livros',indica:'indica','games-biblioteca':'jogos'};
 export function describeList(page,filters){
   const dest=new URL(selectionLink(page,filters)).hash;
@@ -145,7 +146,8 @@ export function describeList(page,filters){
   for(const [key,value] of params){
     if(key==='id'||key==='ordem'&&value==='title'||key==='versoes'&&value==='juntas')continue;
     const prefix={sem:'Sem ',semTipo:'Sem ',prioridade:'Prioridade ',ordem:'Ordem ',versoes:'Versões ',trofeus:'Troféus '}[key]||'';
-    hints.push(prefix+value);
+    const priority=key==='prioridade'&&Object.hasOwn(gamePriorities,value);
+    hints.push(prefix+(priority?gamePriorities[value].toLowerCase():value));
   }
   const privateSet=params.has('id');
   const caption=[names[page],...hints,...(privateSet?['Seleção']:[])].join(' · ');
