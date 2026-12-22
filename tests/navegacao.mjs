@@ -106,6 +106,7 @@ window.fetch=async (input,opts)=>{
   }
   if(url.includes('/rest/v1/ug_mira?')){
     if(window.failHome)return new Response(null,{status:503});
+    if(opts?.method==='PATCH'&&window.failChoice)return new Response(null,{status:503});
     if(opts?.method==='PATCH')window.slot=JSON.parse(opts.body).escolhas;
     return Response.json([{escolhas:window.slot||[]}]);
   }
@@ -214,10 +215,29 @@ await until("document.querySelectorAll('.ug-videos article').length===1");
 await go('indica');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!!document.querySelector('[data-mira-pin=test]')");
+const editPhrase=async text=>{
+  await until("!!document.querySelector('.mira-edit[open]')");
+  assert.ok(await inspect("document.querySelector('.mira-edit').scrollWidth<=document.querySelector('.mira-edit').clientWidth"));
+  await inspect(`{const f=document.querySelector('.mira-edit textarea');f.value=${JSON.stringify(text)};
+    f.dispatchEvent(new Event('input'));f.setSelectionRange(0,4);
+    document.querySelector('.mira-edit [data-highlight]').dispatchEvent(new PointerEvent('pointerdown'));
+    f.setSelectionRange(0,0);document.querySelector('.mira-edit [data-highlight]').dispatchEvent(new MouseEvent('click',{detail:1}));}`);
+  assert.equal(await inspect("document.querySelector('.mira-edit mark')?.textContent"),text.slice(0,4));
+};
 await click('[data-mira-pin=test]');
+assert.equal(await inspect("document.querySelector('.mira-edit mark').textContent"),'frase');
+await click('.mira-edit [data-clear-mark]');
+assert.equal(await inspect("!!document.querySelector('.mira-edit mark')"),false);
+await click('.mira-edit [data-cancel]');
+assert.deepEqual(await inspect("window.slot[0].mark"),[4,9]);
+await click('[data-mira-pin=test]');
+await click('.mira-edit [data-unpin]');
 await until("window.slot.length===0");
 await click('[data-mira-pin=test]');
+await editPhrase('Vale a leitura.');
+await click('.mira-edit [data-save]');
 await until("window.slot[0]?.id==='test'");
+assert.equal(await inspect("document.querySelector('.mira mark')?.textContent"),'Vale');
 await go('livros');
 await click('.book-stack .mk-open');
 await until("!!document.querySelector('[data-mira-pin=akira2]')?.offsetWidth");
@@ -226,16 +246,32 @@ const pin=async id=>{
   await until(`(()=>{const b=document.querySelector('${selector}');b.scrollIntoView({block:'center',behavior:'instant'});
     const r=b.getBoundingClientRect();return r.height>=44 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b && document.documentElement.scrollWidth<=innerWidth})()`);
   await click(selector);
+  if(id==='akira2'){
+    await editPhrase('Arte <incrível>!');
+    assert.equal(await inspect('window.slot.length'),1);
+    await inspect('window.failChoice=true');
+    await click('.mira-edit [data-save]');
+    await until("document.querySelector('.mira-edit [role=status]')?.textContent.includes('Não foi possível')");
+    assert.equal(await inspect("document.querySelector('.mira-edit textarea').value"),'Arte <incrível>!');
+    await inspect('window.failChoice=false');
+  }
+  await click('.mira-edit [data-save]');
   await until(`document.querySelector('${selector}')?.getAttribute('aria-pressed')==='true'`);
 };
 await pin('akira2');
 assert.deepEqual(await inspect("window.slot.map(v=>v.id)"),['test','akira2']);
+await click('[data-mira-pin=akira2]');
+await editPhrase('Leia devagar.');
+await click('.mira-edit [data-save]');
+await until("window.slot[1]?.phrase==='Leia devagar.'");
+assert.deepEqual(await inspect('window.slot.map(v=>v.id)'),['test','akira2']);
 await go('inicio');
-await until("!!document.querySelector('.mira [data-work=akira2]')");
+await until("document.querySelector('.mira [data-work=akira2] mark')?.textContent==='Leia'");
 await go('indica');
 assert.equal(await inspect("document.querySelectorAll('.ug-recs [data-work=akira2]').length"),1);
 assert.equal(await inspect("document.querySelectorAll('.ug-recs [data-work=test]').length"),1);
 await click('[data-mira-pin=akira2]');
+await click('.mira-edit [data-unpin]');
 await until("!document.querySelector('.ug-recs [data-work=akira2]')");
 await go('livros');
 await until("!!document.querySelector('[data-mira-pin=akira2]')");

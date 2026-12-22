@@ -25,6 +25,73 @@ export function shelf(list,artwork,home){
       ${artwork(w)}<small>${esc(w.kind)}</small><strong>${esc(w.title)}</strong>
       ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button>`).join('')}</div></section>`;
 }
+const phraseFields=`<label>Sua frase pública (opcional, até 400 caracteres)<textarea maxlength="400" rows="3"></textarea></label>
+  <div class="ug-actions"><button type="button" data-highlight>Grifar trecho selecionado</button>
+    <button type="button" data-clear-mark>Limpar grifo</button></div>
+  <p class="mira-preview" aria-label="Prévia da frase"></p>`;
+
+function bindPhrase(root,item,work,status){
+  const field=root.querySelector('textarea'),preview=root.querySelector('.mira-preview');
+  const highlight=root.querySelector('[data-highlight]'),clear=root.querySelector('[data-clear-mark]');
+  const update=()=>{
+    preview.innerHTML=marked(field.value,item.mark);
+    clear.disabled=!item.mark;
+    status.textContent='';
+  };
+  field.value=item.phrase??work?.personal_note??'';
+  field.oninput=()=>{item.phrase=field.value;delete item.mark;update()};
+  // No celular, a seleção pode sumir quando o botão recebe o foco.
+  let range;
+  const selected=()=>[field.selectionStart,field.selectionEnd];
+  highlight.onpointerdown=()=>{range=selected()};
+  highlight.onpointercancel=()=>{range=null};
+  highlight.onclick=e=>{
+    const [start,end]=e.detail&&range?range:selected();
+    range=null;
+    if(start===end){status.textContent='Primeiro selecione o trecho da frase.';return}
+    item.mark=[start,end];item.phrase=field.value;update();
+  };
+  clear.onclick=()=>{delete item.mark;update()};
+  update();
+}
+
+export function editChoice(work,saved,save){
+  const item=saved?structuredClone(saved):{id:work.id};
+  const dialog=document.createElement('dialog');
+  dialog.className='account-dialog mira-edit';
+  dialog.setAttribute('aria-labelledby','mira-edit-title');
+  dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${saved?'Editar na Mira':'Fixar na Mira'}</h2>
+    <button type="button" class="icon-button" aria-label="Fechar">×</button></div>
+    <div class="ug-form"><strong>${esc(work.title)}</strong>
+      ${phraseFields}<p role="status"></p>
+      <div class="ug-actions"><button class="tool" data-save>${saved?'Salvar alterações':'Fixar na capa'}</button>
+        <button class="ug-pin" data-cancel>Cancelar</button>
+        ${saved?'<button class="ug-pin" data-unpin>Desafixar da Mira</button>':''}</div>
+    </div>`;
+  const status=dialog.querySelector('[role=status]');
+  bindPhrase(dialog,item,work,status);
+  dialog.querySelector('.icon-button').onclick=dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  let busy=false;
+  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  async function submit(next){
+    if(busy)return;
+    busy=true;
+    dialog.inert=true;
+    status.textContent='Salvando…';
+    try{
+      await save(next);
+      dialog.close();
+    }catch{
+      status.textContent='Não foi possível confirmar a alteração. Confira a conexão e tente de novo.';
+    }finally{busy=false;dialog.inert=false}
+  }
+  dialog.querySelector('[data-save]').onclick=()=>submit(item);
+  if(saved)dialog.querySelector('[data-unpin]').onclick=()=>submit(null);
+  dialog.onclose=()=>dialog.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+}
+
 export function editor(root,pool,saved,save){
   const list=structuredClone(saved);
   root.innerHTML=`<p>Escolha até cinco fichas públicas. As vagas livres mostram primeiro suas frases e depois as notas 5.</p>
@@ -45,23 +112,14 @@ export function editor(root,pool,saved,save){
     list.forEach((item,i)=>{
       const w=pool.find(v=>v.id===item.id),el=document.createElement('fieldset');
       el.innerHTML=`<legend>${i+1}. ${esc(w?.title||'Ficha indisponível')}</legend>
-        <label>Sua frase pública<textarea maxlength="400" rows="3"></textarea></label>
-        <div class="ug-actions"><button>Grifar trecho selecionado</button><button>Limpar grifo</button></div>
-        <p></p><div class="ug-actions"><button>Subir</button><button>Descer</button><button>Retirar</button></div>`;
-      const field=el.querySelector('textarea'),[highlight,clear,up,down,remove]=el.querySelectorAll('button');
-      const update=()=>el.querySelector('p').innerHTML=marked(field.value,item.mark);
-      field.value=item.phrase??w?.personal_note??'';
-      field.oninput=()=>{item.phrase=field.value;delete item.mark;update()};
-      highlight.onclick=()=>{
-        if(field.selectionStart===field.selectionEnd){status.textContent='Primeiro selecione o trecho da frase.';return}
-        item.mark=[field.selectionStart,field.selectionEnd];item.phrase=field.value;update();
-      };
-      clear.onclick=()=>{delete item.mark;update()};
+        ${phraseFields}<div class="ug-actions" data-order><button>Subir</button><button>Descer</button><button>Retirar</button></div>`;
+      bindPhrase(el,item,w,status);
+      const [up,down,remove]=el.querySelectorAll('[data-order] button');
       up.disabled=i===0;down.disabled=i===list.length-1;
       up.onclick=()=>{list.splice(i-1,0,...list.splice(i,1));render()};
       down.onclick=()=>{list.splice(i+1,0,...list.splice(i,1));render()};
       remove.onclick=()=>{list.splice(i,1);render()};
-      update();get('[data-list]').append(el);
+      get('[data-list]').append(el);
     });
   }
   input.oninput=search;

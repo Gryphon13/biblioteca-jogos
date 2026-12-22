@@ -1,6 +1,6 @@
 import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editor as editShelf} from './mira.js?v=ios92';
+import {selection as highlightsFor,shelf,editChoice,editor as editShelf} from './mira.js?v=ios109';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios107';
@@ -428,16 +428,19 @@ function serviceLinks(w){
     return `<a class="ug-service-link" href="${url(target.url)}" target="_blank" rel="noopener noreferrer" aria-label="${action} ${esc(w.title)} · ${esc(name)}">${target.search?'Buscar ':''}${serviceLabel(name)}${note} <span aria-hidden="true">↗</span></a>`;
   }).join('<span class="ug-separator" aria-hidden="true"> · </span>');
 }
+function sameChoices(a,b){
+  return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.phrase===b[i].phrase&&
+    JSON.stringify(v.mark)===JSON.stringify(b[i].mark));
+}
 async function saveChoices(escolhas){
   if(!isAdmin()||!curationReady)throw Error();
   await request('ug_mira?id=eq.1','PATCH',{escolhas});
   const rows=await request('ug_mira?select=escolhas&id=eq.1');
-  if(!rows?.length||rows[0].escolhas.map(v=>v.id).join()!==escolhas.map(v=>v.id).join())throw Error();
+  if(!sameChoices(rows?.[0]?.escolhas,escolhas))throw Error();
   curated=rows[0].escolhas;
 }
 const fixedInMira=id=>curated.some(v=>v.id===id);
-const choiceLabel=(pinned,inMira)=>inMira?(pinned?'Desafixar da capa':'Fixar na capa'):
-  (pinned?'Desafixar da Mira':'Fixar na Mira');
+const choiceLabel=(pinned,inMira)=>pinned?'Editar na Mira':inMira?'Fixar na capa':'Fixar na Mira';
 export function miraButton(id,inMira=false){
   if(!isAdmin())return '';
   const pinned=fixedInMira(id);
@@ -451,28 +454,36 @@ function syncMiraButtons(){
     b.setAttribute('aria-pressed',String(pinned));
   }
 }
-let savingChoice=false;
-async function toggleChoice(button){
+function openChoice(button){
   const id=button.dataset.miraPin;
-  if(savingChoice||!isAdmin()||!curationReady)return;
+  if(!isAdmin()||!curationReady)return;
   const work=findWork(id);
   if(!work?.published&&!work?.game)return;
-  const pinned=fixedInMira(id);
-  if(!pinned&&curated.length>=5)return app.toast('A capa já tem cinco escolhas. Desafixe uma delas primeiro.');
-  savingChoice=true;
-  try{
-    await saveChoices(pinned?curated.filter(v=>v.id!==id):[...curated,{id}]);
+  const saved=curated.find(v=>v.id===id);
+  if(!saved&&curated.length>=5)return app.toast('A capa já tem cinco escolhas. Desafixe uma delas primeiro.');
+  editChoice(work,saved,async next=>{
+    const rows=await request('ug_mira?select=escolhas&id=eq.1');
+    const current=rows?.[0]?.escolhas;
+    if(!current)throw Error();
+    const existing=current.filter(v=>v.id===id);
+    if(!sameChoices(existing,next?[next]:[])){
+      if(!sameChoices(existing,saved?[saved]:[]))throw Error();
+      const list=!next?current.filter(v=>v.id!==id):saved?current.map(v=>v.id===id?next:v):[...current,next];
+      if(list.length>5)throw Error();
+      await saveChoices(list);
+    }else curated=current;
     const anchor=button.closest('.ug-pick-row');
     const top=anchor?.getBoundingClientRect().top;
     syncMiraButtons();
     if(screen==='indica'){
-      if(pinned&&!work.recommended)paint();
+      if(!next&&!work.recommended)paint();
       else if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
     }
     if(anchor?.isConnected)window.scrollBy(0,anchor.getBoundingClientRect().top-top);
     if(screen==='inicio')refreshFront();
-    app.toast(pinned?'Desafixado. As vagas livres usam as recomendações automáticas.':`Fixado na Mira · ${curated.length} de 5`);
-  }finally{savingChoice=false}
+    app.toast(!next?'Desafixado. As vagas livres usam as recomendações automáticas.':
+      saved?'Indicação atualizada.':`Fixado na Mira · ${curated.length} de 5`);
+  });
 }
 function recommendation(w){
   const genres=w.genres||[];
@@ -1274,7 +1285,7 @@ async function click(button){
   if(!isAdmin())return;
   if(d.addLink)return addLink(d.addLink==='video');
   if(d.videoPin||d.videoFeature)return changeVideo(d.videoPin||d.videoFeature,!!d.videoFeature);
-  if(d.miraPin)return toggleChoice(button);
+  if(d.miraPin)return openChoice(button);
   if(d.pin)return togglePin(d.pin);
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);

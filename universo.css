@@ -402,9 +402,18 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .mira-list small{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.09em;text-transform:uppercase}
 .mira-list strong{font-size:18px;letter-spacing:-.03em;line-height:1.2}
 .mira-list q{font-size:15px;color:var(--muted);line-height:1.5;font-weight:400}
-.mira mark,#cr-mira mark{background:#ffd67d;color:#16191e;padding:0 .08em}
+.mira mark,.mira-preview mark{background:#ffd67d;color:#16191e;padding:0 .08em}
 #cr-mira fieldset{min-width:0;margin:20px 0;padding:16px;border:1px solid var(--ug-rule);border-radius:16px;overflow-wrap:anywhere}
-#cr-mira button{min-height:44px}
+#cr-mira button,.mira-edit button{min-height:44px}
+.mira-edit .icon-button{min-width:44px}
+.mira-edit .ug-form{display:grid;gap:12px}
+.mira-edit .ug-actions{gap:6px 14px}
+.mira-edit .tool{order:0}
+.mira-edit [data-highlight],.mira-edit [data-clear-mark]{color:var(--accent);font-weight:600;font-size:14px}
+.mira-edit [data-clear-mark]:disabled{color:var(--muted)}
+.mira-edit [data-unpin]{color:var(--danger)}
+.mira-preview{margin:0;padding:10px 14px;border-inline-start:3px solid #ffd67d;line-height:1.5;overflow-wrap:anywhere}
+.mira-preview:empty{display:none}
 @media(max-width:760px){
   .mira-list{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
   .mira-list button{flex:0 0 min(63vw,222px);scroll-snap-align:start}
