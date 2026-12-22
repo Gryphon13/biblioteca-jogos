@@ -5,7 +5,7 @@ import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from '
 import {startVisits,trackOpen} from './audiencia.js?v=ios105';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
 import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios106';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios106';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount} from './universo.js?v=ios106';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -480,6 +480,7 @@ function priorityGroups(list,priority){
   const groups=groupGames(priority?list.filter(g=>g.priority===value):list);
   return market?groups.filter(gr=>meets(gr.primary,market)):groups;
 }
+const countTitles=groups=>titleCount(groups.flatMap(g=>g.versions));
 function updatePriorities(list){
   let selected;
   for(const button of priorityButtons){
@@ -488,7 +489,7 @@ function updatePriorities(list){
     const pressed=value===priorityFilter.value;
     if(pressed)selected=groups;
     button.setAttribute('aria-pressed',String(pressed));
-    button.querySelector('b').textContent=groups.length;
+    button.querySelector('b').textContent=countTitles(groups);
   }
   return selected;
 }
@@ -533,8 +534,10 @@ function render(animate=false,keepLoaded=false) {
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};
   groups.sort((a,b)=>sort==='updated'?best(b,g=>ts(g.updatedAt))-best(a,g=>ts(g.updatedAt))||byTitle(a,b):sort==='priority'?best(b,g=>-Number(g.priority||9))-best(a,g=>-Number(g.priority||9))||byTitle(a,b):sort==='rating'?best(b,g=>g.rating)-best(a,g=>g.rating)||byTitle(a,b):sort==='trophies'?best(b,progress)-best(a,progress)||byTitle(a,b):byTitle(a,b));
-  if($('#sheet-body #filters'))$('#sheet-done').textContent='Ver '+groups.length+(groups.length===1?' jogo':' jogos');
-  $('#shown-count').textContent=`${groups.length}`;
+  const total=countTitles(groups);
+  if($('#sheet-body #filters'))$('#sheet-done').textContent='Ver '+total+(total===1?' jogo':' jogos');
+  $('#shown-count').textContent=String(total);
+  $('#shown-count').title='Títulos distintos, incluindo todas as versões selecionadas';
   $('#empty-state').hidden=groups.length>0;
   $('#group-toggle').textContent=groupMode()?'Versões juntas':'Versões separadas';
   $('#group-toggle').setAttribute('aria-pressed',String(groupMode()));

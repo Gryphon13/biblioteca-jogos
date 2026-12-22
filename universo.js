@@ -44,6 +44,7 @@ let draftQuery='',generation=0,category='',listing='',order='recent',query='';
 const byId=id=>works.find(w=>w.id===id);
 const isAdmin=()=>app.owner()&&!!app.user();
 export const gameKey=t=>'game:'+norm(t);
+export const titleCount=games=>new Set(games.map(g=>gameKey(g.title))).size;
 const allGames=()=>app.games().map(g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),game:g}));
 const findWork=id=>byId(id)||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
 const reviews=id=>posts.filter(p=>p.target===id&&p.entry==='review'&&p.approved_at);
@@ -191,7 +192,7 @@ function currentShelf(home=true){
 function publicCounts(){
   if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return '';
   const owned=works.filter(w=>w.published&&w.collected);
-  const groups=[['games-biblioteca','Jogos',new Set(app.games().map(g=>gameKey(g.title))).size],
+  const groups=[['games-biblioteca','Jogos',titleCount(app.games())],
     ['livros','Livros, HQs e mangás',owned.filter(w=>reading.includes(w.kind)).length],
     ['colecoes','LPs',owned.filter(w=>w.kind==='LP').length],['mesa','Jogos de mesa',owned.filter(w=>w.kind==='Board game').length]];
   return `<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
