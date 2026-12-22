@@ -12,7 +12,7 @@
 .cp-menu-grid,.cp-filters,.cp-actions,.cp-links,.cp-tabs,.cp-author,.cp-call,.cp-row,.cp-row>a:first-child{display:flex;align-items:center;gap:16px}
 .cp-menu-grid,.cp-actions,.cp-tabs,.cp-links,.cp-filters{flex-wrap:wrap}
 .cp-menu-grid>*{flex:1 1 38%;background:var(--film);border:1px solid var(--rim);border-radius:18px;text-align:center;padding:18px 8px}
-#cp-call:not(:empty){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:24px;margin:18px 0 12px;padding:15px clamp(16px,3vw,34px);border-block:1px solid var(--ug-rule);background:linear-gradient(100deg,color-mix(in srgb,var(--wine) 8%,transparent),transparent);color:var(--text)}
+#cp-call:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:24px;margin:18px 0 12px;padding:15px clamp(16px,3vw,34px);border-block:1px solid var(--ug-rule);background:linear-gradient(100deg,color-mix(in srgb,var(--wine) 8%,transparent),transparent);color:var(--text)}
 .cp-call img{width:106px;height:72px;border-radius:9px;object-fit:cover}
 .cp-call{color:var(--text);min-height:44px}
 .cp-call div{min-width:0;overflow-wrap:anywhere}

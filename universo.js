@@ -1664,6 +1664,7 @@ async function click(button){
 import {signup} from './carta.js?v=ios128';
 export function setupUniverse(context){
   signup(context);
+  compactQuotes();
   context.letterPicks=()=>({news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:orderedRows('mira')});
   app=context;
   setupBack();
@@ -1735,4 +1736,45 @@ export function resumeParticipation(){
     if(/^[a-z-]+$/.test(state.screen))location.hash=state.screen;
     contribute(state.work);
   }catch{}
+}
+
+// O controle fica fora do botão que abre a ficha da Mira.
+function compactQuotes(){
+  const root=document.getElementById('portal'),mobile=matchMedia('(max-width:760px)');
+  const buttons=new WeakMap();
+  let task=0;
+  const schedule=()=>{
+    if(task)return;
+    task=requestAnimationFrame(()=>{
+      task=0;
+      for(const q of root.querySelectorAll('.mira-list q,.ug-pinned q.editor-quote')){
+        let button=buttons.get(q);
+        if(!mobile.matches){
+          q.classList.remove('quote-full');
+          if(button){button.hidden=true;button.setAttribute('aria-expanded','false');button.textContent='Ler mais'}
+          continue;
+        }
+        const overflow=q.scrollHeight>q.clientHeight+1;
+        if(!overflow&&!button)continue;
+        if(!button){
+          button=document.createElement('button');
+          button.type='button';button.className='quote-more';button.textContent='Ler mais';
+          button.setAttribute('aria-expanded','false');
+          button.onclick=e=>{
+            e.stopPropagation();
+            const expanded=q.classList.toggle('quote-full');
+            button.setAttribute('aria-expanded',String(expanded));
+            button.textContent=expanded?'Ler menos':'Ler mais';
+          };
+          (q.closest('button,a')||q).after(button);
+          buttons.set(q,button);
+        }
+        button.hidden=!overflow&&!q.classList.contains('quote-full');
+      }
+    });
+  };
+  new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+  window.addEventListener('resize',schedule);
+  document.fonts?.ready.then(schedule);
+  schedule();
 }

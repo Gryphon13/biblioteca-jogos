@@ -202,8 +202,7 @@ export function columnCall(home){
   box.innerHTML=`<a class="cp-call" href="${latest?linkTo(latest):'#contraponto'}">
     ${latest?artwork(latest):''}<div><span class="cp-kicker">Contraponto · Fábio Souza</span>
     <strong>${esc(d?.title||'Psicanálise, arte e cultura')}</strong>
-    ${d?.track?`<small>♫ ${esc(trackName(d))}</small>`:''}</div></a>
-    ${subscribeButton}`;
+    ${d?.track?`<small>♫ ${esc(trackName(d))}</small>`:''}</div></a>`;
   observeImages(box);
 }
 export async function loadColumn(){
