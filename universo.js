@@ -1,5 +1,5 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios117';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios118';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
@@ -290,16 +290,21 @@ function addLink(video){
   modal(video?'Adicionar vídeo':'Adicionar notícia',`<form class="ug-form">
     <label>Endereço público<input name="url" type="url" required maxlength="1800" placeholder="https://"></label>
     <small aria-live="polite" data-lookup></small>
-    <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
     <strong data-existing hidden></strong>
+    <div data-picture hidden>
+      <a target="_blank" rel="noopener noreferrer" aria-label="Abrir imagem em uma nova aba">
+        <span data-preview-frame></span>
+        <span class="ug-link">Abrir imagem ↗</span>
+      </a>
+      <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
+    </div>
+    <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
     <fieldset data-new-link>
     <label>Título<input name="title" required maxlength="500"></label>
     <label>${video?'Canal ou autor':'Fonte'}<input name="source" required maxlength="200"></label>
     <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
     <label>Data original (opcional)<input name="date" type="date"></label>
     <small>Sem data, será exibido o dia em que você adicionou o link.</small>
-    <div data-picture hidden><label><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
-      <a class="ug-link" target="_blank" rel="noopener noreferrer">Conferir imagem ↗</a></div>
     <label><input type="checkbox" name="pin"> Fixar também na capa</label>
     ${full?'<small>Ao fixar, escolha qual dos quatro destaques substituir.</small>':''}
     </fieldset>

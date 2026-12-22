@@ -220,7 +220,7 @@ Fora da capa, **Ordenar na capa** abre uma janela da própria página. Arraste a
 
 Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
 
-Na capa ou nas listas de **Notícias** e **Vídeos**, toque em **Adicionar por link** e cole o endereço HTTPS público da matéria ou do vídeo. O Grifo procura o título, a fonte ou canal e a data original, e sugere uma categoria. Consulte a imagem encontrada e desmarque **Usar a imagem da página** se preferir. O YouTube usa a miniatura do vídeo.
+Na capa ou nas listas de **Notícias** e **Vídeos**, toque em **Adicionar por link** e cole o endereço HTTPS público da matéria ou do vídeo. O Grifo procura o título, a fonte ou canal e a data original, e sugere uma categoria. A miniatura do YouTube aparece assim que o Grifo reconhece o endereço. Nas notícias, a imagem aparece quando a consulta encontra uma foto. Toque na prévia para abrir a imagem em outra aba. Ao adicionar uma notícia, desmarque **Usar a imagem da página** se preferir publicar sem a foto.
 
 Quando o endereço já está na lista, o formulário mostra o título e a fonte. Use **Fixar na capa** para escolher a frase e o grifo. Se as quatro vagas estiverem ocupadas, escolha qual destaque substituir. Se o conteúdo já estiver na capa, use **Editar destaque**. O Grifo reconhece variações do mesmo link do YouTube e desconsidera parâmetros comuns de campanha nas notícias.
 

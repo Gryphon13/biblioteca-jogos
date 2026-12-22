@@ -78,6 +78,7 @@ export function suggestArea(meta,feed,video){
 export function completeLink(form,video,lookup,find){
   const fields=form.elements,check=form.querySelector('[data-check-link]'),hint=form.querySelector('[data-lookup]');
   const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
+  const frame=picture.querySelector('[data-preview-frame]'),option=picture.querySelector('label');
   const details=form.querySelector('[data-new-link]'),summary=form.querySelector('[data-existing]');
   const submit=form.querySelector('[type=submit]');
   let timer,controller,current,image;
@@ -104,13 +105,37 @@ export function completeLink(form,video,lookup,find){
     clearTimeout(timer);
     controller?.abort();
   }
+  function preview(src,optional=false,isVideo=video){
+    if(!src)return;
+    let url;
+    try{url=new URL(src)}catch{return}
+    if(url.protocol!=='https:'||url.username||url.password)return;
+    if(optional){
+      image=url.href;
+      fields.includeImage.checked=true;
+    }
+    option.hidden=!optional;
+    imageLink.href=url.href;
+    picture.hidden=false;
+    const img=new Image();
+    img.alt=isVideo?'Miniatura do vídeo':'Imagem da notícia';
+    img.referrerPolicy='no-referrer';
+    const message=document.createElement('span');
+    message.textContent='Carregando imagem…';
+    frame.replaceChildren(message);
+    // A resposta só pode atualizar a prévia que iniciou a consulta.
+    img.onload=()=>message.replaceWith(img);
+    img.onerror=()=>{message.textContent='Não foi possível mostrar a imagem aqui.'};
+    img.src=url.href;
+  }
   function changed(){
     let link,existing;
     try{({link,existing}=validate())}catch{}
     if(link&&current===link.url)return;
     stop();
     current=link?.url;
-    image=null;picture.hidden=true;imageLink.removeAttribute('href');
+    image=null;picture.hidden=true;imageLink.removeAttribute('href');frame.replaceChildren();
+    fields.includeImage.checked=false;
     details.disabled=details.hidden=!!existing;
     summary.hidden=!existing;
     submit.textContent=existing?(existing.pinned?'Editar destaque':'Fixar na capa'):'Publicar na lista';
@@ -121,6 +146,7 @@ export function completeLink(form,video,lookup,find){
       return;
     }
     check.href=link.url;check.hidden=false;
+    preview(existing?.item.image||link.image,false,existing?.item.video??video);
     if(existing){
       const {item,pinned}=existing;
       const kind=item.video?'Este vídeo':'Esta notícia';
@@ -140,12 +166,7 @@ export function completeLink(form,video,lookup,find){
       set('source',meta?.source||link.site);
       set('area',meta?.area);
       set('date',meta?.date?.slice(0,10));
-      if(!link.image&&meta?.image){
-        try{
-          image=editorialURL(meta.image).url;
-          imageLink.href=image;fields.includeImage.checked=true;picture.hidden=false;
-        }catch{/* A imagem é opcional. */}
-      }
+      if(!link.image)preview(meta?.image,true);
       hint.textContent=meta?.warning||(!meta?.title?'Não encontrei todos os dados. Complete os campos antes de publicar.':
         'Confira os dados sugeridos. Você pode editar qualquer campo.');
     },450);

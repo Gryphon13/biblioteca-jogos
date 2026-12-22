@@ -113,6 +113,17 @@ console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
 const owner=(await fs.readFile('app.js','utf8')).match(/const OWNER_ID = '([^']+)'/)[1];
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 const previous=window.fetch;
+// Imagens de teste locais. As solicitações externas seguem bloqueadas.
+const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){
+  if(this.alt==='Miniatura do vídeo'||this.alt==='Imagem da notícia'){
+    this.dataset.testUrl=value;
+    if(value.includes('/atrasada.jpg')){window.releaseImage=()=>src.set.call(this,'/icon-180.png');return}
+    if(value.includes('/quebrada.jpg'))return src.set.call(this,'data:,');
+    return src.set.call(this,'/icon-192.png');
+  }
+  src.set.call(this,value);
+}});
 let sample={id:crypto.randomUUID(),title:'Exemplo',platform:'PlayStation',console:'PS4',
   priority:'2',notes:'anotação',trophiesEarned:7,trophiesTotal:35};
 window.writes=[];
@@ -175,6 +186,7 @@ window.fetch=async (input,opts)=>{
     (window.lookups??=[]).push(item.url);
     if(item.url.endsWith('/slow'))await new Promise(ok=>setTimeout(ok,1400));
     if(item.url.endsWith('/blocked'))return Response.json({}, {status:422});
+    if(item.url.endsWith('.jpg'))return Response.json({title:'Foto',source:'Revista',image:item.url});
     if(item.video)return Response.json({title:'Hiromi: The Most Electrifying Pianist Alive',source:'Rick Beato',date:'2025-10-03',section:'Music'});
     return Response.json({title:item.url.endsWith('/slow')?'Atrasado':'Livro novo',source:'Editora',section:'Livros',date:'2026-12-20',image:'https://example.org/img.jpg'});
   }
@@ -343,15 +355,20 @@ await go('analises');
 await inspect("window.confirm=()=>true");
 const address='#ug-body input[name=url]';
 const linkFields="document.querySelector('#ug-body form').elements";
+const preview="document.querySelector('#ug-body [data-picture] img')";
 await click('[data-add-link=video]');
 await fillText(address,'https://youtu.be/exemplovid1?si=123');
 await until("document.querySelector('#ug-body [data-existing]').textContent.includes('Vídeo de teste 1')");
+await until(preview+"?.dataset.testUrl.endsWith('/exemplovid1/hqdefault.jpg')");
+assert.ok(await inspect(preview+".offsetHeight>0 && "+preview+".referrerPolicy==='no-referrer'"));
 assert.ok(await inspect("document.querySelector('#ug-body [data-new-link]').disabled && document.querySelector('#ug-body [type=submit]').textContent==='Fixar na capa'"));
 await click('#ug-body [type=submit]');
 await until("!!document.querySelector('.mira-edit[open]')");
 await click('.mira-edit [data-cancel]');
 assert.equal(await inspect('window.lookups?.length||0'),0);
 await fillText(address,'https://www.youtube.com/watch?v=xcKd9OkMPcc');
+await until(preview+"?.dataset.testUrl.endsWith('/xcKd9OkMPcc/hqdefault.jpg')");
+assert.ok(await inspect("document.querySelector('[data-picture] label').hidden && "+preview+".closest('a').href==="+preview+".dataset.testUrl"));
 await until(linkFields+".source.value==='Rick Beato'");
 assert.deepEqual(await inspect("Array.from(['title','area','date'],name=>"+linkFields+"[name].value)"),['Hiromi: The Most Electrifying Pianist Alive','Música','2025-10-03']);
 assert.ok(await inspect("!document.querySelector('#ug-body [data-new-link]').disabled && document.querySelector('#ug-body [type=submit]').textContent==='Publicar na lista'"));
@@ -555,15 +572,27 @@ assert.equal(await inspect("document.querySelectorAll('.mira [data-work]').lengt
 console.log('Mira nas quatro coleções, volume individual, remoção e limite compartilhado OK');
 await go('noticias');
 await click('[data-add-link=news]');
+await fillText(address,'https://example.org/quebrada.jpg');
+await until("document.querySelector('[data-preview-frame]').textContent.includes('Não foi possível')");
+assert.ok(await inspect("!"+preview+" && !document.querySelector('#ug-body [type=submit]').disabled"));
+await fillText(address,'https://example.org/atrasada.jpg');
+await until("!!window.releaseImage");
 await fillText(address,'https://example.org/slow');
 await until("window.lookups?.includes('https://example.org/slow')");
 await fillText(address,'https://example.org/livro?utm_source=abc');
 await fillText('#ug-body input[name=title]','Meu título');
 await until(linkFields+".area.value==='Leituras'");
+await until(preview+"?.dataset.testUrl==='https://example.org/img.jpg'");
+await inspect('window.releaseImage()');
 await wait(1100);
+assert.equal(await inspect(preview+".dataset.testUrl"),'https://example.org/img.jpg');
+assert.ok(await inspect(preview+".offsetHeight>0 && "+preview+".offsetWidth<=innerWidth && "+linkFields+".includeImage.checked"));
+await click('#ug-body input[name=includeImage]');
+assert.equal(await inspect(linkFields+'.includeImage.checked'),false);
 assert.deepEqual(await inspect("Array.from(['title','source','date'],name=>"+linkFields+"[name].value)"),['Meu título','Editora','2026-12-20']);
 assert.ok(await inspect("document.querySelector('[data-picture] a').href==='https://example.org/img.jpg' && !"+linkFields+".pin.checked"));
 await fillText(address,'https://example.org/blocked');
+assert.ok(await inspect("!"+preview+" && !document.querySelector('[data-picture] a').hasAttribute('href')"));
 await until(linkFields+".source.value==='example.org'");
 assert.ok(await inspect("document.querySelector('[data-picture]').hidden && !"+linkFields+".date.value && !"+linkFields+".area.value && "+linkFields+".title.value==='Meu título'"));
 assert.ok(await inspect("!window.links.some(x=>x.url.includes('example.org/livro'))"));
