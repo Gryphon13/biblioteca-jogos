@@ -191,3 +191,17 @@ Para usar música, escolha **Com trilha sonora · iPhone**. No Instagram, adicio
 Quando os dois nomes aparecerem no Instagram, abra a pauta em **Histórico de envios**, selecione **Colaboração confirmada** e toque em **Atualizar colaboração no histórico**. Esse ajuste só altera o registro interno. Em **Acessos ao site → Publicações no Instagram**, cada post entra uma vez, na data do envio direto ou do registro manual em Brasília. Os totais separam publicações manuais e pelo site. O aceite não é verificado automaticamente.
 
 Para reinstalar, aplique `colaboracao.sql` após as rotinas de agendamento e registro manual do Instagram. Atualize a função `ug-instagram` antes de disponibilizar a nova versão da Central.
+
+## Indicações na capa e links avulsos
+
+**Notícias** abre a lista completa pelo menu principal. No celular, use **Mais → Notícias**. Se uma consulta falhar, **Tentar de novo** atualiza os dados da capa. A capa e o total da Biblioteca contam títulos distintos. A exibição das versões continua independente desse total. Em Ofertas, produtos equivalentes da mesma loja e preço ficam juntos, com atalhos para cada versão.
+
+Na sua conta, entre em **Indicações → Minha lista** e use **Fixar na capa** abaixo da obra. A seleção é a mesma da Curadoria, onde você pode ordenar os cinco destaques e editar as frases e os grifos. Desafixar libera uma vaga para as escolhas automáticas. A obra pode reaparecer por ter uma frase ou nota 5.
+
+Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
+
+Em **Notícias** ou **Vídeos**, toque em **Adicionar por link**, cole um endereço HTTPS público, confira o destino e informe título, fonte ou canal, categoria e, se souber, a data original. Sem data, vale o dia de inclusão. Para vídeos do YouTube o site prepara a miniatura pelo identificador. Marque **Fixar também na capa** se houver vaga. Revise os dados antes de confirmar. O link fica na lista mesmo depois da próxima coleta. O backup privado inclui os links e as escolhas em universo.json.
+
+Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
+
+Para reinstalar, aplique links-editoriais.sql após universo.sql e mira.sql. Atualize a função ug-backup para incluir ug_editorial_links e ug_mira.

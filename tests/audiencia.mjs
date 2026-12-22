@@ -180,3 +180,25 @@ assert.match(report,/Em colaboração <strong>1<\/strong><br><small>Pelo iPhone 
 assert.match(report,/Convite pendente <strong>1<\/strong>/);
 assert.match(report,/&lt;Kafka&gt;/);
 assert.doesNotMatch(report,/<Kafka>/);
+
+// Ensaio estático. O destino no site recebe os mesmos parâmetros e a leitura
+// continua sujeita ao tempo e à fração visível da página.
+globalThis.location=new URL('https://www.universogryphon.com.br/ensaio/kafka-abc/?via=leitor&utm_source=whatsapp');
+globalThis.window=new EventTarget();
+storage.clear();
+const page={getBoundingClientRect:()=>({top:0,bottom:1000,height:1000})};
+globalThis.innerHeight=800;
+globalThis.document=Object.assign(new EventTarget(),{visibilityState:'visible',querySelector:s=>
+  s==='h1'?{textContent:'Kafka'}:s==='.cp-reader'?{dataset:{publicArticle:'abc'}}:page});
+const previousInterval=globalThis.setInterval;
+let advance;
+globalThis.setInterval=callback=>{advance=callback};
+const essayEvents=[];
+startVisits({essay:'abc',owner:()=>false,api:async(path,o)=>essayEvents.push(JSON.parse(o.body))});
+for(let i=0;i<29;i++)advance();
+assert.ok(!essayEvents.some(x=>x.kind_key==='reading'));
+advance();
+assert.equal(essayEvents.find(x=>x.kind_key==='reading').item_key,'abc');
+assert.equal(essayEvents.find(x=>x.channel==='visit').item_label,'Kafka');
+assert.equal(location.searchParams.get('via'),'leitor');
+globalThis.setInterval=previousInterval;

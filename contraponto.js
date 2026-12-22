@@ -1,5 +1,5 @@
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios105';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios107';
 import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
