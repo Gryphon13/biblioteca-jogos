@@ -158,3 +158,9 @@ Aguardando aprovação. Hoje o site pode priorizar uma imagem da Amazon gerada p
 2. Para edições com ISBN, tentar a Open Library e depois uma segunda fonte correspondente à mesma edição. Validar carregamento, dimensões e imagens genéricas. Marcar como referência uma capa de outra edição.
 3. Se as fontes falharem, mostrar título e autor e incluir a ficha em Revisar capas. Permitir o envio de uma foto própria. Gerar duas versões WebP dos envios autorizados, uma para a lista e outra para a ficha, dentro da cota disponível. Evitar copiar imagens de terceiros em massa.
 4. Validar em uma amostra com uma das fontes bloqueada antes de ampliar. Preservar créditos, links de origem e possibilidade de voltar à capa anterior.
+
+### Exemplo de revisão de capa de filme
+
+Em **Revisar capas**, abra a ficha e compare o ano, o título original e a direção com a fonte. O título traduzido pode coincidir com o de outra produção.
+
+Para *Alice no País das Maravilhas* (2010), de Tim Burton, a [referência do filme](https://www.imdb.com/pt/title/tt1014759/) indica o [pôster candidato](https://images.metahub.space/poster/small/tt1014759/img). A proposta aguarda aprovação. Preserve o identificador interno da ficha e os vínculos existentes ao atualizar a imagem.
