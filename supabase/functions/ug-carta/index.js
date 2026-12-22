@@ -44,6 +44,7 @@ async function deliver(batch){
     while(ids.length){
       const claim={week:batch.week,id:ids.shift()};
       const dest=await op('claim',claim);
+      if(!dest.claimed)continue;
       let state='skipped';
       if(dest.email&&dest.cancel)state=await mail(dest.email,batch.subject,batch.body,dest.cancel).catch(()=>false)?'accepted':'unknown';
       await op('finish',{...claim,state});
@@ -82,19 +83,19 @@ Deno.serve(async req=>{
       return reply({ok:true});
     }
     const jwt=req.headers.get('authorization');
-    if(!['review','save','send'].includes(action)||!/^Bearer [\w.-]+$/.test(jwt)||await rpc('ug_curador',{},jwt).catch(()=>false)!==true)return error('Entre como curador.',403);
+    if(!['review','save','send','resume'].includes(action)||!/^Bearer [\w.-]+$/.test(jwt)||await rpc('ug_curador',{},jwt).catch(()=>false)!==true)return error('Entre como curador.',403);
     const credits=await quota().catch(()=>0);
     const args={credits,week:data.week,version:data.version};
     if(action==='save'){
       if(typeof data.subject!=='string'||typeof data.body!=='string'||!data.subject.trim()||!data.body.trim()||/[\r\n]/.test(data.subject)||data.subject.length>150||data.body.length>16000)return error('Confira o assunto e o texto.');
       Object.assign(args,{subject:data.subject,body:data.body});
     }
-    if(action==='send')Object.assign(args,{count:data.count,approval:data.approval});
+    if(action==='send'||action==='resume')Object.assign(args,{count:data.count,approval:data.approval});
     const result=await op(action,args);
     if(result.changed||result.blocked)return error('A edição, a lista ou o saldo mudou. Reabra a Carta e confira os dados.',409);
-    if(action==='send'){
+    if(action==='send'||action==='resume'){
       await deliver(result);
-      return reply(await op('review',{credits:0}));
+      return reply(await op('review',{credits:await quota().catch(()=>0)}));
     }
     return reply(result);
   }catch{return error('Não consegui confirmar a operação. Confira a conexão e tente novamente.',503)}

@@ -72,8 +72,9 @@ export async function review(root,app){
     $('[data-count]').textContent='Semana de '+week.split('-').reverse().join('/')+' · '+count+' inscrições confirmadas · '+available+' envios disponíveis com margem de segurança';
     $('h3').textContent=subject.value;$('[data-preview]').textContent=body.value;
     for(const el of form.elements)el.disabled=locked||busy;
-    send.disabled=busy||locked||edits||!issue?.version||!count||count>available;
-    if(!busy)status.textContent=locked?'Edição encerrada. A Brevo aceitou '+accepted+' de '+issue.audience+' envios.':
+    send.textContent=locked?'Retomar pendentes ('+state.reserved+')':'Confirmar envio…';
+    send.disabled=busy||edits||!issue?.version||(locked?(!state.reserved||state.reserved>state.resumeAvailable):(!count||count>available));
+    if(!busy)status.textContent=locked?(state.reserved?state.reserved+' sem tentativa. ':'Edição encerrada. ')+'A Brevo aceitou '+accepted+' de '+issue.audience+' envios.':
       edits?'Salve a versão antes de enviar.':!count?'Ainda não há inscrições confirmadas.':count>available?
       'Envio bloqueado. A cota gratuita disponível é insuficiente.':'Versão salva. Revise a prévia antes de confirmar.';
   }
@@ -87,7 +88,7 @@ export async function review(root,app){
         body.value=await suggest();body.dispatchEvent(new Event('input',{bubbles:true}));
       }else{
         state=await call(action,{week,version:issue?.version??null,...(action==='save'?
-          {subject:subject.value,body:body.value}:{count,approval:'ENVIAR'})});
+          {subject:subject.value,body:body.value}:action==='resume'?{count:state.reserved,approval:'RETOMAR'}:{count,approval:'ENVIAR'})});
       }
       busy=false;refresh();
     }catch(e){busy=false;refresh();status.textContent=e.message||'Não foi possível atualizar a edição.'}
@@ -98,6 +99,10 @@ export async function review(root,app){
   form.onsubmit=e=>{e.preventDefault();run('save')};
   $('[data-build]').onclick=()=>{if(!body.value||confirm('Substituir o texto na tela pela seleção atual?'))run('build')};
   send.onclick=()=>{
+    if(state.issue?.approved){
+      if(!send.disabled&&confirm('Retomar apenas os '+state.reserved+' envios ainda não iniciados?'))run('resume');
+      return;
+    }
     if(!send.disabled&&confirm('Enviar “'+state.issue.subject+'” agora para '+state.count+' assinantes da Carta do Grifo? Essa edição só pode ser enviada uma vez.'))run('send');
   };
   refresh();

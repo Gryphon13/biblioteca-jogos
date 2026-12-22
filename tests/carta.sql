@@ -24,9 +24,16 @@ begin
  p:=public.ug_letter_op('send',send_args);
  assert jsonb_array_length(p->'ids')=1;
  assert public.ug_letter_op('send',send_args)->>'changed'='true';
+ assert public.ug_letter_op('resume',send_args)->>'blocked'='true';
+ send_args:=send_args||'{"approval":"RETOMAR"}';
+ assert public.ug_letter_op('resume',send_args)->'ids'=p->'ids';
  claim:=jsonb_build_object('week',p->>'week','id',p#>>'{ids,0}');
  assert public.ug_letter_op('claim',claim)->>'email'=a->>'email';
  assert public.ug_letter_op('claim',claim)='{}';
+ assert public.ug_letter_op('resume',send_args)->>'blocked'='true';
+ perform public.ug_letter_op('finish',claim||'{"state":"accepted"}');
+ assert public.ug_letter_op('resume',send_args)->>'blocked'='true';
+ assert public.ug_letter_op('review',a)->>'accepted'='1';
  perform public.ug_letter_op('cancel',jsonb_build_object('token',b->>'cancel'));
  assert public.ug_letter_op('review',a)->>'count'='0';
 end $$;

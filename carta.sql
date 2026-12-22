@@ -46,7 +46,7 @@ begin
    update private.ug_letter_receipts set state='started' where week=(args->>'week')::date and member=(args->>'id')::uuid and state='reserved';
    if not found then return '{}'::jsonb; end if;
    select * into member_row from private.ug_letter_members where id=(args->>'id')::uuid and confirmed is not null;
-   return jsonb_build_object('email',member_row.email,'cancel',member_row.cancel_key);
+   return jsonb_build_object('claimed',true,'email',member_row.email,'cancel',member_row.cancel_key);
  elsif op='finish' then
    update private.ug_letter_receipts set state=args->>'state' where week=(args->>'week')::date and member=(args->>'id')::uuid and state='started';
    return '{}'::jsonb;
@@ -67,7 +67,21 @@ begin
  end if;
  select count(*) into n from private.ug_letter_members where confirmed is not null;
  select * into edition from private.ug_letter_issues where week=w;
- if op in ('save','send') then
+ -- Só reabre as reservas sem tentativa. Nunca reinicia uma entrega de resultado incerto.
+ update private.ug_letter_receipts r set state='skipped'
+   where week=w and state='reserved' and not exists(select from private.ug_letter_members m where m.id=r.member and confirmed is not null);
+ select jsonb_agg(member order by member) into ids from private.ug_letter_receipts where week=w and state='reserved';
+ if op='resume' then
+   if (args->>'week')::date is distinct from w or edition.approved is null or edition.version is distinct from (args->>'version')::uuid
+     or args->>'approval' is distinct from 'RETOMAR' or ids is null or (args->>'count')::int is distinct from jsonb_array_length(ids)
+     or jsonb_array_length(ids)>least(coalesce((args->>'credits')::int,0)-40,
+       available+case when edition.approved>now()-interval '24 hours' then edition.audience else 0 end)
+     then return '{"blocked":true}'; end if;
+   if edition.approved<=now()-interval '24 hours' then
+     insert into private.ug_letter_usage(quantity) values(jsonb_array_length(ids));
+   end if;
+   return jsonb_build_object('ids',ids,'week',w,'subject',edition.subject,'body',edition.body);
+ elsif op in ('save','send') then
    if (args->>'week')::date is distinct from w or edition.approved is not null or
      edition.version is distinct from (args->>'version')::uuid then return '{"changed":true}'; end if;
    if op='save' then
@@ -84,6 +98,8 @@ begin
    end if;
  elsif op<>'review' then raise exception 'Operação inválida'; end if;
  return jsonb_build_object('week',w,'count',n,'available',available,'issue',to_jsonb(edition),
+   'reserved',coalesce(jsonb_array_length(ids),0),
+   'resumeAvailable',least(coalesce((args->>'credits')::int,0)-40,available+case when edition.approved>now()-interval '24 hours' then edition.audience else 0 end),
    'accepted',(select count(*) from private.ug_letter_receipts where week=w and state='accepted'));
 end $$;
 revoke all on function public.ug_letter_op(text,jsonb) from public,anon,authenticated;
