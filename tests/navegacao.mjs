@@ -146,7 +146,7 @@ window.fetch=async (input,opts)=>{
   const url=String(input);
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
-  if(url.includes('referencias.json'))return Response.json({'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});
+  if(url.includes('referencias.json'))return Response.json({'mesa':['822',7.41,134900,'2025-09-15'],'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});
   if(!url.startsWith('https://'))return previous(input,opts);
   if(url.includes('/storage/v1/object/covers/')&&opts?.method==='POST'){
     window.photos.push({url,type:opts.body.type,size:opts.body.size});
@@ -281,7 +281,7 @@ assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disable
 await click('#cr-carta [type=submit]');
 await until("document.querySelector('#cr-carta [data-send]')?.disabled===false");
 assert.ok(await inspect('document.documentElement.scrollWidth<=innerWidth'));
-assert.deepEqual(await inspect("window.letters"),['review','save']);
+assert.deepEqual(await inspect("window.letters"),['health','review','save']);
 await go('painel/catalogar');
 await until("!!document.querySelector('[data-queue=every]')");
 await click('[data-queue=every]');
@@ -386,6 +386,13 @@ assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').
 assert.equal(await inspect("document.querySelector('#cp-call > .cp-call')?.hash"),'#contraponto/ler/teste');
 assert.equal(await inspect("document.querySelectorAll('#portal #carta-grifo:not([hidden])').length"),1);
 assert.ok(await inspect("document.querySelector('#cp-call .cp-call').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth"));
+await inspect(`document.querySelector('#portal .mira-list [data-work]').insertAdjacentHTML('beforeend','<q class="long-review">'+'Revisão longa. '.repeat(30)+'</q>')`);
+if(process.argv[3]!=='desktop'){
+ await until("!!document.querySelector('#portal .mira .quote-more:not([hidden])')");
+ await click('#portal .mira .quote-more:not([hidden])');
+ assert.ok(await inspect("document.querySelector('#portal .long-review').classList.contains('quote-full')"));
+ await click('#portal .mira .quote-more:not([hidden])');
+}else assert.equal(await inspect("getComputedStyle(document.querySelector('.long-review')).webkitLineClamp"),'none');
 await inspect(`window.failHome=true;import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);
 await until("!!document.querySelector('[data-retry-home]')");
 await inspect("window.failHome=false");
@@ -586,6 +593,10 @@ await click('.mira-edit [data-save]');
 await until("window.slot[0]?.id==='test'");
 assert.equal(await inspect("document.querySelector('.mira mark')?.textContent"),'Vale');
 await go('livros');
+await click('.book-stack [data-rate-work]');
+await until("!!document.querySelector('.mira-edit [name=rating]')");
+assert.equal(await inspect("document.querySelector('.book-stack .mk-open').getAttribute('aria-expanded')"),'false');
+await click('.mira-edit [data-cancel]');
 await click('.book-stack .mk-open');
 await until("!!document.querySelector('[data-mira-pin=akira2]')?.offsetWidth");
 const pin=async id=>{
@@ -626,6 +637,10 @@ assert.equal(await inspect("document.querySelector('[data-mira-pin=akira2]').get
 await go('games-biblioteca');
 await pin('game:exemplo');
 await go('mesa');
+assert.ok(await inspect("document.querySelector('.mk-entry .ug-reference-score')?.textContent.includes('BoardGameGeek · 7,41/10')"));
+await click('[data-rate-work=mesa]');
+await until("!!document.querySelector('.mira-edit [name=rating]')");
+await click('.mira-edit [data-cancel]');
 await pin('mesa');
 await go('colecoes');
 assert.equal(await inspect("!!document.querySelector('[data-mira-pin=rascunho]')"),false);
@@ -868,6 +883,17 @@ console.log('Enquadramento direto na capa, persistência, cancelamento e redefin
 console.log('Itens existentes, cancelamento, edição, troca de notícia e vídeo sem duplicar OK');
 await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
+await click('#new-rank');
+await until("!!document.querySelector('#ranking-panel [data-add]')");
+await click('#ranking-panel [data-add]');
+await until("document.querySelectorAll('[data-row]').length===3 && document.querySelectorAll('[data-page]')[3].getAttribute('aria-pressed')==='true'");
+await fillText('#studio-slide','Título de teste');
+await click('#ranking-panel [data-row="2"] [data-up]');
+await until("document.querySelector('#ranking-panel [data-row=\"1\"] [data-go]')?.textContent.includes('Título de teste')");
+await click('#ranking-panel [data-end]');
+await until("document.querySelectorAll('#studio-pager button').length===5");
+assert.ok(await inspect("document.querySelector('#ig-form').hidden && document.documentElement.scrollWidth<=innerWidth"));
+await inspect("window.confirm=()=>true");
 await click('#studio-compose');
 await until("document.querySelector('#studio-wa')?.value.includes('contraponto/ler/teste')");
 assert.ok(await inspect(`document.querySelector('#studio-wa').nextElementSibling.textContent.endsWith(' / 2.000 caracteres')`));

@@ -202,7 +202,7 @@ function editorial(c,data,h,page,image){
     c.restore();return;
   }
   if(image){
-    const w=936,box=page?530:610,iw=image.naturalWidth,ih=image.naturalHeight;
+    const w=936,box=page?530:610,iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
     const scale=iw/ih<1.26?Math.min(w/iw,box/ih):Math.max(w/iw,box/ih);
     c.save();c.beginPath();c.roundRect(72,154,w,box,26);c.clip();c.fillStyle=bg;c.fillRect(72,154,w,box);
     c.drawImage(image,540-scale*iw/2,154+(box-scale*ih)/2,scale*iw,scale*ih);c.restore();

@@ -1,9 +1,11 @@
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios128';
-import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios128';
+import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios129';
 import {studioLink} from './links.js?v=ios128';
 import {campaign,taggedLink} from './audiencia.js?v=ios128';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios128';
+import {rankEditor,freshRanking} from './ranking.js?v=ios129';
+import {paint,checkRank} from './ranking-art.js?v=ios129';
+import {money,shortDate,deadline} from './arte.js?v=ios129';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -83,6 +85,7 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
   return ideas;
 }
 function warning(data,prices){
+  if(data.rankingVersion)return checkRank(data);
   if(data.until&&Date.parse(data.until)<=Date.now()||data.items.some(i=>i.until&&Date.parse(i.until)<=Date.now()))return 'O prazo desta seleção acabou.';
   if(['#inicio','#noticias'].includes(data.section)&&data.date!==today())return 'As notícias são de outra data. Confira a pauta de hoje.';
   if(data.section==='#lancamentos'&&data.items.some(x=>x.date<today()))return 'A agenda mudou. Escolha novas datas.';
@@ -105,7 +108,7 @@ export async function mountStudio(root,ctx){
     <div class="studio-layout"><aside><label for="studio-essay">Tema da semana</label>
     <select id="studio-essay" disabled><option>Buscando ensaios publicados…</option></select>
     <button class="tool" type="button" id="studio-compose" disabled>Preparar para revisão</button>
-    <label for="studio-list">Sua pauta</label>
+    <button type="button" id="new-rank" class="tool">Criar ranking</button><label for="studio-list">Sua pauta</label>
     <select id="studio-list" disabled><option>Buscando rascunhos…</option></select>
     <small id="studio-info" role="status">Conferindo as sugestões da semana…</small></aside>
     <div id="studio-editor"></div><details id="ig-history"></details></div></section>`;
@@ -149,7 +152,7 @@ export async function mountStudio(root,ctx){
     $('#ig-delivery').disabled=block||busy||!historyReady||current.status==='archived';
     $('#ig-invite').disabled=$('#ig-delivery').disabled;
     $('#ig-invite-hint').textContent=c.inviteProfessional===true?
-      (music?'No iPhone, convide @fabiosouza.psi ao publicar.':'Ao publicar, a Central enviará o convite a @fabiosouza.psi.')+' Aceite pelo perfil profissional e confirme no histórico.':
+      (music||c.delivery==='manual'?'No iPhone, convide @fabiosouza.psi ao publicar.':'Ao publicar, a Central enviará o convite a @fabiosouza.psi.')+' Aceite pelo perfil profissional e confirme no histórico.':
       'A publicação fica apenas em @universo.gryphon.';
     $('#ig-collab-record').hidden=story||j?.state!=='sent';
     if(j?.state==='sent'&&$('#ig-outcome').dataset.saved!==j.collaboration){
@@ -165,7 +168,7 @@ export async function mountStudio(root,ctx){
     listen.href=musicURL(track);
     listen.textContent=musicURL(track)===track.url?'Ouvir referência ↗':'Buscar gravação ↗';
     const excessTags=hashtagCount(c.caption)>5;
-    $('#ig-form').hidden=music||unavailable||problem||excessTags;
+    $('#ig-form').hidden=c.delivery==='manual'||music||unavailable||problem||excessTags;
     $('#ig-phone').hidden=block||story||current.status==='archived';
     $('#studio-story-tools').hidden=!story||current.status==='archived';
     $('#feed-caption').hidden=story;
@@ -194,6 +197,8 @@ export async function mountStudio(root,ctx){
     }
     for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-wa,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
     for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
+    if($('#ranking-panel'))$('#ranking-panel').disabled=block||busy||current.status==='archived';
+    for(const v of box.querySelectorAll('#rank-score,#rank-award'))v.disabled=block||busy||current.status==='archived';
     const mode=$('#ig-mode').value;
     $('#ig-date').hidden=mode!=='manual';
     $('#ig-slot').textContent=mode==='smart'?'Sugestão · '+dateTime(schedule())+' (Brasília)':'';
@@ -212,7 +217,7 @@ export async function mountStudio(root,ctx){
   function feedImages(content){
     const images=[],canvas=document.createElement('canvas');
     for(let i=0;i<=pictures.length;i++){
-      draw(canvas,content,false,i,pictures[Math.max(0,i-1)]);
+      paint(canvas,content,false,i,pictures,customImage);
       images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
     }
     if(images.length>20)throw Error('O limite é de 20 imagens, contando a capa.');
@@ -293,6 +298,7 @@ export async function mountStudio(root,ctx){
       if(mode!=='now'&&(!time||time<=Date.now()))return app.toast('Escolha uma data e hora futuras em Brasília.');
       if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=(time||Date.now())))return app.toast('A promoção termina antes deste horário.');
     }
+    if(!cancel&&content.delivery==='manual')return;
     if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon ${time?'em '+dateTime(time)+' (Brasília)':'agora'}${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
@@ -327,6 +333,7 @@ export async function mountStudio(root,ctx){
     else if(select.value&&(loaded||rows.some(r=>groupOf(r)==='draft')))edit(select.value);
     else if(loaded)editor.textContent='Sem ideias disponíveis agora. Recarregue para tentar novamente.';
   }
+  let customImage,rankingTools,autosave,writing=Promise.resolve();
   let page=0,pages=[],pictures=[],batch=null;
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
@@ -344,20 +351,27 @@ export async function mountStudio(root,ctx){
     $('#studio-tools').hidden=!content.editorial;
     $('#studio-slide-field').hidden=!n;
     const item=content.items[n?n-1:0];
+    if(content.rankingVersion){
+      $('#studio-tools details').hidden=!n||!!item.question;
+      $('#studio-type').hidden=true;
+      $('#rank-score-wrap').hidden=!n||!!item.question;
+      $('#rank-score').value=item.score??'';
+      $('#rank-award').value=item.award||'';
+    }
     if(content.editorial){
       $('#studio-restore').hidden=!item.originalScene;
       if($('#studio-slide').value!==item.title)$('#studio-slide').value=item.title;
       $('#studio-tag-name').textContent=n?'Referência da página':'Subtítulo da capa';
       const tag=(n?item.tag:content.subtitle)||'';
       if($('#studio-tag').value!==tag)$('#studio-tag').value=tag;
-      $('#studio-picture').textContent=n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
+      $('#studio-picture').textContent=content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
     }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
       $('#studio-phrase b').textContent=content.items[n-1].title;
       if($('#studio-line').value!==content.items[n-1].line)$('#studio-line').value=content.items[n-1].line;
     }
-    draw(canvas,content,story,n,pictures[Math.max(0,n-1)]);
+    paint(canvas,content,story,n,pictures,customImage);
     file=null;pages=[];
     const token=batch={},name=current.id;
     const blob=(node,suffix)=>new Promise(resolve=>node.toBlob(buffer=>resolve(buffer&&new File([buffer],name+'-'+suffix+'.png',{type:'image/png'}))));
@@ -367,12 +381,12 @@ export async function mountStudio(root,ctx){
       file=result;
       controls();
     });
-    if(pictures.length&&!story&&current.status==='approved'&&!dirty){
+    if(pictures.length&&!story&&(current.status==='approved'||content.rankingVersion&&current.status==='draft')&&!dirty&&!loadingPhotos&&!pictureError&&!checkRank(content)){
       const make=async()=>{
         const files=[],offscreen=document.createElement('canvas');
         for(let index=0;index<=pictures.length;index++){
           if(batch!==token||!active())return;
-          draw(offscreen,content,false,index,pictures[Math.max(0,index-1)]);
+          paint(offscreen,content,false,index,pictures,customImage);
           const part=await blob(offscreen,suffix(index));
           if(!part)return;
           files.push(part);
@@ -387,6 +401,9 @@ export async function mountStudio(root,ctx){
   function loadPictures(){
     pictureError=false;
     const slides=current.content.items.filter(i=>i.scene);
+    const custom=current.content.rankingVersion&&current.content.layout==='custom'&&current.content.coverPhoto;
+    if(custom)slides.push({scene:custom});
+    customImage=null;
     const target=current,seq=++loading;
     loadingPhotos=!!slides.length;
     if(!slides.length)return;
@@ -421,11 +438,13 @@ export async function mountStudio(root,ctx){
       loadingPhotos=false;
       const failed=images.flatMap((v,i)=>v.status==='rejected'?[i+1]:[]);
       pictureError=failed.length?failed.join(', '):false;
-      pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);preview();controls();
+      if(custom)customImage=images.pop().value||null;
+      pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);rankingTools?.framing();preview();controls();
     }).catch(()=>{if(seq===loading&&target===current&&active()){loadingPhotos=false;pictureError=true;if(target.content.editorial){pictures=Array(slides.length).fill(null);preview()}controls()}});
   }
   // O carrossel reutiliza os campos. Confira também as páginas fora da tela.
   function excess(c){
+    if(c.rankingVersion&&new Blob([JSON.stringify(c)]).size>2195000)return 'As fotos ultrapassam o espaço disponível. Use imagens menores.';
     if(c.caption.length>2200)return 'Encurte a legenda do feed.';
     if(c.headline.length>64)return 'Encurte o título da arte.';
     if(c.whatsapp?.length>2000)return 'Encurte a mensagem para WhatsApp.';
@@ -454,11 +473,11 @@ export async function mountStudio(root,ctx){
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
     const valid=!overflow&&c.items.every(i=>!i.scene||i.line?.trim()&&i.title?.trim())&&c.caption.trim()&&c.headline.trim();
     $('#studio-save').hidden=archived||(!dirty&&current.status!=='idea');
-    $('#studio-save').disabled=!valid;
+    $('#studio-save').disabled=c.rankingVersion?!!overflow||!c.headline.trim():!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
     $('#studio-approve').disabled=!valid||!!note||tags>5;
-    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=!approved||busy;
-    $('#studio-files').hidden=!approved||!!note||!file;
+    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=(!approved&&!(c.rankingVersion&&!dirty&&current.status==='draft'))||busy;
+    $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
     $('#studio-zip').hidden=!pages.length;
     $('#studio-all').hidden=!pages.length||!navigator.canShare?.({files:pages});
     $('#studio-download').textContent=pictures.length&&!story?'Salvar página '+(page+1):'Salvar arte';
@@ -468,10 +487,12 @@ export async function mountStudio(root,ctx){
     refreshPublish();
     $('#studio-replace').hidden=!(note&&prices&&c.items.some(r=>r.price!=null)&&!dirty&&!archived&&ideas.some(x=>x.content.items[0]?.shop===c.items[0].shop));
   }
-  function edit(id){
+  function edit(id,working=null,start=0){
     current=structuredClone([...saved,...ideas].find(r=>r.id===id));
+    if(working)current.content=working;
+    rankingTools=null;customImage=null;
     const c=current.content;
-    dirty=false;page=0;pictures=[];pages=[];story=false;pictureError=false;
+    dirty=!!working;page=start;pictures=[];pages=[];story=false;pictureError=false;
     select.value=id;
     const readonly=current.status==='archived'?'readonly':'';
     const sticker=c.kind==='Contraponto'?(c.music?.title?'Ler com música':'Ler o ensaio'):c.section?.startsWith('#ofertas')?'Ver ofertas':
@@ -496,6 +517,7 @@ export async function mountStudio(root,ctx){
         </div>
         <button class="tool" id="ig-swap" hidden>Trocar este jogo</button>
         <div id="studio-tools" hidden>
+          ${c.rankingVersion?'<div id="rank-score-wrap"><label>Nota<input type="number" id="rank-score" min="0" step="any"></label><label>Prêmio ou destaque<input id="rank-award" maxlength="40"></label></div>':''}
           <label id="studio-slide-field">Título da página<input id="studio-slide" maxlength="104"></label>
           <label><span id="studio-tag-name"></span><input id="studio-tag" maxlength="72"></label>
           <label>Paleta<select id="studio-theme"><option value="azul">Azul</option><option value="vinho">Bordô</option><option value="bosque">Verde</option><option value="ocre">Cobre</option></select></label>
@@ -508,13 +530,14 @@ export async function mountStudio(root,ctx){
       <fieldset><strong id="studio-state"></strong>
       <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
+      ${c.rankingVersion?'<fieldset id="ranking-panel"></fieldset>':''}
       <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" data-counter="studio-length" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
       <small id="ig-tags" role="status"></small>
-      ${c.whatsapp?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp)}</textarea></label>
-      <button class="tool" id="studio-copy-wa" type="button">Copiar mensagem aprovada</button>`:''}
+      ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
+      <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
       <div id="ig-delivery-box">
-        <label>Como publicar<select id="ig-delivery"><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
+        <label>Como publicar<select id="ig-delivery"><option value="manual">Manual · iPhone</option><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
         <label>Colaboração no feed<select id="ig-invite" aria-describedby="ig-invite-hint">
           <option value="solo">Só @universo.gryphon</option>
           <option value="invite">Convidar @fabiosouza.psi</option>
@@ -624,7 +647,32 @@ export async function mountStudio(root,ctx){
       c.headline=$('#studio-head').value;
       c.caption=$('#studio-text').value;
       dirty=JSON.stringify(c)!==JSON.stringify(source().content);
+      if(c.rankingVersion&&dirty&&!locked(id)&&current.status!=='archived'){
+        const note=$('[data-auto]');
+        clearTimeout(autosave);
+        note.textContent='Alterações em andamento…';
+        autosave=setTimeout(()=>{
+          const body=JSON.stringify({post:id,revision:0,content:c,saved_at:new Date().toISOString()});
+          writing=writing.then(async()=>{
+            if(!active()||!await app.ensureSession())return;
+            await app.api('/rest/v1/ug_rank_versions?on_conflict=post,revision',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body});
+            note.textContent='Cópia automática salva. Salve o rascunho para confirmar.';
+          }).catch(()=>{note.textContent='Sem cópia automática. Salve o rascunho.'});
+        },1400);
+      }
       controls();
+    }
+    if(c.rankingVersion){
+      $('#rank-score').oninput=e=>{
+        if(!page)return;
+        c.items[page-1].score=e.target.value===''?null:Number(e.target.value);
+        change();rankingTools.sequence();preview();
+      };
+      $('#rank-award').oninput=e=>{if(page){c.items[page-1].award=e.target.value;change();preview()}};
+      rankingTools=rankEditor($('#ranking-panel'),c,{id,esc,request,toast:app.toast,change,preview,photo:rankPhoto,
+        reset:(start=0)=>edit(id,c,start),restore:data=>edit(id,structuredClone(data)),goto:i=>{story=false;page=i;preview();controls()},
+        pics:()=>pictures,custom:()=>customImage,saveCopy:newRanking});
+      if(working)change();
     }
     $('#ig-invite').value=c.inviteProfessional===true?'invite':'solo';
     $('#ig-actual').value=c.inviteProfessional===true?'pending':'solo';
@@ -635,7 +683,7 @@ export async function mountStudio(root,ctx){
     };
     $('#ig-outcome').onchange=refreshPublish;
     $('#ig-update').onclick=updateCollab;
-    $('#ig-delivery').value=musicMode(c)?'music':'automatic';
+    $('#ig-delivery').value=c.delivery==='manual'?'manual':musicMode(c)?'music':'automatic';
     $('#ig-delivery').onchange=e=>{c.delivery=e.target.value;change()};
     for(const input of box.querySelectorAll('[data-music]')){
       const key=input.dataset.music;
@@ -652,7 +700,7 @@ export async function mountStudio(root,ctx){
     for(const btn of box.querySelectorAll('[data-page]'))btn.onclick=()=>{page=Number(btn.dataset.page);preview();controls()};
     $('#studio-theme').value=c.palette||'azul';
     $('#studio-theme').onchange=e=>{c.palette=e.target.value;change();preview()};
-    $('#studio-slide').oninput=e=>{if(page){c.items[page-1].title=e.target.value;change();preview()}};
+    $('#studio-slide').oninput=e=>{if(page){c.items[page-1].title=e.target.value;rankingTools?.sequence();change();preview()}};
     $('#studio-tag').oninput=e=>{if(page)c.items[page-1].tag=e.target.value;else c.subtitle=e.target.value;change();preview()};
     const reloadScene=()=>{pictures=Array(c.items.length).fill(null);change();loadPictures();preview();controls()};
     $('#studio-type').onclick=()=>{
@@ -668,6 +716,11 @@ export async function mountStudio(root,ctx){
       if(!photo||busy||locked(id)||current.status==='archived')return;
       e.target.value='';
       try{
+        if(c.rankingVersion){
+          const jpeg=await rankPhoto(photo);
+          if(current.content!==c||busy||locked(id))return;
+          item.originalScene??=item.scene;item.scene=jpeg;reloadScene();return;
+        }
         const img=await createImageBitmap(photo);
         const canvas=document.createElement('canvas'),scale=Math.min(1,1350/Math.max(img.width,img.height));
         canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
@@ -758,6 +811,7 @@ export async function mountStudio(root,ctx){
     busy=true;select.disabled=true;$('fieldset').disabled=true;
     try{
       if(!await app.ensureSession()||!active())throw Error();
+      clearTimeout(autosave);
       async function write(row,next){
         const insert=row.status==='idea';
         const path=insert?'':'?id=eq.'+encodeURIComponent(row.id)+'&revision=eq.'+row.revision;
@@ -777,6 +831,32 @@ export async function mountStudio(root,ctx){
     }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
     finally{busy=false;select.disabled=false;if($('fieldset'))$('fieldset').disabled=false;controls()}
   }
+  async function rankPhoto(file){
+    const img=await createImageBitmap(file);
+    const cv=document.createElement('canvas'),f=Math.min(1,1000/Math.max(img.width,img.height));
+    cv.width=img.width*f;cv.height=img.height*f;
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);img.close();
+    for(let q=.93;q>.25;q-=.05){
+      const data=cv.toDataURL('image/jpeg',q);
+      if(data.length<99000&&data.length>100)return data;
+    }
+    throw Error();
+  }
+  async function newRanking(content,model=false){
+    if(!active()||busy||dirty&&content!==current?.content&&!model&&!confirm('Abrir outro rascunho? Salve o atual para confirmar as alterações.'))return;
+    const id='ranking-'+crypto.randomUUID(),copy=structuredClone(content);
+    copy.date=today();copy.delivery='manual';
+    if(model)copy.headline='Modelo · '+copy.kind;
+    if(copy.whatsapp?.includes('nogrifo.com.br'))copy.whatsapp='Encontra lá no Grifo.';
+    try{
+      if(!await app.ensureSession())throw Error();
+      const [row]=await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content:copy})});
+      if(!active()||!row?.id)return;
+      saved.unshift(row);list();
+      if(model)app.toast('Modelo salvo na pauta. Duplique para usar.');else edit(row.id);
+    }catch{app.toast('Não foi possível criar o rascunho.')}
+  }
+  $('#new-rank').onclick=()=>newRanking(freshRanking(today()));
   select.onchange=()=>{
     if(dirty&&!confirm('Descartar as alterações ainda não salvas?'))select.value=current.id;
     else edit(select.value);

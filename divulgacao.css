@@ -79,3 +79,12 @@
 
 #ig-collab-record button,#ig-collab-record select,#ig-actual,#ig-invite{min-height:44px;white-space:normal}
 #ig-collab-record select,#ig-actual{margin-top:8px}
+.rank-fields,.rank-fields details{display:grid;gap:12px;min-width:0;margin:12px 0}
+.rank-fields input,.rank-fields select,.rank-fields textarea{min-width:0;max-width:100%}
+.rank-fields input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+.rank-fields canvas{display:block;max-width:240px;width:100%;touch-action:none;cursor:grab;border-radius:12px;margin:auto}
+.rank-actions,.rank-sequence>div{display:flex;gap:4px;align-items:center}
+.rank-actions{flex-wrap:wrap}
+.rank-fields button{min-height:44px;min-width:44px;background:var(--control-bg);color:var(--accent);border-radius:14px;border:1px solid var(--ug-rule);padding:7px}
+.rank-sequence>div{margin:6px 0;cursor:grab}
+.rank-sequence [data-go]{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
