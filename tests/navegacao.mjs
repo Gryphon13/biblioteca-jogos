@@ -81,7 +81,7 @@ window.fetch=async (input,opts)=>{
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(!url.startsWith('https://'))return previous(input,opts);
-  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
+  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.includes('/rest/v1/ug_mira?')){
     if(window.failHome)return new Response(null,{status:503});
@@ -176,6 +176,11 @@ await until("document.querySelector('.topbar nav a[aria-current]')?.hash==='#not
 assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
 await go('indica');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
+await until("!!document.querySelector('[data-mira-pin=test]')");
+await click('[data-mira-pin=test]');
+await until("window.slot.length===0");
+await click('[data-mira-pin=test]');
+await until("window.slot[0]?.id==='test'");
 await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#studio-compose');

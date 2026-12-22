@@ -457,3 +457,5 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 @media(min-width:761px){.topbar nav a[aria-current]:not(.cp-nav){background:var(--selected);color:var(--ink)}}
 @media(max-width:760px){.topbar nav a[aria-current]:not(.cp-nav){color:#d6efff}
   [data-theme=light] .topbar nav a[aria-current]:not(.cp-nav){color:#00346c}}
+
+.ug-pick-row .ug-pin{grid-column:2;justify-self:start;min-height:44px;white-space:normal}

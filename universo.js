@@ -345,6 +345,30 @@ function serviceLinks(w){
     return `<a class="ug-service-link" href="${url(target.url)}" target="_blank" rel="noopener noreferrer" aria-label="${action} ${esc(w.title)} · ${esc(name)}">${target.search?'Buscar ':''}${serviceLabel(name)}${note} <span aria-hidden="true">↗</span></a>`;
   }).join('<span class="ug-separator" aria-hidden="true"> · </span>');
 }
+async function saveChoices(escolhas){
+  if(!isAdmin()||!curationReady)throw Error();
+  await request('ug_mira?id=eq.1','PATCH',{escolhas});
+  const rows=await request('ug_mira?select=escolhas&id=eq.1');
+  if(!rows?.length||rows[0].escolhas.map(v=>v.id).join()!==escolhas.map(v=>v.id).join())throw Error();
+  curated=rows[0].escolhas;
+}
+const choiceLabel=id=>curated.some(v=>v.id===id)?'Desafixar da capa':'Fixar na capa';
+async function toggleChoice(id){
+  if(!curationReady||!sourceWorks().some(w=>w.id===id))return;
+  const pinned=curated.some(v=>v.id===id);
+  if(!pinned&&curated.length>=5)return app.toast('A capa já tem cinco escolhas. Desafixe uma delas primeiro.');
+  const oldTop=[...document.querySelectorAll('[data-mira-pin]')].find(b=>b.dataset.miraPin===id);
+  const y=oldTop?.getBoundingClientRect().top;
+  await saveChoices(pinned?curated.filter(v=>v.id!==id):[...curated,{id}]);
+  if(screen!=='indica')return;
+  $('#mira-choices').innerHTML=currentShelf(false);
+  if(oldTop?.isConnected){
+    oldTop.textContent=choiceLabel(id);
+    oldTop.setAttribute('aria-pressed',String(!pinned));
+    window.scrollBy(0,oldTop.getBoundingClientRect().top-y);
+  }
+  app.toast(pinned?'Desafixado. As vagas livres usam as recomendações automáticas.':`Fixado na capa · ${curated.length} de 5`);
+}
 function recommendation(w){
   const genres=w.genres||[];
   const tags=prioritize(genres).slice(0,2);
@@ -363,7 +387,8 @@ function recommendation(w){
       ${stats?`<small>${stats}</small>`:''}
       ${onScreen(w.kind)&&!service?'<small class="ug-platform">Onde assistir ›</small>':''}</span>
     </button>
-    ${service?`<small class="ug-platform">${service}</small>`:''}</article>`;
+    ${service?`<small class="ug-platform">${service}</small>`:''}
+    ${isAdmin()&&curationReady?`<button class="ug-pin" data-mira-pin="${esc(w.id)}" aria-pressed="${curated.some(v=>v.id===w.id)}">${choiceLabel(w.id)}</button>`:''}</article>`;
 }
 function streaming(w){
   const search='https://www.justwatch.com/br/busca?q='+encodeURIComponent(w.title.startsWith('Samurai X:')?'Rurouni Kenshin':w.title);
@@ -576,13 +601,7 @@ function paint(){
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);
     if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
-    else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,async escolhas=>{
-      if(!isAdmin())throw Error();
-      await request('ug_mira?id=eq.1','PATCH',{escolhas});
-      const rows=await request('ug_mira?select=escolhas&id=eq.1');
-      if(!rows?.length||rows[0].escolhas.map(v=>v.id).join()!==escolhas.map(v=>v.id).join())throw Error();
-      curated=rows[0].escolhas;
-    });
+    else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices);
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
     const cx=$('#cr-connections');
     if(cx)manageConnections(cx,{works:connectionWorks(),links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
@@ -1137,6 +1156,7 @@ async function click(button){
     return discussion($('#ug-body'),p.target,p.title,p.kind);
   }
   if(!isAdmin())return;
+  if(d.miraPin)return toggleChoice(d.miraPin);
   if(d.pin)return togglePin(d.pin);
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);
@@ -1176,7 +1196,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-mira-pin],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});
