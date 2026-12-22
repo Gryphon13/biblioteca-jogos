@@ -429,6 +429,13 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-pinned .ug-between{justify-content:space-between}
 .ug-pinned .news-summary{display:none}
 
+#mira-filter{display:none;min-height:44px}
+#mira-choices .mira{margin:12px auto}
+@media(max-width:760px){
+  #mira-filter{display:inline-flex;align-items:center}
+  #universe:has(#mira-filter[aria-expanded=false]) #mira-options{display:none}
+}
+
 .ug-counts a{padding:6px 8px}
 .ug-pinned .news-list{max-width:none}
 #portal .ug-pinned .by,#portal .ug-art .reference,#portal .ug-overline,.site-footer a{font-size:12px}

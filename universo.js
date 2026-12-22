@@ -226,6 +226,7 @@ let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
 export function finishGameLoad(success){
   gamesLoaded=true;
   gamesUnavailable=!success;
+  if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
   refreshFront();
   openLinkedWork();
 }
@@ -539,10 +540,12 @@ function paint(){
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
-      <input class="ug-search" aria-label="Buscar indicação" placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
+      <button id="mira-filter" class="tool" aria-controls="mira-options" aria-expanded="${!!filtered()}">Buscar e filtrar</button></div>
+      <div id="mira-choices" ${filtered()?'hidden':''}>${currentShelf(false)}</div>
+      <div id="mira-options"><div class="ug-between"><input class="ug-search" aria-label="Buscar indicação"  placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
       <p>Tem coisa aqui que eu veria de novo hoje. E tem coisa que ainda não consegui ver nem a primeira vez. Se está na lista, por algum motivo me chamou a atenção.</p>
       ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button>':''}
-      ${collectionFilters()}<div class="ug-rows ug-recs">${entries()}</div>`);
+      ${collectionFilters()}</div><div class="ug-rows ug-recs">${entries()}</div>`);
   }
   else if(['painel','divulgacao'].includes(screen))html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
   else{
@@ -622,7 +625,13 @@ function paint(){
       tipo:mediaType||typesIn,semTipo:typesOut,genero:genresIn,sem:genresOut,
       itens:mkFilter,status:viewFilter,servico:provider
     });
+    const toggle=$('#mira-filter');
+    if(toggle)toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
     function syncFilters(){
+      if(toggle){
+        $('#mira-choices').hidden=!!filtered();
+        toggle.textContent=filtered()?'Buscar e filtrar · Ativo':'Buscar e filtrar';
+      }
       const publicButton=root.querySelector('.ug-head .ug-public-share');
       publicButton.dataset.publicUrl=collectionURL(selectionLink(screen,publicFilters()));
       if(screen==='livros')publicButton.dataset.shareTitle=reading.includes(mediaType)?mediaType+'s':'Leituras';
