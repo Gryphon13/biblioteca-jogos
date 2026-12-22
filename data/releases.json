@@ -8,7 +8,11 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/c/c8/Coral_Island_video_game_poster.png",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Coral_Island_%28video_game%29",
-  "summary": "Coral Island is a 2023 farming simulation game developed by Stairway Games and published by Humble Games. Coral Island entered early access…"
+  "summary": "Coral Island is a 2023 farming simulation game developed by Stairway Games and published by Humble Games. Coral Island entered early access…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/coral-island-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Mouse Work",
@@ -16,7 +20,11 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
   "context": "Jogo de festa · Nitrome",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/mouse-work-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Muri: WildWoods",
@@ -2398,13 +2406,13 @@
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Simulação · Sile",
-  "summary": "Administre uma aconchegante hospedaria para monstros.",
-  "studio": "Sile",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2895410/4e423c9db4db23657c957ef3b37d91f23a2c3ac1/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2895410/0886c5d792348f6efde055aa8e37ea43ffa09d75/ss_0886c5d792348f6efde055aa8e37ea43ffa09d75.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2895410/",
   "artChecked": "2026-12-22",
+  "summary": "Administre uma aconchegante hospedaria para monstros.",
+  "studio": "Sile",
   "steamBR": "2027-02-15",
   "earlyAccess": true
  },
@@ -3619,7 +3627,12 @@
   "summary": "Mega Man e Proto Man usam seus próprios estilos de combate pra restaurar a paz à cidade!",
   "studio": "CAPCOM Co., Ltd.",
   "steamBR": "2027-04-23",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/mega-man-dual-override-switch/",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/mega-man-dual-override-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Injustice 3",
@@ -3627,7 +3640,11 @@
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Injustice_3",
   "context": "Luta · NetherRealm Studios",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/injustice-3-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Magical Girl Taboo Village",
@@ -3651,7 +3668,11 @@
   "summary": "Vista a La Sombra e desça até Santa Mascota como o detetive Pablo Cruz, escolhido pela própria Morte.",
   "studio": "Halberd Studios",
   "steamBR": "2027-04-27",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mariachi-legends/9PHD73MH05F4"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Pony Island 2: Panda Circus",
@@ -3682,7 +3703,8 @@
   "summary": "Lords of the Fallen II é um RPG de ação e fantasia sombria em que combates brutais ao estilo souls ocorrem em um mundo destruído.",
   "studio": "CI Games",
   "steamBR": "2027-04-29",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Eminence in Shadow : Phantom Echoes",
@@ -3690,7 +3712,11 @@
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/The_Eminence_in_Shadow",
   "context": "Ação, Roguelite · Aiming, Team Caravan",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/the-eminence-in-shadow-phantom-echoes-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Grimm Reapress and the Drearytale Monster (WW)",
@@ -3705,7 +3731,11 @@
   "summary": "A mysterious disease is turning people into picture books.",
   "studio": "Nippon Ichi Software, Inc.",
   "steamBR": "2027-05-13",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/the-grimm-reapress-and-the-drearytale-monster-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "God of War Laufey",
@@ -3731,7 +3761,8 @@
   "imagePage": "https://store.steampowered.com/app/2963950/",
   "artChecked": "2026-12-19",
   "summary": "Entre nessa aventura sobrenatural de RPG por turnos Resolva mistérios, fortaleça laços e desperte sua Persona",
-  "studio": "ATLUS"
+  "studio": "ATLUS",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Back 4 Blood 2",
@@ -3747,7 +3778,11 @@
   "summary": "Back 4 Blood 2 é um jogo de tiro cooperativo em primeira pessoa repleto de ação no qual você enfrenta hordas de inimigos.",
   "studio": "Turtle Rock Studios",
   "steamBR": "2027-05-27",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/back-4-blood-2/9NFW3719R8R8"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sword & Fairy: The Twin Blades",
