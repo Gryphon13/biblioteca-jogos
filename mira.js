@@ -1,4 +1,4 @@
-import {handle,orderButton,shrink,appear} from './ordem.js?v=ios111';
+import {handle,orderButton,shrink,appear} from './ordem.js?v=ios112';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function selection(pool,saved,dismissed=[]){
   const available=new Map(pool.map(w=>[w.id,w])),list=[];
@@ -24,7 +24,12 @@ export function shelf(list,artwork,home,fixed){
   return `<section class="mira" aria-label="Na mira do Grifo">
     ${home?`<header><h2>Na mira do Grifo</h2>${fixed?orderButton('mira'):''}<a href="#indica">Ver todas <span aria-hidden="true">→</span></a></header>`:''}
     <div class="mira-list" data-zone="mira">${list.map(({work:w,phrase,mark})=>`<div data-place="${esc(w.id)}">
-      ${fixed?handle(w.title,!fixed.has(w.id)):''}<button data-work="${esc(w.id)}">
+      ${fixed?`<button type="button" data-mira-edit="${esc(w.id)}" aria-haspopup="dialog"
+        aria-label="Editar frase e grifo de ${esc(w.title)}" title="Editar frase e grifo">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
+        </svg></button>${handle(w.title,!fixed.has(w.id))}`:''}
+      <button data-work="${esc(w.id)}">
       ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' volumes':''}</small><strong>${esc(w.title)}</strong>
       ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button></div>`).join('')}</div></section>`;
 }
@@ -58,14 +63,17 @@ function bindPhrase(root,item,work,status){
   update();
 }
 
-export function editChoice(work,saved,save,replacements=[],media=false){
+export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false}={}){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
+  const automatic=fromShelf&&!saved;
+  const title=fromShelf?'Editar frase e grifo':media?(saved?'Editar destaque':'Fixar na capa'):(saved?'Editar na Mira':'Fixar na Mira');
   dialog.className='account-dialog mira-edit';
   dialog.setAttribute('aria-labelledby','mira-edit-title');
-  dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${media?(saved?'Editar destaque':'Fixar na capa'):(saved?'Editar na Mira':'Fixar na Mira')}</h2>
+  dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${title}</h2>
     <button type="button" class="icon-button" aria-label="Fechar">×</button></div>
     <div class="ug-form"><strong>${esc(work.title)}</strong>
+      ${automatic?'<small>Esta indicação é automática. Ao salvar, você fixa apenas esta obra na próxima vaga da Mira.</small>':''}
       <fieldset class="mira-replace" hidden>
         <legend>As ${media?'quatro':'cinco'} vagas estão ocupadas. Qual indicação sai?</legend>
         <div data-options></div>
@@ -85,7 +93,7 @@ export function editChoice(work,saved,save,replacements=[],media=false){
     picker.hidden=!options.length;
     summary.hidden=true;
     confirm.disabled=!!options.length;
-    confirm.textContent=options.length?'Confirmar troca':saved?'Salvar alterações':'Fixar na capa';
+    confirm.textContent=options.length?'Confirmar troca':automatic?'Salvar e fixar':saved?'Salvar alterações':'Fixar na capa';
     picker.querySelector('[data-options]').innerHTML=options.map(({title,kind,cover},i)=>`
       <button type="button" aria-pressed="false" data-slot="${i}">
         <span aria-hidden="true">${cover}</span>

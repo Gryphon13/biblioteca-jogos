@@ -1,4 +1,4 @@
-import {orderButton} from './ordem.js?v=ios111';
+import {orderButton,prepareDrag} from './ordem.js?v=ios112';
 import {mergeLinks} from './indicacoes.js?v=ios107';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios107';
@@ -9,7 +9,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios111';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios112';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -549,7 +549,7 @@ function highlights(){
       ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-motion-id="${esc(choice.title)}" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
         <span><strong>${esc(choice.title)}</strong>${metadata(choice)}</span>
         ${editorialImage(choice,'news-choice-thumb')}
-      </button>`).join('')}
+      </button>${agenda?'':newsPin(choice)}`).join('')}
     </aside>` : ''}
   </section>`;
 }
@@ -651,7 +651,7 @@ function moveResults(){
 function videoShelf(){
   const [main,...rest]=pinnedVideos();
   if(!main)return '';
-  const render=(v,featured)=>`<article data-place="${esc(v.url)}">
+  const render=(v,featured)=>`<article data-place="${esc(v.url)}" data-thumbnail="${safe(v.image)}">
     <a class="ug-video-title" ${watch(v)} href="${safe(v.url)}" ${external}>
       ${featured&&safe(v.image)?editorialImage(v,'news-feature-art'):''}
       <strong>${esc(v.title)}</strong><span>${esc(v.source)} ↗</span>
@@ -668,6 +668,7 @@ function results(){
       <header class="ug-between"><h2>Notícias fixadas</h2>${ownerOrder()?orderButton('news'):''}
         <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
       <div class="news-list" data-zone="news">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>');
+    prepareDrag($('#feed'));
     highlights();
     return;
   }

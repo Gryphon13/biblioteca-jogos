@@ -25,10 +25,14 @@ await send('Page.enable');await send('Runtime.enable');
 socket.addEventListener('message',e=>{const o=JSON.parse(e.data);if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)});
 const go=async route=>{await inspect("location.hash='"+route+"'");await wait(400)};
 const click=async s=>{await inspect("document.querySelector('"+s+"').click()");await wait(180)};
-const dragMira=async trash=>{
+const dragMira=async (trash,byCard=false)=>{
+  if(!trash){
+    await inspect("document.querySelector('.mira-list .ug-art').insertAdjacentHTML('afterbegin','<img src=icon-192.png alt=teste>')");
+    await until("document.querySelector('.mira-list .ug-art img')?.naturalWidth>0");
+  }
   const [x,y,tx,ty]=await inspect(`(()=>{
     const zone=document.querySelector('.mira-list');zone.scrollLeft=0;
-    const handle=zone.querySelector('[data-grip]');handle.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    const handle=zone.querySelector('${byCard?'.ug-art':'[data-grip]'}');handle.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
     const a=handle.getBoundingClientRect(),b=zone.children[1].getBoundingClientRect();
     return [a.x+a.width/2,a.y+a.height/2,${trash?'innerWidth/2,innerHeight-48':'b.left+22,b.top+68'}];
   })()`);
@@ -38,7 +42,17 @@ const dragMira=async trash=>{
     else await send('Input.dispatchMouseEvent',{type:['mousePressed','mouseMoved','mouseReleased'][type],x,y,button:'left',buttons:type===2?0:1,clickCount:1});
     await wait(100);
   }
-  await event(0,x,y);await event(1,tx,ty);
+  await event(0,x,y);
+  if(byCard&&touch)await wait(280);
+  await event(1,tx,ty);
+  assert.ok(await inspect(`(()=>{
+    const el=document.querySelector('.order-ghost'),box=el?.getBoundingClientRect();
+    return el?.querySelector('.ug-art') && !el.querySelector('button') && box.width>100 &&
+      box.left>=0 && box.top>=0 && box.right<=innerWidth && box.bottom<=innerHeight &&
+      el.querySelector('strong').textContent===document.querySelector('.order-moving [data-work] strong').textContent &&
+      getComputedStyle(el).pointerEvents==='none' && el.classList.contains('over-bin')===${trash};
+  })()`),'Miniatura do cartão no arraste');
+  if(!trash)assert.ok(await inspect("document.querySelector('.order-ghost img')?.naturalWidth>0"));
   assert.ok(await inspect(trash?"!!document.querySelector('.order-bin.over')":"!!document.querySelector('.mira-list .order-over')"));
   await event(2,tx,ty);await wait(1000);
   assert.equal(await inspect("!!document.querySelector('.order-bin,.order-ghost')"),false);
@@ -72,10 +86,13 @@ await until("location.hash==='#colecoes' && !document.querySelector('#ug-modal')
 assert.equal(await bannerCount(),0);
 await go('livros');
 await until("!!document.querySelector('.mk-open[data-work=visita]')");
-assert.equal(await inspect("!!document.querySelector('[data-mira-pin]')"),false);
+assert.equal(await inspect("!!document.querySelector('[data-mira-pin],[data-mira-edit],[data-grip]')"),false);
 await go('indica');
 await until("!!document.querySelector('.ug-recs [data-work=visita]')");
-assert.equal(await inspect("!!document.querySelector('[data-mira-pin]')"),false);
+assert.equal(await inspect("!!document.querySelector('[data-mira-pin],[data-mira-edit],[data-grip]')"),false);
+await go('noticias');
+await until("!!document.querySelector('.news-side .news-choice')");
+assert.equal(await inspect("!!document.querySelector('[data-pin],[data-unpin-media],[data-video-pin],[data-grip]')"),false);
 await go('games-biblioteca');
 await until("document.querySelector('#scenery').naturalWidth>0 && [...document.querySelectorAll('#picks img')].some(img=>img.naturalWidth>0)");
 assert.ok(await bannerCount()>0);
@@ -99,6 +116,9 @@ const previous=window.fetch;
 let sample={id:crypto.randomUUID(),title:'Exemplo',platform:'PlayStation',console:'PS4',
   priority:'2',notes:'anotação',trophiesEarned:7,trophiesTotal:35};
 window.writes=[];
+window.links=['Games','Música','Hardware'].map((area,i)=>({area,source:'Canal '+i,video:true,
+  url:'https://www.youtube.com/watch?v=exemplovid'+i,image:'https://i.ytimg.com/vi/exemplovid'+i+'/hqdefault.jpg',
+  title:'Vídeo de teste '+i,date:'2026-12-22T12:00:00Z'}));
 localStorage.setItem('biblioteca-jogos-v1',JSON.stringify([sample]));
 localStorage.setItem('biblioteca-jogos-session-v1',JSON.stringify({access_token:'mock',expires_at:Date.now()/1000+900}));
 window.fetch=async (input,opts)=>{
@@ -122,7 +142,7 @@ window.fetch=async (input,opts)=>{
     if(section==='video')pool.forEach(x=>x.slot=null);
     const result=items.map(({id,...annotation},i)=>{
       const row=pool.find(x=>x.url===id)||window.links.find(x=>x.url===id)||entry;
-      return Object.assign(row,{annotation,slot:section==='video'?i+1:null,display_order:i+1});
+      return Object.assign(row,{annotation,pinned_at:'2026-12-22T12:00:00Z',slot:section==='video'?i+1:null,display_order:i+1});
     });
     if(section==='news')window.news=result;
     return new Response(null,{status:204});
@@ -153,7 +173,7 @@ window.fetch=async (input,opts)=>{
     if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
     return Response.json({revision:2,collaboration:window.sent?.collaboration});
   }
-  if(url.includes('/auth/v1/user'))return Response.json({id:'${owner}',email:'teste@example.com'});
+  if(url.includes('/auth/v1/user'))return Response.json({id:location.search.includes('member')?'member':'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
     if(opts?.method==='POST'){
       sample=JSON.parse(opts.body).data;
@@ -208,10 +228,20 @@ await until("!!window.slot?.length");
 await go('inicio');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!document.querySelector('.mira img')");
+await click('.mira [data-mira-edit=test]');
+assert.equal(await inspect("document.querySelector('.mira-edit mark').textContent"),'frase');
+await click('.mira-edit [data-cancel]');
 await dragMira(false);
 assert.deepEqual(await inspect('window.slot.map(v=>v.id)'),['disco','test']);
 await click('#toast button');
 await until("window.slot.length===1 && window.slot[0].id==='test'");
+await click('.mira [data-mira-edit=disco]');
+assert.equal(await inspect("document.querySelector('.mira-edit [data-save]').textContent"),'Salvar e fixar');
+await click('.mira-edit [data-save]');
+await until("window.slot[1]?.id==='disco' && !document.querySelector('.mira-edit')");
+await click('.mira [data-mira-edit=disco]');
+await click('.mira-edit [data-unpin]');
+await until("window.slot.length===1 && !document.querySelector('.mira-edit')");
 assert.ok(await inspect("document.querySelector('.mira .book').textContent.includes('Teste de leitura')"));
 assert.equal(await inspect("getComputedStyle(document.querySelector('.ug-counts')).position"),'static');
 assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').length"),1);
@@ -234,6 +264,14 @@ await until("document.querySelector('.topbar nav a[aria-current]')?.hash==='#not
 assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
 assert.ok(await inspect("!!document.querySelector('[data-add-link=news]')"));
 await go('analises');
+{
+  const selector='.news-side [data-video-pin]';
+  await until(`!!document.querySelector('${selector}')`);
+  const title=await inspect("document.querySelector('.news-side .news-choice strong').textContent");
+  await click(selector);
+  assert.equal(await inspect("document.querySelector('.mira-edit .ug-form>strong').textContent"),title);
+  await click('.mira-edit [data-cancel]');
+}
 await inspect("window.confirm=()=>true");
 for(const id of ['abcdefghijk','12345678901']){
   await click('[data-add-link=video]');
@@ -370,11 +408,28 @@ await click('.mira-edit [data-slot="3"]');
 await click('.mira-edit [data-save]');
 await until("!document.querySelector('.mira-edit') && window.slot[3].id.startsWith('series:')");
 await go('inicio');
+const pencil='.mira [data-mira-edit^="series:"]';
+const orderBefore=await inspect("window.slot.map(v=>v.id)");
+assert.ok(await inspect(`(()=>{
+  const b=document.querySelector('${pencil}');
+  b.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  const r=b.getBoundingClientRect();
+  return r.height>=44 && b.contains(document.elementFromPoint(r.left+22,r.top+22));
+})()`),'Lápis acessível na pilha');
+await click(pencil);
+await editPhrase('Arte da série');
+await click('.mira-edit [data-save]');
+await until(`document.querySelector('.mira [data-work^="series:"] mark')?.textContent==='Arte'`);
+assert.deepEqual(await inspect("window.slot.map(v=>v.id)"),orderBefore);
 await click('.mira [data-work^="series:"]');
 await until("document.querySelectorAll('.series-detail .mk-entry').length===2");
 await inspect("document.querySelector('#ug-modal').close()");
 await dragMira(false);
 assert.equal(await inspect("window.slot[1].id"),'akira1');
+await dragMira(true,true);
+assert.equal(await inspect("window.slot.length"),4);
+await click('#toast button');
+await until('window.slot.length===5');
 await dragMira(true);
 assert.equal(await inspect("window.slot.length"),4);
 await click('#toast button');
@@ -411,6 +466,12 @@ await until("document.querySelector('.order-panel [role=status]').textContent.in
 await click('.order-panel .icon-button');
 assert.equal(await inspect("window.news[0].title"),'Notícia 5');
 console.log('Arrastar, lixeira, desfazer e notícias com frase e troca OK');
+await go('noticias');
+await until("!!document.querySelector('.news-side [data-unpin-media]')");
+await click('.news-side [data-unpin-media]');
+await until('window.news.length===3');
+await click('#toast button');
+await until('window.news.length===4');
 await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#studio-compose');
@@ -433,6 +494,18 @@ await until("document.querySelector('#ig-history').textContent.includes('Colabor
 assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
 console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
+// Terceira visita com uma conta comum.
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?member=mock#inicio'});
+await until("location.search.includes('member') && document.documentElement.dataset.access==='visitor' && !!document.querySelector('.mira [data-work=test]')");
+const noControls=async()=>assert.equal(await inspect("!!document.querySelector('[data-mira-edit],[data-grip],[data-arrange]:not([hidden]),[data-pin],[data-video-pin],[data-unpin-media]')"),false);
+await noControls();
+await go('analises');
+await until("!!document.querySelector('.news-side .news-choice')");
+await noControls();
+await go('noticias');
+await until("!!document.querySelector('.news-side .news-choice')");
+await noControls();
+console.log('Conta comum sem controles de curadoria OK');
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});

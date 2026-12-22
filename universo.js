@@ -1,7 +1,7 @@
-import {setupOrder,move,handle,orderPanel,orderButton} from './ordem.js?v=ios111';
+import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,editor as editShelf} from './mira.js?v=ios111';
+import {selection as highlightsFor,shelf,editChoice,marked,editor as editShelf} from './mira.js?v=ios112';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios107';
@@ -237,7 +237,7 @@ function editMedia(item){
     if(manual)close();
     await updateUniverse();
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
-  },choices(),true);
+  },choices(),{media:true});
 }
 export function newsPin(item){
   if(!isAdmin()||!linksReady||!url(item.url))return '';
@@ -245,6 +245,7 @@ export function newsPin(item){
   pinItems.set(item.url,item);
   return `<div class="ug-video-controls">
     <button class="ug-pin" ${item.video?'data-video-pin':'data-pin'}="${esc(item.url)}">${pos===-1?'Fixar na capa':'Editar destaque'}</button>
+    ${pos>=0?`<button class="ug-pin" data-unpin-media="${esc(item.url)}" data-section="${key}">Desafixar</button>`:''}
     ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
 }
 export const ownerOrder=()=>isAdmin()&&linksReady;
@@ -277,6 +278,12 @@ function openOrder(key){
   if(!isAdmin())return;
   if(!orderedRows(key).length)return app.toast('Ainda não há destaques nesta seção.');
   orderPanel(key,()=>orderedRows(key));
+}
+function refreshChoices(){
+  const root=$('#mira-choices');
+  if(!root)return;
+  root.innerHTML=currentShelf(false);
+  prepareDrag(root);
 }
 function refreshMira(){
   syncMiraButtons();
@@ -355,6 +362,7 @@ function refreshFront(){
   const notice=failure?`<div class="ug-actions" role="status"><span>Não foi possível atualizar toda a capa.</span>
     <button class="tool" data-retry-home ${retrying?'disabled':''}>${retrying?'Atualizando…':'Tentar de novo'}</button></div>`:'';
   $('#ug-front').innerHTML=screen==='inicio'?notice+currentShelf()+publicCounts():'';
+  prepareDrag($('#ug-front'));
 }
 export function homeChoice(){
   refreshFront();
@@ -384,7 +392,7 @@ export function finishGameLoad(success){
   gamesLoaded=true;
   gamesUnavailable=!success;
   if(screen==='indica'&&curated.some(v=>v.id.startsWith('game:')))paint();
-  else if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
+  else refreshChoices();
   refreshFront();
   openLinkedWork();
 }
@@ -535,7 +543,8 @@ function replacementOptions(list){
   });
 }
 function openChoice(button){
-  const id=button.dataset.miraPin;
+  const fromShelf=button.hasAttribute('data-mira-edit');
+  const id=button.dataset.miraEdit||button.dataset.miraPin;
   if(!isAdmin()||!curationReady)return;
   const work=findWork(id);
   if(!work?.published&&!work?.game)return;
@@ -559,16 +568,23 @@ function openChoice(button){
     }else curated=current;
     const anchor=button.closest('.ug-pick-row');
     const top=anchor?.getBoundingClientRect().top;
+    const left=button.closest('.mira-list')?.scrollLeft;
     syncMiraButtons();
     if(screen==='indica'){
       if(replaceId||!next&&!work.recommended)paint();
-      else if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
+      else refreshChoices();
     }
     if(anchor?.isConnected)window.scrollBy(0,anchor.getBoundingClientRect().top-top);
     if(screen==='inicio')refreshFront();
+    if(fromShelf){
+      const rail=$('.mira-list');
+      const edit=rail&&[...rail.querySelectorAll('[data-mira-edit]')].find(b=>b.dataset.miraEdit===id);
+      if(rail)rail.scrollLeft=left||0;
+      if(edit&&!saved)edit.closest('[data-place]').scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }
     app.toast(!next?'Desafixado. As vagas livres usam as recomendações automáticas.':
       replaceId?'Indicação substituída na Mira.':saved?'Indicação atualizada.':`Fixado na Mira · ${curated.length} de 5`);
-  },saved?[]:replacementOptions(displayed));
+  },saved?[]:replacementOptions(displayed),{fromShelf});
 }
 function recommendation(w){
   const genres=w.genres||[];
@@ -797,6 +813,7 @@ function paint(){
       ${collectionFilters()}<div class="ug-rows${screen==='livros'?' reading-list':''}">${entries()}</div>`;
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
+  if(screen==='indica')prepareDrag(root);
   if(screen==='escolhas'&&location.hash.startsWith('#escolhas/')){
     let pickId=location.hash.slice('#escolhas/'.length);
     try{pickId=decodeURIComponent(pickId)}catch{}
@@ -1376,13 +1393,20 @@ async function click(button){
   }
   if(!isAdmin())return;
   if(d.addLink)return addLink(d.addLink==='video');
+  if(d.unpinMedia){
+    const ids=mediaRows(d.section).map(x=>x.url);
+    const index=ids.indexOf(d.unpinMedia);
+    if(index<0)return;
+    const done=await reorder(d.section,ids,index,-1);
+    return done?.();
+  }
   if(d.videoFeature){
     const ids=pinnedVideos().map(v=>v.url);
     const done=await reorder('video',ids,ids.indexOf(d.videoFeature),0);
     return done?.();
   }
   if(d.videoPin||d.pin)return editMedia(pinItems.get(d.videoPin||d.pin)||pins.find(p=>p.url===d.pin));
-  if(d.miraPin)return openChoice(button);
+  if(d.miraPin||d.miraEdit)return openChoice(button);
 
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);
@@ -1423,7 +1447,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-mira-pin],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});

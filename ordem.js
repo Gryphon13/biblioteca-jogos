@@ -47,6 +47,64 @@ export function orderPanel(key,items){
   dialog.showModal();
 }
 
+// Só a arte e o texto acompanham o ponteiro. Os controles ficam no cartão original.
+function liftCard(row,zone,parent){
+  const ghost=document.createElement('div'),tile=document.createElement('div');
+  ghost.className='order-ghost';
+  ghost.setAttribute('aria-hidden','true');
+  ghost.inert=true;
+  tile.className='order-tile';
+  const kind=zone.dataset.zone;
+  const original=row.querySelector('.ug-art');
+  let art=original?.cloneNode(true);
+  if(!art){
+    art=document.createElement('span');
+    art.className='ug-art';
+    const img=row.querySelector('img');
+    const src=img?.currentSrc||img?.src||row.dataset.thumbnail;
+    if(src){
+      const image=new Image();
+      image.alt='';
+      image.referrerPolicy='no-referrer';
+      image.src=src;
+      art.append(image);
+    }
+    const fallback=document.createElement('span');
+    fallback.textContent=kind==='video'?'▶':'☰';
+    art.append(fallback);
+  }
+  for(const img of art.querySelectorAll('img'))img.loading='eager';
+  const label=document.createElement('small'),title=document.createElement('strong');
+  label.textContent=row.querySelector('[data-work] small:not(.reference)')?.textContent||names[kind];
+  title.textContent=row.querySelector('[data-work] strong,.ug-video-title strong,.news-copy h3,strong')?.textContent||'';
+  tile.append(art,label,title);
+  const quote=row.querySelector('q');
+  if(quote)tile.append(quote.cloneNode(true));
+  if(kind!=='mira')ghost.classList.add('order-wide');
+  ghost.append(tile);
+  parent.append(ghost);
+  if(motion())tile.animate([{scale:'.84',opacity:.45},{scale:'1',opacity:1}],{duration:170,easing:'ease-out'});
+  return ghost;
+}
+function follow(ghost,x,y,bin){
+  // Acima do dedo sempre que houver espaço, com margem para a inclinação.
+  const w=ghost.offsetWidth,h=ghost.offsetHeight;
+  const left=Math.max(10,Math.min(x-w*.68,innerWidth-w-10));
+  const limit=bin&&!bin.hidden?bin.getBoundingClientRect().top-12:innerHeight-10;
+  const top=Math.min(y-h-18,limit-h);
+  ghost.style.transform=`translate3d(${left}px,${Math.max(10,top)}px,0)`;
+}
+
+// O navegador decide no início do toque se a rolagem pode ser interrompida.
+// Só as fileiras com controles do proprietário precisam desse tratamento.
+function keepCard(ev){
+  if(ev.cancelable&&ev.currentTarget.classList.contains('order-dragging'))ev.preventDefault();
+}
+export function prepareDrag(root){
+  for(const zone of root.querySelectorAll('[data-zone]')){
+    if(zone.querySelector('[data-grip]'))zone.addEventListener('touchmove',keepCard,{passive:false});
+  }
+}
 export function setupOrder(open,change){
   let busy=false,drag=null;
   async function commit(zone,from,to){
@@ -89,12 +147,17 @@ export function setupOrder(open,change){
     }else if(!zone?.draw)open(button.dataset.arrange||zone.dataset.zone);
   });
   document.addEventListener('pointerdown',e=>{
-    const grip=e.target.closest('[data-grip]');
-    if(!grip||drag||busy||!e.isPrimary||e.button!==0)return;
-    const zone=grip.closest('[data-zone]'),row=grip.closest('[data-place]');
+    if(drag||busy||!e.isPrimary||e.button!==0)return;
+    const row=e.target.closest('[data-place]'),zone=row?.closest('[data-zone]');
+    const grip=row?.querySelector('[data-grip]');
+    if(!grip||!zone)return;
+    const handle=grip.contains(e.target);
+    const source=handle?grip:e.target.closest('[data-work],.news-link,.ug-video-title,.editor-quote');
+    if(!source||(!handle&&zone.draw))return;
+    const hold=!handle&&e.pointerType==='touch';
     const all=cards(zone),from=all.indexOf(row),startX=e.clientX,startY=e.clientY;
     const controller=new AbortController(),opts={signal:controller.signal};
-    let ghost,bin,target,trash=false,frame,x,y;
+    let ghost,bin,target,trash=false,frame,timer,x=startX,y=startY;
     function track(){
       if(!zone.isConnected)return end();
       const panel=zone.closest('dialog');
@@ -114,14 +177,17 @@ export function setupOrder(open,change){
         const b=bin.getBoundingClientRect();
         trash=!bin.hidden&&x>=b.left&&x<=b.right&&y>=b.top&&y<=b.bottom;
         bin.classList.toggle('over',trash);
+        ghost.classList.toggle('over-bin',trash);
       }
+      follow(ghost,x,y,bin);
       const hit=trash?null:document.elementFromPoint(x,y)?.closest('[data-place]');
-      const next=hit&&all.includes(hit)?hit:null;
+      const next=hit&&hit!==row&&all.includes(hit)?hit:null;
       if(next!==target){target?.classList.remove('order-over');target=next;target?.classList.add('order-over')}
       frame=requestAnimationFrame(track);
     }
     function end(event){
       if(event?.pointerId!=null&&event.pointerId!==e.pointerId)return;
+      clearTimeout(timer);
       controller.abort();cancelAnimationFrame(frame);drag=null;
       if(!ghost)return;
       if(event?.type==='pointerup'){
@@ -131,32 +197,46 @@ export function setupOrder(open,change){
         target?.classList.remove('order-over');
         target=all.includes(hit)?hit:null;
       }
+      zone.classList.remove('order-dragging');
       ghost.remove();bin?.remove();target?.classList.remove('order-over');row.classList.remove('order-moving');
       const block=ev=>{ev.preventDefault();ev.stopImmediatePropagation()};
-      grip.addEventListener('click',block,{once:true,capture:true});
-      setTimeout(()=>grip.removeEventListener('click',block,true),350);
+      source.addEventListener('click',block,{once:true,capture:true});
+      setTimeout(()=>source.removeEventListener('click',block,true),350);
       if(event?.type==='pointerup'&&zone.isConnected&&(trash||target))commit(zone,from,trash?-1:all.indexOf(target));
     }
     drag=controller;
-    grip.setPointerCapture(e.pointerId);
-    grip.addEventListener('pointermove',ev=>{
-      x=ev.clientX;y=ev.clientY;
-      if(!ghost){
-        if(Math.hypot(x-startX,y-startY)<6)return;
-        const parent=zone.closest('dialog')||document.body;
-        ghost=document.createElement('div');ghost.className='order-ghost';
-        ghost.textContent=grip.getAttribute('aria-label').slice(6);parent.append(ghost);
-        row.classList.add('order-moving');
-        if(!zone.draw&&!grip.hasAttribute('data-auto')){
-          bin=document.createElement('div');bin.className='order-bin';bin.hidden=true;
-          bin.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg> Desafixar';
-          parent.append(bin);
-        }
-        track();
+    function lift(){
+      if(!row.isConnected||!source.hasPointerCapture(e.pointerId))return end();
+      const parent=zone.closest('dialog')||document.body;
+      ghost=liftCard(row,zone,parent);
+      zone.classList.add('order-dragging');
+      row.classList.add('order-moving');
+      if(!zone.draw&&!grip.hasAttribute('data-auto')){
+        bin=document.createElement('div');bin.className='order-bin';bin.hidden=true;
+        bin.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7"/></svg> Desafixar';
+        parent.append(bin);
       }
-      ghost.style.left=x+'px';ghost.style.top=y+'px';
+      track();
+    }
+    source.setPointerCapture(e.pointerId);
+    source.addEventListener('dragstart',ev=>ev.preventDefault(),opts);
+    // No cartão, um deslize imediato continua rolando a página ou a fileira.
+    // A alça permanece disponível para arrastar sem esperar.
+    if(hold){
+      timer=setTimeout(lift,260);
+      document.addEventListener('touchstart',ev=>{
+        if(ev.touches.length>1)end();
+      },{...opts,passive:true});
+    }
+    source.addEventListener('pointermove',ev=>{
+      if(ev.pointerId!==e.pointerId)return;
+      x=ev.clientX;y=ev.clientY;
+      if(ghost)return;
+      if(Math.hypot(x-startX,y-startY)<6)return;
+      if(hold)return end();
+      lift();
     },opts);
-    for(const event of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(event,end,opts);
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])source.addEventListener(event,end,opts);
     window.addEventListener('blur',end,opts);
     document.addEventListener('keydown',ev=>{if(ev.key==='Escape')end()},opts);
   });
