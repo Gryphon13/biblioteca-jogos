@@ -79,7 +79,20 @@ function trophyHtml(game, label='') {
 }
 function consoleFor(game) { return game.console || (!game.updatedAt && seedConsoles.get(game.id)) || ''; }
 function initials(title) { return title.split(/\s+/).filter(w => !/^(the|of|a|de|do|da|e)$/i.test(w)).slice(0,2).map(w => w[0]).join('').toUpperCase(); }
-function showToast(message) { const t=$('#toast'); t.textContent=message; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2700); }
+function showToast(message,undo) {
+  const t=$('#toast');
+  clearTimeout(toastTimer);
+  t.textContent=message;
+  if(typeof undo==='function'){
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent='Desfazer';
+    button.onclick=undo;
+    t.append(button);
+  }
+  t.classList.add('show');
+  toastTimer=setTimeout(()=>{t.classList.remove('show');t.querySelector('button')?.remove()},undo?5500:2700);
+}
 function applyTheme(theme, persist = true) {
   const selected = THEMES.includes(theme) ? theme : 'original';
   document.documentElement.dataset.theme = selected;
@@ -383,6 +396,16 @@ function wireLibrary(){
     });
   }
   $('#game-grid').onclick=e=>{
+    const priority=e.target.closest('[data-quick-priority]');
+    if(priority){
+      const id=priority.closest('[data-priority-game]').dataset.priorityGame;
+      const value=priority.dataset.quickPriority;
+      const game=games.find(g=>g.id===id);
+      if(ownerAccess&&game&&Object.hasOwn(gamePriorities,value)){
+        setCardPriority(game,game.priority===value?'':value);
+      }
+      return;
+    }
     const edit=e.target.closest('[data-edit]');
     if(edit&&ownerAccess)return openEditor(edit.dataset.edit);
     const card=e.target.closest('[data-details]');
@@ -420,7 +443,7 @@ function updatePriorities(list){
   }
   return selected;
 }
-function render(animate=false) {
+function render(animate=false,keepLoaded=false) {
   if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
   const active=activeGames();
   catalogGames(active);
@@ -452,12 +475,21 @@ function render(animate=false) {
   $('#group-toggle').textContent=groupMode()?'Versões juntas':'Versões separadas';
   $('#group-toggle').setAttribute('aria-pressed',String(groupMode()));
   const unchanged=groups.length===visibleGroups.length&&groups.every((g,i)=>g.primary.id===visibleGroups[i].primary.id);
-  const previousSize=unchanged?$('#game-grid').childElementCount:0;
+  const previousSize=unchanged||keepLoaded?$('#game-grid').childElementCount:0;
+  const focused=document.activeElement?.closest('[data-quick-priority]');
+  const focusGame=focused?.closest('[data-priority-game]').dataset.priorityGame;
+  const focusIndex=focused?.closest('.game-card').querySelector('[data-details]').dataset.details;
   visibleGroups=groups;
   const grid=$('#game-grid');
   const fill=()=>{grid.replaceChildren();appendGames(Math.max(36,previousSize))};
   if(animate===true&&!$('#library').hidden)rearrange(grid,fill,'.game-card');
   else fill();
+  if(focused&&ownerAccess){
+    const selector=`[data-quick-priority="${focused.dataset.quickPriority}"]`;
+    const same=grid.querySelector(`[data-priority-game="${focusGame}"] ${selector}`);
+    const next=grid.children[Math.min(Number(focusIndex),grid.childElementCount-1)];
+    (same||next?.querySelector(selector)||priorityBar.querySelector('[aria-pressed=true]'))?.focus({preventScroll:true});
+  }
   document.querySelectorAll('[data-platform-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.platformChoice===platform)));
   const publicFilters=gameFilters();
   if(publicFilters.ordem==='title')delete publicFilters.ordem;
@@ -465,7 +497,7 @@ function render(animate=false) {
   $('.controls .ug-public-share').dataset.publicUrl=collectionURL(selectionLink('games-biblioteca',publicFilters));
   $('#share-games').hidden=!ownerAccess;
   $('#share-games').disabled=!groups.length;
-  $('#sync-status').textContent=ownerAccess?'Sincronizado com sua conta':'';
+  $('#sync-status').textContent=ownerAccess?(dirty.size?'Sincronização pendente':'Sincronizado com sua conta'):'';
   $('#account-label').textContent=session?'Minha conta':'Entrar';
   $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+($('#account-button').dataset.pending==='1'?' pendência':' pendências'):''));
   $('#add-button').hidden=!ownerAccess;
@@ -477,6 +509,18 @@ function appendGames(size=36){
   const end=mobile.matches?start+size:visibleGroups.length;
   grid.insertAdjacentHTML('beforeend',visibleGroups.slice(start,end).map((group,i)=>renderCard(group,start+i)).join(''));
   $('#more-games').hidden=end>=visibleGroups.length;
+}
+function cardPriorityButtons(game,version=''){
+  const name=escapeHtml([game.title,version].filter(Boolean).join(' · '));
+  return `<div class="card-priorities" role="group" aria-label="Prioridade de ${name}" data-priority-game="${game.id}">
+    ${priorityChoices.map(([value,label,hue])=>`<button type="button" data-quick-priority="${value}" data-hue="${hue}"
+      aria-pressed="${game.priority===value}" title="${game.priority===value?'Remover prioridade':'Prioridade '+label.toLowerCase()}">${label}</button>`).join('')}
+  </div>`;
+}
+function versionControls(game,index){
+  const version=`${consoleFor(game)||game.platform} · ${formatLabel(game)}`;
+  return `<div class="card-version"><button type="button" data-edit="${game.id}">Editar ${escapeHtml(version)}</button>
+    ${cardPriorityButtons(game,version+' · versão '+(index+1))}</div>`;
 }
 function renderCard({versions, primary:g}, index) {
   const multi=versions.length>1;
@@ -493,8 +537,8 @@ function renderCard({versions, primary:g}, index) {
   }).join(''):'';
   const meta=[g.status!=='nao_classificado'?STATUS[g.status]:'',g.rating?'★ '+g.rating:''].filter(Boolean);
   const footer=!ownerAccess?'':multi
-    ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span><div>${versions.map(v=>`<button type="button" data-edit="${escapeHtml(v.id)}">Editar ${escapeHtml(consoleFor(v)||'versão')}</button>`).join('')}</div></div>`
-    : `<div class="card-footer"><select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
+    ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span>${versions.map(versionControls).join('')}</div>`
+    : `<div class="card-footer">${cardPriorityButtons(g)}<select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
   return `<article class="game-card" data-motion-id="${escapeHtml(g.id)}">
     <div class="card-main mk-entry">
       <div class="card-visual">
@@ -710,6 +754,32 @@ async function saveEditor(event) {
   stamp(existing||game); $('#editor-dialog').close(); clearPreviewObjectUrl(); render(); showToast('Jogo salvo'); scheduleSync();
 }
 function deleteGame(){if(!ownerAccess||!currentId)return;const g=games.find(x=>x.id===currentId);if(!g)return;if(!confirm(`Excluir ${g.title} da biblioteca?`))return;g.deletedAt=new Date().toISOString();stamp(g);$('#editor-dialog').close();render();showToast('Jogo excluído');scheduleSync();}
+function setCardPriority(game,value,undoing=false){
+  if(!ownerAccess||session?.user?.id!==OWNER_ID||game.deletedAt)return;
+  const previous=game.priority;
+  const before={priority:previous,console:game.console,updatedAt:game.updatedAt};
+  const pending=dirty.has(game.id);
+  // A primeira edição desativa a consulta ao console da lista inicial.
+  game.console=consoleFor(game);
+  game.priority=value;
+  try{stamp(game)}catch{
+    Object.assign(game,before);
+    if(!pending){
+      dirty.delete(game.id);
+      try{saveDirty()}catch{}
+    }
+    showToast('Não foi possível salvar a prioridade neste aparelho.');
+    return;
+  }
+  scheduleSync();
+  render(true,true);
+  const message=value?'Prioridade '+gamePriorities[value].toLowerCase():'Prioridade removida';
+  showToast(undoing?'Alteração desfeita':message,undoing?null:()=>{
+    const current=games.find(g=>g.id===game.id);
+    if(!ownerAccess||!current||current.deletedAt||current.priority!==value)return showToast('A classificação mudou. Confira o jogo.');
+    setCardPriority(current,previous,true);
+  });
+}
 function setQuickStatus(id,status){if(!ownerAccess)return;const g=games.find(x=>x.id===id);if(!g)return;g.status=status;stamp(g);render();showToast('Status atualizado');scheduleSync();}
 function setQuickConsole(id,consoleName){if(!ownerAccess||!consoleName)return;const g=games.find(x=>x.id===id);if(!g)return;const allowed=g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita'];if(!allowed.includes(consoleName))return;g.console=consoleName;stamp(g);render();showToast('Console atualizado');scheduleSync();}
 function apiHeaders(access=true){const h={'apikey':config.publishableKey,'Content-Type':'application/json'};if(access&&session?.access_token)h.Authorization=`Bearer ${session.access_token}`;return h;}
@@ -754,7 +824,7 @@ async function confirmCode(event){
   finally{submit.disabled=false}
 }
 async function handleAuthRedirect(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.has('error')){history.replaceState({},'',location.pathname);showToast('Link inválido ou expirado. Solicite outro em Entrar.');return}if(!hash.has('access_token'))return;const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token'),expires_in=Number(hash.get('expires_in')||3600);if(access_token&&refresh_token){const user=await api('/auth/v1/user',{headers:{Authorization:`Bearer ${access_token}`}}).catch(()=>null);saveSession({access_token,refresh_token,expires_at:Math.floor(Date.now()/1000)+expires_in,user});await verifyOwner();history.replaceState({},'',location.pathname+location.search);showToast('Conta conectada');}}
-async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>=ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();render();$('#sync-status').textContent='Sincronizado agora';lastSyncAt=Date.now();}catch(err){$('#sync-status').textContent='Sem conexão · salvo aqui';console.error(err)}finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}}
+async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>=ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();render();$('#sync-status').textContent=dirty.size?'Sincronização pendente':'Sincronizado agora';lastSyncAt=Date.now();}catch(err){$('#sync-status').textContent='Sem conexão · salvo aqui';console.error(err)}finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}}
 async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=await api('/rest/v1/game_cards?select=id,data,updated_at&limit=2000',{access:false,headers:{Accept:'application/json'}});if(!Array.isArray(remote)||!remote.length)return;const byId=new Map(remote.map(r=>[r.id,normalized(r.data)]));games=games.map(g=>byId.get(g.id)||g);for(const [id,g] of byId)if(!games.some(x=>x.id===id))games.push(g);render();}catch(err){console.error(err)}}
 async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
 async function boot(){

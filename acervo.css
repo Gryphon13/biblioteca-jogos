@@ -103,6 +103,26 @@
 .ug-choices,.ug-library-tools,.ug-send,.ug-selection footer,.ug-selection header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ug-library-tools,.ug-selection header,.ug-selection footer{justify-content:space-between}
 .ug-library-tools{margin:2px 0 14px}
+/* Ações privadas fora da área que abre a ficha. */
+.card-footer .card-priorities{
+ display:grid;grid-template-columns:1fr 1.35fr 1.1fr;gap:4px;
+ flex:1 0 100%;min-width:0;container-type:inline-size
+}
+.card-priorities button{
+ color:var(--label-color);background:color-mix(in srgb,currentColor 7%,var(--panel));border:1px solid color-mix(in srgb,currentColor 38%,transparent);
+ padding:0;min-width:0;min-height:36px;font-size:13px;line-height:1.15;border-radius:10px;touch-action:manipulation
+}
+.card-priorities button:hover{border-color:currentColor}
+.card-priorities button[aria-pressed=true]{background:var(--label-color);color:var(--priority-text);border-color:transparent}
+.card-priorities button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+@container(max-width:168px){.card-priorities button{font-size:12px}}
+@container(max-width:128px){.card-priorities button{font-size:11px}}
+@media(pointer:coarse){.card-priorities button{min-height:44px}}
+.versions-footer>.card-version{flex:1 0 100%;min-width:0}
+.card-version+.card-version{border-top:1px solid var(--edge);padding-top:4px}
+.compact .card-footer{flex:1 0 230px}
+@media(max-width:760px){.compact .card-footer{flex:auto}}
+#toast.show button{pointer-events:auto;color:inherit;font-weight:700;text-decoration:underline;background:none;border:0;min-height:36px;margin-left:12px}
 #game-priorities{display:flex;align-items:center;gap:14px;margin:0 0 16px}
 #game-priorities>span{font-size:14px;font-weight:600;color:var(--muted)}
 #game-priorities .ug-choices{flex:1;overflow:visible;flex-wrap:wrap;padding:0}
