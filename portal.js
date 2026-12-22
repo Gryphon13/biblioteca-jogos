@@ -1,3 +1,4 @@
+import {unpack,details as loadDetails} from './catalogos.js?v=ios83';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios74';
 import {rearrange} from './leituras.js?v=ios65';
 import {choices,selectionRoute} from './selecao.js?v=ios77';
@@ -369,7 +370,7 @@ const brl=x=>x.currency==='USD'?x.price*(store.usd?.value||Infinity):x.price;
 const money=(x,c)=>x.currency==='USD'?new Intl.NumberFormat('pt-BR',{style:'currency',currency:'USD'}).format(c/100):formatPrice(c);
 const dealLabel=x=>x.price===0?'Grátis':money(x,x.price)+(x.currency==='USD'&&store.usd?.value?' ≈ '+formatPrice(brl(x)):'');
 // The paginated catalog is only downloaded when browsing offers or saved items.
-let xbox=null,psn=null,loadingPSN=false,psnTried=false;
+let xbox=null,psn=null,loadingPSN=false;
 const offerTerms=new WeakMap();
 function offerSearch(item){
   if(!offerTerms.has(item))offerTerms.set(item,norm(item.title+' '+platformNames(item.platform).join(' '))+' '+key(item.title));
@@ -695,14 +696,14 @@ function results(){
     if(scope||condition||saleType||source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
   }
   if(tab==='ofertas'&&(!source||source==='PS Store')){
-    const status=loadingPSN?'Carregando o catálogo da PSN…':psn?'PSN · '+shortDate(psn.checked)+' · Jogos, edições e extras':'PSN · Apenas destaques disponíveis';
+    const status=loadingPSN?'Carregando o catálogo da PSN…':psn&&!psn.partial?'PSN · '+shortDate(psn.checked)+' · Jogos, edições e extras':'PSN · Apenas destaques disponíveis';
     intro+='<p class="news-sources">'+status+' · <a '+external+' href="https://store.playstation.com/pt-br/category/3f772501-f6f8-49b7-abac-874a88ca4897/1">Conferir na loja ↗</a></p>';
   }
   if(tab==='ofertas'&&source&&source!=='PS Store'){
     const catalogs={
       Steam:['Destaques e até mil resultados da busca','https://store.steampowered.com/search/?specials=1&cc=br&category1=998'],
       Nintendo:['Vitrine e campanhas da Nintendo','https://www.nintendo.com/pt-br/store/sales-and-deals/'],
-      Xbox:[xbox?'Ofertas em reais do catálogo Xbox':'Destaques Xbox','https://www.xbox.com/pt-BR/games/browse/game-deals'],
+      Xbox:[xbox&&!xbox.partial?'Ofertas em reais do catálogo Xbox':'Destaques Xbox','https://www.xbox.com/pt-BR/games/browse/game-deals'],
       Humble:['Vitrine e campanhas em dólares','https://www.humblebundle.com/store/search?sort=bestselling&filter=onsale']
     };
     if(Object.hasOwn(catalogs,source)){
@@ -730,6 +731,16 @@ function results(){
     ${!list.length&&!highlightItems().length?`<p class="blank">${tab==='favoritos'&&!query?'Use o marcador em uma notícia, vídeo, oferta ou lançamento para salvar aqui.':missing}</p>`:''}
     ${limit<entries.length?`<button id="more" class="tool">${agenda?'Mostrar mais datas':'Mostrar mais'}</button>`:''}
     `;
+  if(tab==='ofertas'||tab==='favoritos'){
+    const cards=feed.querySelectorAll('.news-list > article,.saved-stories > article');
+    entries.slice(0,limit).forEach((item,i)=>{
+      const card=cards[i];
+      if(!card?.matches('.offer-row')||!item.part||!/^(psn|xbox)-\d+$/.test(item.part))return;
+      loadDetails(item,read).then(found=>{
+        if(found&&card.isConnected)card.outerHTML=offerRow(item);
+      }).catch(()=>{}); // O preço e o link continuam utilizáveis sem a imagem.
+    });
+  }
   if(shopOffset&&feed.querySelector(".ug-shops"))feed.querySelector(".ug-shops").scrollLeft=shopOffset;
 }
 
@@ -751,30 +762,45 @@ export function startPortal(refresh,libraryRoute){
     store=baseStore;
     for(const [shop,data] of [['PS Store',psn],['Xbox',xbox]]){
       if(!data)continue;
-      store={...store,games:[...(store.games||[]).filter(g=>g.shop!==shop),...data.games],
+      const ids=new Set(data.games.map(g=>g.id));
+      store={...store,games:[...(store.games||[]).filter(g=>g.shop!==shop||data.partial&&!ids.has(g.id)),...data.games],
         history:{...store.history,...data.history},checked:{...store.checked,[shop]:data.checked}};
     }
     connectFeed(items,store);
     if(tab==="biblioteca")refresh();
     if(location.hash==='#painel/de-olho')document.dispatchEvent(new Event('ug-market'));
   }
-  async function loadPSN(){
-    if(loadingPSN||psnTried)return;
-    loadingPSN=true;
-    await Promise.all(['psn','xbox'].map(async name=>{
-    for(const remote of [true,false]){
-      try{
-        const data=await read(name,remote);
-        const age=Date.now()-Date.parse(data.checked+'T00:00:00Z');
-        if(!data.games?.length||!Number.isFinite(age)||age>72*3600000)continue;
-        if(name==='psn')psn=data;else xbox=data;
-        mergeStore();
-        break;
-      }catch{/* The smaller store snapshot remains available offline. */}
+  let shelfRequest;
+  const indexes=new Map();
+  const recent=data=>data&&Date.now()-Date.parse(data.checked+'T00:00:00Z')<=72*3600000;
+  async function loadCatalog(full){
+    if(!shelfRequest)shelfRequest=read('precos-acervo',true).catch(()=>{shelfRequest=null;return {}});
+    if(full){
+      loadingPSN=true;
+      for(const name of ['psn','xbox']){
+        if(!indexes.has(name))indexes.set(name,read('partes/'+name,true).catch(()=>{indexes.delete(name);return null}));
+      }
     }
-    }));
-    loadingPSN=false;
-    psnTried=!!psn;
+    const shelf=await shelfRequest;
+    for(const name of ['psn','xbox']){
+      let data=recent(shelf[name])?shelf[name]:null;
+      const index=await indexes.get(name);
+      if(recent(index)&&index.rows?.length&&(!data||data.checked<=index.checked)){
+        const owned=new Map((data?.games||[]).map(g=>[g.id,g]));
+        data={checked:index.checked,games:index.rows.map((row,i)=>{
+          const item=unpack(row,name,i),match=owned.get(item.id);
+          return match&&match.price===item.price&&match.until===item.until?{...item,image:match.image,history:match.history,part:null}:item;
+        })};
+      }else if(data){
+        // A seleção da Biblioteca complementa os destaques gerais.
+        data={...data,partial:true};
+      }
+      if(data?.games.length){
+        if(name==='psn')psn=data;else xbox=data;
+      }
+    }
+    if(full)loadingPSN=false;
+    mergeStore();
     if(tab==='ofertas'||tab==='favoritos'&&!$('#feed form :focus'))results();
   }
   async function loadRadar(){
@@ -829,7 +855,7 @@ export function startPortal(refresh,libraryRoute){
     if(filter==='No radar')loadRadar();
     limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
-    if(['ofertas','favoritos','biblioteca'].includes(tab)||countHits()||location.hash==='#painel/de-olho')loadPSN();
+    if(['ofertas','favoritos','biblioteca'].includes(tab)||countHits()||location.hash==='#painel/de-olho')loadCatalog(tab==='ofertas');
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
     if(read&&tab==='inicio')$('#news-tools').scrollIntoView({block:'start'});
     else window.scrollTo(0,0);

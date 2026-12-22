@@ -76,6 +76,8 @@ jobs:
       - name: Selecionar cenas e resumos do Garimpo
         if: steps.catalogos.outputs.hourly == 'yes'
         run: timeout 4m python3 scripts/garimpo.py || echo "::warning::Seleção anterior preservada"
+      - name: Separar preços do acervo e partes de Ofertas
+        run: node --experimental-default-type=module scripts/catalogos.mjs
       - name: Publicar somente os dados
         run: |
           git config user.name 'github-actions[bot]'
@@ -83,7 +85,7 @@ jobs:
           if git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
             git reset --mixed FETCH_HEAD
           fi
-          git add data/videoteca.json data/garimpo.json data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
+          git add data/precos-acervo.json data/partes data/videoteca.json data/garimpo.json data/xbox.json data/psn.json data/portal.json data/store.json data/releases.json
           if ! git diff --cached --quiet; then
             git commit -m 'Atualiza notícias, vídeos e agenda'
             git push origin HEAD:refs/heads/edicoes
