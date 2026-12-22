@@ -35,12 +35,22 @@ await send('Network.setBlockedURLs',{urls:['https://*']});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 localStorage.setItem('ug-sem-metricas','1');
 const nativeFetch=window.fetch;
-window.fetch=(url,options)=>String(url).startsWith('https://')?
+window.fetch=(url,options)=>String(url).includes('/rest/v1/works?')?
+  new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([]))}):String(url).startsWith('https://')?
   Promise.resolve(Response.json([])):nativeFetch(url,options);
 `});
 await send('Page.navigate',{url:'http://127.0.0.1:8907/#inicio'});
 await until("Number(document.querySelector('#shown-count')?.textContent)>1");
 const bannerCount=()=>inspect("performance.getEntriesByType('resource').filter(e=>e.name.includes('covers/banner-')).length");
+assert.equal(await bannerCount(),0);
+await until('!!window.releaseWorks');
+await go('obra/inexistente');
+assert.equal(await inspect("document.querySelector('#ug-modal').open"),false);
+await inspect('window.releaseWorks()');
+await until("document.querySelector('#ug-modal').open");
+assert.equal(await inspect("document.querySelector('#ug-title').textContent"),'Esta ficha não está mais disponível');
+await click('#ug-body a');
+await until("location.hash==='#colecoes' && !document.querySelector('#ug-modal').open");
 assert.equal(await bannerCount(),0);
 await go('games-biblioteca');
 await until("document.querySelector('#scenery').naturalWidth>0 && [...document.querySelectorAll('#picks img')].some(img=>img.naturalWidth>0)");

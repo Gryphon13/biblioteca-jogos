@@ -68,6 +68,7 @@ async function getAll(path){
 }
 export async function updateUniverse(){
   const seq=++generation;
+  worksLoaded=false;
   loadColumn();
   const owner=isAdmin();
   refreshBadge(app);
@@ -91,6 +92,7 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
+  worksLoaded=true;
   loadMarket({...app,openWork},works,request);
   app.refreshCounts();
   paint();refreshNews?.();openLinkedWork();
@@ -197,7 +199,12 @@ export function homeChoice(){
 function tabs(items){
   return Object.entries(items).map(([k,v])=>`<a href="#${k}" ${screen===k?'aria-current="page"':''}>${v}</a>`).join('');
 }
-let requestedWork='';
+let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
+export function finishGameLoad(success){
+  gamesLoaded=true;
+  gamesUnavailable=!success;
+  openLinkedWork();
+}
 export function openLinkedWork(){
   if(!requestedWork||!location.hash.startsWith('#obra/'))return;
   if(!findWork(requestedWork)){
@@ -208,7 +215,16 @@ export function openLinkedWork(){
     }
   }
   const w=findWork(requestedWork);
-  if(!w||w.published===false)return;
+  if(!w||w.published===false){
+    const game=requestedWork.startsWith('game:');
+    if(!worksLoaded||game&&!gamesLoaded)return;
+    requestedWork='';
+    const failure=offline||(game&&gamesUnavailable);
+    modal(failure?'Não foi possível consultar o acervo':'Esta ficha não está mais disponível',
+      '<p>'+(failure?'Tente novamente quando a conexão voltar.':'Você pode buscar outra obra nas coleções.')+'</p><a class="ug-link" href="#colecoes">Ir para as coleções →</a>');
+    $('#ug-body a').onclick=close;
+    return;
+  }
   requestedWork='';
   const background=w.kind==='Game'?'games-biblioteca':w.kind==='Indie'?'games':
     w.kind==='Board game'?'mesa':reading.includes(w.kind)?'livros':w.kind==='LP'?'colecoes':'indica';
