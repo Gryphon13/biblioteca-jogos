@@ -348,3 +348,9 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
 .quick-devices .chip-field{margin:10px 0}
 .quick-devices .chip-row{display:flex;gap:6px;flex-wrap:wrap}
 .quick-devices .chip{min-height:38px;font-size:13px}
+
+/* Contagem de texto abaixo do campo, sem cobrir a seleção ou o redimensionador. */
+span.char-count{display:block;min-width:0;text-align:right;color:var(--muted);font:500 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-transform:none}
+span.char-count[data-state="near"]{color:var(--label-amber);font-weight:700}
+span.char-count[data-state="limit"]{color:var(--label-red);font-weight:700}
+.ug-send>.char-count{flex-basis:100%;order:1}

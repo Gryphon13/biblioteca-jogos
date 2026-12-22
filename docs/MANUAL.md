@@ -8,6 +8,8 @@ Primeiro, abra **Minha conta → Curadoria e aprovações → Integrações**. V
 
 ## O que fazer no dia a dia
 
+Nos campos de texto com limite, o contador mostra quanto você já escreveu e o máximo permitido. Ele fica amarelo a partir de 90% e vermelho ao atingir o limite. As legendas do feed e do Story mantêm seus próprios contadores e avisos.
+
 | Quero… | Caminho e efeito |
 |---|---|
 | Conferir uma obra | Em **Coleções**, toque na capa ou no título. A ficha reúne os dados editoriais, sua avaliação e os links disponíveis. |

@@ -1,0 +1,78 @@
+// A legenda do feed e a do Story têm contadores próprios, com avisos de formato.
+const limited=':is(input,textarea)[maxlength]:not(#studio-text,#story-text,[autocomplete="one-time-code"],[type="hidden"],[type="password"])';
+const counters=new WeakMap();
+const number=new Intl.NumberFormat('pt-BR');
+let sequence=0;
+
+function update(field){
+  let counter=counters.get(field);
+  if(!field.matches(limited)||field.maxLength<0){
+    if(counter){
+      counter.remove();
+      const ids=field.getAttribute('aria-describedby')?.split(/\s+/).filter(id=>id!==counter.id);
+      if(ids?.length)field.setAttribute('aria-describedby',ids.join(' '));
+      else field.removeAttribute('aria-describedby');
+      counters.delete(field);
+    }
+    return;
+  }
+  if(!counter){
+    counter=document.createElement('span');
+    counter.className='char-count';
+    counter.id='char-count-'+(++sequence);
+    // A contagem descreve o campo sem passar a fazer parte do nome do rótulo.
+    counter.setAttribute('aria-hidden','true');
+    counter.append(document.createTextNode(''));
+    const ids=field.getAttribute('aria-describedby');
+    field.setAttribute('aria-describedby',ids?ids+' '+counter.id:counter.id);
+    const anchor=field.closest('.ng-prefix')||field;
+    anchor.after(counter);
+    counters.set(field,counter);
+  }
+  // maxlength do navegador e a seleção do grifo usam unidades UTF-16.
+  const used=field.value.length,limit=field.maxLength;
+  const label=number.format(used)+' / '+number.format(limit)+' caracteres';
+  if(counter.firstChild.data===label)return;
+  counter.firstChild.data=label;
+  counter.dataset.state=used>=limit?'limit':used>=limit*.9?'near':'normal';
+}
+
+function refresh(root){
+  root.querySelectorAll(limited).forEach(update);
+}
+
+// Alguns formulários também preenchem campos vizinhos, como título → atalho.
+document.addEventListener('input',event=>{
+  if(event.target.matches(limited))update(event.target);
+},true);
+for(const type of ['input','change','reset']){
+  document.addEventListener(type,event=>{
+    const form=event.target.closest('form');
+    if(form)queueMicrotask(()=>refresh(form));
+  });
+}
+document.addEventListener('focusin',event=>{
+  if(event.target.matches(limited))update(event.target);
+});
+window.addEventListener('pageshow',()=>refresh(document));
+
+// O site cria fichas sob demanda e troca os valores ao mudar de slide ou de jogo.
+new MutationObserver(records=>{
+  const scopes=new Set();
+  for(const {target,type,addedNodes} of records){
+    if(type==='attributes'){
+      if(target.matches('input,textarea'))update(target);
+      else if(target.matches('dialog[open],details[open]'))scopes.add(target);
+      continue;
+    }
+    const scope=target.closest('form,#studio-editor,#triage-dialog,.ug-selection');
+    if(scope)scopes.add(scope);
+    else for(const node of addedNodes){
+      if(node.nodeType!==1||!node.isConnected)continue;
+      if(node.matches(limited))update(node);
+      else if(node.childElementCount)scopes.add(node);
+    }
+  }
+  for(const root of scopes)if(root.isConnected)refresh(root);
+}).observe(document.body,{subtree:true,childList:true,attributeFilter:['maxlength','open']});
+refresh(document);
