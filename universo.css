@@ -669,3 +669,4 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
   #portal :is(.mira-list q,.ug-pinned q.editor-quote):not(.quote-full){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
   #portal .quote-more{position:relative;z-index:2;grid-column:1;justify-self:start;color:var(--accent);min-height:44px;padding:0 6px;background:none;border:0;font-weight:600;font-size:14px}
 }
+button.ug-pin[data-rate-work]{display:inline-flex;align-items:center;min-height:44px;padding:6px 10px;margin:2px 6px 2px 0;border:1px solid var(--ug-rule);border-radius:16px;color:var(--label-amber);font-size:14px}

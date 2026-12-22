@@ -86,23 +86,27 @@ async function getAll(path){
     if(batch.length<500)return rows;
   }
 }
-const snapshot=fetch('referencias.json?v=ios113',{signal:AbortSignal.timeout(4500)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+const snapshot=fetch('referencias.json?v=ios129',{signal:AbortSignal.timeout(4500)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 let references={};
 function referenceScore(w,detail=false){
-  const music=w.kind==='LP';
-  if(!music&&!reading.includes(w.kind))return '';
-  const keys=music?[w.creator+' | '+w.title]:(w.editions||[]).flatMap(ed=>
+  const music=w.kind==='LP',board=w.kind==='Board game';
+  if(!music&&!board&&!reading.includes(w.kind))return '';
+  const keys=board?[w.id]:music?[w.creator+' | '+w.title]:(w.editions||[]).flatMap(ed=>
     Array.from(ed.matchAll(/\bISBN(?:-1[03])?[: ]+(\d{13}|\d{9}[\dX])\b/gi),m=>m[1]));
   const hit=keys.map(k=>references[k]).find(Boolean);
-  if(!Array.isArray(hit))return '';
+  if(!Array.isArray(hit)){
+    if(!detail||music)return '';
+    const lookup=board?'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=':'https://openlibrary.org/search?q=';
+    return '<small>Sem média verificada. '+link(lookup+encodeURIComponent(keys[0]&&!board?keys[0]:w.title),board?'Buscar no BoardGameGeek':'Buscar na Open Library')+'</small>';
+  }
   const [id,score,votes,day]=hit;
-  if(!(score>0&&score<=5&&(votes===null||Number.isInteger(votes)&&votes>0)))return '';
-  const name=music?'MusicBrainz':'Open Library';
-  const href=(music?'https://musicbrainz.org/release-group/':'https://openlibrary.org/works/')+encodeURIComponent(id);
+  if(!(score>0&&score<=(board?10:5)&&(votes===null||Number.isInteger(votes)&&votes>0)))return '';
+  const name=board?'BoardGameGeek':music?'MusicBrainz':'Open Library';
+  const href=(board?'https://boardgamegeek.com/boardgame/':music?'https://musicbrainz.org/release-group/':'https://openlibrary.org/works/')+encodeURIComponent(id);
   const value=Number(score).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
   const count=votes?' · '+votes.toLocaleString('pt-BR')+(votes===1?' voto':' votos'):'';
-  return `<a class="ug-reference-score" href="${href}" target="_blank" rel="noopener noreferrer">${name} · ${value}/5${count} ↗</a>`+
-    (detail?`<small>Média dos usuários ${music?'para o álbum':'para a obra'} · ${date(day+'T12:00:00')}</small>`:'');
+  return `<a class="ug-reference-score" href="${href}" target="_blank" rel="noopener noreferrer">${name} · ${value}/${board?10:5}${count} ↗</a>`+
+    (detail?`<small>Média dos usuários ${music?'para o álbum':board?'para o jogo':'para a obra'} · ${date(day+'T12:00:00')}</small>`:'');
 }
 export async function updateUniverse(){
   const seq=++generation;
@@ -633,6 +637,9 @@ function row(w,extra='',classification=''){
     <span><strong>${esc(w.title)}</strong><button class="mk-open" data-work="${esc(w.id)}" aria-label="Abrir ficha de ${esc(w.title)}"></button>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></article>`;
 }
 const hasSynopsis=w=>(reading.includes(w.kind)||w.kind==='Board game')&&!!w.description?.trim();
+function rateAction(w){
+  return isAdmin()?`<button type="button" class="ug-pin" data-rate-work="${esc(w.id)}">★ ${w.rating?'Editar nota':'Dar nota'}${w.volumes?' à série':''}</button>`:'';
+}
 function collectionRow(w){
   const tags=w.genres||[];
   const visible=prioritize(tags);
@@ -641,8 +648,8 @@ function collectionRow(w){
   const rating=w.rating?(w.creator?' · ':'')+'Gryphon ★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
-  const rate=isAdmin()?`<button type="button" class="ug-pin" data-rate-work="${esc(w.id)}">${w.rating?'Editar nota':'Dar nota'}</button>`:'';
-  return row(w,rating,`<small class="ug-genres">${classification}</small>${referenceScore(w)}${priceBadge(w)}${preview}${rate}${miraButton(w.id)}`);
+  const rate=rateAction(w);
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${rate}${referenceScore(w)}${priceBadge(w)}${preview}${miraButton(w.id)}`);
 }
 const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -909,6 +916,8 @@ function readingRows(list){
       <span><strong>${esc(g.name)}</strong>
         <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} ${g.unit}"></button>
         <small class="ug-genres">${label(first.kind)} · ${a.length} ${g.unit} · ${ranges(a)}</small>
+        ${groupData('series:'+g.key).rating?`<small>Gryphon ★ ${groupData('series:'+g.key).rating}/5</small>`:''}
+        ${rateAction({id:'series:'+g.key,volumes:a,rating:groupData('series:'+g.key).rating})}
         ${miraButton('series:'+g.key)}
         ${lowest?priceBadge(lowest.work,(g.unit==='boxes'?'Box ':'Vol. ')+lowest.number+' · '):''}
       </span><span class="stack-chevron" aria-hidden="true">⌄</span>
@@ -1163,7 +1172,7 @@ function paint(){
       grid.onclick=e=>{
         const fold=e.target.closest('[data-fold]');
         const header=fold?fold.parentElement.previousElementSibling:e.target.closest('.book-stack');
-        if(!header||e.target.closest('a,[data-mira-pin]'))return;
+        if(!header||e.target.closest('a,[data-mira-pin],[data-rate-work]'))return;
         const panel=header.nextElementSibling,button=header.querySelector('button');
         const expand=button.getAttribute('aria-expanded')!=='true';
         if(expand)opened.add(header.dataset.series);
@@ -1310,7 +1319,7 @@ function openWork(id,count=true){
   const w=findWork(id);
   if(!w)return;
   if(w.volumes){
-    modal(w.title,`<p>${esc(w.description)}</p>${groupComment(id)}${detailMira(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`,id);
+    modal(w.title,`<p>${esc(w.description)}</p>${groupComment(id)}${rateAction(w)}${detailMira(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`,id);
     return;
   }
   if(w.kind==='Game'){
@@ -1328,7 +1337,7 @@ function openWork(id,count=true){
   modal(w.title,`<div class="ug-detail">${artwork(w,false)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
-    <div>${scores(w,true)}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    <div>${scores(w,true)}${w.collected?rateAction(w):''}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
     ${w.published&&(w.collected||w.recommended||fixedInMira(w.id))?detailMira(w.id):''}
     ${canClassify?reclassify(w,stack):''}
     ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
@@ -1616,14 +1625,22 @@ async function click(button){
   if(d.editVideo){const v=pinItems.get(d.editVideo);return editVideo(links.some(x=>x.url===v.url)?v:{...v,archive_video:true})}
   if(d.addLink)return addLink(d.addLink==='video');
   if(d.rateWork){
-    const w=byId(d.rateWork);
+    const w=findWork(d.rateWork);
+    const form=$('#ug-body .ug-viewing');
+    if(form&&$('#ug-body').dataset.work===d.rateWork&&$('#ug-modal').open){
+      form.querySelector('[name=rating]:checked, [name=rating]')?.focus();
+      form.scrollIntoView({block:'center'});
+      return;
+    }
     if(!w?.published)return;
     return editChoice(w,null,async item=>{
       const patch={};
       if(item.rating!==undefined)patch.rating=item.rating;
       if(item.phrase!=null)Object.assign(patch,{personal_note:item.phrase,personal_mark:item.mark??null});
       if(!Object.keys(patch).length)return;
-      await request('works?id=eq.'+w.id,'PATCH',patch);
+      if(w.volumes){
+        await request('rpc/ug_rate_series','POST',{key_id:w.id,previous:groupNotes[w.id]??null,patch});
+      }else await request('works?id=eq.'+w.id,'PATCH',patch);
       await updateUniverse();
       app.toast('Avaliação salva.');
     },[],{rateOnly:true});
