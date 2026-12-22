@@ -130,6 +130,24 @@ export function startVisits({api,owner}){
     if(disabled()||owner()||document.visibilityState!=='visible')return;
     send('ug_open',{kind_key,item_key});
   };
+  let readingTimer;
+  function measureReading(id,hash){
+    clearInterval(readingTimer);
+    let seconds=0;
+    readingTimer=setInterval(()=>{
+      if(location.hash!==hash||owner()||disabled()){clearInterval(readingTimer);return}
+      if(document.visibilityState!=='visible')return;
+      const page=document.querySelector('.cp-reader .cp-page');
+      if(!page)return;
+      const rect=page.getBoundingClientRect();
+      if(rect.top>=innerHeight||rect.bottom<=0||!rect.height)return;
+      seconds++;
+      if(seconds>=30&&(innerHeight-rect.top)/rect.height>=.75){
+        clearInterval(readingTimer);
+        trackOpen('reading',id);
+      }
+    },1000);
+  }
   function article(){
     const hash=location.hash;
     const id=hash.match(/^#contraponto\/ler\/([\w-]+)$/)?.[1];
@@ -137,6 +155,7 @@ export function startVisits({api,owner}){
     if(hash===articleHash||document.visibilityState!=='visible')return;
     articleHash=hash;
     trackOpen('article',id);
+    if(document.querySelector('.cp-reader .cp-page')?.getBoundingClientRect)measureReading(id,hash);
   }
   document.addEventListener('ug-article',article);
   function outbound(e){
@@ -144,6 +163,9 @@ export function startVisits({api,owner}){
     const a=e.target.closest('a[href]');
     if(!a)return;
     const {hostname,pathname}=a;
+    if(a.hasAttribute('data-receive')&&hostname==='fabiosouzagyp.substack.com'&&pathname==='/subscribe'){
+      trackOpen('receive',a.closest('.cp-reader')?'ensaio':pageOf(location.hash));
+    }
     if(hostname==='store.steampowered.com'&&/^\/app\/5745740(?:\/|$)/.test(pathname))trackOpen('indie','steam');
     else if(['nodawntcg.com','www.nodawntcg.com'].includes(hostname))trackOpen('indie','site');
     else if(a.closest('.ug-gallery')&&hostname==='www.youtube.com')trackOpen('indie','trailer');
@@ -285,6 +307,15 @@ export function renderAudience({totals,daily,items,since,details_since,shares}){
   const range=rows=>rows.length===1?short(rows[0].day):short(rows[0].day)+' a '+short(rows.at(-1).day);
   return `<p class="aud-period">${range(current)} · Comparação com ${period} (${range(previous)})</p>
     <div class="aud-totals">${tile('Visitas','visits')}${tile('Páginas vistas','views')}</div>
+    <section><h3>Contraponto e divulgação</h3>
+      <div class="aud-columns">
+        <p><strong>${fmt(sum(detail('reading')))}</strong> leituras estimadas<br><small>${fmt(sum(detail('article')))} aberturas de ensaios</small></p>
+        <p><strong>${fmt(sum(detail('receive')))}</strong> cliques em “Receba o próximo ensaio”</p>
+        <p><strong>${shares?fmt(Number(shares.visits||0)+Number(shares.owner_visits||0)):'—'}</strong> visitas por links compartilhados</p>
+      </div>
+      <small>Estimamos uma leitura após 30 segundos com o texto visível e ao alcançar 75% dele. O clique abre o Substack e não confirma uma assinatura.</small>
+      ${detail('reading').length?bars('Ensaios mais lidos',detail('reading'),sum(detail('reading'))):''}
+    </section>
     ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
     ${timed?chart('Visitas por horário · Brasília',Array.from({length:24},(_,i)=>{

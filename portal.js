@@ -1,13 +1,13 @@
 import {unpack,details as loadDetails} from './catalogos.js?v=ios83';
-import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios95';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios101';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionRoute} from './selecao.js?v=ios95';
+import {choices,selectionRoute} from './selecao.js?v=ios101';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios88';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios100';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios102';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios67';

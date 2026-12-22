@@ -1,7 +1,7 @@
-import {pageURL} from './compartilhar.js?v=ios91';
-import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios99';
+import {pageURL} from './compartilhar.js?v=ios101';
+import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios102';
 import {studioLink} from './links.js?v=ios95';
-import {campaign,taggedLink} from './audiencia.js?v=ios95';
+import {campaign,taggedLink} from './audiencia.js?v=ios101';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios57';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);

@@ -1,8 +1,8 @@
 import {selection as highlightsFor,shelf,editor as editShelf} from './mira.js?v=ios92';
 import {setupGroups} from './grupos.js?v=ios91';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios95';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios95';
-import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios90';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios101';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios101';
+import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios102';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
@@ -12,10 +12,10 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
-import {mountStudio} from './divulgacao.js?v=ios99';
+import {mountStudio} from './divulgacao.js?v=ios102';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios100';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios95';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios102';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios101';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -530,7 +530,7 @@ function paint(){
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
-        <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço no ensaio, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
         <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
         <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;

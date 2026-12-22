@@ -173,3 +173,11 @@ Em 21/12/2026 a primeira ficha recebeu a capa e a observação da segunda. A imp
 ### Prévias de compartilhamento
 
 A rotina de prévias usa a chave pública do navegador, respeita as políticas de leitura e gera somente fichas públicas e ensaios publicados. A cada execução, substitui os diretórios exclusivos de saída obra e ensaio, o índice previas.json e o sitemap. Não editar esses diretórios à mão. O Pages recebe um pedido de nova compilação quando há mudanças. A rotina roda duas vezes ao dia e permite atualização manual em Actions. Uma alteração pode continuar visível até a próxima atualização e no cache das redes sociais. O botão mantém o endereço com # se a página individual ainda não estiver no índice. As páginas transferem origem e código do grupo ao abrir o site.
+
+## Capa e Contraponto
+
+Em **Curadoria → Na mira do Grifo** busque um título, acrescente até cinco fichas, escreva a frase pública se quiser e selecione o trecho antes de tocar em **Grifar trecho selecionado**. Use **Subir**, **Descer** e **Salvar seleção pública**. As vagas restantes usam os comentários públicos do proprietário e depois suas notas 5. O mesmo conjunto aparece em Indicações. Na capa, jogos contam títulos sem repetir versões. Leituras contam cada volume. Só as quatro notícias fixadas mais recentes aparecem no fim. A lista integral fica em #noticias. Links antigos de filtros iniciados por #inicio? continuam abrindo a lista.
+
+**Tema da semana** fica na Central de divulgação. Escolha um ensaio publicado e prepare a sugestão. Confira o carrossel, as conexões aprovadas, a legenda curta do Story e a mensagem para WhatsApp. Salve o rascunho e aprove antes de copiar ou exportar. A geração não agenda nem envia nada. A assinatura acontece no Substack. Em Acessos, a leitura é estimada com 30 segundos de texto visível e avanço de pelo menos 75%. O clique de saída não comprova assinatura. O total de visitas por links soma as origens do proprietário e dos leitores, sem contar grupos duas vezes.
+
+Para reprodução, aplicar mira.sql e audiencia-leitura.sql após audiencia-idiomas.sql. Com a nova versão no ar, aplicar noticias.sql para direcionar o atalho noticias à lista completa. Reservar os 30 dias seguintes à publicação da capa para correções, sem incluir novas funcionalidades.

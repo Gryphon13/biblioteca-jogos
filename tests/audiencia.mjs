@@ -24,6 +24,12 @@ assert.match(renderAudience(data),/\+100%/);
 assert.doesNotMatch(renderAudience(data),/<img/);
 assert.match(renderAudience({...data,since:'2026-12-19'}),/Sem período anterior/);
 const panel=renderAudience({...data,shares:{methods:{native:3,copy:2,whatsapp:1},ranking:[{category:'article',label:'<Teste>',hits:3}]}});
+const highlighted=renderAudience({...data,shares:{owner_visits:4,visits:3},items:[
+  {metric:'reading',label:'Ensaio',hits:5},{metric:'receive',label:'inicio',hits:2}]});
+assert.match(highlighted,/5<\/strong> leituras estimadas/);
+assert.match(highlighted,/2<\/strong> cliques/);
+assert.match(highlighted,/7<\/strong> visitas por links/);
+assert.match(highlighted,/não confirma uma assinatura/);
 assert.match(panel,/Compartilhamentos · 6 ações/);
 assert.match(panel,/Contraponto · &lt;Teste&gt;/);
 assert.match(panel,/WhatsApp aberto/);
