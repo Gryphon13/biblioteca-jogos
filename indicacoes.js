@@ -20,3 +20,100 @@ export function mergeLinks(items,links){
   const existing=new Set(items.map(x=>x.url));
   return [...links.filter(x=>!existing.has(x.url)),...items];
 }
+
+const plain=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const subjects=[
+  ['Colecionismo',/\b(colecionismo|estatuas?|statues?|action figures?|sideshow|hot toys|prime 1 studio|xm studios)\b/],
+  ['Mesa',/\b(board ?games?|jogos? de (mesa|tabuleiro)|rpg de mesa|tabletop|ttrpg|ludopedia|magic the gathering)\b/],
+  ['Música',/\b(music|musica|musicais|rock|metal|jazz|guitar|guitarra|vinil|vinyl|bands?|album|shows?|rick beato|kexp)\b/],
+  ['Tela',/\b(cinema|film|filmes?|movies?|entertainment|tv series|series|temporada|animes?|netflix|streaming)\b/],
+  ['Leituras',/\b(leituras|livros?|books?|literatura|literature|mangas?|comics?|quadrinhos|hqs?)\b/],
+  ['Games',/\b(gaming|games?|video ?games?|jogos?|playstation|ps5|xbox|nintendo|steam|gameplay|consoles?)\b/],
+  ['Áudio e Eletrônicos',/\b(audio|eletronicos|celulares?|smartphones?|iphone|smartwatch|fones|speakers?|soundbars?|televisores?|toca discos|subwoofers?|headphones?)\b/],
+  ['Hardware',/\b(hardware|monitores?|notebooks?|gpu|cpu|nvidia|processadores?|placas? de video|teclados?|mouse)\b/],
+  ['Tecnologia',/\b(tecnologia|tech|technology|software|internet|linux|windows|inteligencia artificial|openai|android|chatgpt)\b/]
+];
+export function suggestArea(meta,feed,video){
+  if(meta.area)return meta.area;
+  const source=plain(meta.source);
+  const matches=new Set(feed.filter(x=>source&&!!x.video===video&&plain(x.source)===source).map(x=>x.area).filter(Boolean));
+  if(matches.size===1)return [...matches][0];
+  for(const text of [meta.section,meta.title,source]){
+    const found=subjects.find(([,pattern])=>pattern.test(plain(text)));
+    if(found)return found[0];
+  }
+  return '';
+}
+
+export function completeLink(form,video,lookup){
+  const fields=form.elements,check=form.querySelector('[data-check-link]'),hint=form.querySelector('[data-lookup]');
+  const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
+  let timer,controller,current,image;
+  const edited=new Set();
+  const names=['title','source','area','date'];
+  for(const name of names){
+    const protect=()=>edited.add(name);
+    fields[name].addEventListener('input',protect);
+    fields[name].addEventListener('change',protect);
+  }
+  function validate(){
+    const link=editorialURL(fields.url.value);
+    if(link.youtube&&!video)throw Error();
+    return link;
+  }
+  function set(name,value){
+    if(edited.has(name)||!value)return;
+    const field=fields[name];
+    if(field.dataset.limit&&value.length>Number(field.dataset.limit))return;
+    field.value=value;
+  }
+  function stop(){
+    clearTimeout(timer);
+    controller?.abort();
+  }
+  function changed(){
+    let link;
+    try{link=validate()}catch{}
+    if(link&&current===link.url)return;
+    stop();
+    current=link?.url;
+    image=null;picture.hidden=true;imageLink.removeAttribute('href');
+    check.hidden=true;
+    for(const name of names)if(!edited.has(name))fields[name].value='';
+    if(!link){
+      hint.textContent=fields.url.value?'Use um link público HTTPS da matéria ou do vídeo na seção correspondente.':'';
+      return;
+    }
+    check.href=link.url;check.hidden=false;
+    hint.textContent='Buscando os dados do link…';
+    controller=new AbortController();
+    const {signal}=controller;
+    timer=setTimeout(async()=>{
+      if(signal.aborted||!form.isConnected||!form.closest('dialog')?.open)return;
+      const meta=await lookup(link,signal).catch(()=>null);
+      if(signal.aborted||!form.isConnected||!form.closest('dialog')?.open)return;
+      set('title',meta?.title);
+      set('source',meta?.source||link.site);
+      set('area',meta?.area);
+      set('date',meta?.date?.slice(0,10));
+      if(!link.image&&meta?.image){
+        try{
+          image=editorialURL(meta.image).url;
+          imageLink.href=image;fields.includeImage.checked=true;picture.hidden=false;
+        }catch{/* A imagem é opcional. */}
+      }
+      hint.textContent=!meta?.title?'Não encontrei todos os dados. Complete os campos antes de publicar.':
+        'Confira os dados sugeridos. Você pode editar qualquer campo.';
+    },450);
+  }
+  fields.url.addEventListener('input',changed);
+  fields.url.addEventListener('change',changed);
+  form.closest('dialog').addEventListener('close',stop,{once:true});
+  return ()=>{
+    const link=validate();
+    stop();
+    hint.textContent='';
+    if(link.url===current&&fields.includeImage.checked&&image)link.image=image;
+    return link;
+  };
+}

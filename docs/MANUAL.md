@@ -220,7 +220,9 @@ Fora da capa, **Ordenar na capa** abre uma janela da própria página. Arraste a
 
 Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
 
-Em **Notícias** ou **Vídeos**, toque em **Adicionar por link**, cole um endereço HTTPS público, confira o destino e informe título, fonte ou canal, categoria e, se souber, a data original. Sem data, vale o dia de inclusão. Para vídeos do YouTube o site prepara a miniatura pelo identificador. Marque **Fixar também na capa** para abrir o editor do destaque. Revise os dados antes de confirmar. O link fica na lista mesmo depois da próxima coleta. O backup privado inclui os links e as escolhas em universo.json.
+Na capa ou nas listas de **Notícias** e **Vídeos**, toque em **Adicionar por link** e cole o endereço HTTPS público da matéria ou do vídeo. O Grifo procura o título, a fonte ou canal e a data original, e sugere uma categoria. Consulte a imagem encontrada e desmarque **Usar a imagem da página** se preferir. O YouTube usa a miniatura do vídeo.
+
+Revise as sugestões antes de publicar. Se você trocar o endereço, o formulário mantém os campos que você editou e descarta as sugestões antigas. Quando o site de origem bloqueia a consulta ou falta alguma informação, complete os dados à mão. Sem data, vale o dia de inclusão. Marque **Fixar também na capa** para abrir o editor do destaque. Colar o endereço não publica nada. O link permanece na lista depois das próximas coletas. O backup privado inclui os links e as escolhas em universo.json.
 
 Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
 

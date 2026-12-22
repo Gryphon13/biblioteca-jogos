@@ -1,5 +1,5 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
+import {editorialURL,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios116';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
@@ -13,7 +13,7 @@ import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
-import {attachVideos} from './videoteca.js?v=ios67';
+import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
 import {mountStudio} from './divulgacao.js?v=ios115';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
@@ -249,40 +249,50 @@ export function bindNews(fn){refreshNews=fn}
 let links=[],linksReady=false;
 export const manualLinks=()=>links;
 export const pinnedVideos=()=>videoOrder(links);
-export function addLinkButton(video){
+export function addLinkButton(video,order=true){
   if(!isAdmin())return '';
-  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${orderButton(video?'video':'news')}`;
+  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${order?orderButton(video?'video':'news'):''}`;
+}
+async function lookupLink(link,video,signal){
+  const prefix=link.url.split('?')[0];
+  let meta=[...links,...feed].find(x=>{
+    if(!!x.video!==video||!x.url)return false;
+    if(x.url===link.url)return true;
+    if(link.youtube?!x.url.includes(link.url.slice(-11)):!x.url.startsWith(prefix))return false;
+    try{return editorialURL(x.url).url===link.url}catch{return false}
+  });
+  if(!meta&&link.youtube){
+    const id=new URL(link.url).searchParams.get('v');
+    meta=await Promise.race([videoById(id),new Promise(resolve=>setTimeout(resolve,1200))]);
+  }
+  if(!meta){
+    if(signal.aborted||!isAdmin()||!await app.ensureSession()||signal.aborted||!isAdmin())return null;
+    meta=await app.api('/functions/v1/ug-link-preview',{method:'POST',access:true,
+      body:JSON.stringify({url:link.url,video}),signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])});
+  }
+  const area=(video&&channelArea(meta.source))||suggestArea(meta,feed,video);
+  return {...meta,area};
 }
 function addLink(video){
   if(!linksReady)return;
   const list=video?pinnedVideos():pins,full=list.length>=4;
   modal(video?'Adicionar vídeo':'Adicionar notícia',`<form class="ug-form">
     <label>Endereço público<input name="url" type="url" required maxlength="1800" placeholder="https://"></label>
-    <a class="ug-link" hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
+    <small aria-live="polite" data-lookup></small>
+    <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
     <label>Título<input name="title" required maxlength="500"></label>
     <label>${video?'Canal ou autor':'Fonte'}<input name="source" required maxlength="200"></label>
     <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
     <label>Data original (opcional)<input name="date" type="date"></label>
     <small>Sem data, será exibido o dia em que você adicionou o link.</small>
+    <div data-picture hidden><label><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
+      <a class="ug-link" target="_blank" rel="noopener noreferrer">Conferir imagem ↗</a></div>
     <label><input type="checkbox" name="pin"> Fixar também na capa</label>
     ${full?'<small>Ao fixar, escolha qual dos quatro destaques substituir.</small>':''}
     <button class="tool" type="submit">Publicar na lista</button><p role="status"></p></form>`);
-  const form=$('#ug-body form'),check=form.querySelector('a'),status=form.querySelector('[role=status]');
-  const fields=form.elements;
-  const validate=()=>{
-    check.hidden=true;
-    const data=editorialURL(fields.url.value);
-    if(data.youtube&&!video)throw Error();
-    check.href=data.url;check.hidden=false;
-    return data;
-  };
-  fields.url.oninput=()=>{
-    status.textContent='';
-    try{validate()}catch{if(fields.url.value)status.textContent='Use um link público HTTPS da matéria ou do vídeo.'}
-  };
-  fields.url.onchange=()=>{
-    try{const link=validate();if(!video&&!fields.source.value)fields.source.value=link.site}catch{}
-  };
+  const form=$('#ug-body form'),status=form.querySelector('[role=status]');
+  form.elements.url.addEventListener('input',()=>{status.textContent=''});
+  const validate=completeLink(form,video,(link,signal)=>lookupLink(link,video,signal));
   formAction(async data=>{
     let link;
     try{link=validate()}catch{status.textContent='Confira o endereço e a seção escolhida.';return}

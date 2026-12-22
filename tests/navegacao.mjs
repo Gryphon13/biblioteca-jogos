@@ -170,6 +170,14 @@ window.fetch=async (input,opts)=>{
     if(opts?.method==='PATCH')Object.assign(window.links.find(v=>v.url===new URL(url).searchParams.get('url').slice(3)),JSON.parse(opts.body));
     return Response.json(window.links||[]);
   }
+  if(url.endsWith('/functions/v1/ug-link-preview')){
+    const item=JSON.parse(opts.body);
+    (window.lookups??=[]).push(item.url);
+    if(item.url.endsWith('/slow'))await new Promise(ok=>setTimeout(ok,1400));
+    if(item.url.endsWith('/blocked'))return Response.json({}, {status:422});
+    if(item.video)return Response.json({title:'Entrevista',source:'Rick Beato',date:'2026-12-18',section:'Music'});
+    return Response.json({title:item.url.endsWith('/slow')?'Atrasado':'Livro novo',source:'Editora',section:'Livros',date:'2026-12-20',image:'https://example.org/img.jpg'});
+  }
   if(url.endsWith('/rest/v1/rpc/ug_save_editorial')){
     const {item,pin}=JSON.parse(opts.body);
     (window.links??=[]).push({...item,slot:pin?window.links.length+1:null,date:'2026-12-22T12:00:00Z'});
@@ -333,6 +341,16 @@ await go('analises');
   await click('.mira-edit [data-cancel]');
 }
 await inspect("window.confirm=()=>true");
+const address='#ug-body input[name=url]';
+const linkFields="document.querySelector('#ug-body form').elements";
+await click('[data-add-link=video]');
+await fillText(address,'https://youtu.be/exemplovid1?si=123');
+await until(linkFields+".title.value==='Vídeo de teste 1'");
+assert.equal(await inspect('window.lookups?.length||0'),0);
+await fillText(address,'https://youtu.be/xyzXYZ12345?si=123');
+await until(linkFields+".source.value==='Rick Beato'");
+assert.deepEqual(await inspect("Array.from(['title','area','date'],name=>"+linkFields+"[name].value)"),['Entrevista','Música','2026-12-18']);
+await click('#ug-modal [data-back]');
 for(const id of ['abcdefghijk','12345678901']){
   await click('[data-add-link=video]');
   await inspect(`{const f=document.querySelector('#ug-body form');f.elements.url.value='https://youtu.be/'+ '${id}'+'?si=ignored';f.elements.title.value='Entrevista ${id}';f.elements.source.value='Exemplo';f.elements.area.value='Música';f.elements.pin.checked=true;f.requestSubmit()}`);
@@ -342,6 +360,12 @@ for(const id of ['abcdefghijk','12345678901']){
 }
 await go('inicio');
 await until("document.querySelectorAll('.ug-videos article').length===2");
+assert.equal(await inspect("document.querySelectorAll('#feed [data-add-link]').length"),2);
+await click('#feed [data-add-link=video]');
+await fillText(address,'https://youtu.be/abcdefghijk');
+await until(linkFields+".title.value==='Entrevista abcdefghijk'");
+await click('#ug-modal [data-back]');
+assert.ok(await inspect('document.documentElement.scrollWidth<=innerWidth'));
 assert.equal(await inspect("document.querySelector('.ug-video-title').href"),'https://www.youtube.com/watch?v=abcdefghijk');
 await click('[data-video-pin]');
 await inspect(`{const f=document.querySelector('.mira-edit textarea');f.value='Música';f.dispatchEvent(new Event('input'));f.setSelectionRange(0,6)}`);
@@ -514,6 +538,20 @@ console.log('Troca na coleção e na Mira, cancelamento, ordem, grifos e altera�
 assert.equal(await inspect("document.querySelectorAll('.mira [data-work]').length"),5);
 console.log('Mira nas quatro coleções, volume individual, remoção e limite compartilhado OK');
 await go('noticias');
+await click('[data-add-link=news]');
+await fillText(address,'https://example.org/slow');
+await until("window.lookups?.includes('https://example.org/slow')");
+await fillText(address,'https://example.org/livro?utm_source=abc');
+await fillText('#ug-body input[name=title]','Meu título');
+await until(linkFields+".area.value==='Leituras'");
+await wait(1100);
+assert.deepEqual(await inspect("Array.from(['title','source','date'],name=>"+linkFields+"[name].value)"),['Meu título','Editora','2026-12-20']);
+assert.ok(await inspect("document.querySelector('[data-picture] a').href==='https://example.org/img.jpg' && !"+linkFields+".pin.checked"));
+await fillText(address,'https://example.org/blocked');
+await until(linkFields+".source.value==='example.org'");
+assert.ok(await inspect("document.querySelector('[data-picture]').hidden && !"+linkFields+".date.value && !"+linkFields+".area.value && "+linkFields+".title.value==='Meu título'"));
+assert.ok(await inspect("!window.links.some(x=>x.url.includes('example.org/livro'))"));
+await click('#ug-modal [data-back]');
 for(let i=1;i<=5;i++){
   await click('[data-add-link=news]');
   await inspect(`{const f=document.querySelector('#ug-body form');f.elements.url.value='https://example.org/n${i}';f.elements.title.value='Notícia ${i}';f.elements.source.value='Exemplo';f.elements.area.value='Música';f.elements.pin.checked=true;f.requestSubmit()}`);

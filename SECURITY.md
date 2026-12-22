@@ -20,6 +20,8 @@ As capas públicas podem ser abertas por quem tiver o endereço. Não inclua ano
 
 ## Serviços e automações
 
+- A consulta de metadados `ug-link-preview` valida a sessão e o identificador do proprietário antes de acessar endereços públicos. Usa HTTPS sem encaminhar credenciais, limita o tempo e a leitura e confere o destino de cada redirecionamento das matérias. Quando a resolução de nomes local falha, consulta o DNS da Cloudflare apenas com o domínio. Não grava dados nem publica links.
+
 - As funções em `supabase/functions` atendem contato, importações, sincronização do Contraponto, avisos, Instagram, canais, monitoramento, preços e backup. Publicações e envios reais exigem o fluxo editorial correspondente. Teste com dados simulados e sem chamadas de envio.
 - O agendador do Postgres executa rotinas privadas. O disparo do portal usa o segredo `ug_portal_actions` do Vault com acesso somente a Actions para escrita neste repositório. O GitHub mantém horários de reserva. Nunca registre cabeçalhos de autenticação, códigos de login ou segredos em mensagens, logs ou URLs.
 - Ao ajustar funções com acesso privilegiado, revise permissões de execução, caminhos de busca e os papéis das tarefas agendadas. Mantenha RLS nas tabelas privadas e teste também com os perfis públicos.

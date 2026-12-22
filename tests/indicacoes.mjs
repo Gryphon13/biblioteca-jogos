@@ -10,3 +10,10 @@ assert.equal(editorialURL('https://site.com/a?id=5&utm_source=blog').url,'https:
 assert.equal(mergeLinks([{url:base}],[{url:base}]).length,1);
 const list=[{video:true,slot:1},{video:true,slot:2,featured_at:'2026-01-01'},{video:true,slot:null}];
 assert.deepEqual(videoOrder(list),[list[1],list[0]]);
+
+import {suggestArea} from '../indicacoes.js';
+assert.equal(suggestArea({source:'Rick Beato'},[],true),'Música');
+assert.equal(suggestArea({title:'Novo jogo de tabuleiro'},[],false),'Mesa');
+assert.equal(suggestArea({title:'Filme',section:'Livros'},[],false),'Leituras');
+assert.equal(suggestArea({source:'Revista'},[{source:'Revista',area:'Hardware'}],false),'Hardware');
+assert.equal(suggestArea({source:'Revista'},[{source:'Revista',area:'Hardware'},{source:'Revista',area:'Games'}],false),'');

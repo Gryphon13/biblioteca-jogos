@@ -43,6 +43,13 @@ function library(){
   return archive;
 }
 const esc=s=>String(s).replace(/[&<>"]/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[k]));
+export const channelArea=source=>config?.[source]?.area;
+export async function videoById(id){
+  const row=(await library())[id];
+  if(!Array.isArray(row))return null;
+  const [source,title,date]=row;
+  return {source,title,date,area:channelArea(source)};
+}
 export function attachVideos(section,work,app,current){
   if(!types[work.kind])return;
   const root=document.createElement('section');
