@@ -149,3 +149,12 @@ Aplique `grupos.sql` depois de `audiencia-dominio.sql`. A função `ug_wa_groups
 O bloco de compartilhamentos em `audiencia-dominio.sql` depende de `links.sql`. A função `ug_share` agrega dia de Brasília, método, tipo e título público em `private.ug_share_counts`. A leitura `ug_shares` exige a conta proprietária. A contagem começa com a atualização e respeita a opção de desativar métricas. Não inclui o envio pela Central, o uso da barra do navegador nem a lista privada. Cancelamentos que o aparelho informa ao site ficam de fora.
 
 Os links internos gerados pelos visitantes recebem `via=leitor`. O redirecionamento `ir/go.js` também está no repositório do No Grifo como `go.js`. O endereço de destino perde o marcador ao abrir. A hora da última visita fica na aba, com intervalo de 30 minutos. Uma nova sessão com esse marcador entra como `visit`, separada das ações. As divulgações da conta proprietária usam `via=grifo` e as destinadas ao WhatsApp usam `via=wa`. O No Grifo traduz os códigos explícitos de campanha da Central para `via=grifo` com a origem do canal. O relatório reúne `owner` e `owner_wa` no total da curadoria e destaca o subconjunto `owner_wa`. A origem WhatsApp sozinha, sem marca de divulgação, não atribui uma visita à conta proprietária. Os títulos vêm de páginas conhecidas ou de botões públicos, sem copiar filtros livres. Se a ficha, o grifo ou o ensaio não carregar a tempo, a contagem usa uma descrição genérica. Um link encaminhado mantém o marcador. Ele não identifica pessoas nem confirma a origem de cada mensagem.
+
+### Proposta para as capas de Leituras
+
+Aguardando aprovação. Hoje o site pode priorizar uma imagem da Amazon gerada pelo ISBN, mesmo com uma capa da Open Library cadastrada.
+
+1. Preservar a capa que a Curadoria escolheu ou enviou e dar prioridade a ela.
+2. Para edições com ISBN, tentar a Open Library e depois uma segunda fonte correspondente à mesma edição. Validar carregamento, dimensões e imagens genéricas. Marcar como referência uma capa de outra edição.
+3. Se as fontes falharem, mostrar título e autor e incluir a ficha em Revisar capas. Permitir o envio de uma foto própria. Gerar duas versões WebP dos envios autorizados, uma para a lista e outra para a ficha, dentro da cota disponível. Evitar copiar imagens de terceiros em massa.
+4. Validar em uma amostra com uma das fontes bloqueada antes de ampliar. Preservar créditos, links de origem e possibilidade de voltar à capa anterior.
