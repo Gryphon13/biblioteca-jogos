@@ -1,3 +1,4 @@
+import {articleBody,prose} from './texto.js';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -7,34 +8,44 @@ const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replace
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function entries(works,games,texts){
   const pages=new Map();
-  function add(id,title,summary,image,essay=false){
+  function add(id,title,summary,image,essay=null){
     if(!id||!title||/[/#?]/.test(id))return;
     const route=(essay?'contraponto/ler/':'obra/')+encodeURIComponent(id);
     const slug=norm(essay?title:id).replaceAll(' ','-').slice(0,75).replace(/-+$/,'')||'item';
     const path=(essay?'ensaio/':'obra/')+slug+'-'+Buffer.from(id).toString('base64url').slice(-12)+'/';
     if(pages.has(route))return;
     const cover=/^https:\/\/[^\s]+$/.test(image)?image:/^covers\/[\w.-]+$/.test(image)?host+image:host+'icon-512.png';
-    pages.set(route,{route,path,title,summary:summary.replace(/\s+/g,' ').trim().slice(0,220)||title,cover});
+    pages.set(route,{route,path,title,summary:summary.replace(/\s+/g,' ').trim().slice(0,220)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle}});
   }
   for(const w of works)if(w.published)add(w.id,w.title,[w.kind,w.creator,w.description].filter(Boolean).join(' · '),readingCovers(w)[0]);
   for(const {data:g} of games)if(g?.title&&!g.deletedAt)add('game:'+norm(g.title),g.title,'Biblioteca de jogos · Universo Gryphon',g.cover);
   for(const a of texts)if(a.status==='published'){
     const d=a.content;
-    add(a.id,d.title,d.subtitle||d.transcript||d.original||'Contraponto · Fábio Souza',d.cover,true);
+    add(a.id,d.title,d.subtitle||d.transcript||d.original||'Contraponto · Fábio Souza',d.cover,d);
   }
   return [...pages.values()];
 }
 export function html(p){
   const title=escape(p.title),url=host+p.path;
+  const essay=p.essay;
+  const policy=essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
+  const open=`<a href="/#${escape(p.route)}">Abrir no Universo Gryphon</a>`;
+  const body=essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
+    <header>Contraponto · Fábio Souza</header><h1>${title}</h1>
+    ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
+    ${open}<article class="cp-page">${prose(essay.body)}</article>${open}</main>`:
+    `<h1>${title}</h1><p>${escape(p.summary)}</p>${open}`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; ${policy}base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${title} · Universo Gryphon</title><link rel="canonical" href="${url}">
 <meta property="og:title" content="${title}"><meta property="og:url" content="${url}">
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
-<meta name="twitter:card" content="summary_large_image"><script defer src="/publicacao/abrir.js"></script>
-</head><body><h1>${title}</h1><p>${escape(p.summary)}</p><a href="/#${escape(p.route)}">Abrir no Universo Gryphon</a></body></html>`;
+<meta name="twitter:card" content="summary_large_image">${essay?
+  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios107"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios107"></script>':
+  '<script defer src="/publicacao/abrir.js"></script>'}
+</head><body>${body}</body></html>`;
 }
 async function build(out){
   const config=await readFile('boot.js','utf8');

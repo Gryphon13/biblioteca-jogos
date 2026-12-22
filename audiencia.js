@@ -103,15 +103,18 @@ export function siteRoot({origin,pathname}){
   if(origin==='https://gryphon13.github.io')return pathname==='/biblioteca-jogos/';
   return ['https://www.universogryphon.com.br','https://universogryphon.com.br'].includes(origin)&&pathname==='/';
 }
-export function startVisits({api,owner}){
-  const live=siteRoot(location);
+export function startVisits({api,owner,essay}){
+  const standalone=essay&&/^\/ensaio\/[\w-]+\/(?:index\.html)?$/.test(location.pathname)
+    &&siteRoot({origin:location.origin,pathname:'/'});
+  const live=siteRoot(location)||standalone;
+  const route=()=>standalone?'#contraponto/ler/'+essay:location.hash;
   shareTag=()=>owner()?'grifo':live&&!disabled()?'leitor':'';
   if(!live)return;
   const entry=new URL(location.href);
   const tag=entry.searchParams.get('via');
   const shared=['leitor','grifo','wa'].includes(tag);
   const group=entry.searchParams.get('g');
-  if(shared){
+  if(shared&&!standalone){
     entry.searchParams.delete('g');
     entry.searchParams.delete('via');
     history.replaceState(history.state,'',entry.href);
@@ -135,7 +138,7 @@ export function startVisits({api,owner}){
     clearInterval(readingTimer);
     let seconds=0;
     readingTimer=setInterval(()=>{
-      if(location.hash!==hash||owner()||disabled()){clearInterval(readingTimer);return}
+      if(route()!==hash||owner()||disabled()){clearInterval(readingTimer);return}
       if(document.visibilityState!=='visible')return;
       const page=document.querySelector('.cp-reader .cp-page');
       if(!page)return;
@@ -149,7 +152,7 @@ export function startVisits({api,owner}){
     },1000);
   }
   function article(){
-    const hash=location.hash;
+    const hash=route();
     const id=hash.match(/^#contraponto\/ler\/([\w-]+)$/)?.[1];
     if(!id||document.querySelector('.cp-reader')?.dataset.publicArticle!==id)return;
     if(hash===articleHash||document.visibilityState!=='visible')return;
@@ -174,7 +177,7 @@ export function startVisits({api,owner}){
   document.addEventListener('auxclick',outbound,true);
   function count(){
     if(document.visibilityState!=='visible'||disabled()||owner())return;
-    const hash=location.hash,section_key=pageOf(hash);
+    const hash=route(),section_key=pageOf(hash);
     if(hash!==articleHash)articleHash='';
     article();
     if(hash===lastHash)return;
@@ -185,7 +188,7 @@ export function startVisits({api,owner}){
     const first=!lastTime||now-lastTime>=1800000||now<lastTime;
     const first_source=first?(arrival&&tag==='wa'?'whatsapp':sourceOf(arrival?location.search:'',arrival?document.referrer:'',
       navigator.standalone||matchMedia('(display-mode: standalone)').matches)):null;
-    const fromShare=arrival&&first&&shared&&entry.hash===hash;
+    const fromShare=arrival&&first&&shared&&(standalone||entry.hash===hash);
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
     const page={section_key,first_source};
@@ -193,7 +196,9 @@ export function startVisits({api,owner}){
     send('ug_count',page);
     if(fromShare){
       const wa=validGroup(group)?'owner_wa:'+group:'owner_wa';
-      landing(hash,section_key,tag==='leitor'?'visit':first_source==='whatsapp'?wa:'owner');
+      const channel=tag==='leitor'?'visit':first_source==='whatsapp'?wa:'owner';
+      if(standalone)sendShare(channel,'article',document.querySelector('h1').textContent);
+      else landing(hash,section_key,channel);
     }
   }
   window.addEventListener('hashchange',count);

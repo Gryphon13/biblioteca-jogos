@@ -1,0 +1,19 @@
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[c]);
+export function articleBody(d){
+  if(d.expanded)return d.expanded;
+  const marker=/\(continua no primeiro coment[aá]rio\)/i;
+  if(d.extra?.trim()&&marker.test(d.original)){
+    return [d.transcript,d.original.replace(marker,()=>d.extra)].filter(Boolean).join('\n\n');
+  }
+  return [d.transcript,d.original,d.extra].filter(Boolean).join('\n\n');
+}
+export function prose(text=''){
+  return text.split(/\n+/).filter(line=>line.trim()).map(line=>{
+    const match=/^(#{1,5}|>) (.+)/.exec(line);
+    const tag=match?(match[1]==='>'?'blockquote':'h3'):'p';
+    const html=esc(match?match[2]:line).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
+    return `<${tag}>${html}</${tag}>`;
+  }).join('');
+}

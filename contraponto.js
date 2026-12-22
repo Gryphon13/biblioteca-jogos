@@ -1,3 +1,4 @@
+import {articleBody,prose} from './publicacao/texto.js?v=ios107';
 import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios105';
 import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
@@ -46,14 +47,6 @@ function url(value, service){
 function publicPost(value){
   const link=url(value);
   return /^https:\/\/fabiosouzagyp\.substack\.com\/p\/[a-z0-9_-]+\/?$/i.test(link)?link:'';
-}
-function articleBody(d){
-  if(d.expanded)return d.expanded;
-  const marker=/\(continua no primeiro coment[aá]rio\)/i;
-  if(d.extra?.trim()&&marker.test(d.original)){
-    return [d.transcript,d.original.replace(marker,()=>d.extra)].filter(Boolean).join('\n\n');
-  }
-  return [d.transcript,d.original,d.extra].filter(Boolean).join('\n\n');
 }
 function videoId(value){
   if(!url(value,'youtube'))return '';
@@ -310,14 +303,7 @@ function archive(view){
   };
 }
 
-function prose(text=''){
-  return text.split(/\n+/).filter(line=>line.trim()).map(line=>{
-    const match=/^(#{1,5}|>) (.+)/.exec(line);
-    const tag=match?(match[1]==='>'?'blockquote':'h3'):'p';
-    const html=esc(match?match[2]:line).replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>');
-    return `<${tag}>${html}</${tag}>`;
-  }).join('');
-}
+
 function gallery(row){
   const data=row.content;
   const pictures=Array.from({length:Math.max(Number(data.images||0),data.cover?1:0)},(_,i)=>artwork(row,i)).filter(Boolean);
