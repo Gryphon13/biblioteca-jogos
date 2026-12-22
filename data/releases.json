@@ -1678,10 +1678,10 @@
   "artChecked": "2026-12-19",
   "summary": "Descubra as paisagens estonteantes do Japão em mais de 550 carros reais e se torne uma Lenda das corridas na maior aventura de direção em mundo aberto do Forza Horizon até agora.",
   "studio": "Playground Games",
+  "psChecked": "2026-12-22",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/UP6312-PPSA32152_00-0081086881064115"
-  },
-  "psChecked": "2026-12-22"
+  }
  },
  {
   "title": "Villion: Code (WW)",
@@ -3261,7 +3261,8 @@
   "platform": "PC, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Girls_und_Panzer#Games",
   "context": "Ação · D3 Publisher",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Gungrave G.O.R.E: Blood Heat",
@@ -3275,7 +3276,11 @@
   "imagePage": "https://store.steampowered.com/app/4039300/",
   "artChecked": "2026-12-19",
   "summary": "Totalmente reconstruído com o Unreal Engine 5, GUNGRAVE G.",
-  "studio": "IGGYMOB"
+  "studio": "IGGYMOB",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/gungrave-g-o-r-e-blood-heat/9N0SV0FH9153"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Mr. Records",
@@ -3290,7 +3295,11 @@
   "summary": "Records é uma aventura rítmica inspiradora para um jogador sobre o gerenciamento de uma loja de vinis de dia e jornadas musicais surreais à noite.",
   "studio": "Glee-Cheese Studio ",
   "steamBR": "2027-03-25",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mr-records/9P7P1F4Z3N43"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Renai, Hajimemashite (JP)",
@@ -3298,7 +3307,8 @@
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · ASa-Project",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "ReVamp",
@@ -3319,7 +3329,8 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Aventura, Terror · viv",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sentimental Graffiti Re (JP)",
@@ -3327,7 +3338,8 @@
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/Sentimental_Graffiti_Re",
   "context": "Simulação de encontros · Entergram",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 3 [ a ]",
@@ -3335,7 +3347,8 @@
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Sunsoft",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Super Battle Golf",
@@ -3349,7 +3362,8 @@
   "imagePage": "https://store.steampowered.com/app/4069520/",
   "artChecked": "2026-12-19",
   "summary": "Um jogo de golfe online para 1 a 8 pessoas onde todos jogam ao mesmo tempo.",
-  "studio": "Brimstone"
+  "studio": "Brimstone",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Toxic Crusaders",
@@ -3364,7 +3378,12 @@
   "summary": "Os Toxic Crusaders estão de volta em um novo beat 'em up repleto de ação para 1 a 4 jogadores!",
   "studio": "Retroware",
   "steamBR": "2027-04-01",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/toxic-crusaders/9N9T20K4QXXH",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/toxic-crusaders/9N9T20K4QXXH"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Erosion",
@@ -3379,7 +3398,8 @@
   "summary": "Sua filha foi raptada.",
   "studio": "Plot Twist",
   "steamBR": "2027-04-02",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Spyro: A Realm Beyond",
