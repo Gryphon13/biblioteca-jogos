@@ -4,4 +4,5 @@
 
 Escolha uma data para consultar as mudanças e recuperar o código. As datas seguem o horário de Brasília.
 
+- [21/12/2026](2026-12-21.md)
 - [20/12/2026](2026-12-20.md)
