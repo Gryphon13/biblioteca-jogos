@@ -15,10 +15,10 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios128';
-import {mountStudio} from './divulgacao.js?v=ios128';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios129';
+import {mountStudio} from './divulgacao.js?v=ios129';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios128';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios129';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios128';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -1678,7 +1678,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios128';
+import {signup} from './carta.js?v=ios129';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();
