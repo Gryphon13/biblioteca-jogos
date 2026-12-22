@@ -141,7 +141,7 @@ function revise(field){
   let box=reviews.get(field);
   if(!box?.isConnected){
     box=document.createElement('span');
-    box.className='ug-spelling';box.setAttribute('role','status');
+    box.className='ug-spelling';box.setAttribute('aria-live','polite');
     box.setAttribute('aria-label','Sugestões de ortografia');
     (field.closest('label')||counters.get(field)||field).after(box);
     reviews.set(field,box);

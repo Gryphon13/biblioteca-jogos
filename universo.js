@@ -986,6 +986,7 @@ function renderContact(root){
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='painel'&&isAdmin()&&location.hash==='#painel/carta'&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
     if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames});
@@ -1656,7 +1657,10 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
+import {signup} from './carta.js?v=ios128';
 export function setupUniverse(context){
+  signup(context);
+  context.letterPicks=()=>({news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:orderedRows('mira')});
   app=context;
   setupBack();
   setupOrder(openOrder,reorder);

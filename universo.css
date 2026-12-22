@@ -650,3 +650,16 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-sample p{color:var(--muted);margin:6px 0}
 #ng-gallery details,#studio-cards details{min-width:0}
 #ng-gallery summary,#studio-cards summary{cursor:pointer;font-size:15px;font-weight:600;padding-block:12px}
+
+#carta-grifo:not([hidden]){display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,4vw,60px);padding:clamp(18px,3vw,36px);margin:36px 0;border:1px solid var(--ug-rule);border-radius:20px;background:color-mix(in srgb,var(--accent) 5%,transparent)}
+#carta-grifo h2{margin:6px 0;font-size:clamp(24px,3vw,35px);letter-spacing:-.045em}
+#carta-grifo p{margin:6px 0 0;line-height:1.55}
+#carta-grifo small,#cr-carta small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
+#carta-form>div{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
+#carta-form label{display:grid;font-size:14px;gap:6px;flex:1 1 175px;min-width:0}
+#carta-form input[type=email]{width:100%;min-width:0;min-height:46px;font-size:16px}
+#carta-form button,#cr-carta button,#cr-carta summary{min-height:44px}
+#cr-carta summary{cursor:pointer;padding-block:12px;color:var(--accent);font-weight:650}
+#cr-carta [data-preview]{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
+#cr-carta textarea{font-weight:400;line-height:1.55}
+@media(max-width:760px){#carta-grifo:not([hidden]){grid-template-columns:minmax(0,1fr)}#carta-form button{flex:auto}}

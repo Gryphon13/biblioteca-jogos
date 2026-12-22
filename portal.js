@@ -892,6 +892,7 @@ export function startPortal(refresh,libraryRoute){
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
     const current=routeUniverse(hash==='inicio'&&read?'noticias':hash,selection);
     front=current.section==='inicio';
+    $('#carta-grifo').hidden=!front;
     $('#news-tools').hidden=front;
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;

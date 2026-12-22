@@ -262,12 +262,27 @@ window.fetch=async (input,opts)=>{
     }
     return Response.json([{id:sample.id,data:sample,updated_at:null}]);
   }
+  if(url.endsWith('/ug-carta')){
+    const data=JSON.parse(opts.body);
+    (window.letters??=[]).push(data.action);
+    if(data.action==='save')window.issue={subject:data.subject,body:data.body,version:'mock'};
+    return Response.json({week:'2026-12-21',count:3,available:42,issue:window.issue});
+  }
   if(url.endsWith('/ug-monitor'))return Response.json({items:[],issues:0,tasks:{community:0,works:0,comments:0,essays:0,studio:0,conflicts:0}});
   return Response.json([]);
 };
 `});
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock#painel/catalogar'});
 
+await until("!!document.querySelector('[data-queue=every]')");
+await go('painel/carta');
+await until("document.querySelector('#cr-carta textarea')?.value.includes('Carta do Grifo')");
+assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disabled"));
+await click('#cr-carta [type=submit]');
+await until("document.querySelector('#cr-carta [data-send]')?.disabled===false");
+assert.ok(await inspect('document.documentElement.scrollWidth<=innerWidth'));
+assert.deepEqual(await inspect("window.letters"),['review','save']);
+await go('painel/catalogar');
 await until("!!document.querySelector('[data-queue=every]')");
 await click('[data-queue=every]');
 const selected=prefix=>inspect(`[...document.querySelectorAll('[data-${prefix}-field=console][aria-pressed=true]')].map(el=>el.dataset.value).sort()`);
@@ -485,6 +500,11 @@ assert.equal(await inspect("document.querySelector('.ug-video-title').href"),'ht
 await click('[data-video-pin]');
 await until('!!'+highlightPreview);
 assert.ok(await inspect("document.querySelector('.mira-edit').scrollWidth<=document.querySelector('.mira-edit').clientWidth"));
+assert.ok(await inspect("!!document.querySelector('.mira-edit [name=archive_video]')&&!!document.querySelector('.mira-edit [name=area]')"));
+await inspect(`{const f=document.querySelector('.mira-edit textarea');f.value='conseito';f.dispatchEvent(new Event('input',{bubbles:true}))}`);
+await until("Array.from(document.querySelectorAll('.mira-edit .ug-spelling button')).some(b=>b.textContent==='conceito')");
+await inspect("Array.from(document.querySelectorAll('.mira-edit .ug-spelling button')).find(b=>b.textContent==='conceito').click()");
+assert.equal(await inspect("document.querySelector('.mira-edit textarea').value"),'conceito');
 const videoPosition=await panPreview('.mira-edit');
 await inspect(`{const f=document.querySelector('.mira-edit textarea');f.value='Música';f.dispatchEvent(new Event('input'));f.setSelectionRange(0,6)}`);
 await click('.mira-edit [data-highlight]');

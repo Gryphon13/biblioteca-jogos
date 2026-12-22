@@ -1,3 +1,4 @@
+import {review} from './carta.js?v=ios128';
 import {privateMarket} from './acervo.js?v=ios88';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
@@ -32,6 +33,7 @@ const links=[
   ['conexoes','Conexões','books','amber','connections'],['fontes','Fontes de notícias','book','blue','press'],
   ['canais','Canais de vídeo','play','mint','channels'],
   ['links','Central de links','chain','mint','links'],
+  ['carta','Carta do Grifo','send','mint'],
   ['#divulgacao','Central de divulgação','send','blue','studio'],
   ['#contraponto/curadoria','Contraponto','feather','rose','column']
 ];
@@ -64,6 +66,7 @@ export function layout({approvals,library,news,audiencePanel,count}){
     'de-olho':'<div class="cr-box" id="cr-watch"></div>',
     aprovacoes:card('Comunidade',approvals),acervo:tools+card('Acervo',library),
     conexoes:'<section id="cr-connections" class="cr-box"></section>',fontes:'<section id="cr-press" class="cr-box"></section>',
+    carta:'<section id="cr-carta" class="cr-box"></section>',
     links:'<div id="ng-links">Consultando seus links…</div>',
     canais:'<section id="cr-sources" class="cr-box"></section>',noticias:pins,acessos:audiencePanel
   };
@@ -275,6 +278,7 @@ export function bindPanel(app){
     };
     root.refreshGames=refresh;refresh();
   }
+  if($('cr-carta'))review($('cr-carta'),app);
   if($('ng-links'))manageLinks($('ng-links'),app);
   if($('cr-press'))managePress($('cr-press'),app);
   if($('cr-sources'))manageChannels($('cr-sources'),app);

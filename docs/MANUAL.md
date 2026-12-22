@@ -257,3 +257,13 @@ Na recuperação do site, aplique [audiencia-substack.sql](../audiencia-substack
 ### Revisão da escrita
 
 Os campos de escrita usam a verificação ortográfica do navegador em português do Brasil. Isso inclui ensaios, legendas, comentários, títulos e notas. O sublinhado e o dicionário dependem do navegador e do sistema. O site não troca palavras automaticamente nem envia o texto para um serviço de revisão. A preferência do navegador pela revisão básica ou avançada é independente do site.
+
+### Atualização de 22/12/2026
+
+- **Curadoria → Carta do Grifo** abre um rascunho para a semana iniciada na segunda-feira em Brasília. Reúne os ensaios publicados nos últimos sete dias, a Mira e os vídeos e notícias fixados. Atualizar seleção substitui o texto na tela. Salve, confira a prévia e confirme o envio separadamente. Só uma aprovação por semana. A quantidade aceita pelo provedor não comprova entrega. Não repetir envios sem confirmação.
+- A inscrição gratuita no rodapé da capa é independente do Substack. A confirmação vence em 48 horas. Cada e-mail traz um link individual de cancelamento. Os endereços ficam em tabelas privadas, fora das estatísticas e da Central. O remetente é o mesmo dos avisos do site. Os links individuais ficam depois de # e são removidos do navegador ao abrir.
+- Para instalar a Carta, aplicar acesso-curadoria.sql, carta.sql e carta-remetente.sql e implantar ug-carta. Não versionar credenciais nem endereços de assinantes. A função usa os pedidos transacionais informados pela Brevo no dia, reserva 40 mensagens e impõe à Carta um teto adicional de 240 em 24 horas, incluindo confirmações. Bloqueia se o relatório faltar. Campanhas feitas fora do site não aparecem nesse relatório. Não contratar créditos adicionais.
+- **Central de divulgação** permite carrosséis de até 20 imagens incluindo a capa. Uma retrospectiva com dez jogos gera 11 imagens. As datas de rascunhos são editoriais. Só a aprovação e o comando de publicação agendam o post. O limite de tamanho do e-mail é independente. Se necessário, use o ZIP da versão aprovada.
+- **Central de links** reúne prévias, QR Codes e avisos. O No Grifo atualiza os cartões por uma rotina própria. Até a geração de uma prévia, o compartilhamento pode usar o endereço longo. Acessos, leituras estimadas e saídas para o Substack são métricas distintas.
+- Em **Vídeos**, marque Guardar no acervo de vídeos ao cadastrar ou editar. O acervo continua disponível depois que o vídeo deixa as novidades. Fixar ou soltar na capa é independente dessa escolha.
+- As sugestões ortográficas usam o dicionário local VERO. A palavra aparece abaixo do campo. É possível escolher uma alternativa ou ignorar a indicação sem alteração automática.
