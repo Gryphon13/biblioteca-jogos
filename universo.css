@@ -629,3 +629,24 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-video-title>.news-choice-thumb[hidden]{display:none}
 .ug-video-title>.news-choice-thumb .duration{font-size:12px}
 .highlight-preview .ug-video-title:has(.news-choice-thumb) strong{font-size:17px}
+
+.ug-form .ug-zoom{gap:8px;flex-wrap:wrap}
+.ug-form .ug-zoom label{font-size:13px;white-space:nowrap;flex:1 1 148px;min-width:0}
+.ug-form .ug-zoom label output{flex:none;min-width:5ch;white-space:nowrap}
+.ug-form .ug-zoom label input[type=range]{flex:1 1 0;width:0;min-width:54px}
+.ug-form .ug-zoom button{font-size:13px}
+.ug-spelling:empty{display:none}
+.ug-spelling,.ug-spelling>span{display:flex;gap:4px;flex-wrap:wrap;max-width:100%;font-size:13px;align-items:center}
+.ug-spelling button{font:inherit;font-weight:600;padding:4px 6px;min-height:44px;color:var(--accent);background:none;overflow-wrap:anywhere}
+.ug-spelling button:first-child{color:var(--text);text-decoration:underline wavy #f35a64;text-underline-offset:4px}
+.ug-spelling button:last-child{color:var(--muted)}
+.ug-video-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ug-video-tabs button{min-height:44px}
+.ug-video-tabs [aria-pressed=true]{color:var(--accent);border-color:currentColor;background:color-mix(in srgb,currentColor 10%,transparent)}
+.ug-qr canvas,#ng-qr canvas{width:min(100%,300px);height:auto;display:block;margin:16px auto}
+.ug-card-entry{padding:16px 0;display:grid;gap:8px;border-bottom:1px solid #8b98ab55;overflow-wrap:anywhere}
+.ug-card-entry a{color:var(--accent)}
+.ug-sample{border:1px solid #8b98ab55;padding:14px;border-radius:14px;overflow-wrap:anywhere}
+.ug-sample p{color:var(--muted);margin:6px 0}
+#ng-gallery details,#studio-cards details{min-width:0}
+#ng-gallery summary,#studio-cards summary{cursor:pointer;font-size:15px;font-weight:600;padding-block:12px}

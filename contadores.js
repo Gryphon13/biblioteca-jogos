@@ -100,3 +100,67 @@ new MutationObserver(records=>{
   for(const root of scopes)if(root.isConnected)refresh(root);
 }).observe(document.body,{subtree:true,childList:true,attributeFilter:['maxlength','open']});
 refresh(document);
+
+// A revisão complementar só carrega após escrita. Nunca altera a frase sozinha.
+let worker,waiting,serial=0,current;
+const reviews=new WeakMap(),ignored=new Set();
+function renderReview({id,errors,failed}){
+  if(!current||current.id!==id)return;
+  const {field,box,value}=current;
+  if(!box.isConnected||field.value!==value)return;
+  box.replaceChildren();
+  if(failed){box.textContent='Revisão local indisponível. Tente novamente ao escrever.';return}
+  for(const {word,index,options} of errors){
+    if(ignored.has(word))continue;
+    const line=document.createElement('span');
+    function option(label,action){
+      const b=document.createElement('button');
+      b.type='button';b.textContent=label;
+      b.onclick=e=>{
+        e.preventDefault();
+        if(field.value!==value||field.readOnly||field.disabled)return;
+        action();
+      };
+      line.append(b);
+    }
+    option(word,()=>{field.focus();field.setSelectionRange(index,index+word.length)});
+    for(const fix of options.slice(0,3)){
+      option(fix,()=>{
+        field.focus();
+        field.setRangeText(fix,index,index+word.length,'end');
+        field.dispatchEvent(new Event('input',{bubbles:true}));
+      });
+    }
+    option('Ignorar',()=>{ignored.add(word);line.remove()});
+    box.append(line);
+  }
+}
+function revise(field){
+  if(!field.matches(writing)||field.matches(technical)||field.readOnly||!field.spellcheck||field.closest('[hidden]'))return;
+  clearTimeout(waiting);
+  let box=reviews.get(field);
+  if(!box?.isConnected){
+    box=document.createElement('span');
+    box.className='ug-spelling';box.setAttribute('role','status');
+    box.setAttribute('aria-label','Sugestões de ortografia');
+    (field.closest('label')||counters.get(field)||field).after(box);
+    reviews.set(field,box);
+  }
+  box.replaceChildren();
+  const value=field.value,id=++serial;
+  current={id,value,field,box};
+  if(!/\p{L}{3}/u.test(value))return;
+  waiting=setTimeout(()=>{
+    if(!field.isConnected||field.value!==value)return;
+    try{
+      if(!worker){
+        worker=new Worker('/ortografia.js?v=128',{type:'module'});
+        worker.onmessage=e=>renderReview(e.data);
+        worker.onerror=()=>{worker.terminate();worker=null;renderReview({id:current.id,failed:true})};
+      }
+      worker.postMessage({id,value});
+    }catch{renderReview({id,failed:true})}
+  },550);
+}
+document.addEventListener('input',e=>{if(!e.isComposing)revise(e.target)});
+document.addEventListener('compositionend',e=>revise(e.target));

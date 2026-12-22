@@ -47,7 +47,7 @@ export function html(p){
     ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
     ${open}<article class="cp-page">${prose(essay.body)}</article>
     <footer>${essay.post?`<a data-substack href="${escape(essay.post)}" target="_blank" rel="noopener noreferrer">Ler no Substack ↗</a>`:''}
-    <a data-receive href="https://fabiosouzagyp.substack.com/subscribe" target="_blank" rel="noopener noreferrer">Receba o próximo ensaio ↗</a></footer>
+    <a data-receive href="https://fabiosouzagyp.substack.com/embed" target="_blank" rel="noopener noreferrer">Receba o próximo ensaio ↗</a></footer>
     ${open}</main>`:
     `<h1>${title}</h1><p>${escape(p.summary)}</p>${open}`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
@@ -58,7 +58,7 @@ export function html(p){
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 ${essay?`<meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${escape(p.cover)}">`:''}<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
 <meta name="twitter:card" content="summary_large_image">${essay?
-  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios125"></script>':
+  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios128"></script>':
   '<script defer src="/publicacao/abrir.js"></script>'}
 </head><body>${body}</body></html>`;
 }

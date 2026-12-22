@@ -1,10 +1,11 @@
+import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios126';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios122';
-import {setupGroups} from './grupos.js?v=ios91';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios127';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios125';
+import {setupGroups} from './grupos.js?v=ios128';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios128';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios128';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -14,11 +15,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
-import {mountStudio} from './divulgacao.js?v=ios127';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios128';
+import {mountStudio} from './divulgacao.js?v=ios128';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios127';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios125';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios128';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios128';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -285,6 +286,23 @@ async function lookupLink(link,video,signal){
   const area=(video&&channelArea(meta.source))||suggestArea(meta,feed,video);
   return {...meta,area};
 }
+function videoSettings(row){
+  return `<label>Categoria<select name="area" required>${options(Object.keys(areas),row.area)}</select></label>${archiveField(row)}`;
+}
+function archiveField(row){
+  return `<label><input type="checkbox" name="archive_video" ${row.archive_video?'checked':''}> Guardar no acervo de vídeos</label>
+    <small>O vídeo continua no acervo mesmo depois de sair das novidades e da capa.</small>`;
+}
+function editVideo(item){
+  const row=links.find(v=>v.url===item.url)||item;
+  modal('Editar vídeo',`<form class="ug-form"><strong>${esc(row.title)}</strong>${videoSettings(row)}
+    <button class="tool" type="submit">Salvar alterações</button><p role="status"></p></form>`);
+  formAction(async data=>{
+    const {url,title,source,date,image}=row;
+    await request('rpc/ug_save_editorial','POST',{item:{url,title,source,date,image,area:data.area,video:true,archive_video:!!data.archive_video},pin:false});
+    await saved('Vídeo atualizado.');
+  });
+}
 function addLink(video){
   if(!linksReady)return;
   const list=video?pinnedVideos():pins,full=list.length>=4;
@@ -300,6 +318,7 @@ function addLink(video){
     <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
     <label>Data original (opcional)<input name="date" type="date"></label>
     <small>Sem data, será exibido o dia em que você adicionou o link.</small>
+    ${video?archiveField({archive_video:location.hash.includes('arquivo=acervo')}):''}
     <label><input type="checkbox" name="pin"> Fixar também na capa</label>
     ${full?'<small>Ao fixar, escolha qual dos quatro destaques substituir.</small>':''}
     </fieldset>
@@ -314,7 +333,7 @@ function addLink(video){
     if(!data.title||!data.source){status.textContent='O conteúdo mudou. Cole o link novamente.';return}
     const pin=!!data.pin;
     const item={url:link.url,image:link.image||null,image_frame:link.image_frame,title:data.title.trim(),source:data.source.trim(),
-      area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
+      area:data.area,archive_video:video&&!!data.archive_video,date:data.date?data.date+'T12:00:00-03:00':null,video};
     if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
     if(pin)return editMedia({...item,manual:true},true,photo);
     if(!confirm(`Publicar na lista “${item.title}”?\n${item.source} · ${item.area}\n${item.url}`))return;
@@ -339,7 +358,16 @@ function editMedia(item,fromLink=false,photo=null,frame){
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
   const pinned=shown.find(row=>row.url===id);
-  const setupHighlight=pinned&&!fromLink?(dialog,draft)=>editHighlight(dialog,draft,pinned,shown[0]===pinned,app.uploadCover,marked):null;
+  const settings=pinned||links.find(v=>v.url===id)||item;
+  let fields;
+  const setupHighlight=(dialog,draft)=>{
+    const photoEditor=pinned&&!fromLink?editHighlight(dialog,draft,pinned,shown[0]===pinned,app.uploadCover,marked):null;
+    if(key!=='video')return photoEditor;
+    fields=document.createElement('div');fields.className='ug-form';fields.innerHTML=videoSettings(settings);
+    dialog.querySelector('.highlight-fields,.ug-form > strong').after(fields);
+    return {dirty:()=>photoEditor?.dirty()||fields.querySelector('select').value!==settings.area||fields.querySelector('input').checked!==!!settings.archive_video,
+      valid:()=>!photoEditor||photoEditor.valid(),prepare:()=>photoEditor?photoEditor.prepare():draft};
+  };
   const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
   editChoice({id,title:item.title},saved,async(next,replaceId)=>{
     if(next){
@@ -355,7 +383,9 @@ function editMedia(item,fromLink=false,photo=null,frame){
     const target=saved?id:replaceId;
     const list=!next?expected.filter(v=>v.id!==id):target?expected.map(v=>v.id===target?next:v):[...expected,next];
     const {url,title,source,date,image,summary,area,manual}=item;
-    const entry=saved?null:{url,title,source,date,image,image_frame:item.image_frame,summary,area:area||'Games',video:key==='video',manual:!!manual};
+    const entry=key==='video'&&next?{url,title,source,date,image,image_frame:item.image_frame,area:fields.querySelector('select').value,
+      archive_video:fields.querySelector('input').checked,video:true,manual:!!manual}:
+      saved?null:{url,title,source,date,image,image_frame:item.image_frame,summary,area:area||'Games',video:key==='video',manual:!!manual};
     try{await saveMedia(key,expected,list,entry)}
     catch(err){
       await updateUniverse();
@@ -376,6 +406,7 @@ export function newsPin(item){
   return `<div class="ug-video-controls">
     <button class="ug-pin" ${item.video?'data-video-pin':'data-pin'}="${esc(item.url)}">${pos===-1?'Fixar na capa':'Editar destaque'}</button>
     ${pos>=0?`<button class="ug-pin" data-unpin-media="${esc(item.url)}" data-section="${key}">Desafixar</button>`:''}
+    ${item.video&&pos<0?`<button class="ug-pin" data-edit-video="${esc(item.url)}">${links.some(v=>v.url===item.url)?'Editar vídeo':'Guardar no acervo'}</button>`:''}
     ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
 }
 export const ownerOrder=()=>isAdmin()&&linksReady;
@@ -1577,6 +1608,7 @@ async function click(button){
     return discussion($('#ug-body'),p.target,p.title,p.kind);
   }
   if(!isAdmin())return;
+  if(d.editVideo){const v=pinItems.get(d.editVideo);return editVideo(links.some(x=>x.url===v.url)?v:{...v,archive_video:true})}
   if(d.addLink)return addLink(d.addLink==='video');
   if(d.rateWork){
     const w=byId(d.rateWork);
@@ -1629,6 +1661,11 @@ export function setupUniverse(context){
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);
+  setupCards({...context,publicComment:route=>{
+    if(!route?.startsWith('#obra/'))return '';
+    const work=findWork(decodeURIComponent(route.slice(6)));
+    return work?.published===false?'':work?.personal_note||'';
+  }});
   app.pendingCounts=()=>({
     covers:coverItems(works,app,coverChoices).filter(item=>coverIssue(item)).length,
     catalog:app.triageQueue().length,
@@ -1652,7 +1689,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-remove-choice],button[data-rate-work],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-edit-video],button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-remove-choice],button[data-rate-work],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});

@@ -1,4 +1,5 @@
-import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios91';
+import {cardTools,libraryTools} from './cartoes.js?v=ios128';
+import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios128';
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';
@@ -51,9 +52,19 @@ export async function studioLink(root,app,id,copy){
     if(state==='Ativo'){
       root.insertAdjacentHTML('beforeend',' <button type="button" class="tool">Copiar para o Instagram</button>');
       root.querySelector('button').onclick=()=>copy(url);
+      const extra=document.createElement('div');root.append(extra);cardTools(extra,url);
       root.dataset.share=url;
     }
   }catch{root.textContent='Atalhos indisponíveis. O link direto continua disponível.'}
+}
+export async function showQR(root,slug,ready=true){
+  root.innerHTML='<canvas aria-label="QR Code do atalho"></canvas><div class="ug-send"><a class="ug-link">Baixar PNG</a><a class="ug-link">Baixar SVG</a></div>';
+  const canvas=root.querySelector('canvas'),[png,svg]=root.querySelectorAll('a');
+  try{
+    const vector=await drawQR(canvas,shortURL(slug,ready,'qr'));
+    png.download='nogrifo-'+slug+'.png';png.href=canvas.toDataURL('image/png');
+    svg.download='nogrifo-'+slug+'.svg';svg.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(vector);
+  }catch{root.textContent='Não foi possível gerar o código.'}
 }
 export async function drawQR(canvas,url){
   const {default:qr}=await import('./vendor/qr.mjs');
@@ -64,7 +75,12 @@ export async function drawQR(canvas,url){
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#081322';
-  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect((x+4)*cell,(y+4)*cell,cell,cell);
+  let path='';
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x)){
+    ctx.fillRect((x+4)*cell,(y+4)*cell,cell,cell);
+    path+='M'+(x+4)+' '+(y+4)+'h1v1h-1z';
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" width="1024" height="1024" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="#081322" d="${path}"/></svg>`;
 }
 export async function manageLinks(root,app){
   let rows,service,library=[],selected=location.hash.split('/')[2]||'',period=30,query='',group='',sort='recent',via='grifo',saving=false;
@@ -86,7 +102,7 @@ export async function manageLinks(root,app){
      <div class="ng-metrics"></div>
      <details class="ng-breakdown"><summary>Comparar origens</summary><div id="ng-sources"></div><small>Contamos aberturas, sem identificar pessoas. Use o link de cada rede quando a origem não for informada pelo aplicativo.</small></details>
     </section>
-    <section class="cr-box" id="ng-groups"></section>
+    <section class="cr-box" id="ng-groups"></section><section class="cr-box" id="ng-gallery"></section>
     <div id="ng-msg" role="status"></div><div id="ng-focus"></div>
     <section class="cr-box"><div class="cr-bar"><h2>Meus links</h2><select id="ng-period" aria-label="Período dos acessos"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="1">Hoje</option><option value="0">Desde o início</option></select></div>
      <div class="ng-search"><input id="ng-query" type="search" placeholder="Buscar título ou atalho" aria-label="Buscar título ou atalho">
@@ -97,6 +113,7 @@ export async function manageLinks(root,app){
     $('#ng-filter').value=group;$('#ng-filter').onchange=e=>{group=e.target.value;list()};
     $('#ng-sort').value=sort;$('#ng-sort').onchange=e=>{sort=e.target.value;list()};
     $('#ng-query').value=query;$('#ng-query').oninput=e=>{query=e.target.value;list()};
+    libraryTools($('#ng-gallery')).catch(()=>{});
     manageGroups($('#ng-groups'),()=>{if(active()&&!$('#ng-form'))detail()});
     list();detail();
   }
@@ -237,13 +254,7 @@ export async function manageLinks(root,app){
     }
     const url=action==='copy'?shortURL(slug,service.ready,'grifo'):$('#ng-focus input[readonly]')?.value;
     if(action==='qr'){
-      const qr=$('#ng-qr');
-      qr.innerHTML='<canvas aria-label="QR Code para o atalho"></canvas><small>O QR Code registra a origem como QR Code.</small><a download="nogrifo-'+slug+'.png">Baixar PNG</a>';
-      try{
-        const canvas=qr.querySelector('canvas');
-        await drawQR(canvas,shortURL(slug,service.ready,'qr'));
-        qr.querySelector('a').href=canvas.toDataURL('image/png');
-      }catch{qr.textContent='Não foi possível gerar o QR Code. Tente novamente.'}
+      await showQR($('#ng-qr'),slug,service.ready);
     }else if(action==='share')await navigator.share({url}).catch(error=>{
       if(error.name!=='AbortError')message('Use Copiar link para compartilhar este endereço.');
     });

@@ -110,7 +110,7 @@ assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
 
 // Segunda visita local. Credenciais e respostas fictícias, sem acesso ao serviço real.
-const owner=(await fs.readFile('app.js','utf8')).match(/const OWNER_ID = '([^']+)'/)[1];
+const owner='curador-mock';
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 const previous=window.fetch;
 // Imagens de teste locais. As solicitações externas seguem bloqueadas.
@@ -252,6 +252,7 @@ window.fetch=async (input,opts)=>{
     if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
     return Response.json({revision:2,collaboration:window.sent?.collaboration});
   }
+  if(url.endsWith('/rpc/ug_curador'))return Response.json(!location.search.includes('member'));
   if(url.includes('/auth/v1/user'))return Response.json({id:location.search.includes('member')?'member':'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
     if(opts?.method==='POST'){
@@ -368,7 +369,7 @@ assert.ok(await inspect("document.querySelector('.mira .book').textContent.inclu
 assert.equal(await inspect("getComputedStyle(document.querySelector('.ug-counts')).position"),'static');
 assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').length"),1);
 assert.equal(await inspect("document.querySelector('#cp-call > .cp-call')?.hash"),'#contraponto/ler/teste');
-assert.equal(await inspect("document.querySelector('#cp-call > [data-receive]')?.href"),'https://fabiosouzagyp.substack.com/subscribe');
+assert.equal(await inspect("document.querySelector('#cp-call > [data-receive]')?.href"),'https://fabiosouzagyp.substack.com/embed');
 assert.ok(await inspect("document.querySelector('#cp-call [data-receive]').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth"));
 await inspect(`window.failHome=true;import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);
 await until("!!document.querySelector('[data-retry-home]')");

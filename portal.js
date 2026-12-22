@@ -1,15 +1,16 @@
+import {fromMedia} from './cartoes.js?v=ios128';
 import {prepareDrag} from './ordem.js?v=ios112';
-import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios126';
+import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
-import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios127';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios128';
 import {rearrange} from './leituras.js?v=ios115';
-import {choices,selectionRoute} from './selecao.js?v=ios125';
+import {choices,selectionRoute} from './selecao.js?v=ios128';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios88';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios127';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios128';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -32,6 +33,7 @@ const topics={
 };
 let front=false;
 const sections={inicio:'Últimas notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda de lançamentos',ofertas:'Ofertas'};
+let videoMode='',sharedRef='',sharedStory=null;
 let items=[],releases=[],store={},saved=[],hero=[],slide=0,videoHero=[],videoSlide=0,tab='inicio',filter='Tudo',query='',source='',limit=12,updated;
 let played=[],collection=[],catalog={},openGame;
 try{saved=JSON.parse(localStorage.getItem('gg-saved')||'[]')}catch{}
@@ -149,8 +151,14 @@ function digest(list){
   const value=x=>new Set([x,...x.more].map(y=>y.source)).size*3+preference(x)+Number(x.priority||0)+(Date.parse(x.date)-Date.now())/43200000;
   return lastDay.sort((a,b)=>value(b)-value(a)).slice(0,6);
 }
+function inVideoList(x,mode){
+  if(!x.video)return false;
+  if(mode==='acervo')return !!x.archive_video;
+  if(mode==='manuais')return ownerOrder()&&x.archive_video!=null;
+  return x.archive_video==null||x.fromFeed||Date.parse(x.date)>Date.now()-14*86400000;
+}
 function pickVideos(list){
-  const videos=list.filter(item=>item.video&&!isShort(item)&&safe(item.image));
+  const videos=list.filter(item=>inVideoList(item,'')&&!isShort(item)&&safe(item.image));
   const picks=[];
   for(const item of balance(videos,prefs)){
     if(picks.some(pick=>pick.area===item.area||pick.source===item.source))continue;
@@ -245,7 +253,7 @@ function byline(x){
   // Estas duas páginas publicam só o dia, sem horário nem fuso.
   const when=['Prime 1 Studio','Tsume Art'].includes(x.source)
     ?new Date(x.date).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',timeZone:'UTC'})
-    :stamp(x.date);
+    :x.date?stamp(x.date):'';
   return `<small class="by">${labels.length?labels.join(' · ')+' · ':''}${esc(x.source)}${x.official?' · Oficial':''} · ${x.catalog?'Detectado em ':''}${when}${/rumor|reportedly|supostamente/i.test(x.title)?' · Rumor':''}</small>`;
 }
 function card(x){
@@ -469,7 +477,7 @@ function matchingStories(){
       (!query||norm(x.title+' '+x.source).includes(query)));
     if(subject==='Inteligência artificial'&&lens)list=list.filter(x=>x.facets.includes(lens));
     if(tab==='analises'){
-      list=list.filter(x=>format?x.kind===format:!isShort(x));
+      list=list.filter(x=>inVideoList(x,videoMode)&&(format?x.kind===format:videoMode||!isShort(x)));
       if(!source)list.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)+((b.priority||0)-(a.priority||0))*9*3600000);
     }else{
       if(format==='Para você')list=personal(list);
@@ -498,7 +506,7 @@ function selectFiltered(list){
 function highlightItems(){
   if(front)return [];
   if(tab==='lancamentos')return query||filter==='No radar'?[]:releaseHighlights();
-  if(query)return [];
+  if(sharedRef||query||tab==='analises'&&videoMode)return [];
   if(narrowed()&&['inicio','analises'].includes(tab))return filteredPicks;
   if(tab==='inicio')return hero;
   if(tab==='analises')return videoHero;
@@ -560,7 +568,7 @@ function sectionLink(){
     loja:source,plataforma:platform,categoria:department,condicao:condition,precos:saleType,
     faixa:priceRange,ordem:offerOrder==='price'?offerOrder:'',acervo:scope
   });
-  return feedURL(tab,{tema:filter==='Tudo'?'':filter,assunto:subject,fonte:source,formato:format,foco:lens});
+  return feedURL(tab,{tema:filter==='Tudo'?'':filter,assunto:subject,fonte:source,formato:format,foco:lens,arquivo:videoMode==='acervo'?videoMode:''});
 }
 function restoreFilters(read){
   if(tab==='lancamentos'){
@@ -576,6 +584,7 @@ function restoreFilters(read){
     offerOrder=read('ordem',Object.keys(offerOrders))||'discount';
     scope=read('acervo',['Do meu acervo']);
   }else{
+    if(tab==='analises')videoMode=read('arquivo',['acervo']);
     filter=read('tema',fields)||'Tudo';
     subject=read('assunto',areas[filter]||[]);
     format=read('formato',tab==='analises'?modes:newsModes.filter(x=>x!=='Para você'));
@@ -589,7 +598,7 @@ function tools(){
   const media=['inicio','analises'].includes(tab);
   const video=tab==='analises';
   const tags=media?['Tudo',...fields]:tab==='favoritos'?['Tudo',...archive]:agenda?['Próximos','Recentes','No radar']:[];
-  const sources=[...new Set(items.filter(x=>!!x.video===video&&(filter==='Tudo'||x.categories.includes(filter))).map(x=>x.source))].sort();
+  const sources=[...new Set(items.filter(x=>!!x.video===video&&(!video||inVideoList(x,videoMode))&&(filter==='Tudo'||x.categories.includes(filter))).map(x=>x.source))].sort();
   if(source&&!sources.includes(source))sources.push(source);
   const select=(id,label,placeholder,values,value)=>`<select id="${id}" aria-label="${label}"><option value="">${placeholder}</option>${values.map(a=>`<option ${value===a?'selected':''}>${esc(a)}</option>`).join('')}</select>`;
   const platformSelect=agenda?choices([['','Todas'],...Object.keys(agendaPlatforms).map(v=>[v,v])],agendaPlatform,'data-agenda-choice','Plataforma'):'';
@@ -613,9 +622,15 @@ function tools(){
   $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}${shareButton(sectionLink(),sections[tab])}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
+    ${video?`<nav class="ug-video-tabs" aria-label="Seção de vídeos">${[['','Novidades'],['acervo','Acervo de vídeos'],...(ownerOrder()?[['manuais','Adicionados por mim']]:[])].map(([id,name])=>`<button class="tool" data-video-mode="${id}" aria-pressed="${id===videoMode}">${name}</button>`).join('')}</nav>`:''}
     ${media&&!front?addLinkButton(video):''}
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}${platformSelect}`;
-  $('#find-news').oninput=e=>{query=norm(e.target.value);limit=pageSize();moveResults()};
+  for(const b of document.querySelectorAll('[data-video-mode]'))b.onclick=()=>{
+    sharedRef='';videoMode=b.dataset.videoMode;query=source=subject=format=lens='';filter='Tudo';videoSlide=0;limit=pageSize();
+    history.replaceState(history.state,'',videoMode==='acervo'?'#analises?arquivo=acervo':'#analises');
+    tools();moveResults();
+  };
+  $('#find-news').oninput=e=>{sharedRef='';query=norm(e.target.value);limit=pageSize();moveResults()};
   if(selectors){
     const read=id=>$('#'+id)?.value||'';
     const count=()=>$('#news-filter').textContent=(offers?'Lojas e filtros':'Filtros')+([subject,source,format,platform,priceRange,department,scope,condition,saleType].some(Boolean)?' •':'');
@@ -674,7 +689,13 @@ function results(){
     return;
   }
   const share=$('#news-tools .ug-public-share');
-  if(share)share.dataset.publicUrl=sectionLink();
+  if(sharedRef&&['inicio','analises'].includes(tab)){
+    highlights();
+    $('#feed').innerHTML=(sharedStory?'<div class="news-list">'+editorialRow(sharedStory)+'</div>':'<p role="status">Carregando indicação…</p>')+
+      '<a class="ug-link" href="'+(tab==='analises'?'#analises':'#noticias')+'">Ver lista completa →</a>';
+    return;
+  }
+  if(share){share.dataset.publicUrl=sectionLink();share.hidden=videoMode==='manuais';share.dataset.shareTitle=videoMode==='acervo'?'Acervo de vídeos':sections[tab]}
   let list;
   if(tab==='favoritos'&&filter==='De olho'){
     if($('#feed form :focus')&&$('#feed .mk-desk'))return;
@@ -699,7 +720,7 @@ function results(){
     const featured=new Set(highlightItems().flatMap(x=>[x.url,...(x.more||[]).map(y=>y.url)]));
     list=list.filter(x=>!featured.has(x.url)&&!x.more?.some(y=>featured.has(y.url)));
     if(!source&&!format)list=alternate(list);
-    if(!narrowed()&&!query)list=diversify(list,highlightItems());
+    if(!narrowed()&&!query&&!videoMode)list=diversify(list,highlightItems());
     highlights();
   }
   if(query&&!['inicio','analises'].includes(tab))list=list.filter(x=>offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and'))));
@@ -884,10 +905,24 @@ export function startPortal(refresh,libraryRoute){
     });
     if(['inicio','analises'].includes(tab))$('#lead').before($('#news-tools'));
     else $('#lead').after($('#news-tools'));
-    scope=condition=saleType=query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
+    videoMode=scope=condition=saleType=query=source=subject=lens=format=platform=department=priceRange='';filter=posted?'No radar':tab==='lancamentos'?'Próximos':'Tudo';
     if(tab==='lancamentos')agendaHighlight=agendaPlatform='';
     if(tab==='ofertas')offerOrder='discount';
-    if(read)restoreFilters(read);
+    sharedRef='';sharedStory=null;
+    if(read){
+      restoreFilters(read);
+      const ref=read('ref');
+      if(ref&&['analises','inicio'].includes(tab)){
+        sharedRef=ref;
+        fromMedia(ref).then(story=>{
+          if(ref!==sharedRef)return;
+          if(story&&!!story.video===(tab==='analises')){
+            sharedStory=classify({...story,date:story.date||null});
+            tools();results();
+          }else{sharedRef='';results();$('#feed').insertAdjacentHTML('afterbegin','<p>Esta indicação não está mais disponível.</p>')}
+        });
+      }
+    }
     if(filter==='No radar')loadRadar();
     limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
@@ -967,7 +1002,7 @@ export function startPortal(refresh,libraryRoute){
           loadRadar();
         }
       }
-      slide=videoSlide=0;filter=d.topic;lens='';limit=pageSize();
+      sharedRef='';slide=videoSlide=0;filter=d.topic;lens='';limit=pageSize();
       if(tab==='inicio'||tab==='analises'){
         subject=source='';
         const value=$('#find-news').value;
@@ -1031,7 +1066,7 @@ export function startPortal(refresh,libraryRoute){
         item.video?{}:newsRules?.[item.source]||sourceRule(item.source);
       return classify({...item,...fields,summary:item.summary??oldSummaries.get(item.url)});
     });
-    items=mergeLinks(collected,manualLinks().map(classify));
+    items=mergeLinks(collected,manualLinks().map(x=>({...classify(x),area:x.area})));
     channelReport(data);
     reportNews(collected,data.checks?.news?.failed||[]);
     document.getElementById('curadoria')?.refreshCounts?.();
@@ -1061,7 +1096,7 @@ export function startPortal(refresh,libraryRoute){
     if(front)homeChoice();
     if(edition)update(edition,true);
     else{
-      items=manualLinks().map(classify);
+      items=manualLinks().map(x=>({...classify(x),area:x.area}));
       refreshSelection();
       if(!portal.hidden){tools();highlights();results()}
     }

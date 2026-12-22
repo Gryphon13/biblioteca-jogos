@@ -1,7 +1,7 @@
 // No Grifo · chave pública do navegador. O destino só vem do catálogo.
 const home='https://www.universogryphon.com.br/';
 const params=new URLSearchParams(location.search);
-const code=(location.pathname==='/ir/'?params.get('l')||'':location.pathname.replace(/^\/|\/$/g,'')||'inicio').toLowerCase();
+const code=document.querySelector('meta[name="ug-code"]')?.content||(location.pathname==='/ir/'?params.get('l')||'':location.pathname.replace(/^\/|\/$/g,'')||'inicio').toLowerCase();
 const names={ig:'instagram',wa:'whatsapp',fb:'facebook',yt:'youtube',ss:'substack',qr:'qr'};
 const state=document.querySelector('[role=status]'),retry=document.querySelector('button');
 function origin(){

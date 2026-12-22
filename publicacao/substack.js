@@ -12,7 +12,7 @@ export function publicPost(value){
 // A marcação de origem só é aplicada na saída do site.
 export function substackTarget(href,placement,essay){
   const post=publicPost(href);
-  const subscription=href==='https://fabiosouzagyp.substack.com/subscribe';
+  const subscription=href==='https://fabiosouzagyp.substack.com/embed'||href==='https://fabiosouzagyp.substack.com/subscribe';
   if(!post&&!subscription)return null;
   if(placement==='ensaio'){
     if(!/^[a-zA-Z0-9_-]{1,100}$/.test(essay||''))return null;

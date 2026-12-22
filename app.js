@@ -1,16 +1,15 @@
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios127';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios128';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios125';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios128';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
-import {startVisits,trackOpen} from './audiencia.js?v=ios125';
+import {startVisits,trackOpen} from './audiencia.js?v=ios128';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios127';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios127';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios128';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios128';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
 const THEMES = ['dark', 'original', 'light', 'console'];
-const OWNER_ID = 'e5723e52-41e4-46cd-85cb-37ae533251d4';
 const GROUP_KEY = 'biblioteca-jogos-agrupar-v1';
 const STATUS = {
   nao_classificado: 'Para organizar', a_chegar: 'A chegar', prioridade: 'Quero jogar', jogando: 'Jogando', pausado: 'Pausado',
@@ -128,7 +127,10 @@ function applyTheme(theme, persist = true) {
   }
 }
 async function verifyOwner() {
-  ownerAccess = session?.user?.id === OWNER_ID;
+  const active=session;
+  const verified=active?.access_token && active.user && await api('/rest/v1/rpc/ug_curador',{method:'POST',body:'{}'}).catch(()=>false);
+  if(session!==active)return;
+  ownerAccess = verified===true;
   document.documentElement.dataset.access = ownerAccess ? 'owner' : 'visitor';
   render();
 }
@@ -312,7 +314,7 @@ $('.ug-library-tools').onclick=e=>{
 $('#share-games').onclick=()=>{
   if(!ownerAccess||!session?.user)return;
   const market=$('#market-filter').value;
-  shareList('games-biblioteca',visibleGroups.map(({primary,versions})=>({title:primary.title,
+  shareList('games-biblioteca',visibleGroups.map(({primary,versions})=>({title:primary.title,cover:coverOf(primary),
     platform:[...new Set(versions.flatMap(consoleLabels))].join(' / ')})),{
       ...gameFilters(),
       id:selectedIds(visibleGroups.flatMap(gr=>gr.versions.map(g=>g.id)),$('#search').value,market,sharedGames)
@@ -861,7 +863,7 @@ async function saveEditor(event) {
 }
 function deleteGame(){if(!ownerAccess||!currentId)return;const g=games.find(x=>x.id===currentId);if(!g)return;if(!confirm(`Excluir ${g.title} da biblioteca?`))return;g.deletedAt=new Date().toISOString();stamp(g);$('#editor-dialog').close();render();showToast('Jogo excluído');scheduleSync();}
 function setCardPriorities(changes,total,undoing=false){
-  if(!ownerAccess||session?.user?.id!==OWNER_ID||!changes.length)return;
+  if(!ownerAccess||!session?.access_token||!changes.length)return;
   const targets=changes.map(change=>games.find(g=>g.id===change.id));
   if(targets.some((g,i)=>!g||g.deletedAt||g.priority!==changes[i].from)){
     showToast('A classificação mudou. Confira as versões do jogo.');
@@ -1012,7 +1014,7 @@ async function boot(){
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
   $('#account-button').onclick=()=>{$('#export-status').textContent='';$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
-  render();if(configured){session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
+  render();if(configured){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
   startVisits({api,owner:()=>ownerAccess});
   render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
 }

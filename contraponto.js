@@ -1,7 +1,7 @@
-import {publicPost} from './publicacao/substack.js?v=ios125';
+import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios124';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios127';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios128';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -192,7 +192,7 @@ function rowCard(row,admin=false,tracks=false){
       <p>${esc(sub?.slice(0,200))}</p><small>${esc(d.tags)}${!tracks&&d.track?'　♫ '+esc(trackName(d)):''}</small></div>
     </a>${admin?workTools(row):''}</article>`;
 }
-const subscribeButton=`<a data-receive href="https://fabiosouzagyp.substack.com/subscribe" ${external}>Receba o próximo ensaio ↗</a>`;
+const subscribeButton=`<a data-receive href="https://fabiosouzagyp.substack.com/embed" ${external}>Receba o próximo ensaio ↗</a>`;
 export const invitationLink=`<aside class="ug-receive"><span><strong>Contraponto</strong><small>Ensaios de Fábio Souza no Substack</small></span>
   ${subscribeButton}</aside>`;
 export function columnCall(home){

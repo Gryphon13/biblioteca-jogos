@@ -1,7 +1,8 @@
-import {pageURL} from './compartilhar.js?v=ios127';
+import {libraryTools} from './cartoes.js?v=ios128';
+import {pageURL} from './compartilhar.js?v=ios128';
 import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios123';
-import {studioLink} from './links.js?v=ios95';
-import {campaign,taggedLink} from './audiencia.js?v=ios125';
+import {studioLink} from './links.js?v=ios128';
+import {campaign,taggedLink} from './audiencia.js?v=ios128';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios123';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
@@ -96,7 +97,7 @@ function warning(data,prices){
 export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a> · <a class="ug-link" href="#painel/links">Central de links ↗</a>
-    <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div>
+    <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div><section id="studio-cards" class="cr-box"></section>
     <p>Revise as artes e a legenda. Você pode aprovar o envio direto para @universo.gryphon ou finalizar o post com música pelo iPhone.</p>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
     <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
@@ -108,6 +109,7 @@ export async function mountStudio(root,ctx){
     <select id="studio-list" disabled><option>Buscando rascunhos…</option></select>
     <small id="studio-info" role="status">Conferindo as sugestões da semana…</small></aside>
     <div id="studio-editor"></div><details id="ig-history"></details></div></section>`;
+  libraryTools(root.querySelector('#studio-cards')).catch(()=>{});
   const box=root.firstElementChild,$=q=>box.querySelector(q),select=$('#studio-list'),editor=$('#studio-editor');
   let saved=[],ideas=[],current,prices,story=false,dirty=false,busy=false,loaded=false,file=null;
   const active=()=>isAdmin()&&box.isConnected;

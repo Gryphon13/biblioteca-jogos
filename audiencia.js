@@ -1,5 +1,5 @@
-import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
-import {substackTarget} from './publicacao/substack.js?v=ios125';
+import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios128';
+import {substackTarget} from './publicacao/substack.js?v=ios128';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
   contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
@@ -136,6 +136,16 @@ export function startVisits({api,owner,essay}){
   };
   let readingTimer,visitSource='direto',read=false,clicked=false;
   const originKey='ug-origem-visita';
+  const landingEssay=route().match(/^#contraponto\/ler\/([\w-]+)$/)?.[1];
+  const via=entry.searchParams.get('utm_source');
+  const channel=tag==='leitor'?'leitor':tag==='wa'||tag==='grifo'&&via==='whatsapp'?
+    (validGroup(group)?group:'whatsapp'):['instagram','facebook','youtube','substack','qr'].includes(via)?via:tag==='grifo'?'grifo':'';
+  let counted=false;
+  function pathEvent(event,item){
+    if(location.hostname==='gryphon13.github.io'||!landingEssay||item!==landingEssay||!channel||owner()||disabled()||document.visibilityState!=='visible')return;
+    if(event==='visit'){if(counted)return;counted=true}
+    if(counted)send('ug_path',{item,channel,event});
+  }
   function substackEvent(kind_key,item_key,placement_key){
     if(disabled()||owner()||document.visibilityState!=='visible')return;
     // Uma leitura com saída conta só uma vez, em qualquer ordem dos eventos.
@@ -145,6 +155,7 @@ export function startVisits({api,owner,essay}){
       if(reading)read=true;
       else clicked=true;
     }
+    if(reading||kind_key==='post')pathEvent(kind_key,item_key);
     send('ug_substack',{kind_key,item_key,placement_key,first_source:visitSource,paired_read});
   }
   function measureReading(id,hash){
@@ -171,6 +182,7 @@ export function startVisits({api,owner,essay}){
     if(hash===articleHash||document.visibilityState!=='visible')return;
     articleHash=hash;
     read=clicked=false;
+    pathEvent('visit',id);
     trackOpen('article',id);
     if(document.querySelector('.cp-reader .cp-page')?.getBoundingClientRect)measureReading(id,hash);
   }
@@ -380,7 +392,7 @@ function substackPanel(data,periodEnd){
     <small>As aberturas e leituras incluem o histórico do período. O percentual usa apenas leituras com a nova medição.</small>
   </section>`;
 }
-export function renderAudience({totals,daily,items,since,details_since,shares,posts,substack}){
+export function renderAudience({totals,daily,items,since,details_since,shares,posts,substack,paths}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
@@ -413,6 +425,10 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
       ${detail('reading').length?bars('Ensaios mais lidos',detail('reading'),sum(detail('reading'))):''}
     </section>
     ${substackPanel(substack,current.at(-1).day)}
+    ${Array.isArray(paths)?`<section class="wa-report"><h3>Divulgação por ensaio</h3>
+      <small>Aberturas por link, leituras estimadas e cliques para ler no Substack. Reabrir o link pode contar outra vez.</small>
+      ${paths.map(p=>`<p><strong>${esc(p.title)}</strong> · ${esc(({qr:'QR Code',grifo:'Minha divulgação',leitor:'Link de leitor'})[p.channel]||sources[p.channel]||p.channel)}
+        <br>${fmt(p.visits)} aberturas · ${fmt(p.readings)} leituras · ${fmt(p.posts)} cliques no Substack</p>`).join('')||'<p>Sem aberturas medidas no período.</p>'}</section>`:''}
     ${instagramPosts(posts)}
     ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
@@ -441,9 +457,9 @@ export function bindAudience(box,app){
       if(!await app.ensureSession()||!app.owner())throw Error();
       const body=JSON.stringify({days:Number(period.value)});
       const report=rpc=>app.api('/rest/v1/rpc/'+rpc,{method:'POST',body});
-      const [data,shares,posts,substack]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null),report('ug_feed_report').catch(()=>null),report('ug_substack_report').catch(()=>null)]);
+      const [data,shares,posts,substack,paths]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null),report('ug_feed_report').catch(()=>null),report('ug_substack_report').catch(()=>null),report('ug_path_report').catch(()=>null)]);
       if(current===request&&box.isConnected&&app.owner()){
-        result.innerHTML=renderAudience({...data,shares,posts,substack});
+        result.innerHTML=renderAudience({...data,shares,posts,substack,paths});
         result.querySelectorAll('.aud-chart>div').forEach(el=>{
           const peak=el.querySelector('[data-peak]');
           el.scrollLeft=peak?peak.offsetLeft-(el.clientWidth-peak.offsetWidth)/2:el.scrollWidth;

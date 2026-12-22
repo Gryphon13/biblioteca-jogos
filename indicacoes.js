@@ -48,6 +48,7 @@ export function mergeLinks(items,links){
     const key=editorialKey(item.url),saved=manual.get(key);
     if(!saved)return item;
     manual.delete(key);
+    if(saved.video)return {...item,...saved,image:saved.image||item.image,fromFeed:true};
     if(saved.image_frame&&saved.image)return {...item,url:saved.url,image:saved.image,image_frame:saved.image_frame};
     return saved.url===item.url?item:{...item,url:saved.url};
   });
@@ -243,7 +244,7 @@ function frameEditor(picture,frame,refresh){
 }
 
 // Nothing is uploaded until the owner confirms the list or highlight.
-function pictureEditor(form,upload,submit=form.querySelector('[type=submit]'),refresh){
+export function pictureEditor(form,upload,submit=form.querySelector('[type=submit]'),refresh){
   const fields=form.elements,controls=form.querySelector('[data-swap-picture]');
   const picker=fields.photoFile,input=fields.photoUrl;
   const toggle=controls.querySelector('[data-image-url]'),restore=controls.querySelector('[data-original]');

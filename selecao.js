@@ -1,6 +1,7 @@
-import {groupLink,groupPicker} from './grupos.js?v=ios91';
-import {taggedLink} from './audiencia.js?v=ios125';
-import {shortURL,slugify} from './links.js?v=ios95';
+import {listCovers,cardTools} from './cartoes.js?v=ios128';
+import {groupLink,groupPicker} from './grupos.js?v=ios128';
+import {taggedLink} from './audiencia.js?v=ios128';
+import {shortURL,slugify} from './links.js?v=ios128';
 import {shelves,ranges} from './leituras.js?v=ios115';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 
@@ -171,7 +172,7 @@ export async function shareList(page,list,filters,api){
     <details><summary>Personalizar endereço</summary>
       <p>O novo atalho fica salvo para esta seleção. Os anteriores continuam funcionando.</p>
       <form class="ug-send"><input aria-label="Nome do atalho" placeholder="meus-discos" maxlength="60" autocapitalize="none" required><button class="tool">Salvar atalho</button></form></details>
-    <textarea readonly aria-label="Prévia da lista" spellcheck="false"></textarea>
+    <div data-list-cards></div><textarea readonly aria-label="Prévia da lista" spellcheck="false"></textarea>
     <div class="ug-send"><button class="tool" data-copy>Copiar tudo</button><button class="tool" data-file>Salvar TXT</button>
       ${navigator.share?'<button class="tool" data-send>Compartilhar…</button>':''}</div>
     <div data-picker></div><div class="ug-send" data-whatsapp></div>
@@ -179,6 +180,13 @@ export async function shareList(page,list,filters,api){
   const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[data-status]');
   const link=get('input'),form=get('form'),info=get('[data-info]');
   function preview(slug){
+    if(currentSlug!==slug){
+      get('[data-list-cards]').replaceChildren();
+      if(slug&&spec.dest.includes('?')&&!/[?&](id|itens|prioridade)=/.test(spec.dest)){
+        listCovers(slug,list).catch(()=>{status.textContent='O link está pronto, mas a montagem das capas ficou pendente.'});
+      }
+      if(slug)cardTools(get('[data-list-cards]'),shortURL(slug,true));
+    }
     currentSlug=slug;
     url=groupLink(taggedLink(slug?shortURL(slug,true):direct,'grifo'),group);
     text=listText(page,list,url);

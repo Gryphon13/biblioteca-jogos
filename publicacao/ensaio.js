@@ -1,4 +1,4 @@
-import {startVisits} from '../audiencia.js?v=ios125';
+import {startVisits} from '../audiencia.js?v=ios128';
 const essay=document.querySelector('main').dataset.publicArticle;
 for(const link of document.querySelectorAll('main > a')){
   const target=new URL(link.href);
@@ -11,8 +11,16 @@ for(const link of document.querySelectorAll('main > a')){
 const {supabaseUrl,publishableKey}=window.APP_CONFIG;
 const api=(path,{method,body,keepalive})=>fetch(supabaseUrl+path,{method,body,keepalive,
   credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:publishableKey,'Content-Type':'application/json'}});
-const owner=()=>{
-  try{return JSON.parse(localStorage.getItem('biblioteca-jogos-session-v1'))?.user?.id==='e5723e52-41e4-46cd-85cb-37ae533251d4'}
-  catch{return true}
-};
-startVisits({api,owner,essay});
+// Só excluir visitas do curador quando a sessão for validada no servidor.
+async function register(){
+  let token;
+  try{token=JSON.parse(localStorage.getItem('biblioteca-jogos-session-v1'))?.access_token}
+  catch{return}
+  if(token){
+    const response=await fetch(supabaseUrl+'/rest/v1/rpc/ug_curador',{method:'POST',body:'{}',
+      credentials:'omit',referrerPolicy:'no-referrer',headers:{apikey:publishableKey,Authorization:'Bearer '+token,'Content-Type':'application/json'}});
+    if(!response.ok||await response.json()!==false)return;
+  }
+  startVisits({api,owner:()=>false,essay});
+}
+register().catch(()=>{});

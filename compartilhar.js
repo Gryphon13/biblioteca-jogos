@@ -1,5 +1,6 @@
-import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
-import {trackShare,taggedLink} from './audiencia.js?v=ios125';
+import {smartLink,cardTools} from './cartoes.js?v=ios128';
+import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios128';
+import {trackShare,taggedLink} from './audiencia.js?v=ios128';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -37,7 +38,7 @@ export function collectionURL(link){
 }
 
 const filters={
-  inicio:['tema','assunto','fonte','formato','foco'],analises:['tema','assunto','fonte','formato','foco'],
+  inicio:['tema','assunto','fonte','formato','foco','ref'],analises:['tema','assunto','fonte','formato','foco','arquivo','ref'],
   lancamentos:['periodo','plataforma'],ofertas:['loja','plataforma','categoria','condicao','precos','faixa','ordem','acervo']
 };
 export function feedURL(page,values){
@@ -64,6 +65,7 @@ export function feedRoute(raw){
     const value=params.get(key);
     if(!value||!filters[page].includes(key))return '';
     // Dynamic source names arrive after the initial route, when the feeds load.
+    if(key==='ref')return /^[a-f0-9]{16}$/.test(value)?value:'';
     if(key==='fonte'||key==='loja')return /^[^<>\u0000-\u001f]{1,120}$/u.test(value)?value:'';
     return allowed?.includes(value)?value:'';
   }};
@@ -113,6 +115,10 @@ export async function sharePublic(url,title,text='',kind='page'){
     if(!Object.hasOwn(previews,route))await refreshPreviews();
     url=pageURL(route)||url;
   }
+  const direct=url;
+  const route=originalRoute.get(url)||(url.startsWith(site)?url.slice(site.length-1):'');
+  url=await smartLink(url,route,kind).catch(()=>direct);
+  const media=direct!==url&&['news','video'].includes(kind);
   const marked=taggedLink(url);
   const personal=canGroup();
   const outside=personal&&marked===url;
@@ -120,7 +126,7 @@ export async function sharePublic(url,title,text='',kind='page'){
   url=marked;
   let wa=personal?taggedLink(url,'wa'):url,copyUrl=url;
   const record=channel=>trackShare(channel,kind,title);
-  if(navigator.share&&!personal){
+  if(navigator.share&&!personal&&!media){
     // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.
     try{await navigator.share({url});record('native');return}
     catch(error){if(error.name==='AbortError')return}
@@ -138,6 +144,15 @@ export async function sharePublic(url,title,text='',kind='page'){
   box.querySelector('p').textContent=title;
   if(personal&&kind==='article'&&new URL(url).hash.startsWith('#contraponto/ler/')){
     box.querySelector('p').append(document.createElement('br'),'A página com a capa ainda não está disponível. Este link abre o ensaio, mas pode mostrar o ícone do site. Para usar a capa, tente novamente mais tarde.');
+  }
+  if(personal&&url.startsWith('https://nogrifo.com.br/')){
+    const tools=document.createElement('div');input.after(tools);cardTools(tools,url);
+  }
+  if(media||direct!==url){
+    const original=document.createElement('button');original.className='ug-pin';original.type='button';
+    original.textContent=media?'Copiar link da fonte original':'Copiar endereço completo';
+    original.onclick=()=>copy(media?direct:taggedLink(direct));
+    box.append(original);
   }
   input.value=url;
   input.onclick=()=>input.select();
