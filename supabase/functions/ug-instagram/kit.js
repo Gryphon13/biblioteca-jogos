@@ -43,6 +43,7 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
     'No Instagram, confira se está em @universo.gryphon. Toque em +, escolha Publicação e '+(n===1?'selecione a imagem.':'selecione as imagens de 01 a '+String(n).padStart(2,'0')+', nessa ordem. Mantenha o formato vertical 4:5.'),
     music?'Antes de compartilhar, toque em Adicionar música e procure por “'+search+'”. Confira a gravação e escolha o trecho. A música deve ser adicionada no Instagram.':'',
     music?'Sugestão de escuta\n'+song+'\n'+listen:'',
+    content.inviteProfessional===true?'Em Marcar pessoas, convide @fabiosouza.psi como colaborador. Depois aceite pelo perfil profissional e confirme na Central.':'',
     'Copie a legenda abaixo, incluindo as hashtags.',
     content.caption.trim(),
     'Depois de publicar, toque em “Já publiquei no Instagram” na Central para registrar o envio e evitar duplicidade.'

@@ -181,3 +181,13 @@ Em **Curadoria → Na mira do Grifo** busque um título, acrescente até cinco f
 **Tema da semana** fica na Central de divulgação. Escolha um ensaio publicado e prepare a sugestão. Confira o carrossel, as conexões aprovadas, a legenda curta do Story e a mensagem para WhatsApp. Salve o rascunho e aprove antes de copiar ou exportar. A geração não agenda nem envia nada. A assinatura acontece no Substack. Em Acessos, a leitura é estimada com 30 segundos de texto visível e avanço de pelo menos 75%. O clique de saída não comprova assinatura. O total de visitas por links soma as origens do proprietário e dos leitores, sem contar grupos duas vezes.
 
 Para reprodução, aplicar mira.sql e audiencia-leitura.sql após audiencia-idiomas.sql. Com a nova versão no ar, aplicar noticias.sql para direcionar o atalho noticias à lista completa. Reservar os 30 dias seguintes à publicação da capa para correções, sem incluir novas funcionalidades.
+
+## Colaborações no Instagram
+
+Na **Central de divulgação**, cada pauta de feed começa com **Só @universo.gryphon**. Para incluir o perfil profissional, escolha **Convidar @fabiosouza.psi** e salve o rascunho. Na publicação direta ou agendada, o convite acompanha o post quando ele vai ao ar. Aceite pelo perfil profissional no Instagram. A escolha vale para a publicação inteira e não se aplica aos Stories.
+
+Para usar música, escolha **Com trilha sonora · iPhone**. No Instagram, adicione a faixa e, se quiser, convide o colaborador antes de compartilhar. Depois, na mesma pauta, indique como publicou e toque em **Já publiquei no Instagram**. Isso registra o post e bloqueia um novo envio. Se o convite ainda estiver em aberto, marque **Convite pendente**.
+
+Quando os dois nomes aparecerem no Instagram, abra a pauta em **Histórico de envios**, selecione **Colaboração confirmada** e toque em **Atualizar colaboração no histórico**. Esse ajuste só altera o registro interno. Em **Acessos ao site → Publicações no Instagram**, cada post entra uma vez, na data do envio direto ou do registro manual em Brasília. Os totais separam publicações manuais e pelo site. O aceite não é verificado automaticamente.
+
+Para reinstalar, aplique `colaboracao.sql` após as rotinas de agendamento e registro manual do Instagram. Atualize a função `ug-instagram` antes de disponibilizar a nova versão da Central.

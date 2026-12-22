@@ -170,3 +170,13 @@ const groupsPanel=renderAudience({...data,shares:{owner_visits:4,owner_whatsapp:
 assert.match(groupsPanel,/A &lt;B&gt; · Arquivado/);
 assert.match(groupsPanel,/Sem grupo <b>1 visita/);
 assert.match(groupsPanel,/Ficha · LP/);
+
+const report=renderAudience({...data,posts:[
+  {headline:'<Kafka>',manual:true,collaboration:'confirmed',day:'2026-12-21'},
+  {headline:'Sísifo',manual:false,collaboration:'pending',day:'2026-12-22'},
+  {headline:'Outro',manual:false,collaboration:'solo',day:'2026-12-22'}
+]});
+assert.match(report,/Em colaboração <strong>1<\/strong><br><small>Pelo iPhone ou app · 1/);
+assert.match(report,/Convite pendente <strong>1<\/strong>/);
+assert.match(report,/&lt;Kafka&gt;/);
+assert.doesNotMatch(report,/<Kafka>/);

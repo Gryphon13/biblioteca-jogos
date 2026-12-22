@@ -61,7 +61,7 @@
 #ig-music .ug-actions{align-items:center;margin:0}
 #ig-listen{padding:10px 0}
 #ig-phone #ig-email{background:#2457aa;color:white;justify-content:center;white-space:normal}
-#ig-record{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid var(--ug-rule);background:var(--control-bg);border-radius:20px}
+#ig-record,#ig-collab-record{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid var(--ug-rule);background:var(--control-bg);border-radius:20px}
 #ig-record #ig-manual{justify-content:center;white-space:normal;background:#126954;color:#fff;font-weight:650}
 #ig-record label{margin-top:4px}
 #studio-story-tools{display:grid;gap:8px;width:min(100%,335px);text-align:center}
@@ -76,3 +76,6 @@
 #studio-story-tools #story-status{color:var(--accent)}
 
 #studio-essay,#studio-compose,#studio-copy-wa{min-width:0;max-width:100%;min-height:44px;margin-bottom:12px}
+
+#ig-collab-record button,#ig-collab-record select,#ig-actual,#ig-invite{min-height:44px;white-space:normal}
+#ig-collab-record select,#ig-actual{margin-top:8px}

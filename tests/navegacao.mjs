@@ -83,6 +83,17 @@ window.fetch=async (input,opts)=>{
     if(opts?.method==='PATCH')window.slot=JSON.parse(opts.body).escolhas;
     return Response.json([{escolhas:window.slot||[]}]);
   }
+  if(url.endsWith('/rest/v1/ug_divulgacao')&&opts?.method==='POST')
+    return Response.json([{...JSON.parse(opts.body),revision:1,status:'draft'}]);
+  if(url.includes('/rest/v1/ug_envios?'))return Response.json(window.sent?[window.sent]:[]);
+  if(url.endsWith('/functions/v1/ug-instagram')){
+    const data=JSON.parse(opts.body);
+    if(data.action==='scene')return Response.json({});
+    (window.igActions??=[]).push(data.action);
+    if(data.action==='manual')window.sent={post:data.id,revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',result:'Manual',manual:true,collaboration:data.collaboration};
+    if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
+    return Response.json({revision:2,collaboration:window.sent?.collaboration});
+  }
   if(url.includes('/auth/v1/user'))return Response.json({id:'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
     if(opts?.method==='POST'){
@@ -153,7 +164,23 @@ await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#studio-compose');
 await until("document.querySelector('#studio-wa')?.value.includes('contraponto/ler/teste')");
 assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
-console.log('Curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
+assert.equal(await inspect("document.querySelector('#ig-invite').value"),'solo');
+await inspect("window.confirm=()=>true;document.querySelector('#ig-invite').value='invite';document.querySelector('#ig-invite').dispatchEvent(new Event('change'))");
+assert.equal(await inspect("document.querySelector('#ig-actual').value"),'pending');
+await click('[data-format=story]');
+assert.ok(await inspect("document.querySelector('#ig-delivery-box').hidden && document.querySelector('#ig-record').hidden"));
+await click('[data-format=feed]');
+await click('#studio-save');
+await until("!document.querySelector('#ig-manual').disabled");
+assert.equal(await inspect("document.querySelector('#ig-invite').value"),'invite');
+await click('#ig-manual');
+await until("!document.querySelector('#ig-collab-record').hidden && document.querySelector('#ig-outcome').value==='pending'");
+await inspect("document.querySelector('#ig-outcome').value='confirmed';document.querySelector('#ig-outcome').dispatchEvent(new Event('change'))");
+await click('#ig-update');
+await until("document.querySelector('#ig-history').textContent.includes('Colaboração confirmada')");
+assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);
+assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
+console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});

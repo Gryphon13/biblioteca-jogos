@@ -284,7 +284,21 @@ function sharePanel(shares,allVisits){
     ${groupReport(shares.wa_groups,wa,rank)}
     <small>Contamos sessões iniciadas por links marcados. O aplicativo nem sempre informa o canal. A atribuição usa o grupo escolhido ao criar o link. Não temos acesso às conversas ou aos destinatários.</small></section>`;
 }
-export function renderAudience({totals,daily,items,since,details_since,shares}){
+function instagramPosts(posts){
+  if(!Array.isArray(posts))return '<p>Histórico do Instagram indisponível. Tente atualizar.</p>';
+  const count=(state,manual)=>posts.filter(p=>p.collaboration===state&&p.manual===manual).length;
+  const labels={confirmed:'Em colaboração',pending:'Convite pendente',solo:'Só Universo Gryphon'};
+  return `<section><h3>Publicações no Instagram</h3>
+    <small>Registros da Central por data de publicação ou confirmação manual, em Brasília. A colaboração com @fabiosouza.psi depende da sua confirmação no histórico.</small>
+    <div class="aud-columns">${Object.entries(labels).map(([state,label])=>{
+      const manual=count(state,true),site=count(state,false);
+      return `<p>${label} <strong>${fmt(manual+site)}</strong><br><small>Pelo iPhone ou app · ${fmt(manual)}<br>Pelo site · ${fmt(site)}</small></p>`;
+    }).join('')}</div>
+    ${posts.length?`<details><summary>Ver publicações do período (${posts.length})</summary>${posts.map(p=>
+      `<p>${short(p.day)} · ${esc(p.headline)}<br><small>${p.manual?'Manual':'Pelo site'} · ${labels[p.collaboration]}</small></p>`).join('')}</details>`:''}
+    <small>Esses números contam posts. Não medem as visualizações no Instagram nem atribuem visitas a um dos perfis.</small></section>`;
+}
+export function renderAudience({totals,daily,items,since,details_since,shares,posts}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
@@ -316,6 +330,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares}){
       <small>Estimamos uma leitura após 30 segundos com o texto visível e ao alcançar 75% dele. O clique abre o Substack e não confirma uma assinatura.</small>
       ${detail('reading').length?bars('Ensaios mais lidos',detail('reading'),sum(detail('reading'))):''}
     </section>
+    ${instagramPosts(posts)}
     ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
     ${timed?chart('Visitas por horário · Brasília',Array.from({length:24},(_,i)=>{
@@ -343,9 +358,9 @@ export function bindAudience(box,app){
       if(!await app.ensureSession()||!app.owner())throw Error();
       const body=JSON.stringify({days:Number(period.value)});
       const report=rpc=>app.api('/rest/v1/rpc/'+rpc,{method:'POST',body});
-      const [data,shares]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null)]);
+      const [data,shares,posts]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null),report('ug_feed_report').catch(()=>null)]);
       if(current===request&&box.isConnected&&app.owner()){
-        result.innerHTML=renderAudience({...data,shares});
+        result.innerHTML=renderAudience({...data,shares,posts});
         result.querySelectorAll('.aud-chart>div').forEach(el=>{
           const peak=el.querySelector('[data-peak]');
           el.scrollLeft=peak?peak.offsetLeft-(el.clientWidth-peak.offsetWidth)/2:el.scrollWidth;

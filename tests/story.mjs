@@ -20,7 +20,7 @@ const owner=(await import('node:fs')).readFileSync(new URL('../supabase/function
 globalThis.fetch=async(url,opt)=>{
   if(url.endsWith('/auth/v1/user'))return Response.json({id:opt.headers.Authorization==='Bearer owner'?owner:'other'});
   if(url.includes('/ug_divulgacao?')&&opt.method==='GET')return Response.json([{content,approved_at:'2026-01-01'}]);
-  if(url.endsWith('/rpc/ug_publicado_no_app'))return Response.json(3);
+  if(url.endsWith('/rpc/ug_feed_manual'))return Response.json(3);
   if(url.endsWith('/rpc/ug_reservar_story'))return Response.json(!recorded);
   if(url.includes('/auth/v1/admin/users/'))return Response.json({email:'owner@example.invalid'});
   if(url==='https://api.brevo.com/v3/smtp/email'){emails.push(JSON.parse(opt.body));return Response.json({})}

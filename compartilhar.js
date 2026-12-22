@@ -1,5 +1,5 @@
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
-import {trackShare,taggedLink} from './audiencia.js?v=ios101';
+import {trackShare,taggedLink} from './audiencia.js?v=ios105';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({

@@ -164,16 +164,20 @@ async function run(){
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
     const token=await account();
     await validate(row.content);
-    const many=job.files.length>1,caption=row.content.caption;
+    const invite=job.collaboration==='pending';
+    check(invite===(row.content.inviteProfessional===true),'A escolha da colaboração mudou. Revise a pauta.');
+    const feed={caption:row.content.caption};
+    if(invite)feed.collaborators=JSON.stringify(['fabiosouza.psi']);
+    const many=job.files.length>1;
     const children=await Promise.all(job.files.map(async file=>{
       const {signedURL}=await storage('sign/ug-posts/'+file,{expiresIn:1800});
       const image_url=base+'/storage/v1'+signedURL;
-      const {id}=await graph(token,ig+'/media',{image_url,...(many?{is_carousel_item:'true'}:{caption})});
+      const {id}=await graph(token,ig+'/media',{image_url,...(many?{is_carousel_item:'true'}:feed)});
       check(id,'Falha ao preparar a imagem.');
       await ready(token,id);
       return id;
     }));
-    const container=many?(await graph(token,ig+'/media',{media_type:'CAROUSEL',children:children.join(','),caption})).id:children[0];
+    const container=many?(await graph(token,ig+'/media',{media_type:'CAROUSEL',children:children.join(','),...feed})).id:children[0];
     check(container,'A Meta não preparou o carrossel.');
     if(many)await ready(token,container);
     check(!row.content.until||Date.parse(row.content.until)>Date.now(),'Prazo esgotado.');
@@ -247,10 +251,19 @@ async function action(req){
     check(job,'Agendamento indisponível ou envio já iniciado.');
     await cleanup(job.files);return reply({ok:true});
   }
+  const validCollab=value=>['solo','pending','confirmed'].includes(value);
+  if(data.action==='collaboration'){
+    check(validCollab(data.previous)&&validCollab(data.collaboration),'Confira o estado da colaboração.');
+    const [record]=await db('ug_envios'+filter+'&state=eq.sent&collaboration=eq.'+data.previous,'PATCH',{collaboration:data.collaboration});
+    check(record,'O histórico mudou. Atualize antes de confirmar.');
+    return reply({collaboration:record.collaboration});
+  }
   if(data.action==='manual'){
     const permalink=postLink(data.link);
     check(permalink!==false,'Confira o link da publicação no Instagram.');
-    const revision=await db('rpc/ug_publicado_no_app','POST',{p:data.id,v:data.revision,permalink});
+    const collab=data.collaboration??'solo';
+    check(validCollab(collab),'Confira o estado da colaboração.');
+    const revision=await db('rpc/ug_feed_manual','POST',{p:data.id,v:data.revision,permalink,collab});
     check(revision,'Essa versão mudou, já está agendada ou já foi publicada. Confira o histórico.');
     return reply({revision});
   }
@@ -283,6 +296,8 @@ async function action(req){
   check(row?.approved_at,'Salve e aprove a versão atual antes de publicar.');
   checkCaption(row.content);
   check(!withMusic(row.content),'Para incluir música, finalize a publicação no aplicativo.');
+  const invite=row.content.inviteProfessional===true;
+  check(invite===(data.inviteProfessional===true),'Confira a colaboração e aprove a versão atual.');
   const at=data.due?Date.parse(data.due):Date.now();
   check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');
   const n=1+row.content.items.filter(i=>i.scene).length;
@@ -294,7 +309,7 @@ async function action(req){
       const path=folder+'/'+i+'.jpg';
       await upload(path,new Blob([Uint8Array.from(atob(b64),x=>x.charCodeAt(0))],{type:'image/jpeg'}));files.push(path);
     }
-    const ok=await db('rpc/ug_agendar','POST',{p:data.id,v:data.revision,d:new Date(at).toISOString(),f:files});
+    const ok=await db('rpc/ug_feed_queue','POST',{p:data.id,v:data.revision,d:new Date(at).toISOString(),f:files,invite});
     check(ok,'Esta edição já está agendada, publicada ou mudou.');
   }catch(e){await cleanup(files);throw e}
   if(at<=Date.now())EdgeRuntime.waitUntil(run());

@@ -1,7 +1,7 @@
-import {pageURL} from './compartilhar.js?v=ios101';
+import {pageURL} from './compartilhar.js?v=ios105';
 import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios102';
 import {studioLink} from './links.js?v=ios95';
-import {campaign,taggedLink} from './audiencia.js?v=ios101';
+import {campaign,taggedLink} from './audiencia.js?v=ios105';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios57';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
@@ -128,10 +128,14 @@ export async function mountStudio(root,ctx){
     if(!await app.ensureSession()||!active())throw Error('Entre novamente.');
     return app.api('/functions/v1/ug-instagram',{method:'POST',body:JSON.stringify(body)});
   }
+  const collabLabels={solo:'Só @universo.gryphon',pending:'Convite pendente',confirmed:'Colaboração confirmada'};
+  const collabOptions=Object.entries(collabLabels).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
+  const collabInfo=j=>j.state==='sent'?collabLabels[j.collaboration]||'Sem registro':
+    j.collaboration==='pending'&&['queued','running','sending'].includes(j.state)?'Com convite a @fabiosouza.psi':'';
   function refreshPublish(){
     const j=jobFor(current.id),block=locked(current.id);
-    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j?.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
-    $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')}
+    const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
+    $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')} ${esc(collabInfo(j))}
       ${/^https:\/\/(www\.)?instagram\.com\//.test(j.link)?`<a class="ug-link" href="${esc(j.link)}" target="_blank" rel="noopener">Ver publicação ↗</a>`:''}`:'';
     if(block)$('#ig-swap').hidden=true;
     $('#ig-cancel').hidden=busy||j?.state!=='queued';
@@ -141,6 +145,16 @@ export async function mountStudio(root,ctx){
     const problem=!!$('#studio-alert').textContent;
     $('#ig-delivery-box').hidden=story||j?.state==='sent';
     $('#ig-delivery').disabled=block||busy||!historyReady||current.status==='archived';
+    $('#ig-invite').disabled=$('#ig-delivery').disabled;
+    $('#ig-invite-hint').textContent=c.inviteProfessional===true?
+      (music?'No iPhone, convide @fabiosouza.psi ao publicar.':'Ao publicar, a Central enviará o convite a @fabiosouza.psi.')+' Aceite pelo perfil profissional e confirme no histórico.':
+      'A publicação fica apenas em @universo.gryphon.';
+    $('#ig-collab-record').hidden=story||j?.state!=='sent';
+    if(j?.state==='sent'&&$('#ig-outcome').dataset.saved!==j.collaboration){
+      $('#ig-outcome').value=j.collaboration;
+      $('#ig-outcome').dataset.saved=j.collaboration;
+    }
+    $('#ig-update').disabled=busy||!j||$('#ig-outcome').value===j.collaboration;
     $('#ig-music').hidden=!music;
     for(const input of box.querySelectorAll('[data-music]'))input.readOnly=$('#ig-delivery').disabled;
     $('#ig-track-copy').disabled=!track.title?.trim();
@@ -165,7 +179,7 @@ export async function mountStudio(root,ctx){
       'Você recebe a arte, a legenda curta e o endereço para a figurinha de link. A publicação fica com você.';
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
-    $('#ig-record').hidden=block||!['draft','approved'].includes(current.status);
+    $('#ig-record').hidden=story||block||!['draft','approved'].includes(current.status);
     $('#ig-manual').disabled=!savedPost||!historyReady||busy||block;
     $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':'Só atualiza o histórico do feed. A postagem não será repetida.';
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
@@ -183,10 +197,10 @@ export async function mountStudio(root,ctx){
     $('#ig-send').textContent=(current.status==='approved'?'':'Aprovar e ')+(mode==='now'?'publicar agora':'agendar');
   }
   async function history(){
-    jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link&order=updated.desc');
+    jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration&order=updated.desc');
     if(!active())return;
     historyReady=true;
-    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.result?.startsWith('Publicação manual')?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]}</p>`).join(''):'';
+    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
     box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
     if(current)list();
     controls();
@@ -219,12 +233,27 @@ export async function mountStudio(root,ctx){
       if(active()){select.disabled=false;$('fieldset').disabled=false;controls()}
     }
   }
+  async function updateCollab(){
+    const job=jobFor(current.id),collaboration=$('#ig-outcome').value;
+    if(!active()||busy||story||job?.state!=='sent'||job.collaboration===collaboration)return;
+    if(!confirm('Registrar “'+collabLabels[collaboration]+'” para “'+current.content.headline+'”? Isso só altera o histórico e as estatísticas do site.'))return;
+    const msg=$('#ig-message');
+    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    try{
+      const result=await instagram({action:'collaboration',id:job.post,revision:job.revision,previous:job.collaboration,collaboration});
+      job.collaboration=result.collaboration;
+      msg.textContent='Histórico atualizado. Nenhum envio ao Instagram.';
+      await history().catch(()=>{});
+    }catch(e){msg.textContent=e.message||'Não foi possível atualizar o histórico.'}
+    finally{busy=false;select.disabled=false;$('fieldset').disabled=false;controls()}
+  }
   async function phone(action){
     const {id,content,revision}=current;
     if(!active()||busy||dirty||locked(id)||$('#ig-'+action).disabled)return;
     if(action==='email'?story||$('#ig-phone').hidden:$('#ig-record').hidden)return;
     const email=action==='email',link=$('#ig-permalink').value.trim();
-    if(!email&&!confirm('Você já publicou “'+content.headline+'” no Instagram? Isso vai registrar a publicação no histórico e bloquear novos envios desta pauta.'))return;
+    const collaboration=$('#ig-actual').value;
+    if(!email&&!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
     msg.textContent=email?'Preparando as artes e a legenda…':'Registrando no histórico…';
@@ -235,10 +264,10 @@ export async function mountStudio(root,ctx){
         kits.unshift({post:id,revision,accepted});
         msg.textContent='Envio aceito pela Brevo. Confira seu e-mail com a legenda e '+(pages.length===1?'a arte.':pages.length+' artes numeradas.')+' Nada foi publicado no Instagram.';
       }else{
-        const result=await instagram({action,id,revision,link});
+        const result=await instagram({action,id,revision,link,collaboration});
         current.status='approved';current.revision=result.revision;
         saved=saved.map(row=>row.id===id?structuredClone(current):row);
-        jobs.unshift({post:id,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
+        jobs.unshift({post:id,revision:result.revision,manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
         msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.';
         await history().catch(()=>{});
       }
@@ -259,7 +288,7 @@ export async function mountStudio(root,ctx){
       if(mode!=='now'&&(!time||time<=Date.now()))return app.toast('Escolha uma data e hora futuras em Brasília.');
       if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=(time||Date.now())))return app.toast('A promoção termina antes deste horário.');
     }
-    if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon ${time?'em '+dateTime(time)+' (Brasília)':'agora'}?`))return;
+    if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon ${time?'em '+dateTime(time)+' (Brasília)':'agora'}${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
     try{
@@ -272,7 +301,7 @@ export async function mountStudio(root,ctx){
           if(!rows?.length)throw Error('A versão mudou. Recarregue para revisar.');
           revision=rows[0].revision;current=structuredClone(rows[0]);saved=saved.map(s=>s.id===id?rows[0]:s);preview();
         }
-        await instagram({action:'queue',id,revision,pages:images,due:time?new Date(time).toISOString():null});
+        await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images,due:time?new Date(time).toISOString():null});
       }
       msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.';
     }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
@@ -467,6 +496,12 @@ export async function mountStudio(root,ctx){
       <small id="ig-tags" role="status"></small>
       <div id="ig-delivery-box">
         <label>Como publicar<select id="ig-delivery"><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
+        <label>Colaboração no feed<select id="ig-invite" aria-describedby="ig-invite-hint">
+          <option value="solo">Só @universo.gryphon</option>
+          <option value="invite">Convidar @fabiosouza.psi</option>
+        </select></label>
+        <small id="ig-invite-hint"></small>
+        <small>Quer música no carrossel? Escolha a opção com trilha e adicione a faixa no iPhone antes de publicar.</small>
         <div id="ig-music" hidden>
           <small>Você adiciona a música no Instagram antes de compartilhar. Estes dados vão no e-mail. Revise à parte as menções à música nas artes e na legenda.</small>
           <label>Nome da faixa<input data-music="title" maxlength="200" placeholder="Escolha uma faixa"></label>
@@ -490,9 +525,16 @@ export async function mountStudio(root,ctx){
         <button id="studio-reset" class="tool">Voltar a rascunho</button>
         <button id="studio-archive" class="tool">Arquivar</button></div>
       <div id="ig-record" hidden>
+        <label>Como publicou no Instagram?<select id="ig-actual">${collabOptions}</select></label>
+        <small>Confirme só quando @universo.gryphon e @fabiosouza.psi aparecerem juntos no post.</small>
         <button type="button" class="tool" id="ig-manual" aria-describedby="ig-record-hint">Já publiquei no Instagram</button>
         <small id="ig-record-hint"></small>
         <label>Link da publicação (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
+      </div>
+      <div id="ig-collab-record" hidden>
+        <label>Colaboração com @fabiosouza.psi<select id="ig-outcome">${collabOptions}</select></label>
+        <small>Confira os dois nomes no Instagram antes de confirmar. Este registro não altera a publicação.</small>
+        <button type="button" class="tool" id="ig-update" disabled>Atualizar colaboração no histórico</button>
       </div>
       <button class="tool" id="ig-cancel" hidden>Cancelar agendamento</button>
       <div id="ig-form" hidden>
@@ -566,6 +608,15 @@ export async function mountStudio(root,ctx){
       dirty=JSON.stringify(c)!==JSON.stringify(source().content);
       controls();
     }
+    $('#ig-invite').value=c.inviteProfessional===true?'invite':'solo';
+    $('#ig-actual').value=c.inviteProfessional===true?'pending':'solo';
+    $('#ig-invite').onchange=e=>{
+      c.inviteProfessional=e.target.value==='invite';
+      $('#ig-actual').value=c.inviteProfessional?'pending':'solo';
+      change();
+    };
+    $('#ig-outcome').onchange=refreshPublish;
+    $('#ig-update').onclick=updateCollab;
     $('#ig-delivery').value=musicMode(c)?'music':'automatic';
     $('#ig-delivery').onchange=e=>{c.delivery=e.target.value;change()};
     for(const input of box.querySelectorAll('[data-music]')){
