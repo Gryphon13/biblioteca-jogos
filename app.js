@@ -101,8 +101,8 @@ function activeGames() { return games.filter(g=>!g.deletedAt); }
 const CONSOLE_ORDER = ['PS5','PS4','PS3','PS Vita','Switch 2','Switch',''];
 function titleKey(title) { return String(title||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(); }
 function groupGames(list) {
-  const map=new Map();
-  for(const g of list){ const key=groupMode()?`${g.platform}|${titleKey(g.title)}`:g.id; if(!map.has(key))map.set(key,[]); map.get(key).push(g); }
+  const map=new Map(),joined=groupMode();
+  for(const g of list){ const key=joined?`${g.platform}|${titleKey(g.title)}`:g.id; if(!map.has(key))map.set(key,[]); map.get(key).push(g); }
   return [...map.values()].map(versions=>{
     versions.sort((a,b)=>CONSOLE_ORDER.indexOf(consoleFor(a))-CONSOLE_ORDER.indexOf(consoleFor(b)));
     const score=g=>(g.status!=='nao_classificado'?4:0)+(trophyProgress(g)?.earned?2:0)+(g.rating?1:0);
@@ -269,6 +269,21 @@ $('#share-games').onclick=()=>{
     },api);
 };
 const priorityHues={'1':'red','2':'amber','3':'blue'};
+const priorityFilter=$('#priority-filter');
+const priorityBar=$('#game-priorities');
+const priorityChoices=Object.entries(gamePriorities).map(([value,name])=>[value,name,priorityHues[value]]);
+priorityBar.innerHTML=`<span>Prioridade</span>${choices([['','Todas'],...priorityChoices],'','data-priority-choice','Prioridade para jogar')}`;
+const priorityButtons=priorityBar.querySelectorAll('[data-priority-choice]');
+for(const button of priorityButtons)button.append(document.createElement('b'));
+priorityBar.onclick=e=>{
+  const button=e.target.closest('[data-priority-choice]');
+  if(!button)return;
+  const value=button.dataset.priorityChoice;
+  const next=priorityFilter.value===value?'':value;
+  if(priorityFilter.value===next)return;
+  priorityFilter.value=next;
+  priorityFilter.dispatchEvent(new Event('change'));
+};
 const gameFields={plataforma:'platform',console:'console',midia:'format',status:'status',prioridade:'priority',ordem:'sort'};
 let sharedGames=null,sharedGrouping=null;
 let gameMix={include:[],exclude:[]};
@@ -282,7 +297,7 @@ $('#ug-game-genres').onclick=()=>{
   const active=activeGames();
   const values=[...new Set(active.flatMap(genresFor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   selectTags({title:'Combinar gêneros',groups:[{name:'Gêneros dos jogos',values,...gameMix}],
-    count:([mix])=>filteredGames(active,mix).length,
+    count:([mix])=>priorityGroups(matchingGames(active,mix),priorityFilter.value).length,
     apply:([mix])=>{gameMix=mix;render(true)}});
 };
 const filters=Array.from(document.querySelectorAll('#filters select'));
@@ -381,11 +396,28 @@ function wireLibrary(){
     if(e.key==='Escape'&&!$('#filters').hidden)$('#filters-toggle').click();
   });
 }
-function filteredGames(active,mix){
+function matchingGames(active,mix){
   const search=titleKey($('#search').value);
-  const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value, priority=$('#priority-filter').value;
-  const list=active.filter(g=>(!sharedGames||sharedGames.has(g.id))&&(!(mix.include.length||mix.exclude.length)||matchesTags(genresFor(g),mix.include,mix.exclude))&&(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status)&&(!priority||g.priority===priority));
-  return groupGames(list).filter(gr=>meets(gr.primary,$('#market-filter').value));
+  const platform=$('#platform-filter').value, consoleFilter=$('#console-filter').value, formatFilter=$('#format-filter').value, status=$('#status-filter').value;
+  return active.filter(g=>(!sharedGames||sharedGames.has(g.id))&&(!(mix.include.length||mix.exclude.length)||matchesTags(genresFor(g),mix.include,mix.exclude))&&(!cups||trophyProgress(g))&&(!search||titleKey(g.title+' '+(ownerAccess?g.notes:'')).includes(search))&&(!platform||g.platform===platform)&&(!consoleFilter||(consoleFilter==='__unknown__'?!consoleFor(g):consoleFor(g)===consoleFilter))&&(!formatFilter||g.format===formatFilter)&&(!status||g.status===status));
+}
+// Filtrar antes de agrupar permite que versões do mesmo jogo tenham prioridades diferentes.
+function priorityGroups(list,priority){
+  const market=$('#market-filter').value;
+  const groups=groupGames(priority?list.filter(g=>g.priority===priority):list);
+  return market?groups.filter(gr=>meets(gr.primary,market)):groups;
+}
+function updatePriorities(list){
+  let selected;
+  for(const button of priorityButtons){
+    const value=button.dataset.priorityChoice;
+    const groups=priorityGroups(list,value);
+    const pressed=value===priorityFilter.value;
+    if(pressed)selected=groups;
+    button.setAttribute('aria-pressed',String(pressed));
+    button.querySelector('b').textContent=groups.length;
+  }
+  return selected;
 }
 function render(animate=false) {
   if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
@@ -404,12 +436,11 @@ function render(animate=false) {
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
   tintSelect($('#console-filter'));
-  const priorityFilter=$('#priority-filter');
   if(priorityFilter.value)priorityFilter.dataset.hue=priorityHues[priorityFilter.value];
   else delete priorityFilter.dataset.hue;
   const platform=platformSelect.value;
   $('#ug-game-genres').hidden=!active.some(g=>gameData(g).genres);
-  const groups=filteredGames(active,gameMix);
+  const groups=updatePriorities(matchingGames(active,gameMix));
   const sort=$('#sort-filter').value, byTitle=(a,b)=>a.primary.title.localeCompare(b.primary.title,'pt-BR');
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};

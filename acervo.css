@@ -103,6 +103,18 @@
 .ug-choices,.ug-library-tools,.ug-send,.ug-selection footer,.ug-selection header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .ug-library-tools,.ug-selection header,.ug-selection footer{justify-content:space-between}
 .ug-library-tools{margin:2px 0 14px}
+#game-priorities{display:flex;align-items:center;gap:14px;margin:0 0 16px}
+#game-priorities>span{font-size:14px;font-weight:600;color:var(--muted)}
+#game-priorities .ug-choices{flex:1;overflow:visible;flex-wrap:wrap;padding:0}
+#game-priorities button{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--label-color,var(--text))}
+#game-priorities b{font-size:.92em;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:12px;background:color-mix(in srgb,currentColor 12%,transparent)}
+#game-priorities button[data-hue][aria-pressed=true]{background:var(--label-color);color:var(--priority-text);border-color:transparent;box-shadow:none}
+@media(max-width:760px){
+ #game-priorities{display:grid;gap:7px}
+ #game-priorities .ug-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ #game-priorities button{flex-direction:column;gap:2px;padding:7px 0;border-radius:16px}
+ #game-priorities b{font-size:15px;padding:0;background:none}
+}
 .ug-choices{grid-column:1/-1;flex-basis:100%;min-width:0}
 .ug-library-tools .ug-choices{flex:auto}
 #news-tools .ug-choices{margin:10px 0 2px}
