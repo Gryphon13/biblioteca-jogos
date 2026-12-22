@@ -72,7 +72,8 @@ summary{cursor:pointer}
 #rotation{align-self:end}
 .game-card,.game-card:hover{border-radius:18px;overflow:hidden}
 .card-body{padding:12px}
-.scores,.scores span{display:flex;align-items:center;gap:5px;font-size:11px;flex-wrap:wrap}
+.scores,.scores span{display:flex;align-items:center;gap:5px;font-size:12px;flex-wrap:wrap}
+.scores small{font-size:12px}
 .scores{margin-top:10px;gap:8px}
 .scores strong{display:none}
 .scores b{border-radius:6px;padding:4px;background:#8593a752;min-width:24px;text-align:center;font-size:12px}
@@ -116,7 +117,7 @@ nav a{font-size:13px;padding:9px 11px;flex:1;text-align:center}
 #feature{padding:14px}
 #picks{width:100%;gap:2vw}
 #picks button{width:13%}
-.scores span{font-size:10px}
+.scores span{font-size:12px}
 .card-body{padding:9px}
 .subnav button{font-size:13px;padding:8px 11px}
 }
@@ -196,7 +197,7 @@ nav .short-name,nav [data-icon],#news-filter,.install{display:none}
   .compact{gap:9px}
   .scores{gap:5px}
   .scores span{gap:4px}
-  .card-body .scores b{font-size:11px;padding:3px;min-width:21px}
+  .card-body .scores b{font-size:12px;padding:3px;min-width:21px}
   #toast{bottom:var(--dock-space)}
 }
 @keyframes sheet-in{from{transform:translateY(85%)}}
