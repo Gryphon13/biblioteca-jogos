@@ -116,7 +116,7 @@ const previous=window.fetch;
 // Imagens de teste locais. As solicitações externas seguem bloqueadas.
 const src=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
 Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){
-  if(this.alt==='Miniatura do vídeo'||this.alt==='Imagem da notícia'){
+  if((this.alt==='Miniatura do vídeo'||this.alt==='Imagem da notícia')&&!value.startsWith('blob:')){
     this.dataset.testUrl=value;
     if(value.includes('/atrasada.jpg')){window.releaseImage=()=>src.set.call(this,'/icon-180.png');return}
     if(value.includes('/quebrada.jpg'))return src.set.call(this,'data:,');
@@ -127,6 +127,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{...src,set(value){
 let sample={id:crypto.randomUUID(),title:'Exemplo',platform:'PlayStation',console:'PS4',
   priority:'2',notes:'anotação',trophiesEarned:7,trophiesTotal:35};
 window.writes=[];
+window.photos=[];
 window.links=['Games','Música','Hardware'].map((area,i)=>({area,source:'Canal '+i,video:true,
   url:'https://www.youtube.com/watch?v=exemplovid'+i,image:'https://i.ytimg.com/vi/exemplovid'+i+'/hqdefault.jpg',
   title:'Vídeo de teste '+i,date:'2026-12-22T12:00:00Z'}));
@@ -138,6 +139,10 @@ window.fetch=async (input,opts)=>{
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(url.includes('referencias.json'))return Response.json({'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});
   if(!url.startsWith('https://'))return previous(input,opts);
+  if(url.includes('/storage/v1/object/covers/')&&opts?.method==='POST'){
+    window.photos.push({url,type:opts.body.type,size:opts.body.size});
+    return Response.json({});
+  }
   if(url.endsWith('/rpc/ug_mira_notes')){
     const {selection,excluded,notes}=JSON.parse(opts.body);
     for(const n of notes){
@@ -356,6 +361,18 @@ await inspect("window.confirm=()=>true");
 const address='#ug-body input[name=url]';
 const linkFields="document.querySelector('#ug-body form').elements";
 const preview="document.querySelector('#ug-body [data-picture] img')";
+const choosePhoto=async()=>{
+  await inspect(`{
+    const canvas=document.createElement('canvas');canvas.width=2400;canvas.height=1600;
+    canvas.toBlob(blob=>{
+      const input=document.querySelector('#ug-body input[type=file]'),dt=new DataTransfer();
+      dt.items.add(new File([blob],'celular.png',{type:'image/png'}));
+      input.files=dt.files;input.dispatchEvent(new Event('change'));
+    });
+  }`);
+  await until(preview+"?.src.startsWith('blob:')");
+  assert.deepEqual(await inspect('['+preview+'.naturalWidth,'+preview+'.naturalHeight]'),[1200,800]);
+};
 await click('[data-add-link=video]');
 await fillText(address,'https://youtu.be/exemplovid1?si=123');
 await until("document.querySelector('#ug-body [data-existing]').textContent.includes('Vídeo de teste 1')");
@@ -371,6 +388,10 @@ await until(preview+"?.dataset.testUrl.endsWith('/xcKd9OkMPcc/hqdefault.jpg')");
 assert.ok(await inspect("document.querySelector('[data-picture] label').hidden && "+preview+".closest('a').href==="+preview+".dataset.testUrl"));
 await until(linkFields+".source.value==='Rick Beato'");
 assert.deepEqual(await inspect("Array.from(['title','area','date'],name=>"+linkFields+"[name].value)"),['Hiromi: The Most Electrifying Pianist Alive','Música','2025-10-03']);
+await choosePhoto();
+await click('#ug-body [data-original]');
+await until(preview+"?.dataset.testUrl.endsWith('/xcKd9OkMPcc/hqdefault.jpg')");
+assert.equal(await inspect('window.photos.length'),0);
 assert.ok(await inspect("!document.querySelector('#ug-body [data-new-link]').disabled && document.querySelector('#ug-body [type=submit]').textContent==='Publicar na lista'"));
 await click('#ug-modal [data-back]');
 for(const id of ['abcdefghijk','12345678901']){
@@ -408,10 +429,24 @@ assert.equal(await inspect("document.querySelector('.ug-videos mark')?.textConte
 const beforePin=await inspect('window.links.length');
 await click('#feed [data-add-link=video]');
 await fillText(address,'https://youtube.com/shorts/exemplovid1?si=123');
+await choosePhoto();
+await click('#ug-body [type=submit]');
+await click('.mira-edit [data-cancel]');
+assert.equal(await inspect('window.photos.length'),0);
 await click('#ug-body [type=submit]');
 await click('.mira-edit [data-save]');
 await until("!document.querySelector('#ug-modal').open && document.querySelectorAll('.ug-videos article').length===2");
 assert.equal(await inspect('window.links.length'),beforePin);
+assert.ok(await inspect("window.photos.length===1 && window.photos[0].type==='image/jpeg' && window.photos[0].size<5242880"));
+await until("document.querySelectorAll('.ug-videos article')[1].dataset.thumbnail.includes('/destaque-')");
+await click('#feed [data-add-link=video]');
+await fillText(address,'https://youtu.be/exemplovid1');
+await until(preview+"?.dataset.testUrl.includes('/destaque-')");
+await click('#ug-body [data-original]');
+await click('#ug-body [type=submit]');
+await click('.mira-edit [data-save]');
+await until("!document.querySelector('#ug-modal').open && document.querySelectorAll('.ug-videos article')[1].dataset.thumbnail.includes('exemplovid1/hqdefault.jpg')");
+assert.equal(await inspect('window.photos.length'),1);
 await go('indica');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!!document.querySelector('[data-mira-pin=test]')");
@@ -579,6 +614,14 @@ await fillText(address,'https://example.org/atrasada.jpg');
 await until("!!window.releaseImage");
 await fillText(address,'https://example.org/slow');
 await until("window.lookups?.includes('https://example.org/slow')");
+await click('#ug-body [data-image-url]');
+await fillText('#ug-body input[name=photoUrl]','https://example.org/quebrada.jpg');
+await until("document.querySelector('[data-photo-status]').textContent.includes('link direto')");
+assert.ok(await inspect("document.querySelector('#ug-body [type=submit]').disabled"));
+await fillText('#ug-body input[name=photoUrl]','https://example.org/outra.jpg');
+await until(preview+"?.dataset.testUrl==='https://example.org/outra.jpg'");
+await until(linkFields+".title.value==='Atrasado'");
+assert.equal(await inspect(preview+".dataset.testUrl"),'https://example.org/outra.jpg');
 await fillText(address,'https://example.org/livro?utm_source=abc');
 await fillText('#ug-body input[name=title]','Meu título');
 await until(linkFields+".area.value==='Leituras'");
@@ -628,6 +671,9 @@ const article=JSON.parse(await fs.readFile('data/portal.json','utf8')).items.fin
 const beforeNews=await inspect('[window.links.length,window.lookups.length]');
 await click('[data-add-link=news]');
 await fillText(address,article.url+'?utm_source=teste#trecho');
+await click('#ug-body [data-image-url]');
+await fillText('#ug-body input[name=photoUrl]','https://example.org/foto.jpg');
+await until(preview+"?.dataset.testUrl==='https://example.org/foto.jpg'");
 assert.equal(await inspect("document.querySelector('#ug-body [type=submit]').textContent"),'Fixar na capa');
 await click('#ug-body [type=submit]');
 assert.equal(await inspect("document.querySelectorAll('.mira-edit [data-slot]').length"),4);
@@ -635,6 +681,7 @@ await click('.mira-edit [data-slot="1"]');
 await click('.mira-edit [data-save]');
 await until("!document.querySelector('#ug-modal').open && !document.querySelector('.mira-edit')");
 assert.equal(await inspect('window.news[1].url'),article.url);
+assert.equal(await inspect('window.news[1].annotation.image'),'https://example.org/foto.jpg');
 assert.deepEqual(await inspect('[window.links.length,window.lookups.length]'),beforeNews);
 console.log('Itens existentes, cancelamento, edição, troca de notícia e vídeo sem duplicar OK');
 await go('divulgacao');

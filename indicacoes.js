@@ -1,3 +1,5 @@
+import {prepareCover,usableImage} from './capas.js?v=ios119';
+
 export function editorialURL(raw){
   const u=new URL(raw.trim());
   if(u.protocol!=='https:'||u.username||u.password||!u.hostname.includes('.')||u.href.length>1800)throw Error();
@@ -75,13 +77,155 @@ export function suggestArea(meta,feed,video){
   return '';
 }
 
-export function completeLink(form,video,lookup,find){
-  const fields=form.elements,check=form.querySelector('[data-check-link]'),hint=form.querySelector('[data-lookup]');
+export function photoURL(raw){
+  const url=new URL(raw.trim());
+  if(url.protocol!=='https:'||url.username||url.password||url.port||url.href.length>4096||
+     !/^(?:[a-z0-9-]+\.)+[a-z]{2,63}$/.test(url.hostname)||/\.(local|localhost|internal|lan|home)$/.test(url.hostname))throw Error();
+  return url.href;
+}
+
+// Nothing is uploaded until the owner confirms the list or highlight.
+function pictureEditor(form,upload){
+  const fields=form.elements,controls=form.querySelector('[data-swap-picture]');
+  const picker=fields.photoFile,input=fields.photoUrl,submit=form.querySelector('[type=submit]');
+  const toggle=controls.querySelector('[data-image-url]'),restore=controls.querySelector('[data-original]');
+  const note=controls.querySelector('[data-photo-status]');
   const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
   const frame=picture.querySelector('[data-preview-frame]'),option=picture.querySelector('label');
+  let base,stored,optional,video,local,timer,generation=0,choice,pending=false;
+  function show(src,custom=false){
+    frame.replaceChildren();
+    picture.hidden=!src;
+    option.hidden=!optional||custom;
+    imageLink.removeAttribute('href');
+    if(!src)return;
+    imageLink.href=src;
+    const img=new Image();
+    img.alt=video?'Miniatura do vídeo':'Imagem da notícia';
+    img.referrerPolicy='no-referrer';
+    const message=document.createElement('span');
+    message.textContent='Carregando imagem…';
+    frame.append(message);
+    img.onerror=()=>{
+      if(!frame.contains(message))return;
+      message.textContent='Não foi possível mostrar a imagem aqui.';
+      if(custom){
+        submit.disabled=true;
+        note.textContent='Use um link direto para uma imagem, escolha outra foto ou volte à original.';
+      }
+    };
+    img.onload=()=>{
+      if(!frame.contains(message))return;
+      if(custom&&!usableImage(img))return img.onerror();
+      message.replaceWith(img);
+      if(custom)pending=submit.disabled=false;
+    };
+    img.src=src;
+  }
+  function clear(){
+    generation++;clearTimeout(timer);
+    if(local)URL.revokeObjectURL(local);
+    local=null;choice=null;note.textContent='';
+    pending=submit.disabled=false;
+    show(null);
+  }
+  function urlField(open){
+    input.parentElement.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    if(!open)input.value='';
+  }
+  function original(){
+    clear();urlField(false);picker.value='';
+    restore.hidden=true;
+    choice=stored?async()=>null:null;
+    show(base);
+  }
+  function reset(link,existing,isVideo){
+    clear();urlField(false);picker.value='';
+    controls.hidden=!link;
+    fields.includeImage.checked=false;
+    optional=false;
+    video=existing?.item.video??isVideo;
+    base=existing?.item.image||link?.image;
+    stored=existing?.item.annotation?.image;
+    restore.hidden=!stored;
+    try{base=photoURL(base)}catch{base=null}
+    show(stored||base);
+  }
+  function automatic(src){
+    try{base=photoURL(src)}catch{return}
+    optional=true;
+    fields.includeImage.checked=true;
+    if(restore.hidden)show(base);
+  }
+  function begin(){
+    clear();
+    restore.hidden=false;
+    pending=submit.disabled=true;
+    return generation;
+  }
+  toggle.onclick=()=>{urlField(true);input.focus()};
+  input.oninput=()=>{
+    picker.value='';
+    if(!input.value.trim())return original();
+    const token=begin();
+    note.textContent='Conferindo a imagem…';
+    timer=setTimeout(()=>{
+      if(token!==generation)return;
+      try{
+        const url=photoURL(input.value);
+        note.textContent='Confira a imagem antes de salvar. O endereço da foto ficará público.';
+        choice=async()=>url;
+        show(url,true);
+      }catch{note.textContent='Use o endereço HTTPS da imagem.'}
+    },350);
+  };
+  controls.querySelector('[data-image-file]').onclick=()=>picker.click();
+  picker.onchange=async()=>{
+    const file=picker.files[0];
+    if(!file)return;
+    urlField(false);
+    const token=begin();
+    note.textContent='Preparando foto…';
+    try{
+      const {blob,width,height}=await prepareCover(file,false);
+      if(token!==generation||!form.isConnected)return;
+      local=URL.createObjectURL(blob);
+      show(local,true);
+      const info=width+' × '+height+' px · '+Math.ceil(blob.size/1024)+' KB. Ao salvar, a cópia ficará pública.';
+      note.textContent=info;
+      let uploaded;
+      choice=async()=>{
+        if(uploaded)return uploaded;
+        note.textContent='Enviando foto…';
+        try{
+          uploaded=await upload(blob,'destaque-'+crypto.randomUUID());
+          note.textContent=info;
+          return uploaded;
+        }catch{
+          note.textContent='Falha no envio. Confira a conexão e tente novamente.';
+          throw Error('Falha no envio da capa');
+        }
+      };
+    }catch{
+      if(token===generation)note.textContent='Não consegui abrir a foto. Tente JPG, PNG ou WebP.';
+    }
+  };
+  restore.onclick=original;
+  form.closest('dialog').addEventListener('close',clear,{once:true});
+  return {reset,automatic,read(link){
+    if(pending)throw Error();
+    if(optional&&fields.includeImage.checked)link.image=base;
+    return choice;
+  }};
+}
+
+export function completeLink(form,video,lookup,find,upload){
+  const fields=form.elements,check=form.querySelector('[data-check-link]'),hint=form.querySelector('[data-lookup]');
+  const picture=pictureEditor(form,upload);
   const details=form.querySelector('[data-new-link]'),summary=form.querySelector('[data-existing]');
   const submit=form.querySelector('[type=submit]');
-  let timer,controller,current,image;
+  let timer,controller,current;
   const edited=new Set();
   const names=['title','source','area','date'];
   for(const name of names){
@@ -105,37 +249,13 @@ export function completeLink(form,video,lookup,find){
     clearTimeout(timer);
     controller?.abort();
   }
-  function preview(src,optional=false,isVideo=video){
-    if(!src)return;
-    let url;
-    try{url=new URL(src)}catch{return}
-    if(url.protocol!=='https:'||url.username||url.password)return;
-    if(optional){
-      image=url.href;
-      fields.includeImage.checked=true;
-    }
-    option.hidden=!optional;
-    imageLink.href=url.href;
-    picture.hidden=false;
-    const img=new Image();
-    img.alt=isVideo?'Miniatura do vídeo':'Imagem da notícia';
-    img.referrerPolicy='no-referrer';
-    const message=document.createElement('span');
-    message.textContent='Carregando imagem…';
-    frame.replaceChildren(message);
-    // A resposta só pode atualizar a prévia que iniciou a consulta.
-    img.onload=()=>message.replaceWith(img);
-    img.onerror=()=>{message.textContent='Não foi possível mostrar a imagem aqui.'};
-    img.src=url.href;
-  }
   function changed(){
     let link,existing;
     try{({link,existing}=validate())}catch{}
     if(link&&current===link.url)return;
     stop();
     current=link?.url;
-    image=null;picture.hidden=true;imageLink.removeAttribute('href');frame.replaceChildren();
-    fields.includeImage.checked=false;
+    picture.reset(link,existing,video);
     details.disabled=details.hidden=!!existing;
     summary.hidden=!existing;
     submit.textContent=existing?(existing.pinned?'Editar destaque':'Fixar na capa'):'Publicar na lista';
@@ -146,7 +266,6 @@ export function completeLink(form,video,lookup,find){
       return;
     }
     check.href=link.url;check.hidden=false;
-    preview(existing?.item.image||link.image,false,existing?.item.video??video);
     if(existing){
       const {item,pinned}=existing;
       const kind=item.video?'Este vídeo':'Esta notícia';
@@ -166,7 +285,7 @@ export function completeLink(form,video,lookup,find){
       set('source',meta?.source||link.site);
       set('area',meta?.area);
       set('date',meta?.date?.slice(0,10));
-      if(!link.image)preview(meta?.image,true);
+      if(!link.image)picture.automatic(meta?.image);
       hint.textContent=meta?.warning||(!meta?.title?'Não encontrei todos os dados. Complete os campos antes de publicar.':
         'Confira os dados sugeridos. Você pode editar qualquer campo.');
     },450);
@@ -177,7 +296,6 @@ export function completeLink(form,video,lookup,find){
   return ()=>{
     const {link,existing}=validate();
     stop();
-    if(link.url===current&&fields.includeImage.checked&&image)link.image=image;
-    return {link,existing};
+    return {link,existing,photo:link.url===current?picture.read(link):null};
   };
 }

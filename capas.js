@@ -112,7 +112,7 @@ export function coverSize(width,height){
   const scale=Math.min(1,1200/Math.max(width,height));
   return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
-async function prepareCover(file,book){
+export async function prepareCover(file,book){
   const image=new Image(),address=URL.createObjectURL(file);
   try{
     image.src=address;

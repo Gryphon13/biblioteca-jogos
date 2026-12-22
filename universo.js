@@ -1,11 +1,11 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios118';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios119';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios115';
-import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios102';
+import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios119';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
@@ -298,6 +298,16 @@ function addLink(video){
       </a>
       <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
     </div>
+    <div data-swap-picture hidden>
+      <div class="ug-actions">
+        <button type="button" class="tool" data-image-url aria-expanded="false">Link da imagem</button>
+        <button type="button" class="tool" data-image-file>Escolher foto</button>
+        <button type="button" class="ug-pin" data-original hidden>Usar original</button>
+      </div>
+      <label hidden>Link direto da imagem<input type="url" name="photoUrl" placeholder="https://" autocomplete="off" maxlength="4096"></label>
+      <input type="file" hidden name="photoFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
+      <small data-photo-status aria-live="polite"></small>
+    </div>
     <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
     <fieldset data-new-link>
     <label>Título<input name="title" required maxlength="500"></label>
@@ -311,36 +321,46 @@ function addLink(video){
     <button class="tool" type="submit">Publicar na lista</button><p role="status"></p></form>`);
   const form=$('#ug-body form'),status=form.querySelector('[role=status]');
   form.elements.url.addEventListener('input',()=>{status.textContent=''});
-  const validate=completeLink(form,video,(link,signal)=>lookupLink(link,video,signal),existingLinkFinder());
+  const validate=completeLink(form,video,(link,signal)=>lookupLink(link,video,signal),existingLinkFinder(),app.uploadCover);
   formAction(async data=>{
-    let link,existing;
-    try{({link,existing}=validate())}catch{status.textContent='Confira o endereço e a seção escolhida.';return}
-    if(existing)return editMedia(existing.item,true);
+    let link,existing,photo;
+    try{({link,existing,photo}=validate())}catch{status.textContent='Confira o endereço e a imagem escolhida.';return}
+    if(existing)return editMedia(existing.item,true,photo);
     if(!data.title||!data.source){status.textContent='O conteúdo mudou. Cole o link novamente.';return}
     const pin=!!data.pin;
     const item={url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
       area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
     if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
-    if(pin)return editMedia({...item,manual:true});
+    if(pin)return editMedia({...item,manual:true},true,photo);
     if(!confirm(`Publicar na lista “${item.title}”?\n${item.source} · ${item.area}\n${item.url}`))return;
-    await request('rpc/ug_save_editorial','POST',{item,pin});
-    await saved(pin?'Publicado e fixado na capa.':'Publicado na lista.');
+    form.inert=true;
+    try{
+      if(photo)item.image=await photo();
+      await request('rpc/ug_save_editorial','POST',{item,pin});
+      await saved('Publicado na lista.');
+    }finally{form.inert=false}
   });
 }
 const pinItems=new Map();
 const mediaRows=key=>key==='video'?pinnedVideos():pins;
 const mediaChoices=rows=>rows.map(x=>({id:x.url,...x.annotation}));
-const mediaOption=x=>({id:x.url,title:x.title,kind:x.source,cover:artwork({title:x.title,cover:x.image})});
+const mediaOption=x=>({id:x.url,title:x.title,kind:x.source,cover:artwork({title:x.title,cover:x.annotation?.image||x.image})});
 async function saveMedia(key,expected,items,entry=null){
   if(!isAdmin()||!linksReady)throw Error();
   await request('rpc/ug_set_highlights','POST',{section:key,expected,items,entry});
 }
-function editMedia(item,fromLink=false){
+function editMedia(item,fromLink=false,photo=null){
   const key=item.video?'video':'news',id=item.url;
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
   const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
   editChoice({id,title:item.title},saved,async(next,replaceId)=>{
+    if(next&&photo){
+      const chosen=await photo();
+      if(item.manual)item.image=chosen;
+      else if(chosen)next.image=chosen;
+      else delete next.image;
+    }
     const target=saved?id:replaceId;
     const list=!next?expected.filter(v=>v.id!==id):target?expected.map(v=>v.id===target?next:v):[...expected,next];
     const {url,title,source,date,image,summary,area,manual}=item;
@@ -374,7 +394,7 @@ export function mediaControls(item){
     (ownerOrder()?handle(item.title):'');
 }
 export function pinnedNews(){
-  return pins.slice(0,4).map(p=>({...p,categories:[],more:[]}));
+  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,categories:[],more:[]}));
 }
 export function selectNews(recent){
   const used=new Set(),picked=[];
@@ -628,7 +648,7 @@ function serviceLinks(w){
   }).join('<span class="ug-separator" aria-hidden="true"> · </span>');
 }
 function sameChoices(a,b){
-  return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.rating===b[i].rating&&v.phrase===b[i].phrase&&
+  return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.rating===b[i].rating&&v.phrase===b[i].phrase&&v.image===b[i].image&&
     JSON.stringify(v.mark)===JSON.stringify(b[i].mark));
 }
 async function saveChoices(escolhas,hidden=dismissed,previous=curated){

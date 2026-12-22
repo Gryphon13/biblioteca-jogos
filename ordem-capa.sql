@@ -50,8 +50,10 @@ begin
     pos:=pos+1;
     target:=choice->>'id';
     note:=choice-'id';
-    if jsonb_typeof(note)<>'object' or note-'phrase'-'mark'<>'{}'::jsonb
-       or length(note->>'phrase')>400 or (note ? 'phrase' and jsonb_typeof(note->'phrase')<>'string')
+    if jsonb_typeof(note)<>'object' or note-'phrase'-'mark'-'image'<>'{}'::jsonb
+       or (note ? 'image' and (jsonb_typeof(note->'image')<>'string'
+         or length(note->>'image')>4096 or note->>'image' !~ '^https://[a-zA-Z0-9.-]+(/[^[:space:]]*)?$'))
+       or (note ? 'phrase' and (jsonb_typeof(note->'phrase')<>'string' or length(note->>'phrase')>400))
        or (note ? 'mark' and (note->>'mark') !~ '^\[[0-9]{1,3}, [0-9]{1,3}\]$')
       then raise exception 'Frase inválida'; end if;
     if section='video' then
