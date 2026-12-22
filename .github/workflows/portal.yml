@@ -4,8 +4,14 @@ on:
     branches: [main]
     paths: ['.github/workflows/portal.yml', 'scripts/**']
   workflow_dispatch:
+    inputs:
+      rodada:
+        type: choice
+        options: ['manual', '12', '42']
+        default: 'manual'
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '12 * * * *'
+    - cron: '42 * * * *'
 permissions:
   contents: write
 concurrency:
@@ -36,16 +42,20 @@ jobs:
               git restore --source=FETCH_HEAD data/psn.json
             fi
           fi
+      - name: Planejar rodada após recuperar os últimos horários
+        id: catalogos
+        env:
+          RODADA: ${{ inputs.rodada }}
+          CRON: ${{ github.event.schedule }}
+        run: python3 scripts/saude.py plan
       - name: Notícias e vídeos
+        if: steps.catalogos.outputs.news == 'yes'
         run: python3 scripts/portal.py
       - name: Agenda e ofertas
-        if: github.event_name != 'schedule' || startsWith(github.event.schedule, '12')
+        if: steps.catalogos.outputs.hourly == 'yes'
         run: |
           python3 scripts/calendar_games.py || echo "::warning::Agenda mantida"
           python3 scripts/store.py || echo "::warning::Ofertas mantidas"
-      - name: Identificar catálogos pendentes
-        id: catalogos
-        run: python3 scripts/saude.py plan
       - name: Preparar coleta dos catálogos
         if: steps.catalogos.outputs.psn == 'yes' || steps.catalogos.outputs.xbox == 'yes'
         run: python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' || echo "::warning::Falha ao preparar coleta"
@@ -64,7 +74,7 @@ jobs:
             echo "::warning::Mantendo o último catálogo Xbox"
           fi
       - name: Selecionar cenas e resumos do Garimpo
-        if: github.event_name != 'schedule' || startsWith(github.event.schedule, '12')
+        if: steps.catalogos.outputs.hourly == 'yes'
         run: timeout 4m python3 scripts/garimpo.py || echo "::warning::Seleção anterior preservada"
       - name: Publicar somente os dados
         run: |

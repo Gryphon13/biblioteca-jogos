@@ -26,8 +26,10 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(
     tmp.replace(path)
 
 
-def due(check, now, event):
+def due(check, now, event, rodada='manual'):
     """Coleta a cada seis horas. Se falhar, tenta de novo após pelo menos uma hora."""
+    if event == 'workflow_dispatch' and rodada in ('12','42'):
+        event = 'schedule'
     if event == 'workflow_dispatch' or not check.get('at'):
         return True
     if event != 'schedule':
@@ -40,14 +42,31 @@ def due(check, now, event):
     return dt.datetime.fromisoformat(check['at']) < start
 
 
+def plan(checks, now, event, rodada='', cron=''):
+    minute = cron.split(' ')[0] if event == 'schedule' else rodada
+    automatic = event in ('schedule', 'workflow_dispatch') and minute in ('12', '42')
+
+    def ready(key, minutes):
+        at = checks.get(key, {}).get('at')
+        return not automatic or not at or now-dt.datetime.fromisoformat(at) >= dt.timedelta(minutes=minutes)
+
+    if ready('news', 15) or ready('video', 15):
+        yield 'news'
+    if not automatic or (minute == '12' and ready('agenda', 35)):
+        yield 'hourly'
+    for key in ('psn', 'xbox'):
+        if due(checks.get(key, {}), now, event, rodada):
+            yield key
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['plan']:
         checks = json.loads(Path('data/portal.json').read_text()).get('checks', {})
         now = dt.datetime.now(dt.timezone.utc)
         with open(os.environ['GITHUB_OUTPUT'], 'a') as out:
-            for key in ('psn', 'xbox'):
-                if due(checks.get(key, {}), now, os.getenv('GITHUB_EVENT_NAME')):
-                    print(key+'=yes', file=out)
+            for key in plan(checks, now, os.getenv('GITHUB_EVENT_NAME'),
+                            os.getenv('RODADA', ''), os.getenv('CRON', '')):
+                print(key+'=yes', file=out)
     elif sys.argv[1:] in (['failed','psn'], ['failed','xbox']):
         record(sys.argv[2], 0, ok=False)
     else:

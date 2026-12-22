@@ -124,6 +124,17 @@ class ENWorld(unittest.TestCase):
         self.assertNotIn(self.source,portal.alternates)
 
 class Catalogs(unittest.TestCase):
+    def test_plan(self):
+        now = dt.datetime(2026,12,20,7,42,tzinfo=dt.timezone.utc)
+        checks = {k: {'at': '2026-12-20T06:14:00+00:00'} for k in ['psn','xbox']}
+        for minute, expected in [('12',['news','hourly']),('42',['news'])]:
+            self.assertEqual(list(saude.plan(checks,now,'workflow_dispatch',minute)),expected)
+            self.assertEqual(list(saude.plan(checks,now,'schedule','',minute+' * * * *')),expected)
+        self.assertIn('psn',list(saude.plan(checks,now.replace(hour=12),'workflow_dispatch','42')))
+        checks.update({k: {'at': now.isoformat()} for k in ['news','video','agenda']})
+        self.assertEqual(list(saude.plan(checks,now,'schedule','','12 * * * *')),[])
+        self.assertIn('xbox',list(saude.plan(checks,now,'workflow_dispatch','manual')))
+
     def test_windows(self):
         now = dt.datetime(2026,12,20,6,11,tzinfo=dt.timezone.utc)
         check = {'at':'2026-12-20T04:00:00+00:00'}
