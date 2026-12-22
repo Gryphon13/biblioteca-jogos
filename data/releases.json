@@ -1119,7 +1119,8 @@
   "summary": "Boas-vindas a ANANTA, um RPG de Mundo Aberto Urbano.",
   "studio": "Naked Rain Studio",
   "steamBR": "2027-01-14",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Fitness Boxing : Touken Ranbu – Shutsujin! Exercise Honmaru (JP)",
@@ -1146,7 +1147,11 @@
   "studio": "RGG Studio",
   "steamBR": "2027-01-15",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/JP0177-PPSA34972_00-MAINGAME00000000"
+  },
+  "psChecked": "2026-12-22"
  },
  {
   "title": "TankRat",
@@ -1162,7 +1167,8 @@
   "summary": "Um mundo em extinção, humanos dando lugar ao aço.",
   "studio": "Alpha Channel Inc.",
   "steamBR": "2027-01-15",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Arisen Force: Vonimir",
@@ -1182,7 +1188,8 @@
   "stores": {
    "Switch": "https://www.nintendo.com/pt-br/store/products/arisen-force-vonimir-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Cook, Serve, Delicious! : Re-Mustard!",
@@ -1209,9 +1216,11 @@
   "steamBR": "2027-01-18",
   "earlyAccess": false,
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/curse-of-the-crimson-stag/9NJ95PDLR0GK"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/curse-of-the-crimson-stag/9NJ95PDLR0GK",
+   "PS5": "https://store.playstation.com/pt-br/product/EP8923-PPSA37827_00-CRIMSONSTAG00PS5"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Construction Simulator: Evolution",
@@ -1260,7 +1269,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/nitro-kid/9PMLM4Z7T8JM",
    "Switch": "https://www.nintendo.com/pt-br/store/products/nitro-kid-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Teach my Little Sister How to Drive",
@@ -1284,9 +1294,11 @@
   "summary": "Nemesis, Deusa da Retribuição, está fora de controle.",
   "studio": "Grimlore Games",
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/titan-quest-ii/9NW45BDHKNMQ"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/titan-quest-ii/9NW45BDHKNMQ",
+   "PS5": "https://store.playstation.com/pt-br/product/EP4389-PPSA18023_00-TITANQUEST02GAME"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Cats in the Shell",
@@ -1314,7 +1326,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/storyteller-special-edition/9NF3F10R67PC"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Usual June",
@@ -1348,7 +1361,11 @@
   "studio": "Vertigo Games",
   "steamBR": "2027-01-21",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EP3392-PPSA38251_00-0316275811660370"
+  },
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Broken Sword: The Smoking Mirror – Reforged",
@@ -2011,7 +2028,13 @@
   "summary": "Descubra a magia e o mistério em Witchbrook, um enfeitiçante simulador de bruxas para até 4 jogadores.",
   "studio": "Chucklefish, Robotality",
   "steamBR": "2027-01-28",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/witchbrook/9P54Q8W3TF4W",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/witchbrook-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/witchbrook-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Streamer's Alt Account Labyrinth",
@@ -2035,7 +2058,8 @@
   "summary": "Enfrente mundos corrompidos ao lado do seu companheiro, um deus-dragão, em um jogo eletrizante de ação e plataforma, combinando combate corpo a…",
   "studio": "Afterburner Studios​",
   "steamBR": "2027-02-02",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Curse Warrior (WW)",
@@ -2058,7 +2082,13 @@
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/He-Man_and_the_Masters_of_the_Universe:_Dragon_Pearl_of_Destruction",
   "context": "Brawler · Bitmap Bureau",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/9MWW1BPDKKGX",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/9MWW1BPDKKGX",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Metro 2039",
@@ -2074,7 +2104,8 @@
   "summary": "METRO 2039 é o próximo grande FPS dos aclamados roteiristas da 4A Games.",
   "studio": "4A Games",
   "steamBR": "2027-02-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Muramasa: Revenant Blades",
@@ -2089,7 +2120,8 @@
   "summary": "Vanillaware x Marvelous apresentam um marco nos RPGs de ação.",
   "studio": "Vanillaware",
   "steamBR": "2027-02-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Romancing SaGa 3: Destinies United",
@@ -2104,7 +2136,12 @@
   "summary": "Aproveite um remake completo de Romancing SaGa 3, com gráficos em 3D, sistemas de jogabilidade refinados, novos arranjos musicais, dublagem e muito mais.",
   "studio": "Square Enix, xeen Inc.",
   "steamBR": "2027-02-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/romancing-saga-3-destinies-united-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/romancing-saga-3-destinies-united-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "They Are Here: Alien Abduction Horror",
@@ -2119,7 +2156,11 @@
   "summary": "Um jogo de terror em primeira pessoa sobre abdução alienígena, inspirado em thrillers cult de ficção científica.",
   "studio": "DEKLAZON",
   "steamBR": "2027-02-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/they-are-here-alien-abduction-horror/9P9DH0C0X294"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sagas of Lumin",
@@ -2148,7 +2189,11 @@
   "imagePage": "https://store.steampowered.com/app/1935330/",
   "artChecked": "2026-12-19",
   "summary": "Uma narrativa de aventura comovente sobre o legado que deixamos. Inspirada em Miyazaki, Coco e O Pequeno Príncipe.",
-  "studio": "StudioBando"
+  "studio": "StudioBando",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/sopa-tale-of-the-stolen-potato-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Outward 2",
@@ -2178,7 +2223,11 @@
   "summary": "Expanda a sua empresa de transporte enquanto navega por um tráfego realista, cuidando do seu veículo e transportando passageiros imprevisíveis.",
   "studio": "UNIGINE",
   "steamBR": "2027-02-09",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/rideshare-stimulator/9NGH7K546BZW"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Rizz Dungeon: Skeleton Key to My Heart",
@@ -2224,7 +2273,11 @@
   "summary": "Relive this retro-styled RPG classic with refined visuals and other enhancements!",
   "studio": "DAEWON MEDIA CO., LTD., WAYCODER CO., LTD.",
   "steamBR": "2027-02-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/astonishia-story-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Company of Heroes : Definitive Edition",
