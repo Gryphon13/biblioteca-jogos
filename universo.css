@@ -459,3 +459,16 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
   [data-theme=light] .topbar nav a[aria-current]:not(.cp-nav){color:#00346c}}
 
 .ug-pick-row .ug-pin{grid-column:2;justify-self:start;min-height:44px;white-space:normal}
+
+.ug-video-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,4vw,54px);align-items:start;margin-top:18px}
+.ug-video-grid>article:only-child{grid-column:1/-1;max-width:650px}
+.ug-video-title{display:grid;gap:6px;overflow-wrap:anywhere;line-height:1.32}
+.ug-video-title strong{font-size:17px}
+.ug-video-title span{font-size:14px;color:var(--muted)}
+.ug-video-grid>article strong{font-size:clamp(19px,2vw,24px)}
+.ug-video-title .news-feature-art{position:relative;aspect-ratio:16/9;margin-bottom:6px}
+.ug-video-grid article+article{border-top:1px solid var(--ug-rule);margin-top:14px;padding-top:14px}
+.ug-video-controls{display:flex;flex-wrap:wrap;gap:0 18px;grid-column:1/-1}
+.ug-video-controls button,[data-add-link]{min-height:44px}
+.ug-video-title:hover strong{color:var(--accent)}
+@media(max-width:680px){.ug-video-grid{grid-template-columns:minmax(0,1fr)}}

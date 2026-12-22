@@ -83,6 +83,15 @@ window.fetch=async (input,opts)=>{
   if(!url.startsWith('https://'))return previous(input,opts);
   if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
+  if(url.includes('/rest/v1/ug_editorial_links?')){
+    if(opts?.method==='PATCH')Object.assign(window.links.find(v=>v.url===new URL(url).searchParams.get('url').slice(3)),JSON.parse(opts.body));
+    return Response.json(window.links||[]);
+  }
+  if(url.endsWith('/rest/v1/rpc/ug_save_editorial')){
+    const {item,pin}=JSON.parse(opts.body);
+    (window.links??=[]).push({...item,slot:pin?window.links.length+1:null,date:'2026-12-22T12:00:00Z'});
+    return Response.json(null);
+  }
   if(url.includes('/rest/v1/ug_mira?')){
     if(window.failHome)return new Response(null,{status:503});
     if(opts?.method==='PATCH')window.slot=JSON.parse(opts.body).escolhas;
@@ -174,6 +183,22 @@ if(await inspect("document.querySelector('#cp-more').offsetWidth>0")){
 }
 await until("document.querySelector('.topbar nav a[aria-current]')?.hash==='#noticias'");
 assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
+assert.ok(await inspect("!!document.querySelector('[data-add-link=news]')"));
+await go('analises');
+await inspect("window.confirm=()=>true");
+for(const id of ['abcdefghijk','12345678901']){
+  await click('[data-add-link=video]');
+  await inspect(`{const f=document.querySelector('#ug-body form');f.elements.url.value='https://youtu.be/'+ '${id}'+'?si=ignored';f.elements.title.value='Entrevista ${id}';f.elements.source.value='Exemplo';f.elements.area.value='Música';f.elements.pin.checked=true;f.requestSubmit()}`);
+  await until("!document.querySelector('#ug-modal').open");
+}
+await go('inicio');
+await until("document.querySelectorAll('.ug-videos article').length===2");
+assert.equal(await inspect("document.querySelector('.ug-video-title').href"),'https://www.youtube.com/watch?v=abcdefghijk');
+await click('[data-video-feature]');
+await until("document.querySelector('.ug-video-title').href.endsWith('12345678901')");
+assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+await click('[data-video-pin]');
+await until("document.querySelectorAll('.ug-videos article').length===1");
 await go('indica');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!!document.querySelector('[data-mira-pin=test]')");

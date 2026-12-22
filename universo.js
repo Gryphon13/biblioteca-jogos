@@ -1,3 +1,5 @@
+import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
+import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editor as editShelf} from './mira.js?v=ios92';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios105';
@@ -85,9 +87,12 @@ export async function updateUniverse(){
       request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
       getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
       getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null),
-      request('ug_mira?select=escolhas&id=eq.1').catch(()=>null)]);
+      request('ug_mira?select=escolhas&id=eq.1').catch(()=>null),
+      getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null)]);
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
+    linksReady=Array.isArray(data[7]);
+    if(linksReady)links=data[7];
     curationReady=Array.isArray(data[6]?.[0]?.escolhas);
     if(curationReady)curated=data[6][0].escolhas;
     nodes=(data[5]||[]).map(n=>({...n,published:true}));
@@ -137,9 +142,84 @@ async function saved(message){
   app.toast(message);
 }
 export function bindNews(fn){refreshNews=fn}
+let links=[],linksReady=false;
+export const manualLinks=()=>links;
+export const pinnedVideos=()=>videoOrder(links);
+export function addLinkButton(video){
+  if(!isAdmin())return '';
+  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button>`;
+}
+function addLink(video){
+  if(!linksReady)return;
+  const list=video?pinnedVideos():pins,full=list.length>=4;
+  modal(video?'Adicionar vídeo':'Adicionar notícia',`<form class="ug-form">
+    <label>Endereço público<input name="url" type="url" required maxlength="1800" placeholder="https://"></label>
+    <a class="ug-link" hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
+    <label>Título<input name="title" required maxlength="500"></label>
+    <label>${video?'Canal ou autor':'Fonte'}<input name="source" required maxlength="200"></label>
+    <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
+    <label>Data original (opcional)<input name="date" type="date"></label>
+    <small>Sem data, será exibido o dia em que você adicionou o link.</small>
+    <label><input type="checkbox" name="pin" ${full?'disabled':''}> Fixar também na capa</label>
+    ${full?'<small>As quatro vagas estão ocupadas. Desafixe um item para abrir espaço.</small>':''}
+    <button class="tool" type="submit">Publicar na lista</button><p role="status"></p></form>`);
+  const form=$('#ug-body form'),check=form.querySelector('a'),status=form.querySelector('[role=status]');
+  const fields=form.elements;
+  const validate=()=>{
+    check.hidden=true;
+    const data=editorialURL(fields.url.value);
+    if(data.youtube&&!video)throw Error();
+    check.href=data.url;check.hidden=false;
+    return data;
+  };
+  fields.url.oninput=()=>{
+    status.textContent='';
+    try{validate()}catch{if(fields.url.value)status.textContent='Use um link público HTTPS da matéria ou do vídeo.'}
+  };
+  fields.url.onchange=()=>{
+    try{const link=validate();if(!video&&!fields.source.value)fields.source.value=link.site}catch{}
+  };
+  formAction(async data=>{
+    let link;
+    try{link=validate()}catch{status.textContent='Confira o endereço e a seção escolhida.';return}
+    const pin=!!data.pin;
+    const old=links.find(x=>x.url===link.url);
+    if(old&&(old.video!==video||!pin||list.some(x=>x.url===link.url))){
+      status.textContent='Esse endereço já está na lista de '+(old.video?'vídeos.':'notícias.');return;
+    }
+    const item=old||{url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
+      area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
+    if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
+    if(!confirm(`${pin?'Publicar e fixar na capa':'Publicar na lista'} “${item.title}”?\n${item.source} · ${item.area}\n${item.url}`))return;
+    await request('rpc/ug_save_editorial','POST',{item,pin});
+    await saved(pin?'Publicado e fixado na capa.':'Publicado na lista.');
+  });
+}
+async function changeVideo(key,feature){
+  if(!linksReady)return;
+  const existing=pinnedVideos().find(x=>x.url===key);
+  if(existing){
+    await request('ug_editorial_links?url=eq.'+encodeURIComponent(key)+'&slot=eq.'+existing.slot,'PATCH',
+      feature?{featured_at:new Date().toISOString()}:{slot:null,featured_at:null});
+  }else{
+    if(feature)return;
+    if(pinnedVideos().length>=4)return app.toast('Desafixe um dos quatro vídeos na capa primeiro.');
+    const {url,title,source,date,image,area}=pinItems.get(key);
+    await request('rpc/ug_save_editorial','POST',{item:{video:true,url,title,source,date,image,area:area||'Games'},pin:true});
+  }
+  await updateUniverse();
+}
 const pinItems=new Map();
 export function newsPin(item){
-  if(!isAdmin()||item.video||!url(item.url))return '';
+  if(!isAdmin()||!url(item.url))return '';
+  if(item.video){
+    if(!linksReady)return '';
+    const list=pinnedVideos(),pos=list.findIndex(v=>v.url===item.url);
+    pinItems.set(item.url,item);
+    return `<div class="ug-video-controls">
+      <button class="ug-pin" data-video-pin="${esc(item.url)}">${pos===-1?'Fixar na capa':'Desafixar vídeo'}</button>
+      ${pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
+  }
   const on=pins.some(p=>p.url===item.url);
   pinItems.set(item.url,item);
   return `<button class="ug-pin" data-pin="${esc(item.url)}">${on?'Desafixar':'Fixar na seleção'}</button>`;
@@ -198,7 +278,7 @@ function publicCounts(){
   return lastCounts=`<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
 }
 function refreshFront(){
-  const failure=offline||gamesUnavailable||worksLoaded&&!curationReady;
+  const failure=offline||gamesUnavailable||worksLoaded&&(!curationReady||!linksReady);
   const notice=failure?`<div class="ug-actions" role="status"><span>Não foi possível atualizar toda a capa.</span>
     <button class="tool" data-retry-home ${retrying?'disabled':''}>${retrying?'Atualizando…':'Tentar de novo'}</button></div>`:'';
   $('#ug-front').innerHTML=screen==='inicio'?notice+currentShelf()+publicCounts():'';
@@ -1156,6 +1236,8 @@ async function click(button){
     return discussion($('#ug-body'),p.target,p.title,p.kind);
   }
   if(!isAdmin())return;
+  if(d.addLink)return addLink(d.addLink==='video');
+  if(d.videoPin||d.videoFeature)return changeVideo(d.videoPin||d.videoFeature,!!d.videoFeature);
   if(d.miraPin)return toggleChoice(d.miraPin);
   if(d.pin)return togglePin(d.pin);
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
@@ -1196,7 +1278,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-mira-pin],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-mira-pin],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});

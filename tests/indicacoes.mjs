@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {editorialURL,mergeLinks,videoOrder} from '../indicacoes.js';
+const base='https://www.youtube.com/watch?v=abcdefghijk';
+for(const url of [base+'&si=abc','https://youtu.be/abcdefghijk?si=xyz','https://youtube.com/shorts/abcdefghijk','https://m.youtube.com/watch?v=abcdefghijk']){
+  assert.equal(editorialURL(url).url,base);
+  assert.ok(editorialURL(url).image.includes('abcdefghijk'));
+}
+for(const invalid of ['javascript:alert(1)','https://x:y@example.com','https://youtube.com/channel/123','http://site.com'])assert.throws(()=>editorialURL(invalid));
+assert.equal(editorialURL('https://site.com/a?id=5&utm_source=blog').url,'https://site.com/a?id=5');
+assert.equal(mergeLinks([{url:base}],[{url:base}]).length,1);
+const list=[{video:true,slot:1},{video:true,slot:2,featured_at:'2026-01-01'},{video:true,slot:null}];
+assert.deepEqual(videoOrder(list),[list[1],list[0]]);

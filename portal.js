@@ -1,3 +1,4 @@
+import {mergeLinks} from './indicacoes.js?v=ios107';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios83';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios105';
 import {rearrange} from './leituras.js?v=ios65';
@@ -7,7 +8,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios106';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios106';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -268,6 +269,7 @@ function watch(item){
   return item.video?'data-watch="'+esc(item.title)+'"':'';
 }
 function youtube(item){
+  if(item.video&&!/^https:\/\/(www\.)?youtube\.com\//.test(item.url))return '';
   return item.video?`<a class="ug-direct" href="${safe(item.url)}" ${external}>Abrir no YouTube ↗</a>`:'';
 }
 function editorialRow(item){
@@ -284,7 +286,7 @@ function editorialRow(item){
         ${item.reason ? `<small class="reason">${esc(item.reason)}</small>` : ''}
       </div>
     </a>
-    ${mark}${tab==='inicio'?newsPin(item):''}
+    ${mark}${['inicio','analises'].includes(tab)?newsPin(item):''}
     ${youtube(item)}${collectionLink(item.title)}${alternateSources}
     ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(x=>x.url===item.url&&x.title===item.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':item.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
   </article>`;
@@ -540,7 +542,7 @@ function highlights(){
       ${bookmark(item,game?.primary||item.url)}
       </div>
       ${game?gameLinks(item,game.links):''}
-      ${tab==='inicio'?newsPin(item):''}${youtube(item)}
+      ${['inicio','analises'].includes(tab)?newsPin(item):''}${youtube(item)}
     </article>
     ${showControls ? `<aside class="news-side" aria-label="Outros destaques">
       ${picks.map((choice,position)=>position===index?'':`<button class="news-choice" data-motion-id="${esc(choice.title)}" data-slide="${position}" aria-label="Destacar ${esc(choice.title)}">
@@ -609,6 +611,7 @@ function tools(){
   $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}${shareButton(sectionLink(),sections[tab])}</h2>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
+    ${media?addLinkButton(video):''}
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}${platformSelect}`;
   $('#find-news').oninput=e=>{query=norm(e.target.value);limit=pageSize();moveResults()};
   if(selectors){
@@ -644,13 +647,26 @@ function moveResults(){
     results();
   },'.news-row,.news-feature,.news-choice,.mk-desk');
 }
+function videoShelf(){
+  const [main,...rest]=pinnedVideos();
+  if(!main)return '';
+  const render=(v,featured)=>`<article>
+    <a class="ug-video-title" ${watch(v)} href="${safe(v.url)}" ${external}>
+      ${featured&&safe(v.image)?editorialImage(v,'news-feature-art'):''}
+      <strong>${esc(v.title)}</strong><span>${esc(v.source)} ↗</span>
+    </a>${newsPin(v)}</article>`;
+  return `<section class="ug-pinned ug-videos" aria-label="Vídeos indicados">
+    <header class="ug-between"><h2>Vídeos indicados</h2><a href="#analises" class="ug-link">Ver todos os vídeos →</a></header>
+    <div class="ug-video-grid">${render(main,true)}${rest.length?`<div>${rest.map(v=>render(v,false)).join('')}</div>`:''}</div>
+  </section>`;
+}
 function results(){
   if(front){
     const pinned=pinnedNews();
-    $('#feed').innerHTML=pinned.length?`<section class="ug-pinned">
+    $('#feed').innerHTML=videoShelf()+(pinned.length?`<section class="ug-pinned">
       <header class="ug-between"><h2>Notícias fixadas</h2>
         <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
-      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>';
+      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>');
     highlights();
     return;
   }
@@ -1006,14 +1022,15 @@ export function startPortal(refresh,libraryRoute){
     const settings=channels||data.channels;
     updateVideoConfig(settings);
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
-    items=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>{
+    const collected=data.items.filter(x=>allowedVideo(x,settings)).filter(x=>!/archives? [-–] page \d+/i.test(x.title)).map(item=>{
       const c=item.video&&settings?.[item.source];
       const fields=c?{language:c.language,area:c.area,topic:c.topic,priority:videoPriority(c,item.url.split('v=').pop())}:
         item.video?{}:newsRules?.[item.source]||sourceRule(item.source);
       return classify({...item,...fields,summary:item.summary??oldSummaries.get(item.url)});
     });
+    items=mergeLinks(collected,manualLinks().map(classify));
     channelReport(data);
-    reportNews(items,data.checks?.news?.failed||[]);
+    reportNews(collected,data.checks?.news?.failed||[]);
     document.getElementById('curadoria')?.refreshCounts?.();
     updated=data.updated;connectFeed(items,store);
     refreshSelection();
@@ -1037,7 +1054,15 @@ export function startPortal(refresh,libraryRoute){
     hero=selectNews(recent);
     slide=Math.max(0,hero.findIndex(item=>item.url===activeUrl));
   }
-  bindNews(()=>{refreshSelection();if(!portal.hidden&&tab==='inicio'){homeChoice();highlights();results()}});
+  bindNews(()=>{
+    if(front)homeChoice();
+    if(edition)update(edition,true);
+    else{
+      items=manualLinks().map(classify);
+      refreshSelection();
+      if(!portal.hidden){tools();highlights();results()}
+    }
+  });
   async function load(remote){
     await Promise.allSettled(['portal','releases','store'].map(async name=>{
       const data=await read(name,remote);
