@@ -409,6 +409,19 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .mira-edit .ug-form{display:grid;gap:12px}
 .mira-edit .ug-actions{gap:6px 14px}
 .mira-edit .tool{order:0}
+.mira-edit .tool:disabled{opacity:.5}
+.mira-replace{margin:0;padding:0;border:0}
+.mira-replace legend{padding:0 0 6px;font-size:14px}
+.mira-replace button{display:grid;grid-template-columns:38px minmax(0,1fr) 20px;gap:10px;align-items:center;width:100%;padding:5px 8px;border:1px solid transparent;border-radius:10px;text-align:left;color:var(--text);background:none}
+.mira-replace button:hover,.mira-replace [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.mira-replace [aria-pressed=true]{border-color:var(--accent)}
+.mira-replace button>span:last-child{color:var(--accent)}
+.mira-replace [aria-pressed=false]>span:last-child{visibility:hidden}
+.mira-replace .ug-art{width:38px;height:44px;border-radius:5px;font-size:16px}
+.mira-replace .ug-art .reference{display:none}
+.mira-replace small{font-size:12px;color:var(--muted)}
+.mira-replace strong{display:block;font-size:14px}
+.mira-edit [data-swap]{font-size:14px;line-height:1.4;color:var(--accent)}
 .mira-edit [data-highlight],.mira-edit [data-clear-mark]{color:var(--accent);font-weight:600;font-size:14px}
 .mira-edit [data-clear-mark]:disabled{color:var(--muted)}
 .mira-edit [data-unpin]{color:var(--danger)}

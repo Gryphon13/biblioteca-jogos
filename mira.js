@@ -55,7 +55,7 @@ function bindPhrase(root,item,work,status){
   update();
 }
 
-export function editChoice(work,saved,save){
+export function editChoice(work,saved,save,replacements=[]){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   dialog.className='account-dialog mira-edit';
@@ -63,13 +63,43 @@ export function editChoice(work,saved,save){
   dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${saved?'Editar na Mira':'Fixar na Mira'}</h2>
     <button type="button" class="icon-button" aria-label="Fechar">×</button></div>
     <div class="ug-form"><strong>${esc(work.title)}</strong>
-      ${phraseFields}<p role="status"></p>
-      <div class="ug-actions"><button class="tool" data-save>${saved?'Salvar alterações':'Fixar na capa'}</button>
+      <fieldset class="mira-replace" hidden>
+        <legend>As cinco vagas estão ocupadas. Qual indicação sai?</legend>
+        <div data-options></div>
+      </fieldset>
+      ${phraseFields}<small data-swap hidden></small><p role="status"></p>
+      <div class="ug-actions"><button class="tool" data-save></button>
         <button class="ug-pin" data-cancel>Cancelar</button>
         ${saved?'<button class="ug-pin" data-unpin>Desafixar da Mira</button>':''}</div>
     </div>`;
   const status=dialog.querySelector('[role=status]');
   bindPhrase(dialog,item,work,status);
+  const picker=dialog.querySelector('.mira-replace'),confirm=dialog.querySelector('[data-save]');
+  const summary=dialog.querySelector('[data-swap]');
+  let selected=null;
+  function showOptions(options){
+    selected=null;
+    picker.hidden=!options.length;
+    summary.hidden=true;
+    confirm.disabled=!!options.length;
+    confirm.textContent=options.length?'Confirmar troca':saved?'Salvar alterações':'Fixar na capa';
+    picker.querySelector('[data-options]').innerHTML=options.map(({title,kind,cover},i)=>`
+      <button type="button" aria-pressed="false" data-slot="${i}">
+        <span aria-hidden="true">${cover}</span>
+        <span><small>${i+1} · ${esc(kind)}</small><strong>${esc(title)}</strong></span>
+        <span aria-hidden="true">✓</span>
+      </button>`).join('');
+    picker.onclick=e=>{
+      const button=e.target.closest('[data-slot]');
+      if(!button)return;
+      selected=options[button.dataset.slot];
+      for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));
+      summary.textContent=`“${work.title}” entra no lugar de “${selected.title}”.`;
+      summary.hidden=false;
+      confirm.disabled=false;
+    };
+  }
+  showOptions(replacements);
   dialog.querySelector('.icon-button').onclick=dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
   let busy=false;
   dialog.oncancel=e=>{if(busy)e.preventDefault()};
@@ -79,13 +109,19 @@ export function editChoice(work,saved,save){
     dialog.inert=true;
     status.textContent='Salvando…';
     try{
-      await save(next);
+      const updated=await save(next,selected?.id);
+      if(updated){
+        showOptions(updated);
+        status.textContent=updated.length?'A Mira mudou. Escolha de novo qual indicação substituir.':'Uma vaga ficou livre. Confirme para fixar.';
+        dialog.scrollTop=0;
+        return;
+      }
       dialog.close();
     }catch{
       status.textContent='Não foi possível confirmar a alteração. Confira a conexão e tente de novo.';
     }finally{busy=false;dialog.inert=false}
   }
-  dialog.querySelector('[data-save]').onclick=()=>submit(item);
+  confirm.onclick=()=>submit(item);
   if(saved)dialog.querySelector('[data-unpin]').onclick=()=>submit(null);
   dialog.onclose=()=>dialog.remove();
   document.body.append(dialog);

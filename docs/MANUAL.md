@@ -198,6 +198,8 @@ Para reinstalar, aplique `colaboracao.sql` após as rotinas de agendamento e reg
 
 Em **Coleções**, toque em **Fixar na Mira** no cartão ou na ficha de um jogo, LP, livro, HQ, mangá ou jogo de mesa. Abra a pilha para escolher o volume exato. Versões do mesmo jogo compartilham a vaga. Só o proprietário vê esses botões. A obra aparece na capa e entra na lista pública de indicações enquanto estiver fixada. Na coleção e na lista da Mira, escreva uma frase pública de até 400 caracteres se quiser. Selecione um trecho, toque em **Grifar trecho selecionado** e confira a prévia amarela antes de confirmar em **Fixar na capa**. Ao mudar o texto, selecione o grifo novamente. Use **Editar na Mira** para alterar a frase sem mudar a ordem ou para **Desafixar da Mira**. A coleção e as indicações já cadastradas são preservadas.
 
+Quando as cinco vagas da Mira estiverem fixadas, escolha na janela qual obra substituir. Confira os dois títulos e toque em **Confirmar troca**. A nova obra entra na mesma posição com a própria frase e o próprio grifo. As outras quatro mantêm a ordem, as frases e os grifos. **Cancelar** deixa tudo como estava.
+
 Na sua conta, entre em **Indicações → Minha lista** e use **Fixar na capa** abaixo da obra. A seleção é a mesma da Curadoria, onde você pode ordenar os cinco destaques e editar as frases e os grifos. Desafixar libera uma vaga para as escolhas automáticas. A obra pode reaparecer por ter uma frase ou nota 5.
 
 Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
