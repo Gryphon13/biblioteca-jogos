@@ -1,9 +1,9 @@
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios131';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios129';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios132';
 import {studioLink} from './links.js?v=ios128';
 import {campaign,taggedLink} from './audiencia.js?v=ios131';
-import {rankEditor,freshRanking} from './ranking.js?v=ios129';
+import {rankEditor,freshRanking} from './ranking.js?v=ios132';
 import {paint,checkRank} from './ranking-art.js?v=ios129';
 import {money,shortDate,deadline} from './arte.js?v=ios129';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
