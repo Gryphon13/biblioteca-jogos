@@ -2660,7 +2660,8 @@
   "url": "https://en.wikipedia.org/wiki/The_Liar_Princess_and_the_Blind_Prince",
   "context": "Adventure / RPG · Nippon Ichi Software",
   "artChecked": "2026-12-19",
-  "summary": "The Liar Princess and the Blind Prince (Japanese: 嘘つき姫と盲目王子, Hepburn: Usotsuki Hime to Mōmoku Ōji) is an action-adventure game developed and published…"
+  "summary": "The Liar Princess and the Blind Prince (Japanese: 嘘つき姫と盲目王子, Hepburn: Usotsuki Hime to Mōmoku Ōji) is an action-adventure game developed and published…",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Ys VIII: Lacrimosa of Dana",
@@ -2674,7 +2675,11 @@
   "imagePage": "https://store.steampowered.com/app/579180/",
   "artChecked": "2026-12-19",
   "summary": "Ys returns with a brand new adventure for the first time in 8 years!",
-  "studio": "Nihon Falcom"
+  "studio": "Nihon Falcom",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ys-viii-lacrimosa-of-dana-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Konosuba: Prosperity to This Beloved Town! (JP)",
@@ -2726,7 +2731,11 @@
   "summary": "Acornia: Mirror Worlds é um jogo de aventura e gestão para cozinhar e lutar!",
   "studio": "Splashteam",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/acornia-mirror-worlds/9NDNM8F5BV3Q"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Cassette Beasts 2002",
@@ -2742,7 +2751,11 @@
   "summary": "Grave, lute e funda-se com mais de 250 criaturas neste RPG de aventura e coleção de monstros.",
   "studio": "Bytten Studio",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/cassette-beasts-2002/9MT18CXTNFXN"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Eternal Anima",
@@ -2757,7 +2770,11 @@
   "summary": "Embark on an adventure across eras in this love letter to JRPGs.",
   "studio": "Marvelous Inc.",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/eternal-anima/9N813N00B7NR"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Kirby and the World Beyond",
@@ -2769,7 +2786,11 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Kirby_and_the_World_Beyond",
   "artChecked": "2026-12-19",
-  "summary": "Kirby and the World Beyond is an upcoming platform video game developed by HAL Laboratory and published by Nintendo for the Nintendo…"
+  "summary": "Kirby and the World Beyond is an upcoming platform video game developed by HAL Laboratory and published by Nintendo for the Nintendo…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/kirby-and-the-world-beyond-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Next: The Portopia Serial Murder Case (JP)",
@@ -2778,7 +2799,8 @@
   "url": "https://en.wikipedia.org/wiki/The_Portopia_Serial_Murder_Case",
   "context": "Aventura · G-Mode , room6",
   "artChecked": "2026-12-19",
-  "summary": "The Portopia Serial Murder Case is a 1983 adventure game designed by Yuji Horii and published by Enix. It was first released…"
+  "summary": "The Portopia Serial Murder Case is a 1983 adventure game designed by Yuji Horii and published by Enix. It was first released…",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Shin-chan: Me and the Professor on Summer Vacation",
@@ -2789,7 +2811,8 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Shin-chan%3A_Me_and_the_Professor_on_Summer_Vacation",
   "artChecked": "2026-12-19",
-  "summary": "Shin-chan: Me and the Professor on Summer Vacation – The Endless Seven-Day Journey is a 2021 adventure game developed by Neos, Millennium…"
+  "summary": "Shin-chan: Me and the Professor on Summer Vacation – The Endless Seven-Day Journey is a 2021 adventure game developed by Neos, Millennium…",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Trine 6: Together in Time",
@@ -2805,7 +2828,13 @@
   "summary": "Trine 6: Together in Time é um jogo de plataforma e quebra-cabeças cooperativo para 1–4 jogadores.",
   "studio": "Frozenbyte",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/trine-6-together-in-time/9PLFQP2956PS",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/trine-6-together-in-time-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/trine-6-together-in-time-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Windblown",
@@ -2835,7 +2864,8 @@
   "summary": "Nascida das chamas, uma Fênix ascende.",
   "studio": "KOEI TECMO GAMES CO., LTD.",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Gundam Rogue Orbit",
