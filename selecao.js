@@ -1,4 +1,5 @@
-import {shortURL,slugify} from './links.js?v=ios70';
+import {taggedLink} from './audiencia.js?v=ios71';
+import {shortURL,slugify} from './links.js?v=ios71';
 import {shelves,ranges} from './leituras.js?v=ios65';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 
@@ -174,15 +175,20 @@ export async function shareList(page,list,filters,api){
   const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[data-status]');
   const link=get('input'),form=get('form'),info=get('[data-info]');
   function preview(slug){
-    url=slug?shortURL(slug,true):direct;
+    url=taggedLink(slug?shortURL(slug,true):direct,'grifo');
     text=listText(page,list,url);
     const longLink=encodeURIComponent(url).length>1500;
-    chunks=parts(longLink?text.replace(url+'\n',''):text);
+    chunks=parts(longLink?text.replace(url+'\n',''):text.replace(url,taggedLink(url,'wa')));
     box.value=text;link.value=url;
     info.textContent=slug?'':slug===''?'Atalho pausado. Reative na Central de links. A prévia usa o endereço completo.':'No Grifo indisponível. A prévia usa o endereço completo.';
     form.querySelector('input').value=slug||spec.suggested||'';
     get('[data-whatsapp]').innerHTML=`${chunks.length>1?'<label>WhatsApp por partes <select aria-label="Parte da lista">'+chunks.map((_,i)=>'<option value="'+i+'">'+(i+1)+' de '+chunks.length+'</option>').join('')+'</select></label>':''}
-      <a target="_blank" rel="noopener noreferrer" class="tool" data-wa>Abrir WhatsApp ↗</a>`;
+      <button class="tool" data-copy-wa>Copiar para WhatsApp</button><a target="_blank" rel="noopener noreferrer" class="tool" data-wa>Abrir WhatsApp ↗</a>`;
+    get('[data-copy-wa]').onclick=async()=>{
+      const wa=taggedLink(url,'wa');
+      try{await navigator.clipboard.writeText(wa);status.textContent='Link para WhatsApp copiado.'}
+      catch{link.value=wa;link.focus();link.select();status.textContent='Link para WhatsApp selecionado. Use Copiar.'}
+    };
     const choose=get('select');
     const update=()=>{
       get('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(chunks[Number(choose?.value||0)]);
@@ -209,6 +215,7 @@ export async function shareList(page,list,filters,api){
     finally{lock(false)}
   };
   get('[data-link]').onclick=async()=>{
+    link.value=url;
     try{await navigator.clipboard.writeText(url);status.textContent='Link da seleção copiado.'}
     catch{link.focus();link.select();status.textContent='Link selecionado. Use Copiar no menu.'}
   };

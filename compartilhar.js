@@ -1,4 +1,4 @@
-import {trackShare,readerLink} from './audiencia.js?v=ios70';
+import {trackShare,taggedLink} from './audiencia.js?v=ios71';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -89,9 +89,12 @@ export function shareButton(url,title,label='',text='',kind='page'){
 
 export async function sharePublic(url,title,text='',kind='page'){
   if(!safe(url))return;
-  url=readerLink(url);
+  const marked=taggedLink(url);
+  const personal=marked!==url&&new URL(marked).searchParams.get('via')==='grifo';
+  url=marked;
+  const wa=personal?taggedLink(url,'wa'):url;
   const record=channel=>trackShare(channel,kind,title);
-  if(navigator.share){
+  if(navigator.share&&!personal){
     // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.
     try{await navigator.share({url});record('native');return}
     catch(error){if(error.name==='AbortError')return}
@@ -102,18 +105,30 @@ export async function sharePublic(url,title,text='',kind='page'){
   box.innerHTML=`<header><h2>Compartilhar</h2><button type="button" aria-label="Fechar">×</button></header>
     <p></p><input aria-label="Link para compartilhar" readonly>
     <div class="ug-send"><button class="tool" type="button">Copiar link</button>
+    ${personal&&navigator.share?'<button class="tool" data-native type="button">Outros apps</button>':''}
+    ${personal?'</div><div class="ug-send"><button class="tool" type="button" data-copy-wa>Copiar para WhatsApp</button>':''}
     <a class="tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><small role="status"></small>`;
   const input=box.querySelector('input'),status=box.querySelector('small');
   box.querySelector('p').textContent=title;
   input.value=url;
   input.onclick=()=>input.select();
-  box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+url);
+  box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+wa);
   box.querySelector('a').onclick=()=>record('whatsapp');
   box.querySelector('button').onclick=()=>box.close();
-  box.querySelector('.ug-send button').onclick=async()=>{
-    try{await navigator.clipboard.writeText(url);record('copy');status.textContent='Link copiado.'}
+  const copy=async address=>{
+    input.value=address;
+    try{await navigator.clipboard.writeText(address);record('copy');status.textContent=personal&&address===wa?'Link para WhatsApp copiado.':'Link copiado.'}
     catch{input.focus();input.select();status.textContent='Link selecionado. Use a opção Copiar do seu aparelho.'}
   };
+  box.querySelector('.ug-send button').onclick=()=>copy(url);
+  if(personal){
+    box.querySelector('[data-copy-wa]').onclick=()=>copy(wa);
+    const native=box.querySelector('[data-native]');
+    if(native)native.onclick=async()=>{
+      try{await navigator.share({url});box.close()}
+      catch(error){if(error.name!=='AbortError')status.textContent='Use Copiar link.'}
+    };
+  }
   box.onclose=()=>box.remove();
   document.body.append(box);
   box.showModal();

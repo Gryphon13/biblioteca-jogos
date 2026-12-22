@@ -29,9 +29,13 @@ const reader=await route('/nodawn?via=leitor','#games','https://web.whatsapp.com
 assert.equal(reader.redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=leitor#games');
 assert.equal(reader.request.via,'whatsapp');
 assert.equal((await route('/lps?via=leitor','#colecoes')).redirect,'https://www.universogryphon.com.br/?via=leitor#colecoes');
+assert.equal((await route('/?via=wa','#inicio')).redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=grifo#inicio');
+assert.equal((await route('/lps?via=grifo','#colecoes?sem=Infantil')).redirect,'https://www.universogryphon.com.br/?via=grifo#colecoes?sem=Infantil');
+assert.equal((await route('/ir/?l=lps&via=wa','#colecoes')).redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=grifo#colecoes');
+assert.equal((await route('/lps','#colecoes','https://web.whatsapp.com/')).redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp#colecoes');
 const a=await route('/KAFKA/?via=ig','#contraponto/ler/DVPHwQjkZbd');
 assert.equal(a.request.code,'kafka');assert.equal(a.request.via,'instagram');
-assert.equal(a.redirect,'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon#contraponto/ler/DVPHwQjkZbd');
+assert.equal(a.redirect,'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon&via=grifo#contraponto/ler/DVPHwQjkZbd');
 assert.equal((await route('/ir/?l=tool&via=qr','#obra/lp-10315855')).request.via,'qr');
 assert.equal((await route('/ofertas',null)).redirect,undefined);
 assert.equal((await route('/ofertas?to=bad','https://invalid.example')).redirect,undefined);

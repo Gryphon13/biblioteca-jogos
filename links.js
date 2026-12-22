@@ -17,7 +17,7 @@ export const slugify=t=>normalize(t).replace(/[^a-z0-9]+/g,'-').slice(0,60).repl
 export function shortURL(slug,ready,via=''){
   const u=new URL(ready?'https://nogrifo.com.br/'+slug:base+'ir/');
   if(!ready)u.searchParams.set('l',slug);
-  if(Object.hasOwn(networks,via))u.searchParams.set('via',via);
+  if(via==='grifo'||Object.hasOwn(networks,via))u.searchParams.set('via',via);
   return u.href;
 }
 export const linkState=(r,now=Date.now())=>!r.active?'Pausado':r.expires&&Date.parse(r.expires)<=now?'Encerrado':!r.valid?'Revisar':'Ativo';
@@ -66,7 +66,7 @@ export async function drawQR(canvas,url){
   for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(code.isDark(y,x))ctx.fillRect((x+4)*cell,(y+4)*cell,cell,cell);
 }
 export async function manageLinks(root,app){
-  let rows,service,library=[],selected=location.hash.split('/')[2]||'',period=30,query='',group='',sort='recent',via='',saving=false;
+  let rows,service,library=[],selected=location.hash.split('/')[2]||'',period=30,query='',group='',sort='recent',via='grifo',saving=false;
   const $=s=>root.querySelector(s);
   const data=async()=>{const d=await loadLinks(app);rows=d.links;service=d.service;if(root.isConnected)app.linkCounts?.(rows)};
   try{await data()}catch{
@@ -75,7 +75,7 @@ export async function manageLinks(root,app){
   }
   if(!root.isConnected)return;
   const message=t=>{$('#ng-msg').textContent=t;app.toast(t)};
-  const reset=()=>{selected='';via='';history.replaceState({},'','#painel/links')};
+  const reset=()=>{selected='';via='grifo';history.replaceState({},'','#painel/links')};
   const active=()=>rows.find(r=>r.slug===selected);
   const status=r=>`<span class="ng-state ${({Ativo:'cr-mint',Pausado:'cr-amber',Revisar:'cr-rose'})[linkState(r)]||'cr-muted'}">${linkState(r)}</span>`;
   function screen(){
@@ -115,7 +115,7 @@ export async function manageLinks(root,app){
     el.innerHTML=`<section class="cr-box"><div class="cr-bar"><h3>${esc(r.title)}</h3>${btn('close','Fechar')}</div>
       <small>${status(r)} · Criado em ${stamp(r.created)}${r.origin?' · Automático':''}</small>
       <p class="ng-target">Destino · <a href="${esc(base+r.target)}" target="_blank" rel="noopener">${esc(r.kind==='list'?'Abrir lista filtrada':sections[r.target.slice(1)]||(r.target.startsWith('#obra/')?'Abrir ficha':'Ler ensaio'))} ↗</a></p>
-      ${online?`<label>Canal de divulgação<select id="ng-via">${choices({'':'Link simples',...networks})}</select></label>
+      ${online?`<label>Canal de divulgação<select id="ng-via">${choices({grifo:'Minha divulgação',...networks,'':'Link sem marca'})}</select></label>
       <input aria-label="Link para compartilhar" readonly value="${esc(url)}">
       <div class="ng-actions">${btn('sharecopy','Copiar link')}<a href="https://wa.me/?text=${encodeURIComponent((r.slug==='nodawn'?'Curte jogo de cartas? Dá uma olhada no No Dawn.':r.title)+' Encontra lá no Grifo. '+shortURL(r.slug,service.ready,'wa'))}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
       <div id="ng-qr"></div>`:'<p>O atalho está indisponível. Os acessos anteriores continuam no histórico.</p>'}
@@ -198,7 +198,7 @@ export async function manageLinks(root,app){
     const b=e.target.closest('[data-ng]');if(!b||saving)return;
     const action=b.dataset.ng,slug=b.closest('[data-slug]')?.dataset.slug||selected;
     const r=rows.find(x=>x.slug===slug);
-    if(action==='open'){selected=slug;via='';detail();reveal();return}
+    if(action==='open'){selected=slug;via='grifo';detail();reveal();return}
     if(action==='close'){reset();detail();return}
     if(action==='cancel'){$('#ng-focus').replaceChildren();detail();return}
     if(['new','edit','alias'].includes(action))return form(action);
@@ -219,7 +219,7 @@ export async function manageLinks(root,app){
       if(r.active&&!confirm('Pausar /'+r.slug+'? O histórico será preservado.'))return;
       return save(r,{active:!r.active});
     }
-    const url=shortURL(slug,service.ready,action==='copy'?'':via);
+    const url=shortURL(slug,service.ready,action==='copy'?'grifo':via);
     if(action==='qr'){
       const qr=$('#ng-qr');
       qr.innerHTML='<canvas aria-label="QR Code para o atalho"></canvas><small>O QR Code registra a origem como QR Code.</small><a download="nogrifo-'+slug+'.png">Baixar PNG</a>';
@@ -233,7 +233,7 @@ export async function manageLinks(root,app){
     });
     else if(['copy','sharecopy'].includes(action)){
       try{await navigator.clipboard.writeText(url);message('Link copiado.')}
-      catch{selected=slug;if(action==='copy')via='';detail();reveal();$('#ng-focus input[readonly]')?.select();message('Selecione Copiar no aparelho.')}
+      catch{selected=slug;if(action==='copy')via='grifo';detail();reveal();$('#ng-focus input[readonly]')?.select();message('Selecione Copiar no aparelho.')}
     }
   };
   screen();if(active())reveal();

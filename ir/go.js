@@ -34,7 +34,10 @@ async function go(){
     const dest=new URL(home);
     if(via!=='direto')dest.searchParams.set('utm_source',via);
     if(via==='instagram'&&params.get('via')==='ig')dest.searchParams.set('utm_content','ig-gryphon');
-    if(params.get('via')==='leitor')dest.searchParams.set('via','leitor');
+    // Only explicit campaign codes indicate a publisher. Referrers alone do not.
+    const tag=params.get('via');
+    if(tag==='leitor')dest.searchParams.set('via','leitor');
+    else if(tag==='grifo'||Object.hasOwn(names,tag))dest.searchParams.set('via','grifo');
     dest.hash=target;
     location.replace(dest.href);
   }catch{state.textContent='Não foi possível consultar o atalho. Confira a conexão e tente de novo.';retry.hidden=false}

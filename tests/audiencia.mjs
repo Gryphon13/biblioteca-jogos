@@ -61,17 +61,19 @@ trackShare('native','article','Teste');
 assert.deepEqual(sent.slice(3),[{channel:'native',kind_key:'article',item_label:'Teste'}]);
 console.log('OK · origens, comparações, conteúdo, deduplicação, privacidade');
 
-const {readerLink}=await import('../audiencia.js');
+const {taggedLink}=await import('../audiencia.js');
 const short='https://nogrifo.com.br/lps';
 const direct='https://www.universogryphon.com.br/';
-assert.equal(readerLink(short),short+'?via=leitor');
-assert.equal(readerLink(direct+'#livros?tipo=Livro'),direct+'?via=leitor#livros?tipo=Livro');
-assert.equal(readerLink('https://example.org/x'),'https://example.org/x');
+assert.equal(taggedLink(short),short+'?via=leitor');
+assert.equal(taggedLink(direct+'#livros?tipo=Livro'),direct+'?via=leitor#livros?tipo=Livro');
+assert.equal(taggedLink('https://example.org/x'),'https://example.org/x');
 owner=true;
-assert.equal(readerLink(short),short);
+assert.equal(taggedLink(short),short+'?via=grifo');
+assert.equal(taggedLink(direct+'#obra/a'),direct+'?via=grifo#obra/a');
+assert.equal(taggedLink('https://example.org/x'),'https://example.org/x');
 owner=false;
 localStorage.getItem=()=> '1';
-assert.equal(readerLink(short),short);
+assert.equal(taggedLink(short),short);
 localStorage.getItem=()=>null;
 const visits=[];
 function arrive(path,again=false){
@@ -102,6 +104,29 @@ window.dispatchEvent(new Event('pagehide'));
 assert.deepEqual(visits.slice(1),[{channel:'visit',kind_key:'article',item_label:'Kafka'}]);
 const received=renderAudience({...data,shares:{visits:7,methods:{native:1},landings:[{category:'page',label:'<Teste>',hits:4}]}});
 assert.match(received,/Compartilhamentos · 1 ação/);
-assert.match(received,/Visitas por links de leitores · 7/);
+assert.match(received,/Links de leitores<b>7/);
 assert.match(received,/50% das visitas/);
 assert.match(received,/Página · &lt;Teste&gt;/);
+
+arrive('?via=grifo#games');
+arrive('?via=wa#games',true);
+arrive('?via=wa#colecoes?sem=Infantil');
+arrive('?utm_source=whatsapp&via=grifo#livros?tipo=Livro');
+arrive('?utm_source=whatsapp#livros?tipo=Livro');
+arrive('?utm_source=whatsapp&via=leitor#livros?tipo=Livro');
+arrive('?via=grifo');
+owner=true;
+arrive('?via=wa#games');
+owner=false;
+localStorage.getItem=()=> '1';
+arrive('?via=grifo#games');
+assert.deepEqual(visits.slice(2).map(r=>[r.channel,r.item_label]),[
+  ['owner','No Dawn'],['owner_wa','LPs'],['owner_wa','Livros'],['visit','Livros'],['owner','Início e notícias']
+]);
+const attributed=renderAudience({...data,shares:{visits:1,owner_visits:3,owner_whatsapp:2,
+ owner_landings:[{category:'work',label:'Lateralus',hits:2}],whatsapp_landings:[{category:'article',label:'<Kafka>',hits:1}]}});
+assert.match(attributed,/Minhas divulgações<b>3/);
+assert.match(attributed,/Links de leitores<b>1/);
+assert.match(attributed,/2 de 3 visitas/);
+assert.match(attributed,/Contraponto · &lt;Kafka&gt;/);
+assert.match(attributed,/Ficha · Lateralus/);

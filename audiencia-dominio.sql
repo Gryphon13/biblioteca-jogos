@@ -17,7 +17,7 @@ end $migration$;
 -- Compartilhamentos públicos. Executar após a Central de links.
 create table private.ug_share_counts (
  day date not null,
- method text not null check(method in ('native','copy','whatsapp','visit')),
+ method text not null check(method in ('native','copy','whatsapp','visit','owner','owner_wa')),
  category text not null check(category in ('page','work','article','pick','news','video','release','offer')),
  label text not null check(length(label) between 1 and 150),
  hits bigint not null default 1,
@@ -35,8 +35,8 @@ begin
     or coalesce(hdr->>'user-agent','') ~* 'bot|crawler|spider|preview|headless'
     or hdr->>'dnt'='1' or hdr->>'sec-gpc'='1'
     or (auth.uid() is not null and private.is_library_owner(auth.uid()))
-    or coalesce(channel,'') not in ('native','copy','whatsapp','visit')
-    or (channel='visit' and kind_key not in ('page','work','article','pick'))
+    or coalesce(channel,'') not in ('native','copy','whatsapp','visit','owner','owner_wa')
+    or (channel in ('visit','owner','owner_wa') and kind_key not in ('page','work','article','pick'))
     or coalesce(kind_key,'') not in ('page','work','article','pick','news','video','release','offer')
     or length(btrim(coalesce(item_label,''))) not between 1 and 150
     or item_label ~* '(@|://|www\.|[[:cntrl:]]|[<>]|[0-9]{11,})' then return; end if;
@@ -60,14 +60,25 @@ begin
    select method,category,label,sum(hits) hits from private.ug_share_counts
    where day between today-days+1 and today group by method,category,label
  ), actions as (
-   select * from counts where method<>'visit'
+   select * from counts where method in ('native','copy','whatsapp')
  ), ranking as (
    select category,label,sum(hits) hits from actions group by category,label order by hits desc,label,category limit 25
+ ), owner_totals as (
+   select category,label,sum(hits) hits,coalesce(sum(hits) filter(where method='owner_wa'),0) wa
+   from counts where method in ('owner','owner_wa') group by category,label
+ ), owner_top as (
+   select category,label,hits from owner_totals order by hits desc,label,category limit 25
+ ), wa_top as (
+   select category,label,wa as hits from owner_totals where wa>0 order by wa desc,label,category limit 25
  ), landings as (
    select category,label,hits from counts where method='visit' order by hits desc,label,category limit 25
  )
  select jsonb_build_object(
   'methods',(select jsonb_object_agg(method,hits) from (select method,sum(hits) hits from actions group by method) m),
+  'owner_visits',(select coalesce(sum(hits),0) from owner_totals),
+  'owner_whatsapp',(select coalesce(sum(wa),0) from owner_totals),
+  'owner_landings',(select jsonb_agg(o order by hits desc,label,category) from owner_top o),
+  'whatsapp_landings',(select jsonb_agg(w order by hits desc,label,category) from wa_top w),
   'visits',(select coalesce(sum(hits),0) from counts where method='visit'),
   'landings',(select jsonb_agg(l order by hits desc,label,category) from landings l),
   'ranking',(select jsonb_agg(r order by hits desc,label,category) from ranking r)
