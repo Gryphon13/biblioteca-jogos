@@ -38,7 +38,7 @@ Primeiro, abra **Minha conta → Curadoria e aprovações → Integrações**. V
 | Marcar vários consoles | Em **Curadoria → Catalogar jogos**, marque PS4, PS5, Switch ou outros consoles na mesma ficha. Toque novamente para desmarcar. A escolha também aparece no card e em Editar. O jogo participa de cada filtro selecionado. A ficha compartilha formato, prioridade, nota e progresso. Use versões separadas se precisar de dados independentes. |
 | Acompanhar uma oferta | Abra **De olho** na ficha. Visitantes guardam as metas no navegador. A conta proprietária sincroniza as suas e pode receber e-mail. Em **Games → Ofertas**, “Do meu acervo” limita a seleção. |
 | Completar jogos | Em **Curadoria → Catalogar jogos**, escolha a fila. Versões agrupadas continuam com notas, plataformas e progresso individuais. |
-| Alterar a capa | Use **Trocar escolha**. A escolha atual fica em **Grifo nosso**. O arquivo guarda as anteriores. As indicações de filmes, séries e animes ficam em **Na mira do Grifo**. |
+| Alterar a capa | Use **Trocar escolha**. A escolha atual fica em **Grifo nosso**. O arquivo guarda as anteriores. Use **Fixar na Mira** nos cartões das coleções para destacar uma obra em **Na mira do Grifo**. |
 | Editar o que o site recomenda | **Fontes de notícias** e **Canais de vídeo** controlam prioridade. Em **Notícias fixadas**, desafixar libera espaço na seleção. **Conexões** reúne relações entre obras para revisar. |
 | Publicar ou moderar | Revise **Comunidade**, **Contraponto** e **Central de divulgação** separadamente. Antes de repetir um envio, confira a publicação no destino. Uma aprovação no site não publica por si só um texto no Substack. |
 | Compartilhar | Em **Central de links**, escolha o destino e o canal. Confira o endereço curto em uma janela sem login. Em **Acessos ao site**, consulte a origem e as seções visitadas. |
@@ -195,6 +195,8 @@ Para reinstalar, aplique `colaboracao.sql` após as rotinas de agendamento e reg
 ## Indicações na capa e links avulsos
 
 **Notícias** abre a lista completa pelo menu principal. No celular, use **Mais → Notícias**. Se uma consulta falhar, **Tentar de novo** atualiza os dados da capa. A capa e o total da Biblioteca contam títulos distintos. A exibição das versões continua independente desse total. Em Ofertas, produtos equivalentes da mesma loja e preço ficam juntos, com atalhos para cada versão.
+
+Em **Coleções**, toque em **Fixar na Mira** no cartão ou na ficha de um jogo, LP, livro, HQ, mangá ou jogo de mesa. Abra a pilha para escolher o volume exato. Versões do mesmo jogo compartilham a vaga. Só o proprietário vê esses botões. A obra aparece na capa e entra na lista pública de indicações enquanto estiver fixada. **Desafixar da Mira** preserva a coleção e as indicações já cadastradas.
 
 Na sua conta, entre em **Indicações → Minha lista** e use **Fixar na capa** abaixo da obra. A seleção é a mesma da Curadoria, onde você pode ordenar os cinco destaques e editar as frases e os grifos. Desafixar libera uma vaga para as escolhas automáticas. A obra pode reaparecer por ter uma frase ou nota 5.
 

@@ -4,8 +4,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios107';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios107';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount} from './universo.js?v=ios107';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios108';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios108';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -636,6 +636,7 @@ function renderCard({versions, primary:g, priorityVersions}, index) {
         <div class="card-meta"><span>${platforms}${meta.length?' · '+escapeHtml(meta.join(' · ')):''}</span>${progress&&!cups?`<span>${icon('cup')}${progress.earned}/${progress.total}</span>`:''}</div>
         ${scoreHtml(g)}${priceBadge(g,'',priceTargets(g))}
         ${rows}
+        ${ownerAccess&&!cups?miraButton(gameKey(g.title)):''}
       </div>
     </div>${footer}</article>`;
 }

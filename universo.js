@@ -47,7 +47,8 @@ const byId=id=>works.find(w=>w.id===id);
 const isAdmin=()=>app.owner()&&!!app.user();
 export const gameKey=t=>'game:'+norm(t);
 export const titleCount=games=>new Set(games.map(g=>gameKey(g.title))).size;
-const allGames=()=>app.games().map(g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),game:g}));
+const gameWork=g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),rating:g.rating,game:g});
+const allGames=()=>app.games().map(gameWork);
 const findWork=id=>byId(id)||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
 const reviews=id=>posts.filter(p=>p.target===id&&p.entry==='review'&&p.approved_at);
 function summary(id){
@@ -105,6 +106,7 @@ export async function updateUniverse(){
   worksLoaded=true;
   loadMarket({...app,openWork},works,request);
   app.refreshCounts();
+  syncMiraButtons();
   paint();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
@@ -263,7 +265,7 @@ export function latestRadar(){
 }
 let curated=[],curationReady=false,lastCounts='',retrying=false;
 function publicPool(){
-  const games=new Map(allGames().map(w=>[w.id,{...w,rating:w.game.rating}]));
+  const games=new Map(allGames().map(w=>[w.id,w]));
   return [...works.filter(w=>w.published),...games.values()];
 }
 function currentShelf(home=true){
@@ -310,7 +312,8 @@ let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
 export function finishGameLoad(success){
   gamesLoaded=true;
   gamesUnavailable=!success;
-  if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
+  if(screen==='indica'&&curated.some(v=>v.id.startsWith('game:')))paint();
+  else if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
   refreshFront();
   openLinkedWork();
 }
@@ -398,7 +401,7 @@ function collectionRow(w){
   const rating=w.rating?(w.creator?' · ':'')+'★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
-  return row(w,rating,`<small class="ug-genres">${classification}</small>${priceBadge(w)}${preview}`);
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${priceBadge(w)}${preview}${miraButton(w.id)}`);
 }
 const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -432,22 +435,44 @@ async function saveChoices(escolhas){
   if(!rows?.length||rows[0].escolhas.map(v=>v.id).join()!==escolhas.map(v=>v.id).join())throw Error();
   curated=rows[0].escolhas;
 }
-const choiceLabel=id=>curated.some(v=>v.id===id)?'Desafixar da capa':'Fixar na capa';
-async function toggleChoice(id){
-  if(!curationReady||!sourceWorks().some(w=>w.id===id))return;
-  const pinned=curated.some(v=>v.id===id);
-  if(!pinned&&curated.length>=5)return app.toast('A capa já tem cinco escolhas. Desafixe uma delas primeiro.');
-  const oldTop=[...document.querySelectorAll('[data-mira-pin]')].find(b=>b.dataset.miraPin===id);
-  const y=oldTop?.getBoundingClientRect().top;
-  await saveChoices(pinned?curated.filter(v=>v.id!==id):[...curated,{id}]);
-  if(screen!=='indica')return;
-  $('#mira-choices').innerHTML=currentShelf(false);
-  if(oldTop?.isConnected){
-    oldTop.textContent=choiceLabel(id);
-    oldTop.setAttribute('aria-pressed',String(!pinned));
-    window.scrollBy(0,oldTop.getBoundingClientRect().top-y);
+const fixedInMira=id=>curated.some(v=>v.id===id);
+const choiceLabel=(pinned,inMira)=>inMira?(pinned?'Desafixar da capa':'Fixar na capa'):
+  (pinned?'Desafixar da Mira':'Fixar na Mira');
+export function miraButton(id,inMira=false){
+  if(!isAdmin())return '';
+  const pinned=fixedInMira(id);
+  return `<button type="button" class="ug-pin" data-mira-pin="${esc(id)}" aria-pressed="${pinned}" ${curationReady?'':'hidden'}>${choiceLabel(pinned,inMira)}</button>`;
+}
+function syncMiraButtons(){
+  for(const b of document.querySelectorAll('[data-mira-pin]')){
+    const pinned=fixedInMira(b.dataset.miraPin);
+    b.hidden=!isAdmin()||!curationReady;
+    b.textContent=choiceLabel(pinned,b.closest('.ug-pick-row'));
+    b.setAttribute('aria-pressed',String(pinned));
   }
-  app.toast(pinned?'Desafixado. As vagas livres usam as recomendações automáticas.':`Fixado na capa · ${curated.length} de 5`);
+}
+let savingChoice=false;
+async function toggleChoice(button){
+  const id=button.dataset.miraPin;
+  if(savingChoice||!isAdmin()||!curationReady)return;
+  const work=findWork(id);
+  if(!work?.published&&!work?.game)return;
+  const pinned=fixedInMira(id);
+  if(!pinned&&curated.length>=5)return app.toast('A capa já tem cinco escolhas. Desafixe uma delas primeiro.');
+  savingChoice=true;
+  try{
+    await saveChoices(pinned?curated.filter(v=>v.id!==id):[...curated,{id}]);
+    const anchor=button.closest('.ug-pick-row');
+    const top=anchor?.getBoundingClientRect().top;
+    syncMiraButtons();
+    if(screen==='indica'){
+      if(pinned&&!work.recommended)paint();
+      else if($('#mira-choices'))$('#mira-choices').innerHTML=currentShelf(false);
+    }
+    if(anchor?.isConnected)window.scrollBy(0,anchor.getBoundingClientRect().top-top);
+    if(screen==='inicio')refreshFront();
+    app.toast(pinned?'Desafixado. As vagas livres usam as recomendações automáticas.':`Fixado na Mira · ${curated.length} de 5`);
+  }finally{savingChoice=false}
 }
 function recommendation(w){
   const genres=w.genres||[];
@@ -468,7 +493,7 @@ function recommendation(w){
       ${onScreen(w.kind)&&!service?'<small class="ug-platform">Onde assistir ›</small>':''}</span>
     </button>
     ${service?`<small class="ug-platform">${service}</small>`:''}
-    ${isAdmin()&&curationReady?`<button class="ug-pin" data-mira-pin="${esc(w.id)}" aria-pressed="${curated.some(v=>v.id===w.id)}">${choiceLabel(w.id)}</button>`:''}</article>`;
+    ${miraButton(w.id,true)}</article>`;
 }
 function streaming(w){
   const search='https://www.justwatch.com/br/busca?q='+encodeURIComponent(w.title.startsWith('Samurai X:')?'Rurouni Kenshin':w.title);
@@ -505,7 +530,17 @@ function prioritize(tags){
   return [...tags.filter(g=>genresIn.includes(g)),...tags.filter(g=>!genresIn.includes(g))];
 }
 function sourceWorks(){
-  if(screen==='indica')return works.filter(w=>w.recommended&&w.published);
+  if(screen==='indica'){
+    const list=works.filter(w=>w.published&&(w.recommended||fixedInMira(w.id)));
+    const wanted=new Set(curated.map(v=>v.id).filter(id=>id.startsWith('game:')));
+    if(wanted.size){
+      for(const game of app.games()){
+        if(wanted.delete(gameKey(game.title)))list.push(gameWork(game));
+        if(!wanted.size)break;
+      }
+    }
+    return list;
+  }
   const group=screen==='mesa'?['Board game']:screen==='livros'?reading:['LP'];
   return works.filter(w=>w.collected&&w.published&&group.includes(w.kind));
 }
@@ -953,6 +988,7 @@ function openWork(id,count=true){
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
     <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    ${w.published&&(w.collected||w.recommended)?miraButton(w.id):''}
     ${canClassify?reclassify(w,stack):''}
     ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
     ${w.personal_note?`<p><strong>Gryphon</strong> · ${esc(w.personal_note)}</p>`:''}
@@ -983,7 +1019,7 @@ export function discussion(parent,id,title,kind){
   const section=document.createElement('div');
   section.className='ug-talk';
   section.innerHTML=`<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
-    ${isAdmin()&&kind==='Game'?'<button class="tool" data-game-pick>Destacar na capa</button>':''}
+    ${isAdmin()&&kind==='Game'?`<button class="tool" data-game-pick>Grifo nosso</button>${miraButton(id)}`:''}
     ${reviews(id).map(r=>`<article><strong>${esc(r.alias)} · ★ ${r.score}/5</strong><small>${date(r.approved_at)}</small><p>${esc(r.message)}</p></article>`).join('')}`;
   section.querySelector('[data-review]').onclick=()=>contribute({id,title,kind});
   const pickGame=section.querySelector('[data-game-pick]');
@@ -1238,7 +1274,7 @@ async function click(button){
   if(!isAdmin())return;
   if(d.addLink)return addLink(d.addLink==='video');
   if(d.videoPin||d.videoFeature)return changeVideo(d.videoPin||d.videoFeature,!!d.videoFeature);
-  if(d.miraPin)return toggleChoice(d.miraPin);
+  if(d.miraPin)return toggleChoice(button);
   if(d.pin)return togglePin(d.pin);
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);

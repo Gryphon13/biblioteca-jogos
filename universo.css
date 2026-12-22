@@ -472,3 +472,8 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-video-controls button,[data-add-link]{min-height:44px}
 .ug-video-title:hover strong{color:var(--accent)}
 @media(max-width:680px){.ug-video-grid{grid-template-columns:minmax(0,1fr)}}
+
+[data-mira-pin]{min-height:44px}
+.mk-entry [data-mira-pin]{position:relative;z-index:2;display:block;white-space:normal;text-align:left}
+[data-mira-pin][hidden]{display:none}
+[data-mira-pin][aria-pressed=true]{color:var(--text)}

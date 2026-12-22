@@ -36,8 +36,8 @@ await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 localStorage.setItem('ug-sem-metricas','1');
 const nativeFetch=window.fetch;
 window.fetch=(url,options)=>String(url).includes('/rest/v1/works?')?
-  new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([]))}):String(url).startsWith('https://')?
-  Promise.resolve(Response.json([])):nativeFetch(url,options);
+  new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true}]))}):String(url).startsWith('https://')?
+  Promise.resolve(Response.json(String(url).includes('/rest/v1/ug_mira?')?[{escolhas:[{id:'visita'}]}]:[])):nativeFetch(url,options);
 `});
 await send('Page.navigate',{url:'http://127.0.0.1:8907/#inicio'});
 await until("Number(document.querySelector('#shown-count')?.textContent)>1");
@@ -52,9 +52,16 @@ assert.equal(await inspect("document.querySelector('#ug-title').textContent"),'E
 await click('#ug-body a');
 await until("location.hash==='#colecoes' && !document.querySelector('#ug-modal').open");
 assert.equal(await bannerCount(),0);
+await go('livros');
+await until("!!document.querySelector('.mk-open[data-work=visita]')");
+assert.equal(await inspect("!!document.querySelector('[data-mira-pin]')"),false);
+await go('indica');
+await until("!!document.querySelector('.ug-recs [data-work=visita]')");
+assert.equal(await inspect("!!document.querySelector('[data-mira-pin]')"),false);
 await go('games-biblioteca');
 await until("document.querySelector('#scenery').naturalWidth>0 && [...document.querySelectorAll('#picks img')].some(img=>img.naturalWidth>0)");
 assert.ok(await bannerCount()>0);
+assert.equal(await inspect("document.querySelectorAll('[data-mira-pin]').length"),0);
 await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
 const totalTitles=await inspect("document.querySelector('#shown-count').textContent");
 await click('#group-toggle');
@@ -81,7 +88,12 @@ window.fetch=async (input,opts)=>{
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(!url.startsWith('https://'))return previous(input,opts);
-  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
+  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5},
+    ...[1,2].map(n=>({id:'akira'+n,title:'Akira - Volume '+n,kind:'Mangá',published:true,collected:true})),
+    {id:'disco',title:'Disco',kind:'LP',published:true,collected:true},
+    {id:'mesa',title:'Tabuleiro',kind:'Board game',published:true,collected:true},
+    {id:'reserva',title:'Outro disco',kind:'LP',published:true,collected:true},
+    {id:'rascunho',title:'Privado',kind:'LP',published:false,collected:true}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.includes('/rest/v1/ug_editorial_links?')){
     if(opts?.method==='PATCH')Object.assign(window.links.find(v=>v.url===new URL(url).searchParams.get('url').slice(3)),JSON.parse(opts.body));
@@ -206,6 +218,44 @@ await click('[data-mira-pin=test]');
 await until("window.slot.length===0");
 await click('[data-mira-pin=test]');
 await until("window.slot[0]?.id==='test'");
+await go('livros');
+await click('.book-stack .mk-open');
+await until("!!document.querySelector('[data-mira-pin=akira2]')?.offsetWidth");
+const pin=async id=>{
+  const selector='[data-mira-pin="'+id+'"]';
+  await until(`(()=>{const b=document.querySelector('${selector}');b.scrollIntoView({block:'center',behavior:'instant'});
+    const r=b.getBoundingClientRect();return r.height>=44 && document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===b && document.documentElement.scrollWidth<=innerWidth})()`);
+  await click(selector);
+  await until(`document.querySelector('${selector}')?.getAttribute('aria-pressed')==='true'`);
+};
+await pin('akira2');
+assert.deepEqual(await inspect("window.slot.map(v=>v.id)"),['test','akira2']);
+await go('inicio');
+await until("!!document.querySelector('.mira [data-work=akira2]')");
+await go('indica');
+assert.equal(await inspect("document.querySelectorAll('.ug-recs [data-work=akira2]').length"),1);
+assert.equal(await inspect("document.querySelectorAll('.ug-recs [data-work=test]').length"),1);
+await click('[data-mira-pin=akira2]');
+await until("!document.querySelector('.ug-recs [data-work=akira2]')");
+await go('livros');
+await until("!!document.querySelector('[data-mira-pin=akira2]')");
+assert.equal(await inspect("document.querySelector('[data-mira-pin=akira2]').getAttribute('aria-pressed')"),'false');
+await go('games-biblioteca');
+await pin('game:exemplo');
+await go('mesa');
+await pin('mesa');
+await go('colecoes');
+assert.equal(await inspect("!!document.querySelector('[data-mira-pin=rascunho]')"),false);
+await pin('disco');
+await pin('reserva');
+await go('livros');
+await click('[data-mira-pin=akira1]');
+assert.equal(await inspect("window.slot.length"),5);
+assert.equal(await inspect("window.slot.some(v=>v.id==='akira1')"),false);
+await go('indica');
+assert.equal(await inspect("document.querySelectorAll('.ug-recs [data-work]').length"),5);
+assert.equal(await inspect("document.querySelectorAll('.mira [data-work]').length"),5);
+console.log('Mira nas quatro coleções, volume individual, remoção e limite compartilhado OK');
 await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#studio-compose');
