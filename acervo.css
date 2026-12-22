@@ -187,3 +187,14 @@ button.ug-public-share:not(.tool):is(:hover,:focus-visible){background:color-mix
 .ug-send-public .tool{flex:1;justify-content:center;text-decoration:none}
 #news-tools{scroll-margin-top:18px}
 #filters,dialog[open],#sheet-body:has(#market-filter){overscroll-behavior-y:contain}
+
+.ug-missing .cr-pin>div:first-child{min-width:0;overflow-wrap:anywhere}
+.ug-cover-actions{display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0}
+.ug-upload{display:grid;gap:8px;min-width:0}
+.ug-upload small{color:var(--muted);line-height:1.45}
+.ug-upload [hidden],.ug-upload :empty:is(div,small){display:none}
+#ug-modal .ug-upload input[type=file]{width:100%;min-width:0;max-width:100%;padding:9px;overflow:hidden}
+.ug-upload input::file-selector-button{border:0;background:var(--selected);color:var(--ink);padding:9px 12px;border-radius:12px;font:inherit;cursor:pointer}
+.ug-upload .ug-cover-preview{object-fit:contain;max-height:220px;max-width:min(100%,220px);border-radius:5px}
+.ug-art img[src*="/storage/v1/object/public/covers/"]{object-fit:contain}
+@media(max-width:640px){.ug-cover-actions{flex-shrink:1}}

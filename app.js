@@ -4,8 +4,8 @@ import {choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
 import {startVisits,trackOpen} from './audiencia.js?v=ios72';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios72';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios72';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios73';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios73';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -722,7 +722,7 @@ async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=
 async function uploadCover(file,id){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
 async function boot(){
   const returning=location.hash.includes('access_token=');
-  setupUniverse({api,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
+  setupUniverse({api,uploadCover,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
     games:activeGames,scores,consoleFor,openEditor,openTriage,triageQueue,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
   document.addEventListener('ug-market',()=>{if(!$('#library').hidden)render()});
   for(const [value,label] of Object.entries(STATUS)){$('#status-filter').add(new Option(label,value));}

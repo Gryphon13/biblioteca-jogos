@@ -53,3 +53,10 @@ assert.deepEqual(selectedIds(['x'],'privado',''),['x']);
 assert.equal(selectionRoute('colecoes?itens=Favoritos').selection.market,'');
 assert.ok(parts(listText('colecoes',Array(100).fill({kind:'LP',creator:'Tool',title:'Lateralus'}),filtered))[0].includes(filtered));
 console.log('Combinação de filtros, listas privadas, volumes e capas OK');
+
+const {coverSize}=await import('../capas.js');
+assert.deepEqual(coverSize(1600,2400),[800,1200]);
+assert.deepEqual(coverSize(2200,2200),[1200,1200]);
+assert.deepEqual(coverSize(600,800),[600,800]);
+assert.deepEqual(coverSize(2400,1200),[1200,600]);
+assert.throws(()=>coverSize(1,1));

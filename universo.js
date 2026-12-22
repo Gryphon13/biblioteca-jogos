@@ -1,7 +1,7 @@
 import {setupGroups} from './grupos.js?v=ios72';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios72';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios72';
-import {coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios70';
+import {coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios73';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios62';
@@ -119,6 +119,7 @@ function formAction(fn){
   };
 }
 function errorText(err){
+  if(/Capa inválida|Falha no envio da capa/.test(err.message))return 'Confira a foto, o link da imagem ou o ISBN.';
   if(/works_distinct/.test(err.message))return 'Já existe uma ficha para essa obra. Acrescente a edição nela.';
   if(/Limite de envios|Confirme seu e-mail|Entre novamente/.test(err.message))return err.message;
   return 'Não foi possível salvar. Confira os campos, a conexão e a sua conta.';
@@ -805,7 +806,7 @@ function openWork(id,count=true){
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
-    ${isAdmin()?`<div class="ug-actions"><button class="tool" data-edit-work="${w.id}">Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`);
+    ${isAdmin()?`<div class="ug-actions">${$('#cr-covers')?`<button class="tool" data-edit-work="${esc(w.id)}">Editar capa</button>`:''}<button class="tool" data-edit-work="${esc(w.id)}" data-full-work>Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`);
   if(canClassify)bindReadingChange(w,stack);
   if(isAdmin()&&onScreen(w.kind)){
     bindViewing();
@@ -947,16 +948,17 @@ function coverURL(str){
   if(str.trim()&&!art(str.trim()))throw Error('Capa inválida');
   return str.trim();
 }
-function edit(w={}){
+function edit(w={},full=false){
   if(!w.id&&screen==='indica')w={kind:'Anime',recommended:true,collected:false};
-  const coverOnly=w.id&&!!$('#cr-covers');
-  const artFields=`    ${input('cover','Capa da edição (URL ou ISBN)',w.cover)}
+  const coverOnly=!full&&w.id&&!!$('#cr-covers');
+  const artFields=`    ${uploadFields}${input('cover','Capa da edição (URL ou ISBN)',w.cover)}
     ${w.kind==='LP'||reading.includes(w.kind)?input('reference_cover','Capa de referência (URL)',w.reference_cover,'type="url" pattern="https://.+"'):''}
     <button type="button" class="tool" id="ug-covers" ${coverOnly&&!reading.includes(w.kind)?'hidden':''}>Buscar título na Open Library</button><div id="ug-cover-results"></div>
 `;
   if(coverOnly){
     modal(w.title,`<form class="ug-form ug-edit-art">
-      <small>${esc([w.creator,...(w.editions||[])].filter(Boolean).join(' · '))}</small>
+      <small>${esc([w.kind,w.creator,...(w.editions||[])].filter(Boolean).join(' · '))}</small>
+      ${w.description?`<details><summary>${reading.includes(w.kind)?'Ler sinopse':'Ver descrição'}</summary><p>${esc(w.description)}</p></details>`:''}
       ${artFields}${submit('Salvar capa')}</form>`);
   }else{
   modal(w.id?'Revisar ficha':'Nova ficha',`<form class="ug-form">
@@ -977,26 +979,7 @@ function edit(w={}){
     ${submit('Salvar ficha')}</form>`);
     bindViewing();
   }
-  if(coverOnly){
-    const field=$('#ug-body [name=cover]');
-    const preview=document.createElement('div');
-    field.closest('label').after(preview);
-    const show=()=>{
-      try{
-        const src=coverURL(field.value)||coverURL($('#ug-body [name=reference_cover]')?.value||'');
-        preview.innerHTML=src?`<img alt="Prévia da capa" class="ug-cover-preview" src="${esc(src)}" referrerpolicy="no-referrer">`:'';
-        const img=preview.querySelector('img');
-        if(img){
-          img.onerror=()=>{if(img.isConnected)preview.textContent='Não foi possível abrir esta imagem.'};
-          img.onload=()=>{if(img.naturalWidth<=2)img.onerror()};
-        }
-      }catch{preview.textContent='Confira o endereço ou o ISBN.'}
-    };
-    field.onchange=show;
-    const ref=$('#ug-body [name=reference_cover]');
-    if(ref)ref.onchange=show;
-    show();
-  }
+  const saveCover=coverEditor($('#ug-body form'),coverURL,app.uploadCover);
   $('#ug-covers').onclick=async e=>{
     const button=e.currentTarget,form=button.form,box=$('#ug-cover-results');
     const title=coverOnly?w.title:form.elements.title.value.trim();
@@ -1017,14 +1000,14 @@ function edit(w={}){
   };
   formAction(async data=>{
     if(coverOnly){
-      const cover=coverURL(data.cover);
+      const cover=await saveCover(data.cover);
       const patch={cover};
       if('reference_cover' in data)patch.reference_cover=data.reference_cover.trim();
       await request('works?id=eq.'+w.id,'PATCH',patch);
       return saved('Capa atualizada.');
     }
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
-    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:coverURL(data.cover),...viewingData(data,data.kind),
+    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:await saveCover(data.cover),...viewingData(data,data.kind),
       editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected,recommended:!!data.recommended};
     const services=onScreen(data.kind)?[...new Set(data.services.split(',').map(s=>s.trim()).filter(Boolean))]:[];
     const watch_url=onScreen(data.kind)&&data.watch_url.trim()||null;
@@ -1058,7 +1041,7 @@ async function click(button){
   }
   if(!isAdmin())return;
   if(d.pin)return togglePin(d.pin);
-  if(d.editWork!=null)return edit(byId(d.editWork));
+  if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);
   if(d.confirmWork)await request('works?id=eq.'+d.confirmWork,'PATCH',{published:true});
   else if(d.removeWork&&confirm('Descartar este rascunho?'))await request('works?published=eq.false&id=eq.'+d.removeWork,'DELETE');

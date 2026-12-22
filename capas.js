@@ -53,7 +53,12 @@ export function coverReview(root,works,app,coverChoices){
     if(!running)app.refreshCounts();
     if(!running)status.textContent=issues.length+' para revisar · '+pending.length+' sem verificação · '+list.length+' fichas';
     out.innerHTML=issues.map((item,i)=>`<div class="cr-pin"><div><small>${coverIssue(item)}</small><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></div>
-      <button class="tool" ${item.game?'data-fix-game="'+i+'"':'data-edit-work="'+esc(item.id)+'"'}>Editar capa</button></div>`).join('');
+      <div class="ug-cover-actions"><button type="button" class="tool" ${item.game?'data-see-game="'+i+'"':'data-work="'+esc(item.id)+'"'}>Ver ficha</button>
+      <button type="button" class="tool" ${item.game?'data-fix-game="'+i+'"':'data-edit-work="'+esc(item.id)+'"'}>Editar capa</button></div></div>`).join('');
+    out.querySelectorAll('[data-see-game]').forEach(b=>b.onclick=()=>{
+      const game=app.games().find(g=>g.id===issues[b.dataset.seeGame].id);
+      if(game&&app.owner())app.openGame(game);
+    });
     out.querySelectorAll('[data-fix-game]').forEach(b=>b.onclick=()=>{if(app.owner())app.openEditor(issues[b.dataset.fixGame].id)});
   }
   root.closest('#curadoria').refreshGames=()=>{if(!running&&app.owner()&&root.isConnected)draw()};
@@ -81,4 +86,109 @@ export function coverReview(root,works,app,coverChoices){
     }
   };
   draw();
+}
+
+// A imagem original fica no aparelho. A ficha recebe apenas a URL da cópia reduzida.
+export function coverSize(width,height){
+  if(!(width>2&&height>2))throw Error('Imagem inválida');
+  const scale=Math.min(1,1200/Math.max(width,height));
+  return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
+}
+async function prepareCover(file){
+  const image=new Image(),address=URL.createObjectURL(file);
+  try{
+    image.src=address;
+    await image.decode();
+    const canvas=document.createElement('canvas');
+    [canvas.width,canvas.height]=coverSize(image.naturalWidth,image.naturalHeight);
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.89));
+    if(!blob?.size||blob.size>5*1024*1024)throw Error('Conversão indisponível');
+    return {blob,width:canvas.width,height:canvas.height};
+  }finally{URL.revokeObjectURL(address)}
+}
+export const uploadFields=`<div class="ug-upload">
+  <label>Enviar imagem do aparelho<input type="file" data-image accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif"></label>
+  <small>Escolha uma foto ou cole a imagem aqui. A capa será ajustada sem cortes. Ao salvar, a cópia ficará pública.</small>
+  <div data-preview></div><small data-note aria-live="polite"></small>
+  <button type="button" class="tool" data-reset-image hidden>Cancelar imagem</button></div>`;
+export function coverEditor(form,coverURL,upload){
+  const field=form.elements.cover,ref=form.elements.reference_cover;
+  const picker=form.querySelector('[data-image]'),reset=form.querySelector('[data-reset-image]');
+  const preview=form.querySelector('[data-preview]'),note=form.querySelector('[data-note]');
+  const submit=form.querySelector('button[type=submit]');
+  let seq=0,timer,choice,uploaded,failed=false;
+  function show(src,local=false){
+    preview.replaceChildren();
+    if(!src)return;
+    const img=new Image();
+    img.className='ug-cover-preview';img.alt='Prévia da capa';img.referrerPolicy='no-referrer';
+    img.onerror=()=>{
+      if(local)URL.revokeObjectURL(src);
+      if(img.isConnected){
+        preview.replaceChildren();
+        note.textContent='A imagem não abriu. Confira o link direto ou envie a foto do aparelho.';
+      }
+    };
+    img.onload=()=>{
+      if(img.naturalWidth<=2||img.naturalHeight<=2)return img.onerror();
+      if(local)URL.revokeObjectURL(src);
+    };
+    preview.append(img);img.src=src;
+  }
+  function original(){
+    seq++;clearTimeout(timer);
+    choice=uploaded=null;failed=false;
+    reset.hidden=true;picker.value='';field.readOnly=false;
+    note.textContent='';submit.disabled=false;
+    try{show(coverURL(field.value)||coverURL(ref?.value||''))}
+    catch{show('');note.textContent='Confira o endereço HTTPS ou o ISBN.'}
+  }
+  async function prepare(file){
+    if(!file)return;
+    const token=++seq;
+    clearTimeout(timer);choice=uploaded=null;failed=false;
+    submit.disabled=field.readOnly=true;reset.hidden=false;
+    note.textContent='Ajustando a imagem…';show('');
+    try{
+      const {blob,width,height}=await prepareCover(file);
+      if(token!==seq||!form.isConnected)return;
+      choice=blob;
+      show(URL.createObjectURL(blob),true);
+      note.textContent=`${width} × ${height} pixels · ${Math.ceil(blob.size/1024)} KB. A imagem substituirá a capa da edição ao salvar.`;
+    }catch{
+      if(token===seq){
+        failed=true;
+        note.textContent='Não consegui abrir a imagem. Tente uma foto JPG, PNG ou WebP, ou cancele a escolha.';
+      }
+    }finally{if(token===seq)submit.disabled=failed}
+  }
+  picker.onchange=()=>prepare(picker.files[0]);
+  reset.onclick=original;
+  form.addEventListener('paste',event=>{
+    const file=Array.from(event.clipboardData?.files||[]).find(f=>f.type.startsWith('image/'));
+    if(file&&!submit.disabled){event.preventDefault();picker.value='';prepare(file)}
+  });
+  field.onchange=original;
+  field.oninput=()=>{clearTimeout(timer);timer=setTimeout(original,420)};
+  if(ref)ref.onchange=()=>{if(reset.hidden)original()};
+  original();
+  return async value=>{
+    clearTimeout(timer);
+    if(!choice)return coverURL(value);
+    if(uploaded)return uploaded;
+    picker.disabled=reset.disabled=true;
+    note.textContent='Enviando capa…';
+    try{
+      uploaded=await upload(choice,'obra-'+crypto.randomUUID());
+      note.textContent='Imagem enviada. Salvando a ficha…';
+      return uploaded;
+    }catch{
+      note.textContent='Falha no envio. Confira sua conexão e tente salvar novamente.';
+      throw Error('Falha no envio da capa');
+    }finally{picker.disabled=reset.disabled=false}
+  };
 }
