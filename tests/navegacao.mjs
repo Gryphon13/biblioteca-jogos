@@ -25,7 +25,7 @@ await send('Page.enable');await send('Runtime.enable');
 socket.addEventListener('message',e=>{const o=JSON.parse(e.data);if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)});
 const go=async route=>{await inspect("location.hash='"+route+"'");await wait(400)};
 const click=async s=>{await inspect("document.querySelector('"+s+"').click()");await wait(180)};
-await send('Emulation.setDeviceMetricsOverride',{width:process.argv[3]==='desktop'?1366:390,height:844,deviceScaleFactor:1,mobile:true});
+await send('Emulation.setDeviceMetricsOverride',{width:process.argv[3]==='desktop'?1366:375,height:844,deviceScaleFactor:1,mobile:true});
 
 
 await send('Network.enable');
@@ -74,8 +74,15 @@ localStorage.setItem('biblioteca-jogos-v1',JSON.stringify([sample]));
 localStorage.setItem('biblioteca-jogos-session-v1',JSON.stringify({access_token:'mock',expires_at:Date.now()/1000+900}));
 window.fetch=async (input,opts)=>{
   const url=String(input);
+  if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(!url.startsWith('https://'))return previous(input,opts);
+  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
+  if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
+  if(url.includes('/rest/v1/ug_mira?')){
+    if(opts?.method==='PATCH')window.slot=JSON.parse(opts.body).escolhas;
+    return Response.json([{escolhas:window.slot||[]}]);
+  }
   if(url.includes('/auth/v1/user'))return Response.json({id:'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
     if(opts?.method==='POST'){
@@ -121,6 +128,28 @@ assert.deepEqual(await selected('quick'),['PS5','Switch']);
 await click('[data-quick-field=console][data-value=PS4]');
 assert.deepEqual(await selected('quick'),['PS4','PS5','Switch']);
 console.log('Curadoria, sincronização simulada, filtros, edição, card OK',await inspect("document.documentElement.scrollWidth"),await inspect("innerWidth"));
+await go('painel/mira');
+await until("!!document.querySelector('#cr-mira select option')");
+await click('#cr-mira [data-add]');
+await inspect(`{const f=document.querySelector('#cr-mira textarea');f.value='Uma frase';f.dispatchEvent(new Event('input'));f.setSelectionRange(4,9)}`);
+await click('#cr-mira fieldset button');
+await click('#cr-mira [data-save]');
+await until("!!window.slot?.length");
+await go('inicio');
+await until("document.querySelector('.mira mark')?.textContent==='frase'");
+await until("!document.querySelector('.mira img')");
+assert.ok(await inspect("document.querySelector('.mira .book').textContent.includes('Teste de leitura')"));
+assert.equal(await inspect("getComputedStyle(document.querySelector('.ug-counts')).position"),'static');
+await go('noticias');
+assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
+await go('indica');
+await until("document.querySelector('.mira mark')?.textContent==='frase'");
+await go('divulgacao');
+await until("document.querySelector('#studio-compose')?.disabled===false");
+await click('#studio-compose');
+await until("document.querySelector('#studio-wa')?.value.includes('contraponto/ler/teste')");
+assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
+console.log('Curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});

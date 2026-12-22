@@ -12,7 +12,7 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
-import {mountStudio} from './divulgacao.js?v=ios95';
+import {mountStudio} from './divulgacao.js?v=ios99';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios97';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios95';
@@ -512,7 +512,7 @@ function paint(){
   const root=$('#universe');
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,works:()=>works.filter(w=>w.published),games:allGames});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames});
     return;
   }
   if(screen==='contato')return renderContact(root);

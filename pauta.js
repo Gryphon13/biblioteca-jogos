@@ -61,7 +61,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
   const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&Date.parse(n.date)>today-86400000&&n.title.length<105)
     .map(n=>({...n,...(rules[n.source]||sourceRule(n.source))})).filter(n=>n.language==='pt'&&pt(n.title+' '+(n.summary||''))&&pt(n.summary))
     .sort(newsOrder),'source').slice(0,4);
-  add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#inicio',headlines.map(n=>card(n.title,n.summary,source(n),n.source,n.url)),
+  add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#noticias',headlines.map(n=>card(n.title,n.summary,source(n),n.source,n.url)),
     'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+headlines.map(n=>n.title+' · '+n.source).join('\n'));
   const planned=releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
@@ -124,4 +124,27 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
     card('Sombras','Lucretia consegue passar pela defesa sem ser bloqueada. Qual das duas linhagens combina mais com você?','https://nodawntcg.com/assets/launch/card-lucretia-voss.5de764cf961c.webp','Lucretia Voss',indie.link)
   ],'Quem gosta de Magic e de Vampiro vai entender por que estou de olho no jogo que meu amigo está fazendo. Já coloquei as seis linhagens e o trailer no site.','vinho');
   return rows;
+}
+
+// O seletor só recebe ensaios publicados e conexões já aprovadas.
+export function themeDraft(row,links,date,week,url){
+  if(row?.status!=='published')throw Error('Escolha um ensaio publicado.');
+  const d=row.content,section='#contraponto/ler/'+row.id;
+  const paragraphs=[d.expanded||d.transcript||d.original,d.subtitle].filter(Boolean).join('\n').split(/\n+|(?<=[.!?])\s+/);
+  const quotes=[...new Set(paragraphs.map(p=>fullSentence(p,180)).filter(Boolean))].slice(0,2);
+  const music={title:d.track||'',composer:d.composer||'',artist:d.artist||'',url:d.youtube||d.spotify||d.apple||''};
+  const items=[card(d.title,quotes[0]||d.title,d.images?'cp:'+row.id:d.cover||'tipo:frase','Fábio Souza',url)];
+  if(quotes[1])items.push(card('Um trecho do ensaio',quotes[1],'tipo:frase','Contraponto',url));
+  if(music.title)items.push(card('Pra ouvir enquanto lê',music.title,'tipo:musica',music.composer||music.artist||'Trilha de leitura',music.url));
+  const related=links.slice(0,3);
+  for(const {work,relation} of related){
+    const line=fullSentence(relation,180)||(relation?.length<=180&&relation)||[work.kind,work.creator].filter(Boolean).join(' · ');
+    items.push(card(work.title,line,'tipo:obra','Em diálogo com o ensaio',url));
+  }
+  items.push(card('Continue a leitura','Leia o ensaio completo no Contraponto. O link está na bio.','tipo:frase','Universo Gryphon',url));
+  const body=['*'+d.title+'*',quotes[0],related.length?'Em diálogo com '+related.map(x=>x.work.title).join(', ')+'.':''].filter(Boolean).join('\n\n');
+  const code=Array.from(row.id,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+  return {id:'tema-'+week+'-'+code,status:'idea',content:{kind:'Contraponto',editorial:true,headline:clip(d.title,64),
+    date,palette:'vinho',subtitle:'Fábio Souza   ·   Psicanálise e cultura',section,music,items,
+    whatsapp:body+'\n\n'+url,caption:suggestedCaption(body.replaceAll('*',''),'\n\nLeia no Contraponto. Link na bio.\n\n#Contraponto #UniversoGryphon')}};
 }

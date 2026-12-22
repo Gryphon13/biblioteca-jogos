@@ -1,0 +1,12 @@
+import {themeDraft,storyCaption,hashtagCount} from '../pauta.js';
+import assert from 'node:assert/strict';
+const row={id:'aB_01',status:'published',content:{title:'Ensaio',original:'Uma frase completa. Uma segunda frase.',images:1}};
+const url='https://www.universogryphon.com.br/#contraponto/ler/aB_01';
+const draft=themeDraft(row,[{work:{title:'Livro',kind:'HQ'},relation:'Uma relação aprovada.'}],'2026-12-21',1234,url);
+assert.equal(draft.status,'idea');
+assert.match(draft.id,/^[a-z0-9-]{1,80}$/);
+assert.ok(draft.content.whatsapp.endsWith(url));
+assert.ok(draft.content.items.some(i=>i.title==='Livro'));
+assert.ok(hashtagCount(draft.content.caption)<=5);
+assert.ok(!storyCaption(draft.content).includes('\n'));
+assert.throws(()=>themeDraft({...row,status:'draft'}));

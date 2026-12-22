@@ -1,6 +1,7 @@
-import {pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios70';
+import {pageURL} from './compartilhar.js?v=ios91';
+import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios99';
 import {studioLink} from './links.js?v=ios95';
-import {campaign} from './audiencia.js?v=ios95';
+import {campaign,taggedLink} from './audiencia.js?v=ios95';
 import {draw,money,shortDate,deadline} from './arte.js?v=ios57';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
@@ -82,7 +83,7 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
 }
 function warning(data,prices){
   if(data.until&&Date.parse(data.until)<=Date.now()||data.items.some(i=>i.until&&Date.parse(i.until)<=Date.now()))return 'O prazo desta seleção acabou.';
-  if(data.section==='#inicio'&&data.date!==today())return 'As notícias são de outra data. Confira a pauta de hoje.';
+  if(['#inicio','#noticias'].includes(data.section)&&data.date!==today())return 'As notícias são de outra data. Confira a pauta de hoje.';
   if(data.section==='#lancamentos'&&data.items.some(x=>x.date<today()))return 'A agenda mudou. Escolha novas datas.';
   if(data.items.some(i=>i.price!=null)){
     if(!data.until&&!fresh(data.date))return 'Seleção antiga. Prepare um novo Garimpo com os valores atuais.';
@@ -100,7 +101,10 @@ export async function mountStudio(root,ctx){
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
     <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
     <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
-    <div class="studio-layout"><aside><label for="studio-list">Sua pauta</label>
+    <div class="studio-layout"><aside><label for="studio-essay">Tema da semana</label>
+    <select id="studio-essay" disabled><option>Buscando ensaios publicados…</option></select>
+    <button class="tool" type="button" id="studio-compose" disabled>Preparar para revisão</button>
+    <label for="studio-list">Sua pauta</label>
     <select id="studio-list" disabled><option>Buscando rascunhos…</option></select>
     <small id="studio-info" role="status">Conferindo as sugestões da semana…</small></aside>
     <div id="studio-editor"></div><details id="ig-history"></details></div></section>`;
@@ -171,7 +175,7 @@ export async function mountStudio(root,ctx){
     if(block){
       for(const id of ['studio-reset','studio-approve','studio-archive','studio-save'])$('#'+id).hidden=true;
     }
-    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
+    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-wa,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
     for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
     const mode=$('#ig-mode').value;
     $('#ig-date').hidden=mode!=='manual';
@@ -370,6 +374,7 @@ export async function mountStudio(root,ctx){
           if(!isbn)throw err;
           return instagram({action:'scene',url:'https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg'});
         });
+        if(!src)throw Error("Imagem indisponível");
         img.src=src;await img.decode();
         if(scenes.size>=10)scenes.delete(scenes.keys().next().value);
         scenes.set(item.scene,img);
@@ -404,6 +409,7 @@ export async function mountStudio(root,ctx){
     $('#studio-save').disabled=!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
     $('#studio-approve').disabled=!valid||!!note||tags>5;
+    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=!approved||busy;
     $('#studio-files').hidden=!approved||!!note||!file;
     $('#studio-zip').hidden=!pages.length;
     $('#studio-all').hidden=!pages.length||!navigator.canShare?.({files:pages});
@@ -455,6 +461,8 @@ export async function mountStudio(root,ctx){
       <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
+      ${c.whatsapp?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp)}</textarea></label>
+      <button class="tool" id="studio-copy-wa" type="button">Copiar mensagem aprovada</button>`:''}
       <small id="studio-count"></small>
       <small id="ig-tags" role="status"></small>
       <div id="ig-delivery-box">
@@ -661,6 +669,10 @@ export async function mountStudio(root,ctx){
       try{await navigator.clipboard.writeText(text);app.toast('Copiado.')}
       catch{prompt('Copie o texto',text)}
     }
+    if($('#studio-wa')){
+      $('#studio-wa').oninput=e=>{c.whatsapp=e.target.value;change()};
+      $('#studio-copy-wa').onclick=()=>copy(c.whatsapp);
+    }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
     if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
       try{await navigator.clipboard.writeText(url);app.toast('Link copiado.')}catch{prompt('Copie o link',url)}
@@ -710,7 +722,7 @@ export async function mountStudio(root,ctx){
     list();
     const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([
       ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
-      request('cp_articles?select=id,content&status=eq.published').catch(()=>[]),
+      request('cp_articles?select=id,content,status&status=eq.published&order=published_at.desc').catch(()=>[]),
       request('rpc/ug_dashboard','POST',{days:30}).catch(()=>null),request('ug_news_sources?select=*').catch(()=>[])
     ]);
     if(!active())return;
@@ -719,6 +731,18 @@ export async function mountStudio(root,ctx){
     if(hours?.length)peak=Number(hours[0].label);
     reserves=(assets?.entries||[]).map(i=>({...prices.get(i.id),...i,line:fullSentence(i.line,148)})).filter(i=>i.shop&&i.line);
     ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules);
+    const essay=$('#studio-essay'),compose=$('#studio-compose');
+    essay.replaceChildren(...articles.map(a=>new Option(a.content.title,a.id)));
+    essay.disabled=compose.disabled=!articles.length;
+    if(!articles.length)essay.add(new Option('Sem ensaios disponíveis',''));
+    compose.onclick=()=>{
+      if(!active()||busy||!essay.value||dirty&&!confirm('Descartar as alterações ainda não salvas?'))return;
+      const row=articles.find(a=>a.id===essay.value);
+      const url=taggedLink(pageURL('contraponto/ler/'+row.id),'wa');
+      const draft=themeDraft(row,ctx.related('cp:'+row.id),today(),week(),url);
+      if(!saved.some(r=>r.id===draft.id))ideas=[draft,...ideas.filter(i=>i.id!==draft.id)];
+      list();edit(draft.id);
+    };
     loaded=true;list();controls();
     $('#studio-info').textContent=pending().length+' sugestões · Garimpo na segunda e na quinta, com extras para quedas de preço.';
   }catch{

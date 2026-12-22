@@ -74,3 +74,5 @@
 #studio-story-tools #story-copy{background:#2457aa;color:white}
 #studio-story-tools #story-status:empty{display:none}
 #studio-story-tools #story-status{color:var(--accent)}
+
+#studio-essay,#studio-compose,#studio-copy-wa{min-width:0;max-width:100%;min-height:44px;margin-bottom:12px}
