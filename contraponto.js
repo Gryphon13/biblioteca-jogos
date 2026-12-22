@@ -1,6 +1,6 @@
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
 import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios107';
-import {rearrange} from './leituras.js?v=ios65';
+import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
   '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
@@ -638,6 +638,7 @@ async function action(button){
   }
   if(key==='approve'||key==='remove'){
     const item=button.closest('[data-comment]');
+    if(key==='approve'&&!item.querySelector('textarea').reportValidity())return;
     if(key==='remove'&&!confirm('Excluir este comentário?'))return;
     const path='cp_comments?id=eq.'+item.dataset.comment;
     if(key==='approve')await app.request(path,'PATCH',{approved:true,reply:item.querySelector('textarea').value.trim()||null});

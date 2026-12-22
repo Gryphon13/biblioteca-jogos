@@ -352,5 +352,6 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
 /* Contagem de texto abaixo do campo, sem cobrir a seleção ou o redimensionador. */
 span.char-count{display:block;min-width:0;text-align:right;color:var(--muted);font:500 12px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:normal;text-transform:none}
 span.char-count[data-state="near"]{color:var(--label-amber);font-weight:700}
-span.char-count[data-state="limit"]{color:var(--label-red);font-weight:700}
+span.char-count:is([data-state="limit"],[data-state="over"]){color:var(--label-red);font-weight:700}
+span.char-count[data-state="over"]{white-space:normal;overflow-wrap:anywhere}
 .ug-send>.char-count{flex-basis:100%;order:1}

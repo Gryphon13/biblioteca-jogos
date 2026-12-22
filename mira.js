@@ -30,7 +30,7 @@ export function shelf(list,artwork,home,fixed){
           <path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/>
         </svg></button>${handle(w.title,!fixed.has(w.id))}`:''}
       <button data-work="${esc(w.id)}">
-      ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' volumes':''}</small><strong>${esc(w.title)}</strong>
+      ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' '+w.unit:''}</small><strong>${esc(w.title)}</strong>
       ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button></div>`).join('')}</div></section>`;
 }
 export const phraseFields=`<label>Comentário público e grifo (opcional)<textarea name="personal_note" maxlength="400" rows="3"></textarea></label>
@@ -132,7 +132,7 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
   let busy=false;
   dialog.oncancel=e=>{if(busy)e.preventDefault()};
   async function submit(next){
-    if(busy)return;
+    if(busy||next&&!dialog.querySelector('textarea').reportValidity())return;
     busy=true;
     dialog.inert=true;
     status.textContent='Salvando…';
@@ -199,6 +199,7 @@ export function editor(root,pool,saved,save){
   input.oninput=search;
   get('[data-add]').onclick=()=>{list.push({id:select.value});input.value='';render()};
   get('[data-save]').onclick=async e=>{
+    for(const field of root.querySelectorAll('textarea'))if(!field.reportValidity())return;
     const b=e.currentTarget;b.disabled=true;
     try{await save(structuredClone(list));status.textContent='Seleção salva.'}
     catch{status.textContent='Não foi possível salvar. Confira a conexão e a sessão.'}

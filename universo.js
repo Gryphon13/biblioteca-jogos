@@ -1,13 +1,13 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios113';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios107';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios115';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios102';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
-import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
+import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
@@ -15,9 +15,9 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
-import {mountStudio} from './divulgacao.js?v=ios107';
+import {mountStudio} from './divulgacao.js?v=ios115';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios107';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios115';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios107';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -59,8 +59,8 @@ function seriesWorks(){
   return shelves(works.filter(w=>w.published&&w.collected&&reading.includes(w.kind))).filter(g=>g.volumes).map(g=>{
     const first=g.volumes[0].work;
     return {id:'series:'+g.key,...groupData('series:'+g.key),title:g.name,kind:first.kind,creator:first.creator,published:true,
-      cover:first.cover,volumes:g.volumes,genres:[...new Set(g.volumes.flatMap(v=>v.work.genres||[]))],
-      description:g.volumes.length+' volumes · '+ranges(g.volumes)};
+      cover:first.cover,volumes:g.volumes,unit:g.unit,genres:[...new Set(g.volumes.flatMap(v=>v.work.genres||[]))],
+      description:g.volumes.length+' '+g.unit+' · '+ranges(g.volumes)};
   });
 }
 const findWork=id=>byId(id)||(id.startsWith('series:')&&seriesWorks().find(w=>w.id===id))||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
@@ -838,14 +838,14 @@ function readingRows(list){
     return `<article class="ug-row mk-entry book-stack" data-series="${esc(g.key)}">
       <span class="book-fan" aria-hidden="true">${covers}</span>
       <span><strong>${esc(g.name)}</strong>
-        <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} volumes"></button>
-        <small class="ug-genres">${label(first.kind)} · ${a.length} volumes · ${ranges(a)}</small>
+        <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} ${g.unit}"></button>
+        <small class="ug-genres">${label(first.kind)} · ${a.length} ${g.unit} · ${ranges(a)}</small>
         ${miraButton('series:'+g.key)}
-        ${lowest?priceBadge(lowest.work,'Vol. '+lowest.number+' · '):''}
+        ${lowest?priceBadge(lowest.work,(g.unit==='boxes'?'Box ':'Vol. ')+lowest.number+' · '):''}
       </span><span class="stack-chevron" aria-hidden="true">⌄</span>
     </article><div class="book-volumes ug-rows" id="volumes-${i}" ${expanded?'':'hidden'}>
       ${a.map(v=>collectionRow(v.work)).join('')}
-      <button class="ug-direct" data-fold>Recolher volumes ↑</button>
+      <button class="ug-direct" data-fold>Recolher ${g.unit} ↑</button>
     </div>`;
   }).join('');
 }
@@ -1199,7 +1199,7 @@ function reclassify(w,stack){
     <summary>Reclassificar</summary>
     <form class="ug-form">
       <label>Tipo de leitura<select name="kind">${options(reading,w.kind)}</select></label>
-      ${stack?`<label><input type="checkbox" name="all"> Aplicar aos ${stack.volumes.length} volumes de ${esc(stack.name)}</label>`:''}
+      ${stack?`<label><input type="checkbox" name="all"> Aplicar aos ${stack.volumes.length} ${stack.unit} de ${esc(stack.name)}</label>`:''}
       ${submit('Salvar classificação')}
     </form>
   </details>`;
@@ -1220,11 +1220,11 @@ function bindReadingChange(w,stack){
       method:'PATCH',access:true,headers:{Prefer:'return=representation'},body:JSON.stringify({kind})
     });
     if(result?.length!==ids.length||!result.every(x=>x.kind===kind)){
-      await saved('A classificação mudou em outra sessão. Confira os volumes na lista.',true);
+      await saved('A classificação mudou em outra sessão. Confira os itens na lista.',true);
       return;
     }
     if(all&&stack)opened.delete(stack.key);
-    await saved(ids.length>1?ids.length+' volumes reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.',true);
+    await saved(ids.length>1?ids.length+' '+stack.unit+' reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.',true);
   });
 }
 function openWork(id,count=true){

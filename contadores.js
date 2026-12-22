@@ -1,14 +1,15 @@
-// A legenda do feed e a do Story têm contadores próprios, com avisos de formato.
-const limited=':is(input,textarea)[maxlength]:not(#studio-text,#story-text,[autocomplete="one-time-code"],[type="hidden"],[type="password"])';
+const limited=':is(input,textarea):is([maxlength],[data-limit]):not([autocomplete="one-time-code"],[type="hidden"],[type="password"])';
 const counters=new WeakMap();
 const number=new Intl.NumberFormat('pt-BR');
 let sequence=0;
 
 function update(field){
   let counter=counters.get(field);
-  if(!field.matches(limited)||field.maxLength<0){
+  if(!field.matches(limited)){
     if(counter){
-      counter.remove();
+      if(!field.dataset.counter)counter.remove();
+      field.setCustomValidity('');
+      field.removeAttribute('aria-invalid');
       const ids=field.getAttribute('aria-describedby')?.split(/\s+/).filter(id=>id!==counter.id);
       if(ids?.length)field.setAttribute('aria-describedby',ids.join(' '));
       else field.removeAttribute('aria-describedby');
@@ -16,25 +17,37 @@ function update(field){
     }
     return;
   }
+  // O limite nativo descartaria o fim da colagem antes do evento input.
+  // A validação passa a acontecer sem modificar o texto nem a pilha de desfazer.
+  if(field.maxLength>=0){
+    field.dataset.limit=field.maxLength;
+    field.removeAttribute('maxlength');
+  }
   if(!counter){
-    counter=document.createElement('span');
-    counter.className='char-count';
-    counter.id='char-count-'+(++sequence);
-    // A contagem descreve o campo sem passar a fazer parte do nome do rótulo.
-    counter.setAttribute('aria-hidden','true');
-    counter.append(document.createTextNode(''));
-    const ids=field.getAttribute('aria-describedby');
-    field.setAttribute('aria-describedby',ids?ids+' '+counter.id:counter.id);
-    const anchor=field.closest('.ng-prefix')||field;
-    anchor.after(counter);
+    counter=field.dataset.counter&&document.getElementById(field.dataset.counter);
+    if(!counter){
+      counter=document.createElement('span');
+      counter.className='char-count';
+      counter.id='char-count-'+(++sequence);
+      // A contagem descreve o campo sem passar a fazer parte do nome do rótulo.
+      counter.setAttribute('aria-hidden','true');
+      const ids=field.getAttribute('aria-describedby');
+      field.setAttribute('aria-describedby',ids?ids+' '+counter.id:counter.id);
+      const anchor=field.closest('.ng-prefix')||field;
+      anchor.after(counter);
+    }
     counters.set(field,counter);
   }
   // maxlength do navegador e a seleção do grifo usam unidades UTF-16.
-  const used=field.value.length,limit=field.maxLength;
-  const label=number.format(used)+' / '+number.format(limit)+' caracteres';
-  if(counter.firstChild.data===label)return;
-  counter.firstChild.data=label;
-  counter.dataset.state=used>=limit?'limit':used>=limit*.9?'near':'normal';
+  const used=field.value.length,limit=Number(field.dataset.limit),over=used-limit;
+  const warning=over>0?'Remova '+number.format(over)+(over===1?' caractere':' caracteres')+' para salvar.':'';
+  const label=number.format(used)+' / '+number.format(limit)+' caracteres'+(warning?' · '+warning:'');
+  if(counter.textContent===label)return;
+  counter.textContent=label;
+  counter.dataset.state=over>0?'over':used===limit?'limit':used>=limit*.9?'near':'normal';
+  field.setCustomValidity(warning);
+  if(warning)field.setAttribute('aria-invalid','true');
+  else field.removeAttribute('aria-invalid');
 }
 
 function refresh(root){

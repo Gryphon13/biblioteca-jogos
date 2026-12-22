@@ -170,9 +170,10 @@ export async function mountStudio(root,ctx){
     $('#studio-count').hidden=story;
     $('#ig-tags').hidden=story;
     $('#studio-copy').hidden=story;
-    $('#story-save').disabled=busy||current.status==='idea'||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
+    const longStory=$('#story-text').value.length>90;
+    $('#story-save').disabled=busy||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
     $('#story-text').readOnly=busy;
-    $('#story-email').disabled=!story||!savedPost||busy||problem||!file;
+    $('#story-email').disabled=!story||!savedPost||busy||problem||longStory||!file;
     const storySent=storyKits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#story-hint').textContent=!savedPost?'Salve o rascunho para enviar o Story.':
       problem?$('#studio-alert').textContent:storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
@@ -345,7 +346,6 @@ export async function mountStudio(root,ctx){
       $('#studio-tag-name').textContent=n?'Referência da página':'Subtítulo da capa';
       const tag=(n?item.tag:content.subtitle)||'';
       if($('#studio-tag').value!==tag)$('#studio-tag').value=tag;
-      $('#studio-line').maxLength=180;
       $('#studio-picture').textContent=n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
     }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
@@ -420,6 +420,20 @@ export async function mountStudio(root,ctx){
       pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);preview();controls();
     }).catch(()=>{if(seq===loading&&target===current&&active()){loadingPhotos=false;pictureError=true;if(target.content.editorial){pictures=Array(slides.length).fill(null);preview()}controls()}});
   }
+  // O carrossel reutiliza os campos. Confira também as páginas fora da tela.
+  function excess(c){
+    if(c.caption.length>2200)return 'Encurte a legenda do feed.';
+    if(c.headline.length>64)return 'Encurte o título da arte.';
+    if(c.whatsapp?.length>2000)return 'Encurte a mensagem para WhatsApp.';
+    if(c.editorial&&c.subtitle?.length>72)return 'Encurte o subtítulo da capa.';
+    const index=c.items.findIndex(i=>i.line?.length>(c.editorial?180:148)||
+      c.editorial&&(i.title?.length>104||i.tag?.length>72));
+    if(index>=0)return 'Confira o limite de texto na página '+(index+1)+' do carrossel.';
+    for(const input of box.querySelectorAll('[data-music]')){
+      if(input.value.length>Number(input.dataset.limit??input.maxLength))return 'Confira o limite nos dados da trilha sonora.';
+    }
+    return '';
+  }
   function controls(){
     if(!current||!active())return;
     const c=current.content;
@@ -429,11 +443,12 @@ export async function mountStudio(root,ctx){
     const archived=current.status==='archived';
     const published=jobFor(current.id)?.state==='sent';
     $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
-    $('#studio-alert').textContent=note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
+    const overflow=excess(c);
+    $('#studio-alert').textContent=overflow||note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
     const tags=hashtagCount(c.caption);
-    $('#studio-count').textContent=c.caption.length+' / 2.200 caracteres · '+tags+' / 5 hashtags';
+    $('#studio-hashtags').textContent=tags+' / 5 hashtags';
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
-    const valid=c.items.every(i=>!i.scene||i.line?.trim()&&i.title?.trim())&&c.caption.trim()&&c.caption.length<=2200&&c.headline.trim();
+    const valid=!overflow&&c.items.every(i=>!i.scene||i.line?.trim()&&i.title?.trim())&&c.caption.trim()&&c.headline.trim();
     $('#studio-save').hidden=archived||(!dirty&&current.status!=='idea');
     $('#studio-save').disabled=!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
@@ -464,8 +479,8 @@ export async function mountStudio(root,ctx){
         <button data-page="0">Capa</button>${c.items.map((item,i)=>`<button aria-label="${esc(item.title)}" data-page="${i+1}">${i+1}</button>`).join('')}</div>
         <small id="studio-size"></small>
         <div id="studio-story-tools" hidden>
-          <label>Legenda do Story<textarea id="story-text" rows="2" maxlength="90" placeholder="Uma frase curta"></textarea></label>
-          <small id="story-count"></small>
+          <label>Legenda do Story<textarea id="story-text" rows="2" maxlength="90" data-counter="story-length" aria-describedby="story-count" placeholder="Uma frase curta"></textarea></label>
+          <small id="story-count"><span class="char-count" id="story-length"></span>Uma linha, sem parágrafos</small>
           <button type="button" class="tool" id="story-copy">Copiar legenda do Story</button>
           <button type="button" class="tool" id="story-save">Salvar só a legenda do Story</button>
           <small id="story-status" role="status"></small>
@@ -484,16 +499,16 @@ export async function mountStudio(root,ctx){
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto" id="studio-photo">
           <button type="button" id="studio-type" class="tool">Usar só texto</button> <button type="button" id="studio-restore" class="tool">Restaurar imagem</button></details>
         </div>
-        <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="148" ${readonly}></textarea></label>
+        <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="${c.editorial?180:148}" ${readonly}></textarea></label>
       </div>
       <fieldset><strong id="studio-state"></strong>
       <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
-      <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
+      <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" data-counter="studio-length" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
+      <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
+      <small id="ig-tags" role="status"></small>
       ${c.whatsapp?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp)}</textarea></label>
       <button class="tool" id="studio-copy-wa" type="button">Copiar mensagem aprovada</button>`:''}
-      <small id="studio-count"></small>
-      <small id="ig-tags" role="status"></small>
       <div id="ig-delivery-box">
         <label>Como publicar<select id="ig-delivery"><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
         <label>Colaboração no feed<select id="ig-invite" aria-describedby="ig-invite-hint">
@@ -559,19 +574,18 @@ export async function mountStudio(root,ctx){
     field.value=storyEdits.get(id)??storyTexts.get(id)??storyCaption(c);
     function storyCount(){
       const text=oneLine(field.value);
-      $('#story-count').textContent=text.length+' / 90 · Uma linha, sem parágrafos';
       $('#story-copy').disabled=!text;
-      $('#story-save').disabled=busy||current.status==='idea'||!text||!storyEdits.has(id);
+      $('#story-save').disabled=busy||current.status==='idea'||field.value.length>90||!text||!storyEdits.has(id);
     }
     field.oninput=()=>{
       field.value=field.value.replace(/[\r\n]+/g,' ');
-      storyEdits.set(id,field.value);storyCount();
+      storyEdits.set(id,field.value);storyCount();refreshPublish();
       feedback.textContent=current.status==='idea'?'Salve a pauta primeiro para guardar esta legenda.':'Alteração só no Story. Salve para usar em outro aparelho.';
     };
     storyCount();
     $('#story-save').onclick=async()=>{
       const caption=oneLine(field.value);
-      if(!caption||busy||current.status==='idea')return;
+      if(!caption||busy||current.status==='idea'||!field.reportValidity())return;
       $('#story-save').disabled=true;
       try{
         if(!await app.ensureSession()||!active())throw Error();
@@ -736,7 +750,7 @@ export async function mountStudio(root,ctx){
     return active()&&!busy&&!$('#studio-files').hidden;
   }
   async function persist(status){
-    if(!active()||busy||status==='approved'&&(dirty||warning(current.content,prices)))return;
+    if(!active()||busy||excess(current.content)||status==='approved'&&(dirty||warning(current.content,prices)))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;
     try{
       if(!await app.ensureSession()||!active())throw Error();

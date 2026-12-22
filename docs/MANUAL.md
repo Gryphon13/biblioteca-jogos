@@ -8,7 +8,9 @@ Primeiro, abra **Minha conta → Curadoria e aprovações → Integrações**. V
 
 ## O que fazer no dia a dia
 
-Nos campos de texto com limite, o contador mostra quanto você já escreveu e o máximo permitido. Ele fica amarelo a partir de 90% e vermelho ao atingir o limite. As legendas do feed e do Story mantêm seus próprios contadores e avisos.
+Nos campos de texto com limite, o contador fica amarelo a partir de 90% e vermelho ao atingir o limite. Você pode colar o texto inteiro. Se passar do máximo, o contador informa quanto remover e o salvamento fica bloqueado até o texto caber. Na catalogação rápida, a gravação automática também espera o ajuste. Alguns emojis ocupam mais de uma posição na contagem.
+
+Para reunir dois boxes em uma pilha de Leituras, use o mesmo título seguido de “— Box 1” e “— Box 2”. O subtítulo de cada box pode vir depois de dois pontos. Os volumes avulsos continuam separados dos boxes.
 
 | Quero… | Caminho e efeito |
 |---|---|

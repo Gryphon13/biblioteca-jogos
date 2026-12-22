@@ -1,5 +1,7 @@
 // Só agrupa uma série quando há pelo menos dois números distintos da mesma edição.
 function volume(title){
+  const box=title.trim().match(/^(.+?)\s+[-–—]\s+box\s+(\d{1,3})(?::\s+.+)?$/iu);
+  if(box)return {name:box[1],number:Number(box[2]),box:true};
   const match=title.trim().match(/^(.+?)[\s,–—-]+(?:vol(?:ume)?\.?|v\.|livro)\s*(\d{1,3}|um|dois|três)(?:\s*\+.*|\s*\(omnibus\)|:\s*edição absoluta)?$/iu)
     ||title.match(/^(Akira|Black Hammer)\s+(\d{1,3})(?:\s*[:.+].*)?$/i);
   if(!match)return;
@@ -10,9 +12,9 @@ export function shelves(works){
   for(const work of works){
     const info=volume(work.title);
     if(!info){out.push({work});continue}
-    const key=(work.kind+' '+info.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const key=(info.box?'box ':'')+(work.kind+' '+info.name).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
     if(!series.has(key)){
-      const group={key,name:info.name,volumes:[]};
+      const group={key,name:info.name,unit:info.box?'boxes':'volumes',volumes:[]};
       series.set(key,group);out.push(group);
     }
     series.get(key).volumes.push({work,number:info.number});

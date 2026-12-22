@@ -10,6 +10,13 @@ assert.equal(groups[2].work.title,'Box Berserk 42 - Tarot');
 assert.equal(shelves(manga('Batman: Ano Um','Batman: Asilo Arkham')).length,2);
 assert.equal(shelves(manga('Dragon Ball Volume 1','Dragon Ball Edição Definitiva Volume 2')).length,2);
 assert.equal(shelves(manga('Batman Vol. 1','Batman Volume 1')).length,2);
+const boxes=shelves(['Obras reunidas de Melanie Klein — Box 2: A psicanálise de crianças',
+  'Introdução à obra de Melanie Klein','Obras reunidas de Melanie Klein — Box 1: Amor, culpa e reparação',
+  'Obras reunidas de Melanie Klein — Vol. 3'].map(title=>({title,kind:'Livro'})));
+assert.equal(boxes.length,3);
+assert.equal(boxes[0].name,'Obras reunidas de Melanie Klein');
+assert.equal(boxes[0].unit,'boxes');
+assert.deepEqual(boxes[0].volumes.map(v=>v.number),[1,2]);
 assert.equal(shelves([{title:'Exemplo Vol. 1',kind:'HQ'},{title:'Exemplo Vol. 2',kind:'Livro'}]).length,2);
 assert.equal(shelves(manga('Black Hammer 2: O Evento + Pôsters','Black Hammer 3. Era Da Destruição - Parte 1')).length,1);
 assert.equal(shelves(manga('Pantera Negra. Uma Nação Sob Nossos Pés - Livro Dois','Pantera Negra. Uma Nação Sob Nossos Pés - Livro Um'))[0].volumes[0].number,1);

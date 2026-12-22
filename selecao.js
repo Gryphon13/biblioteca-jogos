@@ -1,7 +1,7 @@
 import {groupLink,groupPicker} from './grupos.js?v=ios91';
 import {taggedLink} from './audiencia.js?v=ios107';
 import {shortURL,slugify} from './links.js?v=ios95';
-import {shelves,ranges} from './leituras.js?v=ios65';
+import {shelves,ranges} from './leituras.js?v=ios115';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 
 const esc=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -117,7 +117,7 @@ export function listText(page,list,url=selectionLink(page)){
       const rows=list.filter(w=>w.kind===kind);
       if(page==='colecoes')rows.sort((a,b)=>plain(a.creator).localeCompare(plain(b.creator),'pt-BR')||a.title.localeCompare(b.title,'pt-BR'));
       for(const g of (page==='livros'?shelves(rows):rows.map(work=>({work})))){
-        if(g.volumes){lines.push('• '+plain(g.name)+' — vols. '+ranges(g.volumes));continue}
+        if(g.volumes){lines.push('• '+plain(g.name)+(g.unit==='boxes'?' — boxes ':' — vols. ')+ranges(g.volumes));continue}
         const {title,creator}=g.work;
         const credit=plain(creator);
         lines.push('• '+(page==='colecoes'&&credit?credit+' — '+plain(title):plain(title)+(credit?' — '+credit:'')));

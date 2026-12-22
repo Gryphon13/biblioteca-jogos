@@ -1,11 +1,11 @@
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios107';
-import {rearrange} from './leituras.js?v=ios65';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios107';
+import {rearrange} from './leituras.js?v=ios115';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios115';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios107';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios113';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios113';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios115';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios115';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -725,17 +725,18 @@ function onTriageClick(e) {
 }
 let triageNotesTimer;
 function onTriageNotes() {
-  const box=$('#triage-notes'); const g=games.find(x=>x.id===box.dataset.id); if(!g||!ownerAccess)return;
   clearTimeout(triageNotesTimer);
-  triageNotesTimer=setTimeout(()=>{ g.notes=text(box.value.trim(),4000); stamp(g); scheduleSync(4000); },500);
+  if($('#triage-notes').validity.valid)triageNotesTimer=setTimeout(flushTriageNotes,500);
 }
 function flushTriageNotes() {
   const box=$('#triage-notes'); const g=games.find(x=>x.id===box.dataset.id);
   clearTimeout(triageNotesTimer);
-  if(g&&ownerAccess&&(g.notes||'')!==box.value.trim()){ g.notes=text(box.value.trim(),4000); stamp(g); scheduleSync(2000); }
+  if(!box.validity.valid)return false;
+  if(g&&ownerAccess&&(g.notes||'')!==box.value.trim()){ g.notes=box.value.trim(); stamp(g); scheduleSync(2000); }
+  return true;
 }
 function moveTriage(step) {
-  flushTriageNotes();
+  if(!flushTriageNotes())return $('#triage-notes').reportValidity();
   triageIndex+=step;
   if(triageIndex>=triageList.length){ $('#triage-dialog').close(); render(); showToast('Classificação concluída'); return; }
   triageIndex=Math.max(0,triageIndex); renderTriage();
@@ -979,12 +980,14 @@ async function boot(){
   document.addEventListener('error',e=>{const img=e.target;if(img instanceof HTMLImageElement&&img.closest('.card-visual')){img.style.display='none';const ph=img.nextElementSibling;if(ph)ph.style.display='block';}},true);
   $('#group-toggle').onclick=()=>{if(sharedGrouping!=null){sharedGrouping=!sharedGrouping;render(true);return}try{localStorage.setItem(GROUP_KEY,groupMode()?'separado':'junto')}catch{}render(true)};
   $('#triage-button').onclick=()=>{$('#sheet').close();openTriage()};
-  $('#close-triage').onclick=()=>{$('#triage-dialog').close();render()};
+  const canCloseTriage=()=>$('#triage-notes').validity.valid||confirm('A anotação ultrapassa o limite e não foi salva. Sair e descartar a alteração?');
+  $('#close-triage').onclick=()=>{if(canCloseTriage())$('#triage-dialog').close()};
+  $('#triage-dialog').addEventListener('cancel',e=>{if(!canCloseTriage())e.preventDefault()});
   $('#triage-dialog').addEventListener('close',()=>{flushTriageNotes();render()});
   $('#triage-dialog').addEventListener('click',onTriageClick);
   $('#triage-notes').addEventListener('input',onTriageNotes);
   $('#triage-prev').onclick=()=>moveTriage(-1);$('#triage-next').onclick=()=>moveTriage(1);
-  $('#triage-edit').onclick=()=>{flushTriageNotes();const id=triageList[triageIndex];openEditor(id)};
+  $('#triage-edit').onclick=()=>{if(!flushTriageNotes())return $('#triage-notes').reportValidity();openEditor(triageList[triageIndex])};
   $('#export-all').onclick=async e=>{
     if(!ownerAccess)return;
     const button=e.currentTarget,status=$('#export-status');
