@@ -657,7 +657,9 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 #carta-grifo small,#cr-carta small{display:block;font-size:13px;color:var(--muted);line-height:1.5;margin-top:10px}
 #carta-form>div{display:flex;flex-wrap:wrap;align-items:end;gap:12px}
 #carta-form label{display:grid;font-size:14px;gap:6px;flex:1 1 175px;min-width:0}
-#carta-form input[type=email]{width:100%;min-width:0;min-height:46px;font-size:16px}
+#carta-form input[type=email]{box-sizing:border-box;width:100%;min-width:0;min-height:46px;font:inherit;font-size:16px;padding:10px 16px;background:var(--control-bg);color:var(--text);border:1px solid var(--edge);border-radius:24px}
+#carta-form input::placeholder{color:var(--muted)}
+#carta-form input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #carta-form button,#cr-carta button,#cr-carta summary{min-height:44px}
 #cr-carta summary{cursor:pointer;padding-block:12px;color:var(--accent);font-weight:650}
 #cr-carta [data-preview]{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}
