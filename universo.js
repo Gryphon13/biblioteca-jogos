@@ -10,7 +10,7 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios84';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios87';
 import {mountStudio} from './divulgacao.js?v=ios74';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios74';

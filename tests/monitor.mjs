@@ -27,7 +27,9 @@ assert.equal(covers,2);
 const counts=queueCounts({tasks:{community:1,works:2,studio:1,comments:1,conflicts:0,essays:1},issues:2},
  {catalog:5,covers,connections:3,watch:7,links:1,channels:4,press:2});
 assert.equal(counts.column,2);
-assert.equal(counts.total,18);
+assert.equal(counts.total,13);
+assert.equal(counts.catalog,5);
+assert.equal(queueCounts(null,{catalog:674,covers:0,connections:0}).total,0);
 globalThis.location={hash:'#painel'};
 globalThis.document={documentElement:{dataset:{letters:'1'}}};
 const menu=layout({});

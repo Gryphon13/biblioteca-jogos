@@ -84,7 +84,7 @@ export function queueCounts(data,extra){
   const t=data?.tasks||{community:0,works:0,studio:0,essays:0,comments:0,conflicts:0};
   const issues=data?.issues||0,column=t.essays+t.comments+t.conflicts;
   // Source and shortcut warnings are details of Integrations. Price hits are alerts.
-  const total=t.community+t.works+t.studio+column+issues+extra.catalog+extra.covers+extra.connections;
+  const total=t.community+t.works+t.studio+column+issues+extra.covers+extra.connections;
   return {...t,issues,column,...extra,total};
 }
 export function updateCounts(app,data){
