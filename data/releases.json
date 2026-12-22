@@ -1147,10 +1147,10 @@
   "studio": "RGG Studio",
   "steamBR": "2027-01-15",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/JP0177-PPSA34972_00-MAINGAME00000000"
   },
+  "linksChecked": "2026-12-21",
   "psChecked": "2026-12-22"
  },
  {
@@ -1361,10 +1361,10 @@
   "studio": "Vertigo Games",
   "steamBR": "2027-01-21",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/EP3392-PPSA38251_00-0316275811660370"
   },
+  "linksChecked": "2026-12-21",
   "psChecked": "2026-12-22"
  },
  {
@@ -2301,7 +2301,11 @@
   "summary": "Nesta aventura, controle Demi e explore Somnus.",
   "studio": "Yarn Owl Studios",
   "steamBR": "2027-02-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/demi-and-the-fractured-dream/9P7VKK2708Q6"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Gunny Ascend",
@@ -2316,7 +2320,8 @@
   "summary": "Frenetic platforming under rising pressure.",
   "studio": "Sunna Entertainment",
   "steamBR": "2027-02-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Spyder: Agent 8",
@@ -2331,7 +2336,13 @@
   "summary": "Salve o mundo como o Agente 8, um superespião robô-aranha!",
   "studio": "Sumo Digital",
   "steamBR": "2027-02-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/spyder-agent-8/9NGWSJCJ35XM",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/spyder-agent-8-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/spyder-agent-8-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Tomb Raider: Legacy of Atlantis",
@@ -2347,7 +2358,12 @@
   "summary": "Vivencie uma deslumbrante recriação da aventura de estreia de Lara Croft para descobrir os segredos perdidos de Atlantis com visuais de cair…",
   "studio": "Crystal Dynamics, Flying Wild Hog",
   "steamBR": "2027-02-12",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/tomb-raider-legacy-of-atlantis/9P82C3N2TLSV",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/tomb-raider-legacy-of-atlantis-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Midnight Horde",
@@ -2391,7 +2407,12 @@
   "summary": "Um novo semestre se inicia com o RPG do card game favorito dos fãs, Yu-Gi-Oh!",
   "studio": "Matrix Corporation",
   "steamBR": "2027-02-16",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/yu-gi-oh-tag-force-gx-switch-2/",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/yu-gi-oh-tag-force-gx-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Among Us Story: On Guard",
@@ -2407,7 +2428,8 @@
   "summary": "Viva uma vida de Tripulante nesta perigosa aventura narrativa pelo espaço.",
   "studio": "Innersloth",
   "steamBR": "2027-02-17",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "WheelMates",
@@ -2420,7 +2442,8 @@
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3905450/",
   "summary": "Embarque em uma aventura cooperativa de direção para dois com carrinhos de controle remoto.",
-  "studio": "Firevolt"
+  "studio": "Firevolt",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Monster Jam Mania",
@@ -2428,7 +2451,11 @@
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_Monster_Jam_video_games",
   "context": "Corrida · Milestone S.r.l.",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/monster-jam-mania/9PH8Q86SMNC7"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Mr. Magpie's Harmless Card Game",
@@ -2443,7 +2470,11 @@
   "summary": "Um jogo surreal de terror corporativo e construção de baralho no qual você arrisca a vida por dinheiro, desvia de cartas JERRY…",
   "studio": "Giant Light Studios",
   "steamBR": "2027-02-18",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mr-magpies-harmless-card-game/9PL89ZX5XBNG"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Persona 4 Revival",
@@ -2459,7 +2490,8 @@
   "summary": "Entre nessa aventura sobrenatural de RPG por turnos Resolva mistérios, fortaleça laços e desperte sua Persona",
   "studio": "ATLUS",
   "steamBR": "2027-02-18",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Psikyo Memories",
