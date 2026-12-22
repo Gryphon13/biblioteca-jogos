@@ -63,11 +63,17 @@ export function summarize(d,external,previous={}){
     const stale=late(x.at,max),bad=!x.ok||stale,partial=(x.failed||[]).length;
     const quiet=key==='news'?(x.empty||[]).filter(source=>
       Date.parse(x.at)-Date.parse(x.emptySince?.[source])>=72*hour):[];
-    const gap=key==='xbox'&&x.coverage&&x.coverage.found<x.coverage.advertised;
+    const ratio=c=>c?.advertised>0?Math.min(1,c.found/c.advertised):null;
+    const coverage=ratio(x.coverage),prior=ratio(x.previousCoverage);
+    const drop=prior!=null&&coverage!=null&&Math.round((prior-coverage)*10000)>=500;
+    const gap=key==='xbox'&&coverage!=null&&(coverage<0.90||drop);
     const state=bad?'error':partial||gap||quiet.length||!external.report?'warn':'ok';
     add(key,name,state,stale?'Coleta atrasada':!x.ok?'Falha na última coleta':gap?'Cobertura parcial · '+x.count+' ofertas válidas':partial?partial+(partial===1?' fonte com falha':' fontes com falha'):quiet.length?quiet.length+(quiet.length===1?' fonte sem itens há 3 dias ou mais':' fontes sem itens há 3 dias ou mais'):x.count+' itens na coleta',x.at,
       ['Última coleta bem-sucedida · '+fmt(x.success),partial?'Falharam nesta consulta · '+x.failed.join(', '):null,
        key==='xbox'&&x.coverage?'Produtos únicos encontrados · '+x.coverage.found+' de '+x.coverage.advertised+' anunciados pela loja. Só entram ofertas com preços em reais confirmados.':null,
+       key==='xbox'&&coverage!=null?'Cobertura de '+(coverage*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%'+
+         (prior==null?'':'. Anterior · '+(prior*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%')+
+         '. Aviso abaixo de 90% ou com queda de pelo menos 5 pontos percentuais.':null,
        schedule,catalog&&!x.ok?'A coleta falhou. O site mantém o catálogo anterior.':null,
        key==='news'&&x.failed?.includes('XM Studios')?'XM Studios · Não foi possível obter o catálogo da fabricante. Mantivemos os destaques anteriores e vamos tentar de novo na próxima coleta.':null,
        key==='news'&&x.fallback?.includes('JBC')?'JBC · Feed direto indisponível. Matérias da editora consultadas pelo Google Notícias.':null,

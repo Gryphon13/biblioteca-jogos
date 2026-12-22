@@ -21,6 +21,10 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(
         checks[key]['emptySince'] = {name: since.get(name, now) for name in empty}
     if coverage:
         checks[key]['coverage'] = coverage
+    if key == 'xbox':
+        previous = last.get('coverage') or last.get('previousCoverage')
+        if previous:
+            checks[key]['previousCoverage'] = previous
     for field, names in [('fallback', fallback), ('recovered', recovered), ('inactive', inactive)]:
         if names:
             checks[key][field] = sorted(names)

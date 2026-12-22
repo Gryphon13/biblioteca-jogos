@@ -47,3 +47,11 @@ assert.equal(signal('news',{empty:['A']}).state,'ok');
 const empty=signal('news',{empty:['A'],emptySince:{A:'2026-12-18T10:00:00Z'}});
 assert.equal(empty.state,'warn');
 assert.ok(empty.more.some(s=>s.includes('três dias · A')));
+
+const xbox=(found,advertised,previousCoverage)=>signal('xbox',{coverage:{found,advertised},previousCoverage});
+assert.equal(xbox(3570,3727).state,'ok');
+assert.ok(xbox(3570,3727).more.some(s=>s.includes('3570 de 3727')));
+assert.equal(xbox(90,100).state,'ok');
+assert.equal(xbox(89,100).state,'warn');
+assert.equal(xbox(92,100,{found:97,advertised:100}).state,'warn');
+assert.equal(xbox(94,100,{found:97,advertised:100}).state,'ok');
