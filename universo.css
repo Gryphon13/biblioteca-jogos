@@ -416,7 +416,7 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-receive strong,.ug-receive small{display:block}
 .ug-receive strong{font:600 25px var(--cp-serif);color:var(--wine)}
 .ug-receive small{font:400 15px/1.5 system-ui;color:var(--muted)}
-.ug-receive a[data-receive]{display:inline-flex;align-items:center;justify-content:center;border-radius:26px;font:650 15px system-ui;min-height:46px;color:var(--bg);background:var(--wine);padding:8px 20px;text-decoration:none}
+:is(.ug-receive,#cp-call) a[data-receive]{display:inline-flex;align-items:center;justify-content:center;border-radius:26px;font:650 15px system-ui;min-height:46px;color:var(--bg);background:var(--wine);padding:8px 20px;text-decoration:none}
 
 .ug-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:32px auto;max-width:1240px;gap:20px 0}
 .ug-counts a{display:grid;text-align:center;min-height:48px;font-size:15px;color:var(--muted);border-left:1px solid var(--ug-rule);text-decoration:none}

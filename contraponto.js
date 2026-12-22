@@ -199,8 +199,9 @@ function rowCard(row,admin=false,tracks=false){
       <p>${esc(sub?.slice(0,200))}</p><small>${esc(d.tags)}${!tracks&&d.track?'　♫ '+esc(trackName(d)):''}</small></div>
     </a>${admin?workTools(row):''}</article>`;
 }
+const subscribeButton=`<a data-receive href="https://fabiosouzagyp.substack.com/subscribe" ${external}>Receba o próximo ensaio ↗</a>`;
 export const invitationLink=`<aside class="ug-receive"><span><strong>Contraponto</strong><small>Ensaios de Fábio Souza no Substack</small></span>
-  <a data-receive href="https://fabiosouzagyp.substack.com/subscribe" ${external}>Receba o próximo ensaio ↗</a></aside>`;
+  ${subscribeButton}</aside>`;
 export function columnCall(home){
   const box=$('#cp-call');
   if(!home){box.replaceChildren();return}
@@ -208,7 +209,8 @@ export function columnCall(home){
   box.innerHTML=`<a class="cp-call" href="${latest?linkTo(latest):'#contraponto'}">
     ${latest?artwork(latest):''}<div><span class="cp-kicker">Contraponto · Fábio Souza</span>
     <strong>${esc(d?.title||'Psicanálise, arte e cultura')}</strong>
-    ${d?.track?`<small>♫ ${esc(trackName(d))}</small>`:''}</div><span aria-hidden="true">→</span></a>`;
+    ${d?.track?`<small>♫ ${esc(trackName(d))}</small>`:''}</div></a>
+    ${subscribeButton}`;
   observeImages(box);
 }
 export async function loadColumn(){

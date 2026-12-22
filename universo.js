@@ -14,7 +14,7 @@ import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
 import {mountStudio} from './divulgacao.js?v=ios102';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios102';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios103';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios101';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -197,7 +197,7 @@ function publicCounts(){
   return `<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
 }
 function refreshFront(){
-  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+invitationLink+publicCounts():'';
+  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+publicCounts():'';
 }
 export function homeChoice(){
   refreshFront();
