@@ -148,3 +148,19 @@
 .cp-intro p{font:400 clamp(18px,2vw,21px)/1.55 var(--cp-serif);margin:0 0 1em}
 .cp-intro>small{display:block;margin-top:4px}
 .cp-intro .ug-receive{margin:20px 0}
+
+/* Preparação privada do carrossel e do Story */
+dialog.cp-kit{width:min(900px,calc(100vw - 24px));max-height:92dvh;overflow:auto;overscroll-behavior:contain}
+.cp-kit .dialog-head h2{font-size:clamp(19px,3vw,25px)}
+.cp-kit>p,.cp-kit small{color:var(--muted);line-height:1.45;font-size:14px}
+.cp-kit fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.cp-kit .kit-art,.cp-kit .kit-copy{display:grid;gap:10px}
+.cp-kit canvas{display:block;width:auto;max-width:100%;height:auto;max-height:55dvh;justify-self:center;border-radius:12px}
+.cp-kit button,.cp-kit select,.cp-kit input:not([type=checkbox]){min-height:44px}
+.cp-kit .ug-actions{gap:12px;padding-top:14px}
+.cp-kit [role=status]{color:var(--wine);line-height:1.5}
+@media(max-width:680px){
+  .cp-kit fieldset{grid-template-columns:minmax(0,1fr);gap:12px}
+  .cp-kit canvas{max-height:36dvh}
+  .cp-kit .ug-actions button{width:100%}
+}

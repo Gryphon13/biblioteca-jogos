@@ -15,9 +15,9 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
-import {mountStudio} from './divulgacao.js?v=ios115';
+import {mountStudio} from './divulgacao.js?v=ios123';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios115';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios123';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios107';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -1648,7 +1648,7 @@ export function setupUniverse(context){
     }
   });
   accountSetup();
-  setupColumn({...context,isAdmin,getAll,request,openWork,columnLinks});
+  setupColumn({...context,isAdmin,getAll,request,openWork,columnLinks,related:id=>connectList(id,connections,connectionWorks())});
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{

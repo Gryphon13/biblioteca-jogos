@@ -10,3 +10,15 @@ assert.ok(draft.content.items.some(i=>i.title==='Livro'));
 assert.ok(hashtagCount(draft.content.caption)<=5);
 assert.ok(!storyCaption(draft.content).includes('\n'));
 assert.throws(()=>themeDraft({...row,status:'draft'}));
+
+import {manualMaterials} from '../contraponto-kit.js';
+import {kit} from '../supabase/functions/ug-instagram/kit.js';
+const privateRow={...row,status:'draft',content:{...row.content,track:'Trilha',artist:'Intérprete'}};
+const contents=manualMaterials(privateRow,Array(3).fill({work:{title:'Livro',kind:'HQ'},relation:'Uma relação aprovada.'}),'2026-12-22');
+assert.ok(contents.items.length<=5);
+assert.equal(contents.items.at(-1).title,'Continue a leitura');
+assert.ok(contents.caption.includes(url));
+assert.equal(contents.section,'#contraponto/ler/aB_01');
+assert.ok(kit(contents,Array(contents.items.length+1).fill('/9j/')).body.includes(url));
+assert.ok(kit(contents,['/9j/'],true,null,storyCaption(contents)).body.includes(contents.section));
+assert.equal(privateRow.status,'draft');

@@ -1,3 +1,4 @@
+import {prepareManual} from './contraponto-kit.js?v=ios123';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
 import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios107';
 import {rearrange} from './leituras.js?v=ios115';
@@ -491,6 +492,7 @@ function editArticle(row){
     <button type="button" data-cp="copy">Copiar para Substack</button>
     <a href="${subLink(row)}" ${external}>Abrir Substack ↗</a>
     ${row.conflict?'':`<button class="tool" name="draft">Salvar rascunho</button><button name="review">Enviar para revisão</button>
+    ${!row.id||['draft','review'].includes(row.status)?'<button class="tool" name="manual">Preparar para o Instagram</button>':''}
     <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
     ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
@@ -518,10 +520,20 @@ function editArticle(row){
       if(content[key]&&!url(content[key],key)){msg.textContent='Confira o link de '+fields[key]+'.';return}
     }
     if(content.substack_url&&!publicPost(content.substack_url)){msg.textContent='Use o link público do ensaio em fabiosouzagyp.substack.com/p/.';return}
-    if(status==='published'){
+    if(status==='published'||status==='manual'){
       if(!content.original.trim()){msg.textContent='Inclua o texto antes de publicar.';return}
       if((instagram(content)||content.track||content.youtube)&&(!content.track.trim()||!videoId(content.youtube))){
         msg.textContent='Confirme a faixa e cole o link do vídeo escolhido para este ensaio.';return;
+      }
+      if(status==='manual'){
+        if(!isOwner())return;
+        const id=row.id||crypto.randomUUID();
+        return prepareManual(app,{id,revision:row.revision??null,content},async()=>{
+          if(!form.isConnected)return;
+          editor=null;
+          await loadColumn();
+          if(active())location.hash='contraponto/ler/'+id;
+        });
       }
       if(!confirm('Publicar “'+content.title+'” no Universo Gryphon agora?'))return;
     }

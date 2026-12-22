@@ -1,7 +1,7 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate} from './arte.js?v=ios57';
+import {shortDate} from './arte.js?v=ios123';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -129,6 +129,12 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
 // O seletor só recebe ensaios publicados e conexões já aprovadas.
 export function themeDraft(row,links,date,week,url){
   if(row?.status!=='published')throw Error('Escolha um ensaio publicado.');
+  const code=Array.from(row.id,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+  return {id:'tema-'+week+'-'+code,status:'idea',content:essayMaterials(row,links,date,url)};
+}
+
+// A prévia privada só monta os textos. A publicação depende de confirmação.
+export function essayMaterials(row,links,date,url){
   const d=row.content,section='#contraponto/ler/'+row.id;
   const paragraphs=[d.expanded||d.transcript||d.original,d.subtitle].filter(Boolean).join('\n').split(/\n+|(?<=[.!?])\s+/);
   const quotes=[...new Set(paragraphs.map(p=>fullSentence(p,180)).filter(Boolean))].slice(0,2);
@@ -143,8 +149,7 @@ export function themeDraft(row,links,date,week,url){
   }
   items.push(card('Continue a leitura','Leia o ensaio completo no Contraponto. O link está na bio.','tipo:frase','Universo Gryphon',url));
   const body=['*'+d.title+'*',quotes[0],related.length?'Em diálogo com '+related.map(x=>x.work.title).join(', ')+'.':''].filter(Boolean).join('\n\n');
-  const code=Array.from(row.id,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
-  return {id:'tema-'+week+'-'+code,status:'idea',content:{kind:'Contraponto',editorial:true,headline:clip(d.title,64),
+  return {kind:'Contraponto',editorial:true,headline:clip(d.title,64),
     date,palette:'vinho',subtitle:'Fábio Souza   ·   Psicanálise e cultura',section,music,items,
-    whatsapp:body+'\n\n'+url,caption:suggestedCaption(body.replaceAll('*',''),'\n\nLeia no Contraponto. Link na bio.\n\n#Contraponto #UniversoGryphon')}};
+    whatsapp:body+'\n\n'+url,caption:suggestedCaption(body.replaceAll('*',''),'\n\nLeia no Contraponto. Link na bio.\n\n#Contraponto #UniversoGryphon')};
 }

@@ -185,8 +185,8 @@ function editorial(c,data,h,page,image){
     c.restore();
   }
   const start=image?(page?744:832):505;
-  label(page?item.tag||data.kind:data.subtitle,72,start,930,32,accent);
-  const y=paragraph(page?item.title:data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
+  label(page?item.tag||data.kind:(story&&data.storySubtitle)||data.subtitle,72,start,930,32,accent);
+  const y=paragraph(page?item.title:(story&&data.storyHeadline)||data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
   const signature=data.kind==='Contraponto'&&!story&&page>0&&page===data.items.length;
   if(page)paragraph(item.line,y+20,(signature?1098:1186)-y-20,image?44:55,false,serif);
   if(signature){

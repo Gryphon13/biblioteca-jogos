@@ -167,6 +167,13 @@ window.fetch=async (input,opts)=>{
     {id:'mesa',title:'Tabuleiro',kind:'Board game',published:true,collected:true},
     {id:'reserva',title:'Outro disco',kind:'LP',published:true,collected:true},
     {id:'rascunho',title:'Privado',kind:'LP',published:false,collected:true}]);
+  if(url.includes('/rest/v1/cp_desk?'))return Response.json([{id:'privado',revision:7,status:'draft',content:{title:'Ensaio privado',original:'Primeira frase do ensaio. Outra frase completa.'}}]);
+  if(url.endsWith('/rpc/cp_publish_kit')){
+    window.publishKit=JSON.parse(opts.body);
+    window.kitPublished=(window.kitPublished||0)+1;
+    return Response.json(1);
+  }
+  if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',status:'published',published_at:'2026-12-21',content:window.publishKit.essay}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.includes('/rest/v1/pinned_news?'))return Response.json(window.news||[]);
   if(url.endsWith('/rpc/ug_set_highlights')){
@@ -211,6 +218,12 @@ window.fetch=async (input,opts)=>{
   if(url.includes('/rest/v1/ug_envios?'))return Response.json(window.sent?[window.sent]:[]);
   if(url.endsWith('/functions/v1/ug-instagram')){
     const data=JSON.parse(opts.body);
+    if(data.id?.startsWith('cp-manual-')){
+      (window.kitRequests??=[]).push(data.action);
+      if(!window.publishKit||data.id!==window.publishKit.post_id||data.pages.length!==(data.action==='story'?1:window.publishKit.materials.items.length+1))return Response.json({}, {status:400});
+      if(data.action==='story'&&window.kitRequests.length===2)return Response.json({}, {status:503});
+      return Response.json({accepted:'2026-12-21'});
+    }
     if(data.action==='scene')return Response.json({});
     (window.igActions??=[]).push(data.action);
     if(data.action==='manual')window.sent={post:data.id,revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',result:'Manual',manual:true,collaboration:data.collaboration};
@@ -834,6 +847,42 @@ await until("document.querySelector('#ig-history').textContent.includes('Colabor
 assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
 console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
+// A preparação não grava nem envia. A confirmação libera só os dois e-mails.
+await go('contraponto/editar/privado');
+await until("!!document.querySelector('#cp-form [name=manual]')");
+await click('#cp-form [name=manual]');
+await until("document.querySelector('.cp-kit [type=submit]')?.disabled===false");
+assert.equal(await inspect("document.querySelector('.cp-kit canvas').height"),1350);
+assert.ok(await inspect("document.querySelector('.cp-kit').scrollWidth<=document.querySelector('.cp-kit').clientWidth"));
+await inspect("window.confirm=()=>false");
+await click('.cp-kit [type=submit]');
+assert.equal(await inspect('window.publishKit||null'),null);
+await click('.cp-kit [data-exit]');
+assert.equal(await inspect("document.querySelector('#cp-form [name=title]').value"),'Ensaio privado');
+await click('#cp-form [name=manual]');
+await until("document.querySelector('.cp-kit [type=submit]')?.disabled===false");
+await inspect(`{const page=document.querySelector('.cp-kit select');page.value='-1';page.dispatchEvent(new Event('change'));window.confirm=()=>true}`);
+assert.equal(await inspect("document.querySelector('.cp-kit canvas').height"),1920);
+await fillText('.cp-kit [name=headline]','Título do Story');
+await fillText('.cp-kit [name=story]','Leia este ensaio.');
+await fillText('.cp-kit [name=track]','Trilha escolhida');
+await click('.cp-kit [type=submit]');
+await until("document.querySelector('.cp-kit [role=status]')?.textContent.includes('Story · sem confirmação')");
+assert.deepEqual(await inspect('window.kitRequests'),['email','story']);
+assert.equal(await inspect('window.publishKit.materials.storyHeadline'),'Título do Story');
+assert.equal(await inspect('window.publishKit.materials.headline'),'Ensaio privado');
+assert.equal(await inspect('window.publishKit.materials.music.title'),'Trilha escolhida');
+assert.equal(await inspect('window.publishKit.story_text'),'Leia este ensaio.');
+assert.equal(await inspect('window.publishKit.expected_revision'),7);
+assert.equal(await inspect('window.publishKit.materials.section'),'#contraponto/ler/privado');
+assert.ok(await inspect("window.publishKit.materials.caption.includes('#contraponto/ler/privado')"));
+await click('.cp-kit [type=submit]');
+await until("document.querySelector('.cp-kit [role=status]')?.textContent.includes('Story · envio aceito')");
+assert.deepEqual(await inspect('window.kitRequests'),['email','story','story']);
+assert.equal(await inspect('window.kitPublished'),1);
+await click('.cp-kit [data-exit]');
+await until("location.hash==='#contraponto/ler/privado'");
+console.log('Contraponto privado, prévia, confirmação e repetição isolada do e-mail pendente OK');
 // A mesma frase sai da ficha para a capa e volta sem perder a posição nem a nota.
 await inspect(`window.anime={id:'full',title:'Fullmetal Alchemist: Brotherhood',kind:'Anime',recommended:true,published:true,personal_note:'Primeira frase'};
 window.slot=[{id:'full'}];import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);
