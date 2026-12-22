@@ -399,7 +399,11 @@
   "platform": "PC, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Attack_on_Titan_3",
   "context": "Hack and slash · Omega Force",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/attack-on-titan-3-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Mercenaries Grace (JP)",
@@ -413,7 +417,8 @@
   "imagePage": "https://store.steampowered.com/app/5150750/",
   "artChecked": "2026-12-19",
   "summary": "Mercenaries Grace is a tactical simulation RPG set in a fantasy world.",
-  "studio": "Rideon,Inc., RideonJapan"
+  "studio": "Rideon,Inc., RideonJapan",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Ninja Baseball League-Man: Bases Loaded",
@@ -429,7 +434,12 @@
   "summary": "Throw, hit, and brawl!",
   "studio": "CITY CONNECTION, IREM SOFTWARE ENGINEERING INC., NADA HOLDINGS",
   "steamBR": "2026-12-09",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ninja-baseball-league-man-bases-loaded/9ND4071SL968",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ninja-baseball-league-man-bases-loaded-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Picross S Climax (JP)",
@@ -438,7 +448,12 @@
   "url": "https://en.wikipedia.org/wiki/Picross_S",
   "context": "Quebra-cabeça · Jupiter Corporation",
   "artChecked": "2026-12-18",
-  "summary": "Picross S is a series of nonogram puzzle video games developed and published by Jupiter for the Nintendo Switch. It is the…"
+  "summary": "Picross S is a series of nonogram puzzle video games developed and published by Jupiter for the Nintendo Switch. It is the…",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/picross-s-climax-switch/",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/picross-s-climax-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Professor Layton and the New World of Steam",
@@ -454,7 +469,12 @@
   "summary": "Mais uma aventura inédita do Professor Layton, uma série de aventura e fantasia repleta de enigmas com mais de 20 milhões de cópias vendidas.",
   "studio": "LEVEL5 Inc.",
   "steamBR": "2026-12-09",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/professor-layton-and-the-new-world-of-steam-switch/",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/professor-layton-and-the-new-world-of-steam-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Ravenswatch - Nintendo Switch 2 Edition (WW)",
@@ -462,7 +482,11 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
   "context": "Ação, Roguelike · Passtech Games",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ravenswatch-nintendo-switch-2-edition-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sugar Lies",
@@ -486,7 +510,8 @@
   "platform": "PC, Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
   "context": "Edia",
-  "artChecked": "2026-12-18"
+  "artChecked": "2026-12-18",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Shikhondo: Blue Pieta",
@@ -500,7 +525,12 @@
   "imagePage": "https://store.steampowered.com/app/4445060/",
   "artChecked": "2026-12-18",
   "summary": "Once more, the hunt for Youkai begins!",
-  "studio": "DeerFarm"
+  "studio": "DeerFarm",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/shikhondo-blue-pieta-switch/",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/shikhondo-blue-pieta-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Stage Tour",
@@ -516,7 +546,12 @@
   "summary": "Build your band, hit the stage, and go on tour in Stage Tour, the next evolution of music rhythm games.",
   "studio": "RedOctane Games",
   "steamBR": "2026-12-10",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/stage-tour/9P0PW4LVX6V2",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/stage-tour-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Tinker Islands",
@@ -544,7 +579,8 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Hollow_Knight%3A_Silksong_%E2%80%93_Sea_of_Sorrow",
   "artChecked": "2026-12-18",
-  "summary": "Hollow Knight: Silksong – Sea of Sorrow is a 2026 free expansion for the 2025 Metroidvania game Hollow Knight: Silksong, developed and…"
+  "summary": "Hollow Knight: Silksong – Sea of Sorrow is a 2026 free expansion for the 2025 Metroidvania game Hollow Knight: Silksong, developed and…",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Path of Exile 2",
