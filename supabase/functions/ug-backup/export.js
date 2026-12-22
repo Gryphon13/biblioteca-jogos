@@ -11,14 +11,14 @@ export const columns={
   "ug_connections": "id,origin,imdb,candidate,relation,target,state,modality,automatic,found_at",
   "ug_divulgacao": "id,content,status,revision,updated_at,approved_at",
   "ug_editorial_links": "url,title,source,area,image,video,date,slot,featured_at,annotation",
-  "ug_mira": "id,escolhas,dismissed",
+  "ug_mira": "id,escolhas,dismissed,extras",
   "ug_hidden_video": "work,video",
   "ug_links": "slug,title,target,kind,active,expires,created,updated,origin,custom",
   "ug_market_links": "id,key,label,url",
   "ug_news_sources": "name,language,priority",
   "ug_story_captions": "post,caption",
   "ug_watch": "key,title,platform,target,condition,notified_at,created_at",
-  "works": "id,kind,title,creator,cover,link,editions,rating,description,published,collected,genres,reference_cover,recommended,watched,watch_status,personal_note,external_score,score_url,score_date,services,watch_url,services_date"
+  "works": "id,kind,title,creator,cover,link,editions,rating,description,published,collected,genres,reference_cover,recommended,watched,watch_status,personal_note,personal_mark,external_score,score_url,score_date,services,watch_url,services_date"
 };
 const clean=v=>Array.isArray(v)?v.join(' | '):v===true?'Sim':v===false?'Não':String(v??'');
 function cell(x){

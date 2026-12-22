@@ -1,7 +1,7 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,editor as editShelf} from './mira.js?v=ios112';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios113';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios107';
@@ -48,12 +48,17 @@ const byId=id=>works.find(w=>w.id===id);
 const isAdmin=()=>app.owner()&&!!app.user();
 export const gameKey=t=>'game:'+norm(t);
 export const titleCount=games=>new Set(games.map(g=>gameKey(g.title))).size;
-const gameWork=g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),rating:g.rating,game:g});
+let groupNotes={};
+const groupData=id=>groupNotes[id]||{};
+const gameWork=g=>{
+  const id=gameKey(g.title),note=groupData(id);
+  return {id,title:g.title,kind:'Game',cover:app.coverOf(g),game:g,...note,groupRating:note.rating,rating:note.rating||g.rating};
+};
 const allGames=()=>app.games().map(gameWork);
 function seriesWorks(){
   return shelves(works.filter(w=>w.published&&w.collected&&reading.includes(w.kind))).filter(g=>g.volumes).map(g=>{
     const first=g.volumes[0].work;
-    return {id:'series:'+g.key,title:g.name,kind:first.kind,creator:first.creator,published:true,
+    return {id:'series:'+g.key,...groupData('series:'+g.key),title:g.name,kind:first.kind,creator:first.creator,published:true,
       cover:first.cover,volumes:g.volumes,genres:[...new Set(g.volumes.flatMap(v=>v.work.genres||[]))],
       description:g.volumes.length+' volumes · '+ranges(g.volumes)};
   });
@@ -80,6 +85,24 @@ async function getAll(path){
     if(batch.length<500)return rows;
   }
 }
+const snapshot=fetch('referencias.json?v=ios113',{signal:AbortSignal.timeout(4500)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+let references={};
+function referenceScore(w,detail=false){
+  const music=w.kind==='LP';
+  if(!music&&!reading.includes(w.kind))return '';
+  const keys=music?[w.creator+' | '+w.title]:(w.editions||[]).flatMap(ed=>
+    Array.from(ed.matchAll(/\bISBN(?:-1[03])?[: ]+(\d{13}|\d{9}[\dX])\b/gi),m=>m[1]));
+  const hit=keys.map(k=>references[k]).find(Boolean);
+  if(!Array.isArray(hit))return '';
+  const [id,score,votes,day]=hit;
+  if(!(score>0&&score<=5&&(votes===null||Number.isInteger(votes)&&votes>0)))return '';
+  const name=music?'MusicBrainz':'Open Library';
+  const href=(music?'https://musicbrainz.org/release-group/':'https://openlibrary.org/works/')+encodeURIComponent(id);
+  const value=Number(score).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+  const count=votes?' · '+votes.toLocaleString('pt-BR')+(votes===1?' voto':' votos'):'';
+  return `<a class="ug-reference-score" href="${href}" target="_blank" rel="noopener noreferrer">${name} · ${value}/5${count} ↗</a>`+
+    (detail?`<small>Média dos usuários ${music?'para o álbum':'para a obra'} · ${date(day+'T12:00:00')}</small>`:'');
+}
 export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
@@ -97,14 +120,15 @@ export async function updateUniverse(){
       request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
       getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
       getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null),
-      request('ug_mira?select=escolhas,dismissed&id=eq.1').catch(()=>null),
-      getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null)]);
+      request('ug_mira?select=escolhas,dismissed,extras&id=eq.1').catch(()=>null),
+      getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null),snapshot]);
+    references=data[8];
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
     linksReady=Array.isArray(data[7]);
     if(linksReady)links=data[7];
     curationReady=Array.isArray(data[6]?.[0]?.escolhas);
-    if(curationReady){curated=data[6][0].escolhas;dismissed=data[6][0].dismissed||[]}
+    if(curationReady){groupNotes=data[6][0].extras||{};curated=data[6][0].escolhas;dismissed=data[6][0].dismissed||[]}
     pins.sort((a,b)=>(a.display_order??5)-(b.display_order??5)||Date.parse(b.pinned_at)-Date.parse(a.pinned_at)||a.url.localeCompare(b.url));
     nodes=(data[5]||[]).map(n=>({...n,published:true}));
     connectionError=data[4]===null||data[5]===null;connections=data[4]||[];
@@ -120,19 +144,67 @@ export async function updateUniverse(){
   paint();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
-  if(active&&$('#ug-modal').open&&byId(active))openWork(active,false);
+  if(active&&$('#ug-modal').open&&findWork(active))openWork(active,false);
   if($('#info').open)$('#info .ug-talk')?.refresh?.();
 }
-function modal(title,html){
-  delete $('#ug-body').dataset.work;
+// Uma ficha pode levar a outra obra ou a um formulário no mesmo diálogo.
+const trail=[];
+function modal(title,html,id=''){
+  const dialog=$('#ug-modal'),body=$('#ug-body'),previous=body.dataset.work;
+  const refresh=dialog.open&&id&&id===previous;
+  const top=refresh?dialog.scrollTop:0;
+  if(!dialog.open)trail.length=0;
+  else if(previous&&!refresh){
+    trail.push({id:previous,top:dialog.scrollTop,focus:document.activeElement,nodes:[...body.childNodes],title:$('#ug-title').textContent});
+  }
+  if(id)body.dataset.work=id;
+  else delete body.dataset.work;
   $('#ug-title').textContent=title;
-  $('#ug-body').innerHTML=html;
-  if(!$('#ug-modal').open)$('#ug-modal').showModal();
-  $('#ug-modal').scrollTop=0;
+  body.innerHTML=html;
+  if(!dialog.open)dialog.showModal();
+  else if(!refresh)dialog.querySelector('[data-back]')?.focus({preventScroll:true});
+  dialog.scrollTop=top;
+}
+function returnToWork(){
+  const previous=trail.pop();
+  if(!previous)return close();
+  const body=$('#ug-body');
+  body.replaceChildren(...previous.nodes);
+  body.dataset.work=previous.id;
+  $('#ug-title').textContent=previous.title;
+  syncMiraButtons();
+  if(previous.focus&&body.contains(previous.focus))previous.focus.focus({preventScroll:true});
+  $('#ug-modal').scrollTop=previous.top;
+}
+function setupBack(){
+  const work=$('#ug-modal');
+  work.addEventListener('close',()=>{if(!work.open)trail.length=0});
+  function addBack(dialog){
+    const head=dialog.querySelector('.dialog-head, :scope > header');
+    if(!head||head.querySelector('[data-back]'))return;
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.back='';
+    button.title='Voltar';
+    button.setAttribute('aria-label','Voltar');
+    button.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>';
+    button.onclick=()=>{
+      if(dialog===work)return returnToWork();
+      if(dialog.requestClose)dialog.requestClose();
+      else dialog.close();
+    };
+    head.prepend(button);
+  }
+  for(const dialog of document.querySelectorAll('#ug-modal,#info,#editor-dialog,#triage-dialog'))addBack(dialog);
+  document.addEventListener('beforetoggle',e=>{
+    if(e.newState!=='open'||!(e.target instanceof HTMLDialogElement))return;
+    if(e.target.matches('.mira-edit,.order-panel')||document.querySelector('dialog[open]'))addBack(e.target);
+  },true);
+  work.querySelector('[aria-label="Fechar"]').addEventListener('click',()=>$('#info').close());
+  $('#info [aria-label="Fechar"]').addEventListener('click',close);
 }
 const close=()=>$('#ug-modal').close();
-function formAction(fn){
-  const form=$('#ug-body form');
+function formAction(fn,form=$('#ug-body form')){
   form.onsubmit=async e=>{
     e.preventDefault();
     const button=form.querySelector('[type=submit]');
@@ -148,8 +220,28 @@ function errorText(err){
   if(/Limite de envios|Confirme seu e-mail|Entre novamente/.test(err.message))return err.message;
   return 'Não foi possível salvar. Confira os campos, a conexão e a sua conta.';
 }
-async function saved(message){
-  close();$('#info').close();
+async function saved(message,stay=false){
+  const dialog=$('#ug-modal'),body=$('#ug-body');
+  if(stay&&dialog.open){
+    if(!body.dataset.work&&trail.length)returnToWork();
+    if(body.dataset.work){
+      const id=body.dataset.work,top=dialog.scrollTop;
+      await updateUniverse();
+      if(dialog.open&&body.dataset.work===id){
+        const note=document.createElement('p');
+        note.setAttribute('role','status');
+        note.className='ug-confirmed';
+        note.textContent=message;
+        const status=body.querySelector('.ug-viewing > [role=status]');
+        if(status)status.replaceWith(note);
+        else body.prepend(note);
+        dialog.scrollTop=top;
+      }
+      return;
+    }
+  }
+  close();
+  if(!stay)$('#info').close();
   await updateUniverse();
   app.toast(message);
 }
@@ -303,7 +395,7 @@ async function reorder(key,ids,from,to){
     const next=move(base,from,to);
     const write=async(expected,list,excluded)=>{
       if(!mira)return saveMedia(key,expected,list);
-      const [latest]=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
+      const [latest]=await request('ug_mira?select=escolhas,dismissed,extras&id=eq.1');
       if(!sameChoices(latest?.escolhas,expected))throw Error();
       await saveChoices(list,excluded);
     };
@@ -477,10 +569,11 @@ function collectionRow(w){
   const visible=prioritize(tags);
   const labels=visible.slice(0,2);
   if(reading.includes(w.kind))labels.unshift(w.kind);
-  const rating=w.rating?(w.creator?' · ':'')+'★ '+w.rating+'/5':'';
+  const rating=w.rating?(w.creator?' · ':'')+'Gryphon ★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
-  return row(w,rating,`<small class="ug-genres">${classification}</small>${priceBadge(w)}${preview}${miraButton(w.id)}`);
+  const rate=isAdmin()?`<button type="button" class="ug-pin" data-rate-work="${esc(w.id)}">${w.rating?'Editar nota':'Dar nota'}</button>`:'';
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${referenceScore(w)}${priceBadge(w)}${preview}${rate}${miraButton(w.id)}`);
 }
 const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -508,16 +601,42 @@ function serviceLinks(w){
   }).join('<span class="ug-separator" aria-hidden="true"> · </span>');
 }
 function sameChoices(a,b){
-  return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.phrase===b[i].phrase&&
+  return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.rating===b[i].rating&&v.phrase===b[i].phrase&&
     JSON.stringify(v.mark)===JSON.stringify(b[i].mark));
 }
-async function saveChoices(escolhas,hidden=dismissed){
+async function saveChoices(escolhas,hidden=dismissed,previous=curated){
   if(!isAdmin()||!curationReady)throw Error();
   const excluded=hidden.filter(id=>!escolhas.some(v=>v.id===id));
-  await request('ug_mira?id=eq.1','PATCH',{escolhas,dismissed:excluded});
-  const rows=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
-  if(!sameChoices(rows?.[0]?.escolhas,escolhas))throw Error();
-  curated=rows[0].escolhas;dismissed=rows[0].dismissed||[];
+  // Jogos da biblioteca e pilhas não têm ficha própria em works.
+  const notes=[];
+  const selection=escolhas.map(item=>{
+    const {id,rating}=item,original=groupNotes[id];
+    if(item.phrase==null&&rating===undefined)return item;
+    const old=previous.find(v=>v.id===id);
+    if(old&&sameChoices([item],[old]))return item;
+    if(id.startsWith('series:')||id.startsWith('game:')){
+      const value={...original};
+      if(item.phrase!=null)Object.assign(value,{personal_note:item.phrase,personal_mark:item.mark??null});
+      if(rating!==undefined)value.rating=rating;
+      notes.push({id,original,value});
+      return {id};
+    }
+    const w=byId(id);
+    if(!w?.published||w.personal_note==null)return item;
+    notes.push({id,rating,oldrating:w.rating,phrase:item.phrase??w.personal_note,
+      mark:item.phrase!=null?item.mark:w.personal_mark??undefined,before:w.personal_note,oldmark:w.personal_mark??undefined});
+    return {id:item.id};
+  });
+  if(notes.length){
+    await request('rpc/ug_mira_notes','POST',{previous,selection,excluded,notes});
+    for(const {id,phrase,mark,rating,value} of notes){
+      if(value)groupNotes[id]=value;
+      else Object.assign(byId(id),{personal_note:phrase,personal_mark:mark??null,...(rating===undefined?{}:{rating})});
+    }
+  }else await request('ug_mira?id=eq.1','PATCH',{escolhas:selection,dismissed:excluded});
+  const rows=await request('ug_mira?select=escolhas,dismissed,extras&id=eq.1');
+  if(!sameChoices(rows?.[0]?.escolhas,selection))throw Error();
+  curated=rows[0].escolhas;dismissed=rows[0].dismissed||[];groupNotes=rows[0].extras||{};
 }
 const fixedInMira=id=>curated.some(v=>v.id===id);
 const choiceLabel=(pinned,inMira,id)=>pinned?'Editar na Mira':inMira?'Fixar na capa':id.startsWith('series:')?'Fixar série na Mira':'Fixar na Mira';
@@ -526,7 +645,24 @@ export function miraButton(id,inMira=false){
   const pinned=fixedInMira(id);
   return `<button type="button" class="ug-pin" data-mira-pin="${esc(id)}" aria-pressed="${pinned}" ${curationReady?'':'hidden'}>${choiceLabel(pinned,inMira,id)}</button>`;
 }
+function groupComment(id){
+  const {personal_note,personal_mark,rating}=groupData(id);
+  const choice=curated.find(v=>v.id===id);
+  const text=choice?.phrase??personal_note;
+  return `<div data-group-comment="${esc(id)}">${rating?`<strong>Gryphon ★ ${Number(rating)}/5</strong>`:''}${text?`<p class="ug-public-note">${marked(text,choice?.phrase!=null?choice.mark:personal_mark)}</p>`:''}</div>`;
+}
+function detailMira(id){
+  if(!isAdmin())return '';
+  const choice=curationReady&&highlightsFor(publicPool(),curated,dismissed).find(x=>x.work.id===id);
+  const inline=!!byId(id);
+  const action=inline&&fixedInMira(id)?`<button type="button" class="ug-pin" data-remove-choice="${esc(id)}">Desafixar da Mira</button>`:
+    choice?`<button type="button" class="ug-pin" data-mira-edit="${esc(id)}">${inline?'Fixar na Mira':'Editar frase e grifo da Mira'}</button>`:miraButton(id);
+  return `<div class="ug-detail-mira" data-detail-mira="${esc(id)}">${action}
+</div>`;
+}
 function syncMiraButtons(){
+  for(const box of document.querySelectorAll('dialog[open] [data-group-comment]'))box.outerHTML=groupComment(box.dataset.groupComment);
+  for(const box of document.querySelectorAll('dialog[open] [data-detail-mira]'))box.outerHTML=detailMira(box.dataset.detailMira);
   for(const b of document.querySelectorAll('[data-mira-pin]')){
     const pinned=fixedInMira(b.dataset.miraPin);
     b.hidden=!isAdmin()||!curationReady;
@@ -551,7 +687,7 @@ function openChoice(button){
   let displayed=curated;
   const saved=displayed.find(v=>v.id===id);
   editChoice(work,saved,async (next,replaceId)=>{
-    const rows=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
+    const rows=await request('ug_mira?select=escolhas,dismissed,extras&id=eq.1');
     const current=rows?.[0]?.escolhas;
     if(!current)throw Error();
     const existing=current.filter(v=>v.id===id);
@@ -564,19 +700,27 @@ function openChoice(button){
       const target=saved?id:replaceId;
       const list=!next?current.filter(v=>v.id!==id):target?current.map(v=>v.id===target?next:v):[...current,next];
       if(list.length>5||next&&!list.some(v=>v.id===id))throw Error();
-      await saveChoices(list);
+      await saveChoices(list,rows[0].dismissed||[],current);
     }else curated=current;
     const anchor=button.closest('.ug-pick-row');
     const top=anchor?.getBoundingClientRect().top;
     const left=button.closest('.mira-list')?.scrollLeft;
     syncMiraButtons();
+    const viewing=$('#ug-modal[open] .ug-viewing');
+    if(viewing&&$('#ug-body').dataset.work===id){
+      const comment=viewing.querySelector('.ug-comment');
+      if(next?.rating!==undefined)viewing.elements.rating.value=String(next.rating??'');
+      viewing.note={};
+      bindPhrase(comment,viewing.note,work,comment.querySelector('[role=status]'));
+    }
     if(screen==='indica'){
-      if(replaceId||!next&&!work.recommended)paint();
+      if(next?.rating!==undefined||replaceId||!next&&!work.recommended)paint();
       else refreshChoices();
     }
+    if(next?.rating!==undefined&&['livros','colecoes','mesa'].includes(screen))paint();
     if(anchor?.isConnected)window.scrollBy(0,anchor.getBoundingClientRect().top-top);
     if(screen==='inicio')refreshFront();
-    if(fromShelf){
+    if(fromShelf&&left!=null){
       const rail=$('.mira-list');
       const edit=rail&&[...rail.querySelectorAll('[data-mira-edit]')].find(b=>b.dataset.miraEdit===id);
       if(rail)rail.scrollLeft=left||0;
@@ -618,15 +762,18 @@ function streaming(w){
 }
 function viewingFields(w){
   return `<label data-screen>Minha classificação<select name="watch_status"><option value="">Sem classificação</option>${options(watchStates,watchState(w))}</select></label>
-    <fieldset class="ug-stars"><legend>Nota do Gryphon</legend>
-      ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${w.rating===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
-      <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>
-    <label data-screen>Comentário do Gryphon · público e opcional<textarea name="personal_note" rows="2" maxlength="400">${esc(w.personal_note)}</textarea></label>`;
+    ${stars(w.rating)}
+    <div class="ug-comment">${phraseFields}
+      <small>O mesmo comentário aparece na ficha e na Mira quando a obra está em destaque.</small>
+      <p role="status"></p></div>`;
 }
-function bindViewing(){
-  const form=$('#ug-body form'),{kind,watch_status:state}=form.elements;
+function bindViewing(w,form=$('#ug-body form')){
+  const {kind,watch_status:state}=form.elements;
+  const comment=form.querySelector('.ug-comment');
+  form.note={};
+  bindPhrase(comment,form.note,w,comment.querySelector('[role=status]'));
   const update=()=>{
-    form.querySelectorAll('[data-screen]').forEach(el=>el.hidden=!!kind&&!onScreen(kind.value));
+    form.querySelectorAll('[data-screen]').forEach(el=>el.hidden=!onScreen(kind?.value||w.kind));
     tintSelect(state);
   };
   form.querySelector('[data-unrate]').onclick=()=>{form.querySelectorAll('[name=rating]').forEach(el=>el.checked=false)};
@@ -634,9 +781,10 @@ function bindViewing(){
   state.onchange=update;
   update();
 }
-function viewingData(data,kind){
+function viewingData(data,kind,form=$('#ug-body form')){
   const status=onScreen(kind)&&data.watch_status||null;
-  return {rating:Number(data.rating)||null,watched:status===watchStates[0],watch_status:status,personal_note:onScreen(kind)?data.personal_note.trim():''};
+  return {rating:Number(data.rating)||null,watched:status===watchStates[0],watch_status:status,
+    personal_note:data.personal_note,personal_mark:form.note.mark??null};
 }
 function prioritize(tags){
   return [...tags.filter(g=>genresIn.includes(g)),...tags.filter(g=>!genresIn.includes(g))];
@@ -1072,11 +1220,11 @@ function bindReadingChange(w,stack){
       method:'PATCH',access:true,headers:{Prefer:'return=representation'},body:JSON.stringify({kind})
     });
     if(result?.length!==ids.length||!result.every(x=>x.kind===kind)){
-      await saved('A classificação mudou em outra sessão. Confira os volumes na lista.');
+      await saved('A classificação mudou em outra sessão. Confira os volumes na lista.',true);
       return;
     }
     if(all&&stack)opened.delete(stack.key);
-    await saved(ids.length>1?ids.length+' volumes reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.');
+    await saved(ids.length>1?ids.length+' volumes reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.',true);
   });
 }
 function openWork(id,count=true){
@@ -1087,14 +1235,13 @@ function openWork(id,count=true){
   }
   const w=findWork(id);
   if(!w)return;
-  $('#info').close();
   if(w.volumes){
-    modal(w.title,`<p>${esc(w.description)}</p>${miraButton(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`);
+    modal(w.title,`<p>${esc(w.description)}</p>${groupComment(id)}${detailMira(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`,id);
     return;
   }
   if(w.kind==='Game'){
     const game=w.game||app.games().find(g=>gameKey(w.title)===gameKey(g.title));
-    if(game){close();app.openGame(game);return}
+    if(game){if($('#info').open)close();app.openGame(game);return}
   }
   const game=w.id===indie.id;
   if(count&&w.published){
@@ -1107,12 +1254,12 @@ function openWork(id,count=true){
   modal(w.title,`<div class="ug-detail">${artwork(w,false)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
-    <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
-    ${w.published&&(w.collected||w.recommended)?miraButton(w.id):''}
+    <div>${scores(w,true)}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    ${w.published&&(w.collected||w.recommended||fixedInMira(w.id))?detailMira(w.id):''}
     ${canClassify?reclassify(w,stack):''}
     ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
-    ${w.personal_note?`<p><strong>Gryphon</strong> · ${esc(w.personal_note)}</p>`:''}
-    ${isAdmin()&&onScreen(w.kind)?`<form class="ug-form ug-viewing">${viewingFields(w)}${submit('Salvar classificação')}</form>`:''}
+    ${w.personal_note&&!isAdmin()?`<p class="ug-public-note"><strong>Gryphon</strong> · ${marked(w.personal_note,w.personal_mark)}</p>`:''}
+    ${isAdmin()&&byId(id)?`<form class="ug-form ug-viewing">${viewingFields(w)}${submit(onScreen(w.kind)?'Salvar classificação':'Salvar avaliação')}</form>`:''}
     ${onScreen(w.kind)?streaming(w):''}
     ${w.genres?.length?`<p class="ug-genres">${w.genres.map(label).join(' · ')}</p>`:''}
     ${w.kind==='LP'&&w.reference_cover&&!w.cover?'<p><small>Capa de referência do álbum. A arte da prensagem do acervo pode variar.</small></p>':''}
@@ -1122,24 +1269,24 @@ function openWork(id,count=true){
     ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
-    ${isAdmin()?`<div class="ug-actions">${$('#cr-covers')?`<button class="tool" data-edit-work="${esc(w.id)}">Editar capa</button>`:''}<button class="tool" data-edit-work="${esc(w.id)}" data-full-work>Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`);
+    ${isAdmin()?`<div class="ug-actions">${$('#cr-covers')?`<button class="tool" data-edit-work="${esc(w.id)}">Editar capa</button>`:''}<button class="tool" data-edit-work="${esc(w.id)}" data-full-work>Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`,id);
   if(canClassify)bindReadingChange(w,stack);
-  if(isAdmin()&&onScreen(w.kind)){
-    bindViewing();
+  const viewing=$('#ug-body .ug-viewing');
+  if(viewing){
+    bindViewing(w,viewing);
     formAction(async data=>{
-      await request('works?id=eq.'+w.id,'PATCH',viewingData(data,w.kind));
-      await saved('Classificação salva.');
-    });
+      await request('works?id=eq.'+w.id,'PATCH',viewingData(data,w.kind,viewing));
+      await saved('Avaliação salva.',true);
+    },viewing);
   }
-  $('#ug-body').dataset.work=id;
   discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
 }
 const workInvite=(id,title)=>id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
 export function discussion(parent,id,title,kind){
   const section=document.createElement('div');
   section.className='ug-talk';
-  section.innerHTML=`<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
-    ${isAdmin()&&kind==='Game'?`<button class="tool" data-game-pick>Grifo nosso</button>${miraButton(id)}`:''}
+  section.innerHTML=`${kind==='Game'?groupComment(id):''}<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
+    ${isAdmin()&&kind==='Game'?`<button class="tool" data-game-pick>Grifo nosso</button>${detailMira(id)}`:''}
     ${reviews(id).map(r=>`<article><strong>${esc(r.alias)} · ★ ${r.score}/5</strong><small>${date(r.approved_at)}</small><p>${esc(r.message)}</p></article>`).join('')}`;
   section.querySelector('[data-review]').onclick=()=>contribute({id,title,kind});
   const pickGame=section.querySelector('[data-game-pick]');
@@ -1233,7 +1380,7 @@ function contribute(work){
     if(!title||data.message.trim().length<(work?1:8))return $('#ug-body [role=status]').textContent='Confira o título e escreva uma frase completa.';
     await request('contributions','POST',{entry:work?'review':'suggestion',target,title,kind,
       alias:data.alias.trim()||'Anônimo',score:Number(data.score)||null,message:data.message.trim(),link:data.link||''});
-    await saved('Enviado para aprovação.');
+    await saved('Enviado para aprovação.',true);
   });
 }
 function panel(){
@@ -1293,7 +1440,7 @@ function edit(w={},full=false){
     <label><input type="checkbox" name="recommended" ${w.recommended?'checked':''}> Exibir em Na mira do Grifo</label>
     <label><input type="checkbox" name="published" ${w.published?'checked':''}> Confirmo a ficha para publicação</label>
     ${submit('Salvar ficha')}</form>`);
-    bindViewing();
+    bindViewing(w);
   }
   const saveCover=coverEditor($('#ug-body form'),coverURL,app.uploadCover,reading.includes(w.kind));
   const previous='ug-capa-anterior-'+w.id;
@@ -1329,7 +1476,7 @@ function edit(w={},full=false){
       const patch={cover};
       if('reference_cover' in data)patch.reference_cover=data.reference_cover.trim();
       await request('works?id=eq.'+w.id,'PATCH',patch);
-      keepCover(cover);return saved('Capa atualizada.');
+      keepCover(cover);return saved('Capa atualizada.',true);
     }
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
     const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:await saveCover(data.cover),...viewingData(data,data.kind),
@@ -1343,7 +1490,7 @@ function edit(w={},full=false){
     }
     if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
     else await request('works','POST',payload);
-    keepCover(payload.cover);await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');
+    keepCover(payload.cover);await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.',true);
   });
 }
 function choose(id){
@@ -1393,6 +1540,25 @@ async function click(button){
   }
   if(!isAdmin())return;
   if(d.addLink)return addLink(d.addLink==='video');
+  if(d.rateWork){
+    const w=byId(d.rateWork);
+    if(!w?.published)return;
+    return editChoice(w,null,async item=>{
+      const patch={};
+      if(item.rating!==undefined)patch.rating=item.rating;
+      if(item.phrase!=null)Object.assign(patch,{personal_note:item.phrase,personal_mark:item.mark??null});
+      if(!Object.keys(patch).length)return;
+      await request('works?id=eq.'+w.id,'PATCH',patch);
+      await updateUniverse();
+      app.toast('Avaliação salva.');
+    },[],{rateOnly:true});
+  }
+  if(d.removeChoice){
+    const ids=orderedRows('mira').map(v=>v.id),index=ids.indexOf(d.removeChoice);
+    if(index<0||!fixedInMira(d.removeChoice))return;
+    const done=await reorder('mira',ids,index,-1);
+    return done?.();
+  }
   if(d.unpinMedia){
     const ids=mediaRows(d.section).map(x=>x.url);
     const index=ids.indexOf(d.unpinMedia);
@@ -1422,6 +1588,7 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);
   app.pendingCounts=()=>({
@@ -1447,7 +1614,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-remove-choice],button[data-rate-work],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});

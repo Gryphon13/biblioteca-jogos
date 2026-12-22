@@ -202,6 +202,10 @@ Quando as cinco vagas da Mira estiverem fixadas, escolha na janela qual obra sub
 
 Na sua conta, entre em **Indicações → Minha lista** e use **Fixar na capa** abaixo da obra. A seleção é a mesma da Curadoria, onde você pode ordenar os cinco destaques e editar as frases e os grifos. Desafixar libera uma vaga para as escolhas automáticas. A obra pode reaparecer por ter uma frase ou nota 5.
 
+Nas listas de LPs, Leituras e jogos de mesa, use **Dar nota** ou **Editar nota** mesmo sem fixar a obra. Nas fichas, **Salvar avaliação** mantém a janela aberta. A seta no alto volta um passo, inclusive de um volume à pilha e da edição à ficha. O × fecha a ficha. Em **Fixar na capa**, as estrelas são opcionais. O comentário é público e único para a ficha e a Mira. Selecione uma parte e toque em **Grifar trecho selecionado**. Mudar o texto limpa o grifo anterior. Desafixar preserva a avaliação. Uma série ou um jogo com várias versões recebe uma avaliação do conjunto, independente das avaliações individuais e das anotações privadas.
+
+As médias de leitores da Open Library usam o ISBN cadastrado. As médias de ouvintes do MusicBrainz usam o artista e o álbum. A ficha mostra a data da consulta e o link para a fonte. O arquivo de notas é uma fotografia dessa consulta. Para atualizar, execute `python3 referencias/coletar.py` na raiz e publique o arquivo gerado com a próxima versão.
+
 Na capa e no topo de **Na mira do Grifo**, toque no lápis no canto superior esquerdo do cartão para **Editar frase e grifo**. **Salvar alterações** mantém a posição de uma obra fixada. Para uma indicação automática, **Salvar e fixar** ocupa a próxima vaga com essa obra e mantém as demais automáticas. **Cancelar** mantém a seleção e o texto anteriores.
 
 **Notícias** e **Vídeos** mostram **Fixar na capa** também nos destaques laterais. Nos itens fixados, **Editar destaque** e **Desafixar** aparecem juntos. Desafixar mantém o conteúdo na lista e permite desfazer a mudança.

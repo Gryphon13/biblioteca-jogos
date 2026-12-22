@@ -4,8 +4,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios107';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios112';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios112';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios113';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios113';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -264,7 +264,13 @@ function spotlight(active){
   choose(selected);
   if(focused>=0)strip.children[focused]?.focus({preventScroll:true});
 }
-function showDetails({primary,versions}){
+function showDetails({primary,versions},refresh=false){
+  const info=$('#info'),top=refresh?info.scrollTop:0;
+  info.refreshGame=()=>{
+    const active=activeGames().filter(v=>versions.some(old=>old.id===v.id));
+    if(!active.length)return info.close();
+    showDetails({primary:active.find(g=>g.id===primary.id)||active[0],versions:active},true);
+  };
   $('#info-title').textContent=primary.title;
   const cover=coverOf(primary)||coverOf(versions.find(coverOf)||primary);
   $('#info-body').innerHTML=(cover?`<img src="${escapeHtml(cover)}" alt="">`:'')+versions.map(v=>{
@@ -274,9 +280,9 @@ function showDetails({primary,versions}){
   }).join('');
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary)+marketDetail(primary));
   discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
-  $('#info').showModal();
-  trackOpen('game',primary.id);
-  $('#info').scrollTop=0;
+  if(!info.open)info.showModal();
+  if(!refresh)trackOpen('game',primary.id);
+  info.scrollTop=top;
 }
 function summary(active){
   const lists=new Map();
@@ -409,7 +415,7 @@ function wireLibrary(){
   };
   $('#appearance').onclick=()=>$('#look').showModal();
   $('#info-body').onclick=e=>{
-    if(e.target.dataset.edit){$('#info').close();openEditor(e.target.dataset.edit)}
+    if(e.target.dataset.edit)openEditor(e.target.dataset.edit);
   };
   $('#tiles').onclick=()=>setView(false);
   $('#rows').onclick=()=>setView(true);
@@ -953,8 +959,13 @@ async function boot(){
   if(Array.isArray(cached)){const known=new Set(games.map(g=>g.id));for(const g of seed)if(!known.has(g.id))games.push(normalized(g));}
   saveCache();
   $('#cover-file').closest('label').insertAdjacentHTML('afterend',`<div class="span-2 cover-framing"><strong>Enquadramento da capa</strong><p>Arraste a imagem para escolher o que aparece no card. A proporção original é preservada.</p><div id="cover-preview" class="cover-preview"><img id="cover-preview-image" alt="Prévia da capa" draggable="false" hidden><span id="cover-preview-empty">Escolha uma capa para ajustar o enquadramento</span></div><div class="cover-position-controls"><label>Horizontal<input id="cover-position-x" type="range" min="0" max="100" value="50"></label><label>Vertical<input id="cover-position-y" type="range" min="0" max="100" value="50"></label></div></div>`);
-  $('#add-button').onclick=()=>openEditor();$('#close-editor').onclick=$('#cancel-editor').onclick=()=>$('#editor-dialog').close();$('#editor-form').onsubmit=saveEditor;$('#delete-button').onclick=deleteGame;$('#duplicate-button').onclick=duplicateCurrent;$('#editor-form').elements.platform.onchange=updatePlatformFields;
-  $('#editor-dialog').addEventListener('close',clearPreviewObjectUrl);
+  $('#add-button').onclick=()=>openEditor();$('#cancel-editor').onclick=()=>$('#editor-dialog').close();
+  $('#close-editor').onclick=()=>{for(const id of ['editor-dialog','triage-dialog','info','ug-modal'])$('#'+id).close()};$('#editor-form').onsubmit=saveEditor;$('#delete-button').onclick=deleteGame;$('#duplicate-button').onclick=duplicateCurrent;$('#editor-form').elements.platform.onchange=updatePlatformFields;
+  $('#editor-dialog').addEventListener('close',()=>{
+    clearPreviewObjectUrl();
+    if($('#triage-dialog').open)renderTriage();
+    if($('#info').open)$('#info').refreshGame?.();
+  });
   $('#cover-file').addEventListener('change',()=>{if($('#cover-file').files[0]){$('#cover-position-x').value=50;$('#cover-position-y').value=50;}updateCoverPreview()});
   $('#editor-form').elements.cover.addEventListener('input',()=>{if(!$('#cover-file').files.length)updateCoverPreview()});
   $('#cover-preview-image').addEventListener('error',()=>{$('#cover-preview-image').hidden=true;$('#cover-preview-empty').hidden=false;$('#cover-preview-empty').textContent='Não foi possível mostrar esta capa';});
@@ -973,7 +984,7 @@ async function boot(){
   $('#triage-dialog').addEventListener('click',onTriageClick);
   $('#triage-notes').addEventListener('input',onTriageNotes);
   $('#triage-prev').onclick=()=>moveTriage(-1);$('#triage-next').onclick=()=>moveTriage(1);
-  $('#triage-edit').onclick=()=>{flushTriageNotes();const id=triageList[triageIndex];$('#triage-dialog').close();openEditor(id)};
+  $('#triage-edit').onclick=()=>{flushTriageNotes();const id=triageList[triageIndex];openEditor(id)};
   $('#export-all').onclick=async e=>{
     if(!ownerAccess)return;
     const button=e.currentTarget,status=$('#export-status');

@@ -6,7 +6,7 @@ export function selection(pool,saved,dismissed=[]){
     const work=available.get(id);
     if(!work||list.length>=5)return;
     available.delete(id);
-    list.push({work,phrase:phrase??work.personal_note??'',mark});
+    list.push({work,phrase:phrase??work.personal_note??'',mark:phrase==null?work.personal_mark??undefined:mark});
   }
   saved.forEach(add);
   dismissed.forEach(id=>available.delete(id));
@@ -33,16 +33,19 @@ export function shelf(list,artwork,home,fixed){
       ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' volumes':''}</small><strong>${esc(w.title)}</strong>
       ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button></div>`).join('')}</div></section>`;
 }
-const phraseFields=`<label>Sua frase pública (opcional, até 400 caracteres)<textarea maxlength="400" rows="3"></textarea></label>
+export const phraseFields=`<label>Comentário público e grifo (opcional)<textarea name="personal_note" maxlength="400" rows="3"></textarea></label>
   <div class="ug-actions"><button type="button" data-highlight>Grifar trecho selecionado</button>
     <button type="button" data-clear-mark>Limpar grifo</button></div>
   <p class="mira-preview" aria-label="Prévia da frase"></p>`;
 
-function bindPhrase(root,item,work,status){
+export function bindPhrase(root,item,work,status){
+  if(item.phrase==null&&work?.personal_mark){
+    item.phrase=work.personal_note;item.mark=work.personal_mark;
+  }
   const field=root.querySelector('textarea'),preview=root.querySelector('.mira-preview');
   const highlight=root.querySelector('[data-highlight]'),clear=root.querySelector('[data-clear-mark]');
   const update=()=>{
-    preview.innerHTML=marked(field.value,item.mark);
+    preview.innerHTML=item.mark?marked(field.value,item.mark):'';
     clear.disabled=!item.mark;
     status.textContent='';
   };
@@ -63,21 +66,28 @@ function bindPhrase(root,item,work,status){
   update();
 }
 
-export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false}={}){
+export function stars(value,title='Nota do Gryphon'){
+  return `<fieldset class="ug-stars"><legend>${esc(title)}</legend>
+      ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${value===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
+      <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>`;
+}
+export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false}={}){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   const automatic=fromShelf&&!saved;
-  const title=fromShelf?'Editar frase e grifo':media?(saved?'Editar destaque':'Fixar na capa'):(saved?'Editar na Mira':'Fixar na Mira');
+  const title=rateOnly?'Nota e comentário':fromShelf?'Editar frase e grifo':media?(saved?'Editar destaque':'Fixar na capa'):(saved?'Editar na Mira':'Fixar na Mira');
   dialog.className='account-dialog mira-edit';
   dialog.setAttribute('aria-labelledby','mira-edit-title');
   dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${title}</h2>
     <button type="button" class="icon-button" aria-label="Fechar">×</button></div>
     <div class="ug-form"><strong>${esc(work.title)}</strong>
+      ${work.personal_note!=null?'<small>O comentário e o grifo aparecem na ficha e na Mira.</small>':''}
       ${automatic?'<small>Esta indicação é automática. Ao salvar, você fixa apenas esta obra na próxima vaga da Mira.</small>':''}
       <fieldset class="mira-replace" hidden>
         <legend>As ${media?'quatro':'cinco'} vagas estão ocupadas. Qual indicação sai?</legend>
         <div data-options></div>
       </fieldset>
+      ${media?'':stars(work.game?work.groupRating:work.rating,work.game?'Nota do jogo · todas as versões':work.volumes?'Nota da série':'Nota do Gryphon')}
       ${phraseFields}<small data-swap hidden></small><p role="status"></p>
       <div class="ug-actions"><button class="tool" data-save></button>
         <button class="ug-pin" data-cancel>Cancelar</button>
@@ -85,6 +95,13 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
     </div>`;
   const status=dialog.querySelector('[role=status]');
   bindPhrase(dialog,item,work,status);
+  if(!media){
+    for(const radio of dialog.querySelectorAll('[name=rating]'))radio.onchange=()=>{item.rating=Number(radio.value)};
+    dialog.querySelector('[data-unrate]').onclick=()=>{
+      for(const radio of dialog.querySelectorAll('[name=rating]'))radio.checked=false;
+      item.rating=null;
+    };
+  }
   const picker=dialog.querySelector('.mira-replace'),confirm=dialog.querySelector('[data-save]');
   const summary=dialog.querySelector('[data-swap]');
   let selected=null;
@@ -93,7 +110,7 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
     picker.hidden=!options.length;
     summary.hidden=true;
     confirm.disabled=!!options.length;
-    confirm.textContent=options.length?'Confirmar troca':automatic?'Salvar e fixar':saved?'Salvar alterações':'Fixar na capa';
+    confirm.textContent=rateOnly?'Salvar avaliação':options.length?'Confirmar troca':automatic?'Salvar e fixar':saved?'Salvar alterações':'Fixar na capa';
     picker.querySelector('[data-options]').innerHTML=options.map(({title,kind,cover},i)=>`
       <button type="button" aria-pressed="false" data-slot="${i}">
         <span aria-hidden="true">${cover}</span>

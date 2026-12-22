@@ -125,10 +125,29 @@ window.fetch=async (input,opts)=>{
   const url=String(input);
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
+  if(url.includes('referencias.json'))return Response.json({'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});
   if(!url.startsWith('https://'))return previous(input,opts);
-  if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5},
+  if(url.endsWith('/rpc/ug_mira_notes')){
+    const {selection,excluded,notes}=JSON.parse(opts.body);
+    for(const n of notes){
+      if(n.value){(window.extras??={})[n.id]=n.value;continue}
+      if(n.id!==window.anime.id||n.before!==window.anime.personal_note)return new Response(null,{status:409});
+      Object.assign(window.anime,{personal_note:n.phrase,personal_mark:n.mark||null,rating:n.rating===undefined?window.anime.rating:n.rating});
+    }
+    window.slot=selection;window.hiddenMira=excluded;
+    return new Response(null,{status:204});
+  }
+  if(url.includes('/rest/v1/works?id=eq.disco')&&opts?.method==='PATCH'){
+    window.disco={...window.disco,...JSON.parse(opts.body)};
+    return new Response(null,{status:204});
+  }
+  if(url.includes('/rest/v1/works?id=eq.full')&&opts?.method==='PATCH'){
+    Object.assign(window.anime,JSON.parse(opts.body));
+    return new Response(null,{status:204});
+  }
+  if(url.includes('/rest/v1/works?'))return Response.json([...(window.anime?[window.anime]:[]),{id:'test',title:'Teste de leitura',editions:['ISBN 8576571552'],kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5},
     ...[1,2].map(n=>({id:'akira'+n,title:'Akira - Volume '+n,kind:'Mangá',published:true,collected:true})),
-    {id:'disco',title:'Disco',kind:'LP',rating:5,published:true,collected:true},
+    {id:'disco',title:'Disco',creator:'Artista',kind:'LP',rating:5,published:true,collected:true,personal_note:'',...window.disco},
     {id:'mesa',title:'Tabuleiro',kind:'Board game',published:true,collected:true},
     {id:'reserva',title:'Outro disco',kind:'LP',published:true,collected:true},
     {id:'rascunho',title:'Privado',kind:'LP',published:false,collected:true}]);
@@ -160,7 +179,7 @@ window.fetch=async (input,opts)=>{
     if(window.failHome)return new Response(null,{status:503});
     if(opts?.method==='PATCH'&&window.failChoice)return new Response(null,{status:503});
     if(opts?.method==='PATCH'){window.slot=JSON.parse(opts.body).escolhas;window.hiddenMira=JSON.parse(opts.body).dismissed}
-    return Response.json([{escolhas:window.slot||[],dismissed:window.hiddenMira||[]}]);
+    return Response.json([{escolhas:window.slot||[],dismissed:window.hiddenMira||[],extras:window.extras||{}}]);
   }
   if(url.endsWith('/rest/v1/ug_divulgacao')&&opts?.method==='POST')
     return Response.json([{...JSON.parse(opts.body),revision:1,status:'draft'}]);
@@ -207,12 +226,18 @@ for(const c of ['PS4','PS5','Switch']){
 await go('games-biblioteca?plataforma=Switch');
 assert.equal(await inspect("document.querySelectorAll('.game-card').length"),1);
 await go('games-biblioteca');
-await click('[data-edit]');
+await click('.game-card [data-details]');
+await click('#info [data-edit]');
+await click('#editor-dialog [data-back]');
+assert.ok(await inspect("document.querySelector('#info').open && !document.querySelector('#editor-dialog').open"));
+await click('#info [data-edit]');
 assert.deepEqual(await selected('ed'),['PS4','PS5','Switch']);
 await click('[data-ed-field=console][data-value=PS4]');
 assert.deepEqual(await selected('ed'),['PS5','Switch']);
 await inspect("document.querySelector('#editor-form').requestSubmit()");
 await until("!document.querySelector('#editor-dialog').open");
+assert.ok(await inspect("document.querySelector('#info').open"));
+await click('#info [data-back]');
 await click('[data-devices] summary');
 assert.deepEqual(await selected('quick'),['PS5','Switch']);
 await click('[data-quick-field=console][data-value=PS4]');
@@ -417,13 +442,22 @@ assert.ok(await inspect(`(()=>{
   return r.height>=44 && b.contains(document.elementFromPoint(r.left+22,r.top+22));
 })()`),'Lápis acessível na pilha');
 await click(pencil);
+await click('.mira-edit [name=rating][value="4"]');
 await editPhrase('Arte da série');
 await click('.mira-edit [data-save]');
 await until(`document.querySelector('.mira [data-work^="series:"] mark')?.textContent==='Arte'`);
 assert.deepEqual(await inspect("window.slot.map(v=>v.id)"),orderBefore);
 await click('.mira [data-work^="series:"]');
 await until("document.querySelectorAll('.series-detail .mk-entry').length===2");
-await inspect("document.querySelector('#ug-modal').close()");
+assert.equal(await inspect("document.querySelector('.series-detail').parentNode.querySelector('[data-group-comment] mark').textContent"),'Arte');
+await click('.series-detail [data-work]');
+assert.ok(await inspect("document.querySelectorAll('#ug-body .ug-viewing [name=rating]').length===5 && !!document.querySelector('.reading-change form')"));
+await click('#ug-modal [data-full-work]');
+await click('#ug-modal [data-back]');
+await until("!!document.querySelector('#ug-modal .ug-detail')");
+await click('#ug-modal [data-back]');
+await until("document.querySelectorAll('.series-detail .mk-entry').length===2");
+await click('#ug-modal [data-back]');
 await dragMira(false);
 assert.equal(await inspect("window.slot[1].id"),'akira1');
 await dragMira(true,true);
@@ -494,10 +528,59 @@ await until("document.querySelector('#ig-history').textContent.includes('Colabor
 assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
 console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
+// A mesma frase sai da ficha para a capa e volta sem perder a posição nem a nota.
+await inspect(`window.anime={id:'full',title:'Fullmetal Alchemist: Brotherhood',kind:'Anime',recommended:true,published:true,personal_note:'Primeira frase'};
+window.slot=[{id:'full'}];import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);
+await go('inicio');
+await until("!!document.querySelector('.mira [data-work=full]')");
+await click('.mira [data-work=full]');
+await inspect(`{const form=document.querySelector('.ug-viewing'),f=form.elements.personal_note;
+  form.elements.watch_status.value='Já assisti';form.elements.rating.value='5';
+  f.value='Nova frase';f.dispatchEvent(new Event('input'));f.setSelectionRange(0,4);
+  form.querySelector('[data-highlight]').click();form.requestSubmit()}`);
+await until("document.querySelector('.mira [data-work=full] mark')?.textContent==='Nova'");
+assert.ok(await inspect("document.querySelector('#ug-modal').open && document.querySelector('.ug-viewing mark')?.textContent==='Nova' && window.anime.rating===5"));
+await click('#ug-modal [data-full-work]');
+await inspect("document.querySelector('#ug-body form [name=title]').value='Cancelar'");
+await click('#ug-modal [data-back]');
+assert.equal(await inspect("document.querySelector('#ug-title').textContent"),'Fullmetal Alchemist: Brotherhood');
+await click('#ug-modal [data-full-work]');
+await inspect("document.querySelector('#ug-body form').requestSubmit()");
+await until("!!document.querySelector('#ug-modal[open] .ug-viewing mark')");
+assert.ok(await inspect("document.querySelector('#ug-modal').scrollWidth<=document.querySelector('#ug-modal').clientWidth"));
+await click('#ug-modal [data-back]');
+await click('.mira [data-mira-edit=full]');
+assert.equal(await inspect("document.querySelector('.mira-edit [name=rating]:checked').value"),'5');
+await click('.mira-edit [name=rating][value="4"]');
+await editPhrase('Grifo novo');
+await click('.mira-edit [data-save]');
+await until("window.anime.personal_note==='Grifo novo' && !document.querySelector('.mira-edit')");
+await click('.mira [data-work=full]');
+assert.equal(await inspect("document.querySelector('.ug-viewing mark')?.textContent"),'Grif');
+await click('#ug-modal [data-back]');
+assert.equal(await inspect('window.anime.rating'),4);
+await go('livros');
+assert.ok(await inspect("document.querySelector('.mk-entry .ug-reference-score')?.textContent.includes('Open Library · 4,5/5 · 98 votos')"));
+await click('[data-rate-work=test]');
+await click('.mira-edit [data-back]');
+await until("!document.querySelector('.mira-edit')");
+await go('colecoes');
+assert.ok(await inspect("document.querySelector('.mk-entry .ug-reference-score')?.href.endsWith('/release-group/album')"));
+await click('[data-rate-work=disco]');
+await click('.mira-edit [name=rating][value="3"]');
+await editPhrase('Disco favorito');
+await click('.mira-edit [data-save]');
+await until("window.disco?.rating===3 && !document.querySelector('.mira-edit')");
+await click('.mk-entry [data-work=disco]');
+assert.equal(await inspect("document.querySelector('.ug-viewing mark').textContent"),'Disc');
+assert.ok(await inspect("document.querySelector('.ug-viewing [data-screen]').hidden"));
+assert.deepEqual(await inspect("window.slot.map(v=>v.id)"),['full']);
+await click('#ug-modal [data-back]');
+console.log('Voltar, salvar na ficha e compartilhar o grifo com a capa OK');
 // Terceira visita com uma conta comum.
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?member=mock#inicio'});
 await until("location.search.includes('member') && document.documentElement.dataset.access==='visitor' && !!document.querySelector('.mira [data-work=test]')");
-const noControls=async()=>assert.equal(await inspect("!!document.querySelector('[data-mira-edit],[data-grip],[data-arrange]:not([hidden]),[data-pin],[data-video-pin],[data-unpin-media]')"),false);
+const noControls=async()=>assert.equal(await inspect("!!document.querySelector('[data-mira-edit],[data-grip],[data-arrange]:not([hidden]),[data-pin],[data-video-pin],[data-unpin-media],[data-rate-work]')"),false);
 await noControls();
 await go('analises');
 await until("!!document.querySelector('.news-side .news-choice')");

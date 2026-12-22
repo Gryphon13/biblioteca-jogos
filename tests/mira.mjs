@@ -15,3 +15,7 @@ assert.equal(stored.length,2);
 assert.throws(()=>move(stored,-1,1));
 assert.deepEqual(selection(pool,[{id:7}],[8,1]).map(x=>x.work.id),[7,0,2,3,4]);
 assert.equal(selection(pool,stored,[9])[0].phrase,'A frase');
+
+const note={id:'f',personal_note:'Nota pública',personal_mark:[5,12]};
+assert.deepEqual(selection([note],[{id:'f'}])[0].mark,[5,12]);
+assert.equal(selection([note],[{id:'f',phrase:'Outro texto'}])[0].mark,undefined);
