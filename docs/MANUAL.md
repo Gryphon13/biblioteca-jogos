@@ -243,3 +243,13 @@ Para um link novo, revise as sugestões antes de publicar. Se você trocar o end
 Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
 
 Para reinstalar, aplique links-editoriais.sql após universo.sql e mira.sql. Em seguida aplique ordem-capa.sql e atualize ug-backup para incluir as novas colunas de ordem, frases, grifos e exclusões automáticas.
+
+### Do Gryphon para o Substack
+
+Em **Curadoria → Acessos ao site**, escolha o período e abra um título em **Do Gryphon para o Substack**. O painel distingue os cliques em **Ler no Substack** e **Receba o próximo ensaio**. Mostra as origens conhecidas da visita e onde o convite foi usado. Aberturas e leituras anteriores à implantação continuam no histórico. O detalhamento das saídas começa com a nova medição.
+
+Uma leitura estimada exige 30 segundos de texto visível e avanço de pelo menos 75%. O percentual indica quantas dessas leituras tiveram pelo menos um clique em qualquer um dos dois botões na mesma abertura. Vários cliques contam separadamente no total. Eles não comprovam que a página carregou, que alguém assinou ou quantas pessoas diferentes visitaram o Substack.
+
+O editor guarda o endereço limpo. Na saída para o Substack de Fábio, os botões informam apenas a origem do site e usam os parâmetros públicos `utm_source=universogryphon.com.br`, `utm_medium=referral`, `utm_campaign=contraponto` e `utm_content` com a ação e a identificação pública do ensaio ou da seção. O painel do Substack pode agrupar visitas ou não identificar a origem. O canal de chegada ao Gryphon é mantido por categoria na aba durante a visita, com intervalo de 30 minutos. A identificação do grupo e a URL de entrada não são repassadas. A conta proprietária reconhecida e navegadores com métricas desativadas ficam fora da medição do Gryphon.
+
+Na recuperação do site, aplique [audiencia-substack.sql](../audiencia-substack.sql) depois de [audiencia-leitura.sql](../audiencia-leitura.sql) e gere as páginas públicas com o fluxo de prévias. Basta cadastrar o link público de cada ensaio. O recurso vale tanto na página de leitura quanto nos links diretos em `/ensaio/`.

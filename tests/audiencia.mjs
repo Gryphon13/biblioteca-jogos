@@ -202,3 +202,44 @@ assert.equal(essayEvents.find(x=>x.kind_key==='reading').item_key,'abc');
 assert.equal(essayEvents.find(x=>x.channel==='visit').item_label,'Kafka');
 assert.equal(location.searchParams.get('via'),'leitor');
 globalThis.setInterval=previousInterval;
+
+// A chegada pelo WhatsApp continua local. Só a origem do site sai no link.
+const {substackTarget}=await import('../publicacao/substack.js');
+const sub='https://fabiosouzagyp.substack.com';
+assert.equal(substackTarget(sub+'/publish/posts/drafts','ensaio','abc'),null);
+assert.equal(substackTarget('https://fabiosouzagyp.substack.com.example.org/p/test','ensaio','abc'),null);
+assert.equal(substackTarget(sub+'/p/test','inicio',''),null);
+assert.equal(substackTarget(sub+'/subscribe','curadoria',''),null);
+assert.equal(substackTarget(sub+'/subscribe','sobre','').action,'receive');
+function follow(href,type='click',button=0){
+  const a={href,rel:'noopener noreferrer',hasAttribute:()=>true,closest:()=>document.querySelector('.cp-reader'),
+    removeAttribute(){delete this.referrerPolicy}};
+  const event=new Event(type);
+  Object.defineProperties(event,{target:{value:{closest:()=>a}},button:{value:button}});
+  document.dispatchEvent(event);
+  return a;
+}
+const link=follow(sub+'/p/kafka?r=123&utm_content=teste');
+assert.equal(link.rel,'noopener');
+assert.equal(link.referrerPolicy,'origin');
+assert.equal(link.href,sub+'/p/kafka?utm_source=universogryphon.com.br&utm_medium=referral&utm_campaign=contraponto&utm_content=ler_abc');
+assert.deepEqual(essayEvents.at(-1),{kind_key:'post',item_key:'abc',placement_key:'ensaio',first_source:'whatsapp',paired_read:true});
+const receive=follow(sub+'/subscribe','auxclick',1);
+assert.ok(receive.href.includes('utm_content=receber_abc'));
+assert.equal(essayEvents.at(-1).kind_key,'receive');
+assert.equal(essayEvents.at(-1).paired_read,false);
+const count=essayEvents.length;
+follow(sub+'/subscribe','auxclick',2);
+localStorage.getItem=()=> '1';
+assert.equal(follow(sub+'/subscribe').href,sub+'/subscribe');
+assert.equal(essayEvents.length,count);
+localStorage.getItem=()=>null;
+await new Promise(resolve=>setTimeout(resolve,5));
+assert.equal(link.rel,'noopener noreferrer');
+const subPanel=renderAudience({...data,substack:{since:'2026-12-10',essays:[{id:'abc',title:'<Exemplo>',views:9,readings:5}],
+  counts:[{essay:'abc',placement:'ensaio',source:'whatsapp',post:2,subscribe:1,measured:4,paired:1}]}});
+assert.match(subPanel,/&lt;Exemplo&gt;/);
+assert.match(subPanel,/25%<\/strong> das leituras/);
+assert.match(subPanel,/WhatsApp<\/span><b>3/);
+assert.doesNotMatch(subPanel,/<Exemplo>/);
+console.log('OK · saídas para o Substack, origem, leitura com clique único e privacidade');

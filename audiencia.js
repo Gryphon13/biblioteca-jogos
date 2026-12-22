@@ -1,4 +1,5 @@
 import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
+import {substackTarget} from './publicacao/substack.js?v=ios125';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
   contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
@@ -133,7 +134,19 @@ export function startVisits({api,owner,essay}){
     if(disabled()||owner()||document.visibilityState!=='visible')return;
     send('ug_open',{kind_key,item_key});
   };
-  let readingTimer;
+  let readingTimer,visitSource='direto',read=false,clicked=false;
+  const originKey='ug-origem-visita';
+  function substackEvent(kind_key,item_key,placement_key){
+    if(disabled()||owner()||document.visibilityState!=='visible')return;
+    // Uma leitura com saída conta só uma vez, em qualquer ordem dos eventos.
+    const reading=kind_key==='reading';
+    const paired_read=!!item_key&&(reading?clicked&&!read:read&&!clicked);
+    if(item_key){
+      if(reading)read=true;
+      else clicked=true;
+    }
+    send('ug_substack',{kind_key,item_key,placement_key,first_source:visitSource,paired_read});
+  }
   function measureReading(id,hash){
     clearInterval(readingTimer);
     let seconds=0;
@@ -147,7 +160,7 @@ export function startVisits({api,owner,essay}){
       seconds++;
       if(seconds>=30&&(innerHeight-rect.top)/rect.height>=.75){
         clearInterval(readingTimer);
-        trackOpen('reading',id);
+        substackEvent('reading',id,'ensaio');
       }
     },1000);
   }
@@ -157,6 +170,7 @@ export function startVisits({api,owner,essay}){
     if(!id||document.querySelector('.cp-reader')?.dataset.publicArticle!==id)return;
     if(hash===articleHash||document.visibilityState!=='visible')return;
     articleHash=hash;
+    read=clicked=false;
     trackOpen('article',id);
     if(document.querySelector('.cp-reader .cp-page')?.getBoundingClientRect)measureReading(id,hash);
   }
@@ -166,8 +180,21 @@ export function startVisits({api,owner,essay}){
     const a=e.target.closest('a[href]');
     if(!a)return;
     const {hostname,pathname}=a;
-    if(a.hasAttribute('data-receive')&&hostname==='fabiosouzagyp.substack.com'&&pathname==='/subscribe'){
-      trackOpen('receive',a.closest('.cp-reader')?'ensaio':pageOf(location.hash));
+    if(a.hasAttribute('data-receive')||a.hasAttribute('data-substack')){
+      if(owner()||disabled()||e.defaultPrevented)return;
+      const reader=a.closest('.cp-reader'),id=reader?.dataset.publicArticle||'';
+      if(reader&&(!id||route()!=='#contraponto/ler/'+id))return;
+      const place=reader?'ensaio':pageOf(route());
+      const target=substackTarget(a.href,place,id);
+      if(!target)return;
+      // Só estes dois destinos públicos podem receber a origem, nunca a URL da visita.
+      const clean=a.href;
+      a.rel='noopener';
+      a.referrerPolicy='origin';
+      a.href=target.url;
+      setTimeout(()=>{a.href=clean;a.rel='noopener noreferrer';a.removeAttribute('referrerpolicy')},0);
+      substackEvent(target.action,id,place);
+      return;
     }
     if(hostname==='store.steampowered.com'&&/^\/app\/5745740(?:\/|$)/.test(pathname))trackOpen('indie','steam');
     else if(['nodawntcg.com','www.nodawntcg.com'].includes(hostname))trackOpen('indie','site');
@@ -188,6 +215,15 @@ export function startVisits({api,owner,essay}){
     const first=!lastTime||now-lastTime>=1800000||now<lastTime;
     const first_source=first?(arrival&&tag==='wa'?'whatsapp':sourceOf(arrival?location.search:'',arrival?document.referrer:'',
       navigator.standalone||matchMedia('(display-mode: standalone)').matches)):null;
+    if(first){
+      visitSource=Object.hasOwn(placements,first_source)?'instagram':first_source;
+      try{sessionStorage.setItem(originKey,visitSource)}catch{}
+    }else if(arrival){
+      try{
+        const stored=sessionStorage.getItem(originKey);
+        if(Object.hasOwn(sources,stored))visitSource=stored;
+      }catch{}
+    }
     const fromShare=arrival&&first&&shared&&(standalone||entry.hash===hash);
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
@@ -303,7 +339,48 @@ function instagramPosts(posts){
       `<p>${short(p.day)} · ${esc(p.headline)}<br><small>${p.manual?'Manual':'Pelo site'} · ${labels[p.collaboration]}</small></p>`).join('')}</details>`:''}
     <small>Esses números contam posts. Não medem as visualizações no Instagram nem atribuem visitas a um dos perfis.</small></section>`;
 }
-export function renderAudience({totals,daily,items,since,details_since,shares,posts}){
+function substackPanel(data,periodEnd){
+  if(!data)return '<p>Não foi possível consultar as saídas para o Substack.</p>';
+  const rows=data.counts||[],essays=data.essays||[];
+  const covered=data.since&&periodEnd>=data.since;
+  const clicks=r=>Number(r.post)+Number(r.subscribe);
+  const total=items=>items.reduce((n,r)=>n+clicks(r),0);
+  const places={inicio:'Início',sobre:'Sobre',contraponto:'Contraponto',ensaio:'Fim do ensaio'};
+  function group(items,field,names){
+    return Object.entries(names).map(([key,label])=>({label,hits:total(items.filter(r=>r[field]===key))}))
+      .filter(r=>r.hits).sort((a,b)=>b.hits-a.hits);
+  }
+  function ratio(items){
+    const n=sum(items,'measured'),paired=sum(items,'paired');
+    if(!n||paired>n)return '—';
+    return (100*paired/n).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+  }
+  const value=n=>covered?fmt(n):'—';
+  const ranked=essays.map(e=>({...e,items:rows.filter(r=>r.essay===e.id)}))
+    .sort((a,b)=>total(b.items)-total(a.items)||b.views-a.views);
+  return `<section class="aud-sub"><h3>Do Gryphon para o Substack</h3>
+    <div class="aud-columns">
+      <p><strong>${value(sum(rows,'post'))}</strong> cliques em “Ler no Substack”</p>
+      <p><strong>${value(sum(rows,'subscribe'))}</strong> cliques para receber o próximo ensaio</p>
+      <p><strong>${ratio(rows)}</strong> das leituras estimadas com saída</p>
+    </div>
+    <small>${data.since?'Saídas registradas a partir de '+short(data.since)+'/'+data.since.slice(0,4)+'.':'Aguardando os primeiros registros.'}
+      Cada leitura com clique em um dos botões conta uma vez no percentual. Cliques podem se repetir e não confirmam chegada ou assinatura.</small>
+    ${total(rows)?`<div class="aud-columns">${bars('Origem das visitas que geraram cliques',group(rows,'source',sources),total(rows),'Participação no total de cliques')}
+      ${bars('Onde clicaram em “Receba”',group(rows.map(r=>({...r,post:0})),'placement',places))}</div>`:''}
+    <h4>Por ensaio</h4>
+    ${ranked.map(e=>{
+      const bySource=group(e.items,'source',sources);
+      return `<details><summary><span>${esc(e.title)}</span><b>${value(total(e.items))} cliques</b></summary>
+        <p>${fmt(e.views)} aberturas · ${fmt(e.readings)} leituras estimadas</p>
+        <p>Ler no Substack · ${value(sum(e.items,'post'))} &nbsp; Receba · ${value(sum(e.items,'subscribe'))}</p>
+        <p>Leituras com saída · ${ratio(e.items)} <small>(${fmt(sum(e.items,'paired'))} de ${fmt(sum(e.items,'measured'))} medidas)</small></p>
+        ${bySource.length?bars('Origem dos cliques',bySource):''}</details>`;
+    }).join('')}
+    <small>As aberturas e leituras incluem o histórico do período. O percentual usa apenas leituras com a nova medição.</small>
+  </section>`;
+}
+export function renderAudience({totals,daily,items,since,details_since,shares,posts,substack}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
@@ -329,12 +406,13 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
     <section><h3>Contraponto e divulgação</h3>
       <div class="aud-columns">
         <p><strong>${fmt(sum(detail('reading')))}</strong> leituras estimadas<br><small>${fmt(sum(detail('article')))} aberturas de ensaios</small></p>
-        <p><strong>${fmt(sum(detail('receive')))}</strong> cliques em “Receba o próximo ensaio”</p>
+        <p><strong>${fmt(sum(detail('receive')))}</strong> cliques em “Receba o próximo ensaio” no histórico</p>
         <p><strong>${shares?fmt(Number(shares.visits||0)+Number(shares.owner_visits||0)):'—'}</strong> visitas por links compartilhados</p>
       </div>
       <small>Estimamos uma leitura após 30 segundos com o texto visível e ao alcançar 75% dele. O clique abre o Substack e não confirma uma assinatura.</small>
       ${detail('reading').length?bars('Ensaios mais lidos',detail('reading'),sum(detail('reading'))):''}
     </section>
+    ${substackPanel(substack,current.at(-1).day)}
     ${instagramPosts(posts)}
     ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
@@ -363,9 +441,9 @@ export function bindAudience(box,app){
       if(!await app.ensureSession()||!app.owner())throw Error();
       const body=JSON.stringify({days:Number(period.value)});
       const report=rpc=>app.api('/rest/v1/rpc/'+rpc,{method:'POST',body});
-      const [data,shares,posts]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null),report('ug_feed_report').catch(()=>null)]);
+      const [data,shares,posts,substack]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null),report('ug_feed_report').catch(()=>null),report('ug_substack_report').catch(()=>null)]);
       if(current===request&&box.isConnected&&app.owner()){
-        result.innerHTML=renderAudience({...data,shares,posts});
+        result.innerHTML=renderAudience({...data,shares,posts,substack});
         result.querySelectorAll('.aud-chart>div').forEach(el=>{
           const peak=el.querySelector('[data-peak]');
           el.scrollLeft=peak?peak.offsetLeft-(el.clientWidth-peak.offsetWidth)/2:el.scrollWidth;

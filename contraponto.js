@@ -1,6 +1,7 @@
+import {publicPost} from './publicacao/substack.js?v=ios125';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios124';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios107';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios125';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -44,15 +45,6 @@ function url(value, service){
     if(u.protocol!=='https:' || u.username || u.password || (service&&!services[service][2].test(u.hostname)))return '';
     return u.href;
   }catch{return ''}
-}
-function publicPost(value){
-  const raw=String(value??'').trim();
-  const link=url(raw.match(/^\[[^\]]*\]\((https:\/\/[^\s]+)\)$/i)?.[1]||raw);
-  if(!link)return '';
-  const u=new URL(link);
-  // "Copiar link" inclui a referência do compartilhamento e parâmetros UTM.
-  return u.origin==='https://fabiosouzagyp.substack.com'&&/^\/p\/[a-z0-9_-]+\/?$/i.test(u.pathname)?
-    u.origin+u.pathname.replace(/\/$/,''):'';
 }
 function videoId(value){
   if(!url(value,'youtube'))return '';
@@ -414,7 +406,7 @@ function readArticle(row,preview=false){
     <button hidden data-cp="resume" class="tool">Retomar leitura</button>
     <article class="cp-page">${prose(text)}${original&&original!==text?`<details><summary>Consultar versão original</summary>${prose(original)}</details>`:''}</article>
     <div class="cp-actions">${origin?`<a href="${esc(origin)}" ${external}>Publicação original ↗</a>`:''}
-    ${substack?`<a href="${esc(substack)}" ${external}>Ler no Substack ↗</a>`:''}
+    ${substack?`<a data-substack href="${esc(substack)}" ${external}>Ler no Substack ↗</a>`:''}
     ${draft?'':`<button data-cp="save">${saved(row.id)?'Remover dos salvos':'Salvar para ler'}</button>
     <button data-cp="share">Compartilhar</button>${d.quote?'<button data-cp="quote">Copiar citação</button>':''}`}</div>
     ${author(true)}${connections(row)}${draft?'':invitationLink}${draft?'':conversation(row)}

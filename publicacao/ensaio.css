@@ -7,3 +7,6 @@ h1{font-size:clamp(31px,5vw,54px);line-height:1.1;letter-spacing:-.03em}
 a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:24px;margin:10px 0;background:var(--accent);color:#18171d;text-decoration:none}
 [data-theme=light] a{color:white}
 blockquote{border-left:3px solid var(--accent);padding-left:1em;margin-left:0}
+footer{border-top:1px solid currentColor;padding-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+footer a{margin:0}
+footer a:first-child{color:var(--accent);background:transparent;border:1px solid currentColor}

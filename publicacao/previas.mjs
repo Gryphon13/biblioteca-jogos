@@ -1,3 +1,4 @@
+import {publicPost} from './substack.js';
 import {articleBody,prose} from './texto.js';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
@@ -15,7 +16,7 @@ export function entries(works,games,texts,seed=[]){
     const path=(essay?'ensaio/':'obra/')+slug+'-'+Buffer.from(id).toString('base64url').slice(-12)+'/';
     if(pages.has(route))return;
     const cover=/^https:\/\/[^\s]+$/.test(image)?image:/^covers\/[\w.-]+$/.test(image)?host+image:host+'icon-512.png';
-    pages.set(route,{route,path,title,summary:summary.replace(/\s+/g,' ').trim().slice(0,220)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle}});
+    pages.set(route,{route,path,title,summary:summary.replace(/\s+/g,' ').trim().slice(0,220)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle,post:publicPost(essay.substack_url)}});
   }
   for(const w of works)if(w.published)add(w.id,w.title,[w.kind,w.creator,w.description].filter(Boolean).join(' · '),readingCovers(w)[0]);
   // A Biblioteca recupera a arte local por id quando a ficha não tem capa própria.
@@ -44,7 +45,10 @@ export function html(p){
   const body=essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
     <header>Contraponto · Fábio Souza</header><h1>${title}</h1>
     ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
-    ${open}<article class="cp-page">${prose(essay.body)}</article>${open}</main>`:
+    ${open}<article class="cp-page">${prose(essay.body)}</article>
+    <footer>${essay.post?`<a data-substack href="${escape(essay.post)}" target="_blank" rel="noopener noreferrer">Ler no Substack ↗</a>`:''}
+    <a data-receive href="https://fabiosouzagyp.substack.com/subscribe" target="_blank" rel="noopener noreferrer">Receba o próximo ensaio ↗</a></footer>
+    ${open}</main>`:
     `<h1>${title}</h1><p>${escape(p.summary)}</p>${open}`;
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; ${policy}base-uri 'none'; form-action 'none'">
@@ -54,7 +58,7 @@ export function html(p){
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
 <meta name="twitter:card" content="summary_large_image">${essay?
-  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios107"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios107"></script>':
+  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios125"></script>':
   '<script defer src="/publicacao/abrir.js"></script>'}
 </head><body>${body}</body></html>`;
 }

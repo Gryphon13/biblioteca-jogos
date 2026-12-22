@@ -19,3 +19,8 @@ const game=cover=>({data:{id:'ps4',title:'X',cover}});
 const seed=[{id:'ps4',cover:'covers/local.jpg'}];
 assert.ok(entries([],[game()],[],seed)[0].cover.endsWith('/covers/local.jpg'));
 assert.equal(entries([],[game(),game('https://example.org/x')],[],seed)[0].cover,'https://example.org/x');
+const post=html(entries([],[],[{id:'abc',status:'published',content:{title:'Kafka',substack_url:'https://fabiosouzagyp.substack.com/p/kafka?r=teste'}}])[0]);
+assert.match(post,/data-substack href="https:\/\/fabiosouzagyp.substack.com\/p\/kafka"/);
+assert.match(post,/data-receive href="https:\/\/fabiosouzagyp.substack.com\/subscribe"/);
+assert.doesNotMatch(post,/r=teste/);
+assert.doesNotMatch(full,/data-substack/);
