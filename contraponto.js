@@ -1,4 +1,4 @@
-import {prepareManual} from './contraponto-kit.js?v=ios123';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios124';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
 import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios107';
 import {rearrange} from './leituras.js?v=ios115';
@@ -46,8 +46,13 @@ function url(value, service){
   }catch{return ''}
 }
 function publicPost(value){
-  const link=url(value);
-  return /^https:\/\/fabiosouzagyp\.substack\.com\/p\/[a-z0-9_-]+\/?$/i.test(link)?link:'';
+  const raw=String(value??'').trim();
+  const link=url(raw.match(/^\[[^\]]*\]\((https:\/\/[^\s]+)\)$/i)?.[1]||raw);
+  if(!link)return '';
+  const u=new URL(link);
+  // "Copiar link" inclui a referência do compartilhamento e parâmetros UTM.
+  return u.origin==='https://fabiosouzagyp.substack.com'&&/^\/p\/[a-z0-9_-]+\/?$/i.test(u.pathname)?
+    u.origin+u.pathname.replace(/\/$/,''):'';
 }
 function videoId(value){
   if(!url(value,'youtube'))return '';
@@ -121,6 +126,7 @@ function deskPanel(list){
     <button class="tool" data-cp="retry">Atualizar</button>
     <button class="cp-primary" data-cp="batch" disabled>Aprovar selecionados</button></div>`;
 }
+const prepareButton=id=>`<button type="button" class="tool" data-cp="instagram" data-essay="${esc(id)}">Preparar para o Instagram</button>`;
 function workTools(a){
   const current=get(a.id)?.status==='published';
   return `<div class="cp-work">
@@ -128,6 +134,7 @@ function workTools(a){
     <a class="tool" href="#contraponto/editar/${a.id}">${a.conflict?'Resolver conflito':'Editar'}</a>
     <a href="#contraponto/versoes/${a.id}">Versões</a>
     <a href="${subLink(a)}" ${external}>Substack ↗</a>
+    ${current?prepareButton(a.id):''}
     <small>${a.conflict?'Duas versões':a.synced_revision===a.revision?'Obsidian sincronizado':'Aguardando o Mac'}${current&&a.status!=='published'?' · Revisão privada':''}</small></div>`;
 }
 async function approve(items){
@@ -399,6 +406,7 @@ function readArticle(row,preview=false){
     <label>Fundo<select name="paper"><option value="auto">Do site</option><option value="light">Claro</option><option value="sepia">Sépia</option><option value="dark">Escuro</option></select></label>
     <button data-cp="focus">Alternar concentração</button></div></details></div>
     <progress class="cp-progress" value="0" max="1" aria-label="Progresso de leitura"></progress>
+    ${!draft&&isOwner()?prepareButton(row.id):''}
     <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}${draft?'':shareButton(articleURL(row),d.title,'',invitation(row),'article')}</h1>
     ${d.subtitle?`<p>${esc(d.subtitle)}</p>`:''}
     <small>Fábio Souza　·　${dateLabel(d.date||row.published_at)}　·　${minutes(d)} de leitura</small></header>
@@ -491,11 +499,21 @@ function editArticle(row){
     <button type="button" data-cp="export">Exportar .md</button>
     <button type="button" data-cp="copy">Copiar para Substack</button>
     <a href="${subLink(row)}" ${external}>Abrir Substack ↗</a>
+    ${get(row.id)?.status==='published'?prepareButton(row.id):''}
     ${row.conflict?'':`<button class="tool" name="draft">Salvar rascunho</button><button name="review">Enviar para revisão</button>
-    ${!row.id||['draft','review'].includes(row.status)?'<button class="tool" name="manual">Preparar para o Instagram</button>':''}
+    ${get(row.id)?.status!=='published'&&(!row.id||['draft','review'].includes(row.status))?'<button class="tool" name="manual">Preparar para o Instagram</button>':''}
     <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
     ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
+  const postField=form.elements.substack_url;
+  const cleanPost=()=>{
+    const canonical=publicPost(postField.value);
+    if(canonical)postField.value=canonical;
+  };
+  postField.addEventListener('change',cleanPost);
+  postField.addEventListener('input',event=>{
+    if(event.inputType==='insertFromPaste')cleanPost();
+  });
   const update=()=>{
     const d=formData();
     $('#cp-find').innerHTML=musicLinks(d,true);
@@ -561,7 +579,9 @@ function editArticle(row){
   };
 }
 function formData(){
-  return {...editor.content,...Object.fromEntries(new FormData($('#cp-form')))};
+  const data={...editor.content,...Object.fromEntries(new FormData($('#cp-form')))};
+  data.substack_url=publicPost(data.substack_url)||data.substack_url;
+  return data;
 }
 export function leaveColumn(){
   stopReading?.();
@@ -597,6 +617,14 @@ export function renderColumn(force=false){
 async function action(button){
   const key=button.dataset.cp;
   const row=get(location.hash.split('/')[2]);
+  if(key==='instagram'&&isOwner()){
+    const article=get(button.dataset.essay);
+    if(article?.status!=='published')return app.toast('Confira se o ensaio ainda está publicado.');
+    try{
+      await preparePublished(app,article,!!editor||draftFor(article.id)?.status!=='published',button);
+    }catch{app.toast('Não consegui consultar a versão salva. Confira a conexão e tente novamente.')}
+    return;
+  }
   if(key==='play'){
     const iframe=button.nextElementSibling.content.firstElementChild.cloneNode(true);
     iframe.allow='autoplay; encrypted-media; picture-in-picture';

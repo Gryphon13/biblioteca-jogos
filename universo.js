@@ -17,7 +17,7 @@ import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
 import {mountStudio} from './divulgacao.js?v=ios123';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios123';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios124';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios107';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);

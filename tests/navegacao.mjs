@@ -173,7 +173,19 @@ window.fetch=async (input,opts)=>{
     window.kitPublished=(window.kitPublished||0)+1;
     return Response.json(1);
   }
-  if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',status:'published',published_at:'2026-12-21',content:window.publishKit.essay}]);
+  if(url.endsWith('/rpc/cp_save_kit')){
+    const data=JSON.parse(opts.body);
+    (window.kitSaves??=[]).push(data);
+    if(data.expected_revision!==3||data.article_id!=='privado')return Response.json({}, {status:409});
+    window.savedKit={id:data.post_id,revision:1,content:data.materials,updated_at:'2026-12-22'};
+    window.savedStory=data.story_text;
+    return Response.json({id:data.post_id,revision:1});
+  }
+  if(url.includes('/rest/v1/ug_divulgacao?')&&url.includes('cp-manual-'))return Response.json(window.savedKit?[window.savedKit]:[]);
+  if(window.savedKit&&url.includes('/rest/v1/ug_story_captions?'))return Response.json([{caption:window.savedStory}]);
+  if(window.savedKit&&url.includes('/rest/v1/ug_kit_email?'))return Response.json([{accepted:'2026-12-22'}]);
+  if(window.savedKit&&url.includes('/rest/v1/ug_story_email?'))return Response.json([]);
+  if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',revision:3,status:'published',published_at:'2026-12-21',content:{...window.publishKit.essay,title:'Título público'}}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.includes('/rest/v1/pinned_news?'))return Response.json(window.news||[]);
   if(url.endsWith('/rpc/ug_set_highlights')){
@@ -220,7 +232,8 @@ window.fetch=async (input,opts)=>{
     const data=JSON.parse(opts.body);
     if(data.id?.startsWith('cp-manual-')){
       (window.kitRequests??=[]).push(data.action);
-      if(!window.publishKit||data.id!==window.publishKit.post_id||data.pages.length!==(data.action==='story'?1:window.publishKit.materials.items.length+1))return Response.json({}, {status:400});
+      const kit=window.savedKit?.id===data.id?window.savedKit.content:data.id===window.publishKit?.post_id?window.publishKit.materials:null;
+      if(!kit||data.pages.length!==(data.action==='story'?1:kit.items.length+1))return Response.json({}, {status:400});
       if(data.action==='story'&&window.kitRequests.length===2)return Response.json({}, {status:503});
       return Response.json({accepted:'2026-12-21'});
     }
@@ -850,6 +863,17 @@ console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta
 // A preparação não grava nem envia. A confirmação libera só os dois e-mails.
 await go('contraponto/editar/privado');
 await until("!!document.querySelector('#cp-form [name=manual]')");
+const substack='https://fabiosouzagyp.substack.com/p/um-jogo-de-carteiro';
+const tracked=substack+'?r=exemplo&utm_campaign=post&utm_medium=web';
+const pastePost=value=>inspect(`(()=>{const f=document.querySelector('#cp-form [name=substack_url]');
+  f.value=${JSON.stringify(value)};f.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertFromPaste'}));return f.value})()`);
+await pastePost('https://fabiosouzagyp.substack.com.example.org/p/teste?utm_source=web');
+await click('#cp-form [name=manual]');
+assert.ok(await inspect("document.querySelector('#cp-form [role=status]').textContent.includes('link público')&&!document.querySelector('.cp-kit')"));
+assert.equal(await pastePost(tracked),substack);
+assert.equal(await pastePost('['+tracked+']('+tracked+')'),substack);
+assert.equal(await pastePost(substack+'/#comments'),substack);
+assert.equal(await pastePost(tracked),substack);
 await click('#cp-form [name=manual]');
 await until("document.querySelector('.cp-kit [type=submit]')?.disabled===false");
 assert.equal(await inspect("document.querySelector('.cp-kit canvas').height"),1350);
@@ -874,6 +898,7 @@ assert.equal(await inspect('window.publishKit.materials.headline'),'Ensaio priva
 assert.equal(await inspect('window.publishKit.materials.music.title'),'Trilha escolhida');
 assert.equal(await inspect('window.publishKit.story_text'),'Leia este ensaio.');
 assert.equal(await inspect('window.publishKit.expected_revision'),7);
+assert.equal(await inspect('window.publishKit.essay.substack_url'),substack);
 assert.equal(await inspect('window.publishKit.materials.section'),'#contraponto/ler/privado');
 assert.ok(await inspect("window.publishKit.materials.caption.includes('#contraponto/ler/privado')"));
 await click('.cp-kit [type=submit]');
@@ -882,7 +907,50 @@ assert.deepEqual(await inspect('window.kitRequests'),['email','story','story']);
 assert.equal(await inspect('window.kitPublished'),1);
 await click('.cp-kit [data-exit]');
 await until("location.hash==='#contraponto/ler/privado'");
+await until(`!!document.querySelector('.cp-reader a[href="${substack}"]')`);
 console.log('Contraponto privado, prévia, confirmação e repetição isolada do e-mail pendente OK');
+// No ensaio publicado, a revisão privada não pode vazar nem ser aprovada.
+const openSaved=async()=>{
+  await until("!!document.querySelector('[data-cp=instagram][data-essay=privado]')");
+  await click('[data-cp=instagram][data-essay=privado]');
+  await until("document.querySelector('.cp-kit [type=submit]')?.disabled===false");
+  assert.ok(await inspect("document.querySelector('.cp-kit').scrollWidth<=document.querySelector('.cp-kit').clientWidth"));
+};
+await openSaved();
+assert.equal(await inspect("document.querySelector('.cp-kit [name=headline]').value"),'Título público');
+await fillText('.cp-kit [name=headline]','Título só da arte');
+await fillText('.cp-kit [name=story]','Legenda guardada');
+await click('.cp-kit [data-save]');
+await until("document.querySelector('.cp-kit [role=status]')?.textContent.includes('Artes salvas')");
+assert.equal(await inspect('window.kitSaves[0].materials.sourceRevision'),3);
+assert.equal(await inspect('window.kitRequests.length'),3);
+await click('.cp-kit [data-exit]');
+await inspect('window.savedKit.content.sourceRevision=2');
+await go('contraponto/curadoria');
+await openSaved();
+assert.ok(await inspect("document.querySelector('.cp-kit [data-saved]').textContent.includes('mudou')"));
+assert.equal(await inspect("document.querySelector('.cp-kit [name=story]').value"),'Legenda guardada');
+assert.equal(await inspect("document.querySelector('.cp-kit [name=format]').value"),'story');
+await click('.cp-kit [data-refresh]');
+assert.equal(await inspect("document.querySelector('.cp-kit [name=headline]').value"),'Título público');
+await click('.cp-kit [data-refresh]');
+assert.equal(await inspect("document.querySelector('.cp-kit [name=headline]').value"),'Título só da arte');
+await inspect('window.confirm=()=>false');
+await click('.cp-kit [type=submit]');
+assert.equal(await inspect('window.kitSaves.length'),1);
+await inspect('window.confirm=()=>true');
+await click('.cp-kit [type=submit]');
+await until("document.querySelector('.cp-kit [role=status]')?.textContent.includes('Story · envio aceito')");
+await click('.cp-kit [data-exit]');
+await openSaved();
+await inspect("document.querySelector('.cp-kit [name=format]').value='email'");
+await click('.cp-kit [type=submit]');
+await until("document.querySelector('.cp-kit [role=status]')?.textContent.includes('Carrossel · envio aceito')");
+assert.deepEqual(await inspect('window.kitRequests'),['email','story','story','story','email']);
+assert.equal(await inspect('window.kitPublished'),1);
+assert.equal(await inspect('window.kitSaves[1].materials.headline'),'Título só da arte');
+await click('.cp-kit [data-exit]');
+console.log('Artes privadas de ensaio público, retomada, revisão e reenvio por formato OK');
 // A mesma frase sai da ficha para a capa e volta sem perder a posição nem a nota.
 await inspect(`window.anime={id:'full',title:'Fullmetal Alchemist: Brotherhood',kind:'Anime',recommended:true,published:true,personal_note:'Primeira frase'};
 window.slot=[{id:'full'}];import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);

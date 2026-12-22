@@ -13,17 +13,17 @@ export function manualMaterials(row,related,date){
   return c;
 }
 
-async function cover(row,app){
-  const d=row.content;
-  if(!d.images&&!d.cover)return null;
+async function cover(row,app,scene){
+  if(!scene||scene.startsWith('tipo:'))return null;
   const img=new Image();
-  if(d.images){
+  if(scene.startsWith('data:image/jpeg;base64,'))img.src=scene;
+  else if(scene==='cp:'+row.id){
     const [image]=await app.request('cp_images?select=jpeg&position=eq.0&article=eq.'+encodeURIComponent(row.id));
     img.src='data:image/jpeg;base64,'+image.jpeg;
   }else{
     img.crossOrigin='anonymous';
     img.referrerPolicy='no-referrer';
-    const url=new URL(d.cover);
+    const url=new URL(scene);
     if(url.protocol!=='https:'||url.username||url.password)throw Error();
     img.src=url.href;
   }
@@ -31,25 +31,56 @@ async function cover(row,app){
   return img;
 }
 
-function renderPages(c,image){
+function renderPages(c,image,selected){
   const canvas=document.createElement('canvas');
   function jpeg(story,page){
     draw(canvas,c,story,page,page<=1?image:null);
-    const data=canvas.toDataURL('image/jpeg',.92).split(',')[1];
+    const data=canvas.toDataURL('image/jpeg',.93).split(',')[1];
     if(!data||data.length>2800000)throw Error();
     return data;
   }
-  return {email:Array.from({length:c.items.length+1},(_,i)=>jpeg(false,i)),story:[jpeg(true,0)]};
+  const pages={};
+  if(selected.has('email'))pages.email=Array.from({length:c.items.length+1},(_,i)=>jpeg(false,i));
+  if(selected.has('story'))pages.story=[jpeg(true,0)];
+  return pages;
 }
 
-export function prepareManual(app,row,finish){
-  const c=manualMaterials(row,app.related('cp:'+row.id),new Date(Date.now()-10800000).toISOString().slice(0,10));
-  const post='cp-manual-'+crypto.randomUUID(),dialog=document.createElement('dialog');
+const stamp=value=>new Date(value).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const formats={email:'Carrossel',story:'Story'};
+const postId=()=>'cp-manual-'+crypto.randomUUID();
+
+export async function preparePublished(app,row,privateChanges,button){
+  if(!app.isAdmin()||row.status!=='published'||!await app.ensureSession())return;
+  const section=encodeURIComponent('#contraponto/ler/'+row.id);
+  const [last]=await app.request('ug_divulgacao?select=id,content,revision,updated_at&id=like.cp-manual-*&content->>section=eq.'+
+    section+'&content->>kind=eq.Contraponto&status=in.(draft,approved)&order=updated_at.desc,id.desc&limit=1');
+  const context={last,privateChanges,receipts:{}};
+  if(last){
+    const filter='&post=eq.'+encodeURIComponent(last.id);
+    const [[text],...results]=await Promise.all([
+      app.request('ug_story_captions?select=caption'+filter),
+      ...['ug_kit_email','ug_story_email'].map(t=>app.request(t+'?select=accepted,requested'+filter+'&revision=eq.'+last.revision))
+    ]);
+    context.caption=text?.caption;
+    context.receipts={email:results[0][0],story:results[1][0]};
+    context.stale=last.content.sourceRevision!=null?last.content.sourceRevision!==row.revision:
+      Date.parse(row.updated_at)>Date.parse(last.updated_at);
+  }
+  if(button.isConnected&&app.isAdmin())prepareManual(app,row,()=>{},context);
+}
+
+export function prepareManual(app,row,finish,context=null){
+  const published=!!context;
+  let last=context?.last,receipts=context?.receipts||{},savedCaption=context?.caption;
+  const fresh=()=>manualMaterials(row,app.related('cp:'+row.id),new Date(Date.now()-10800000).toISOString().slice(0,10));
+  let c,post=postId(),stale=false;
+  const dialog=document.createElement('dialog');
   dialog.className='account-dialog cp-kit';
   dialog.setAttribute('aria-labelledby','kit-title');
   dialog.innerHTML=`<div class="dialog-head"><h2 id="kit-title">Preparar para o Instagram</h2>
     <button class="icon-button" aria-label="Fechar">×</button></div>
-    <p>Confira o carrossel e o Story. Estes ajustes valem só para a divulgação. Você publica no Instagram pelo celular.</p>
+    <p>${published?'O ensaio já está publicado. '+(context.privateChanges?'Alterações em edição ficam de fora. ':''):''}Estes ajustes valem só para a divulgação. Você publica no Instagram pelo celular.</p>
+    ${published?'<div class="kit-resume"><small data-saved></small><button type="button" class="tool" data-refresh></button></div>':''}
     <form class="ug-form"><fieldset>
       <div class="kit-art"><label>Prévia<select name="page"></select></label>
         <canvas aria-label="Prévia da arte"></canvas><small data-image-note></small></div>
@@ -61,23 +92,71 @@ export function prepareManual(app,row,finish){
         <label>Música para o Instagram (opcional)<input name="track" maxlength="200"></label>
         <label>Intérprete<input name="artist" maxlength="160"></label>
         <label><input type="checkbox" name="invite"> Lembrar de convidar @fabiosouza.psi no iPhone</label>
-      </div></fieldset>
+      </div>
+      ${published?`<div class="kit-delivery"><label>Enviar para meu e-mail<select name="format">
+        <option value="both">Carrossel e Story · dois e-mails</option><option value="email">Só carrossel</option><option value="story">Só Story</option>
+        </select></label><small data-receipts></small></div>`:''}</fieldset>
       <p role="status" aria-live="polite"></p>
-      <div class="ug-actions"><button type="button" data-exit>Voltar ao texto</button>
-        <button class="cp-primary" type="submit">Publicar no site e enviar dois e-mails</button></div>
+      <div class="ug-actions"><button type="button" data-exit>${published?'Voltar':'Voltar ao texto'}</button>
+        ${published?'<button type="button" class="tool" data-save>Salvar para depois</button>':''}
+        <button class="cp-primary" type="submit">${published?'Enviar por e-mail':'Publicar no site e enviar dois e-mails'}</button></div>
     </form>`;
   const $=q=>dialog.querySelector(q),form=$('form'),f=form.elements,submit=$('[type=submit]'),status=$('[role=status]');
-  const pending=new Set(['email','story']);
-  let image,loading=true,busy=false,changed=false,revision,pages,caption;
-  const leave=()=>!busy&&(revision||!changed||confirm('Descartar as alterações nas artes e legendas?'));
+  const refresh=$('[data-refresh]'),save=$('[data-save]');
+  let image,loading=true,busy=false,changed=false,revision,pages,caption,pending,resuming;
+  const leave=()=>!busy&&(!changed||confirm('Descartar as alterações nas artes e legendas?'));
   $('.icon-button').onclick=$('[data-exit]').onclick=()=>{if(leave())dialog.close()};
   dialog.oncancel=e=>{if(!leave())e.preventDefault()};
-  dialog.onclose=()=>{dialog.remove();if(revision)finish()};
-  f.page.add(new Option('Carrossel · Capa','0'));
-  c.items.forEach((_,i)=>f.page.add(new Option('Carrossel · Página '+(i+2),String(i+1))));
-  f.page.add(new Option('Story · Vertical','-1'));
-  f.caption.value=c.caption;f.story.value=storyCaption(c);
-  f.track.value=c.music.title;f.artist.value=c.music.artist;
+  dialog.onclose=()=>{dialog.remove();if(revision&&!published)finish()};
+  const current=()=>dialog.open&&app.isAdmin();
+  function controls(){
+    submit.disabled=busy||loading;
+    $('fieldset').disabled=busy||!!revision;
+    if(published){
+      save.disabled=refresh.disabled=busy||loading||!!revision;
+      refresh.hidden=!last||!!revision;
+      save.hidden=!!revision;
+    }
+  }
+  function historyNote(){
+    if(!published)return;
+    refresh.textContent=resuming?'Gerar nova do ensaio publicado':'Retomar última versão';
+    $('[data-saved]').textContent=stale?'O ensaio mudou desde a preparação destas artes. Confira antes de enviar.':
+      resuming?'Última versão salva em '+stamp(last.updated_at):'Nova versão a partir do texto publicado.';
+    $('[data-receipts]').textContent=resuming?Object.keys(formats).map(key=>{
+      const receipt=receipts[key];
+      return formats[key]+' · '+(receipt?.accepted?'envio aceito em '+stamp(receipt.accepted):
+        receipt?.requested?'sem confirmação desde '+stamp(receipt.requested):'sem envio registrado');
+    }).join('\n'):'';
+  }
+  async function load(resume){
+    loading=true;changed=false;resuming=resume;stale=resume&&context.stale;
+    controls();status.textContent='';image=null;
+    $('[data-image-note]').textContent='';
+    c=resume?structuredClone(last.content):fresh();
+    if(published&&!resume)c.sourceRevision=row.revision;
+    c.storyHeadline??=c.headline;c.storySubtitle??=c.subtitle;
+    c.music??={};
+    f.page.replaceChildren(new Option('Carrossel · Capa','0'));
+    c.items.forEach((_,i)=>f.page.add(new Option('Carrossel · Página '+(i+2),String(i+1))));
+    f.page.add(new Option('Story · Vertical','-1'));
+    f.caption.value=c.caption;f.story.value=resume&&savedCaption||storyCaption(c);
+    f.track.value=c.music.title||'';f.artist.value=c.music.artist||'';
+    f.invite.checked=!!c.inviteProfessional;
+    for(const input of [f.caption,f.story,f.track,f.artist])input.dispatchEvent(new Event('input'));
+    if(published){
+      const missing=Object.keys(formats).filter(key=>!receipts[key]?.accepted);
+      f.format.value=resume&&missing.length===1?missing[0]:'both';
+      historyNote();
+    }
+    selectPage();
+    try{image=await cover(row,app,c.items[0].scene)}
+    catch{
+      $('[data-image-note]').textContent='Não consegui carregar a capa. Confira a arte tipográfica antes de confirmar.';
+      c.items[0].scene='tipo:frase';
+    }finally{if(current()){loading=false;controls();drawPage()}}
+  }
+  if(refresh)refresh.onclick=()=>{if(leave())load(!resuming)};
   function drawPage(){
     const i=Number(f.page.value);
     draw($('canvas'),c,i<0,Math.max(0,i),i<=1?image:null);
@@ -95,14 +174,14 @@ export function prepareManual(app,row,finish){
   }
   f.page.onchange=selectPage;
   form.oninput=e=>{
-    if(e.target===f.page)return;
+    if(e.target===f.page||e.target===f.format||!e.bubbles)return;
     changed=true;
     const i=Number(f.page.value);
     if(i<0){c.storyHeadline=f.headline.value;c.storySubtitle=f.line.value}
     else if(i){c.items[i-1].title=f.headline.value;c.items[i-1].line=f.line.value}
     else {c.headline=f.headline.value;c.subtitle=f.line.value}
     c.caption=f.caption.value;
-    c.inviteProfessional=f.invite.checked;
+    if(e.target===f.invite)c.inviteProfessional=f.invite.checked;
     if(e.target===f.track||e.target===f.artist){
       c.music={title:f.track.value.trim(),artist:f.artist.value.trim()};
       const slide=c.items.find(x=>x.scene==='tipo:musica');
@@ -114,17 +193,28 @@ export function prepareManual(app,row,finish){
     }
     drawPage();
   };
-  f.page.onfocus=()=>{status.textContent=''};
-  selectPage();
-  submit.disabled=true;
   document.body.append(dialog);dialog.showModal();
-  const current=()=>dialog.open&&app.isAdmin();
-  cover(row,app).then(img=>{image=img}).catch(()=>{
-    $('[data-image-note]').textContent='Não consegui carregar a capa. Confira a arte tipográfica antes de confirmar.';
-    c.items[0].scene='tipo:frase';
-  }).finally(()=>{if(current()){loading=false;submit.disabled=false;drawPage()}});
-  form.onsubmit=async e=>{
-    e.preventDefault();
+  load(!!last);
+
+  async function persist(){
+    if(!published){
+      status.textContent='Publicando o ensaio no site…';
+      return app.request('rpc/cp_publish_kit','POST',{article_id:row.id,expected_revision:row.revision,essay:row.content,post_id:post,materials:c,story_text:caption});
+    }
+    status.textContent='Conferindo e salvando as artes…';
+    const saved=await app.request('rpc/cp_save_kit','POST',{article_id:row.id,expected_revision:row.revision,
+      post_id:post,materials:c,story_text:caption,previous_id:last?.id??null,previous_revision:last?.revision??null});
+    if(!saved?.id||!Number.isInteger(saved.revision)||saved.revision<1)throw Error();
+    if(saved.id!==last?.id)receipts={};
+    post=saved.id;
+    last={...saved,content:structuredClone(c),updated_at:saved.updated_at||new Date().toISOString()};
+    savedCaption=caption;resuming=true;context.stale=stale;
+    historyNote();
+    return saved.revision;
+  }
+  if(save)save.onclick=()=>{if(form.reportValidity())processKit(true)};
+  form.onsubmit=e=>{e.preventDefault();processKit(false)};
+  async function processKit(saveOnly){
     if(!current()||busy||loading)return;
     if(!revision){
       const bad=c.items.findIndex(x=>!x.line.trim()||!x.title.trim()||x.title.length>104||x.line.length>180);
@@ -134,40 +224,58 @@ export function prepareManual(app,row,finish){
         selectPage();status.textContent='Confira os textos e limites desta arte.';return;
       }
       caption=oneLine(f.story.value);
-      if(!caption||!c.caption.trim()||hashtagCount(c.caption)>5){
-        status.textContent='Confira as duas legendas e use até cinco hashtags no carrossel.';return;
+      if(!caption||caption.length>90||!c.caption.trim()||c.caption.length>2200||hashtagCount(c.caption)>5||
+         f.track.value.length>200||f.artist.value.length>160){
+        status.textContent='Confira os limites dos campos e use até cinco hashtags no carrossel.';return;
       }
-      c.delivery=c.music.title?'music':'automatic';
-      if(!confirm('Publicar “'+row.content.title+'” no site agora e enviar o carrossel e o Story em dois e-mails para você? Nada será publicado no Instagram.'))return;
+      c.delivery=c.music.title?'music':published?'manual':'automatic';
+      const selected=published?f.format.value:'both';
+      pending=new Set(selected==='both'?Object.keys(formats):[selected]);
+      const what=selected==='both'?'carrossel e Story em dois e-mails':formats[selected]+' em um e-mail';
+      const question=published?(stale?'O ensaio mudou desde a preparação das artes. ':'')+
+        'Enviar '+what+' de “'+row.content.title+'” para você? O ensaio continuará como está.':
+        'Publicar “'+row.content.title+'” no site agora e enviar o carrossel e o Story em dois e-mails para você?';
+      if(!saveOnly&&!confirm(question+' Nada será publicado no Instagram.'))return;
     }else if(!confirm('Tentar novamente apenas os e-mails sem confirmação? Confira sua caixa de entrada antes de repetir.'))return;
-    busy=true;submit.disabled=true;$('fieldset').disabled=true;
+    busy=true;controls();
     status.textContent='Preparando as artes…';
     try{
       if(!await app.ensureSession()||!current())throw Error();
       if(!revision){
-        pages=renderPages(c,image);
-        status.textContent='Publicando o ensaio no site…';
-        revision=await app.request('rpc/cp_publish_kit','POST',{article_id:row.id,expected_revision:row.revision,essay:row.content,post_id:post,materials:c,story_text:caption});
-        if(!Number.isInteger(revision)||revision<1){revision=null;throw Error()}
+        if(!saveOnly)pages=renderPages(c,image,pending);
+        const rev=await persist();
+        if(!Number.isInteger(rev)||rev<1)throw Error();
+        changed=false;
+        if(saveOnly){
+          post=postId();
+          status.textContent='Artes salvas na Central de divulgação. Nenhum e-mail solicitado.';
+          return;
+        }
+        revision=rev;
       }
-      for(const action of [...pending]){
+      const requested=[...pending];
+      for(const action of requested){
+        if(!current())break;
         const story=action==='story';
-        status.textContent='Ensaio publicado. Solicitando o e-mail do '+(story?'Story':'carrossel')+'…';
+        status.textContent='Solicitando o e-mail do '+(story?'Story':'carrossel')+'…';
         try{
           const receipt=await app.api('/functions/v1/ug-instagram',{method:'POST',body:JSON.stringify({
             action,id:post,revision,pages:pages[action],...(story?{storyCaption:caption,sticker:c.music.title?'Ler com música':'Ler o ensaio'}:{})
           })});
-          if(receipt?.accepted)pending.delete(action);
+          if(receipt?.accepted){pending.delete(action);receipts[action]=receipt}
         }catch{/* Each delivery has its own receipt and retry. */}
       }
-      const result=key=>pending.has(key)?'sem confirmação':'envio aceito';
-      status.textContent='Ensaio publicado. Carrossel · '+result('email')+'. Story · '+result('story')+'. '+(pending.size?
-        'Confira o e-mail antes de repetir.':'Depois de postar pelo celular, registre na Central de divulgação.');
+      historyNote();
+      status.textContent=(published?'':'Ensaio publicado. ')+requested.map(key=>formats[key]+' · '+
+        (pending.has(key)?'sem confirmação':'envio aceito')).join('. ')+'. '+(pending.size?
+        'Confira sua caixa de entrada e aguarde um minuto antes de repetir.':'Depois de postar pelo celular, registre na Central de divulgação.');
       submit.hidden=!pending.size;
       submit.textContent='Repetir envio pendente';
-      $('[data-exit]').textContent='Ler ensaio';
+      if(!published)$('[data-exit]').textContent='Ler ensaio';
     }catch{
-      status.textContent=revision?'Confira a sessão e tente de novo.':'Não consegui confirmar a publicação. Confira a Curadoria antes de tentar novamente. Nenhum e-mail foi solicitado.';
-    }finally{busy=false;submit.disabled=false;$('fieldset').disabled=!!revision}
-  };
+      status.textContent=revision?'Confira a sessão e tente de novo.':published?
+        'Não consegui confirmar a versão. Confira a conexão e reabra o ensaio. Nenhum e-mail foi solicitado.':
+        'Não consegui confirmar a publicação. Confira a Curadoria antes de tentar novamente. Nenhum e-mail foi solicitado.';
+    }finally{busy=false;controls()}
+  }
 }

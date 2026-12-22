@@ -164,3 +164,11 @@ dialog.cp-kit{width:min(900px,calc(100vw - 24px));max-height:92dvh;overflow:auto
   .cp-kit canvas{max-height:36dvh}
   .cp-kit .ug-actions button{width:100%}
 }
+
+.cp-shell [data-cp="instagram"]{min-height:44px;max-width:100%;white-space:normal;font-size:14px}
+.cp-reader>[data-cp="instagram"]{display:block;margin:18px auto}
+.cp-kit .kit-resume{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:12px 0 18px}
+.cp-kit .kit-delivery{grid-column:1/-1;display:grid;gap:8px;min-width:0}
+.cp-kit [data-receipts]{white-space:pre-line}
+.cp-kit .kit-delivery select{width:100%;min-width:0}
+.cp-kit .ug-actions{flex-wrap:wrap}
