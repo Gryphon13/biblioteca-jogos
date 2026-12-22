@@ -6,10 +6,14 @@ export function postLink(input){
   const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reel)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
   return path?'https://www.instagram.com/'+path[1]+'/':false;
 }
+export const MAX_PAGES=20;
+export function validPages(pages,n){
+  return Number.isInteger(n)&&n>=1&&n<=MAX_PAGES&&Array.isArray(pages)&&pages.length===n&&
+    pages.every(s=>typeof s==='string'&&s.length<=2796200&&s.startsWith('/9j/')&&s.length%4===0&&!/[^A-Za-z0-9+/=]/.test(s));
+}
 export function kit(content,pages,story=false,shortcut=null,caption,sticker){
   const n=story?1:1+content.items.filter(i=>i.scene).length;
-  if(!Array.isArray(pages)||pages.length!==n||n>6||
-    pages.some(s=>typeof s!=='string'||s.length>2800000||!s.startsWith('/9j/')||s.length%4!==0||/[^A-Za-z0-9+/=]/.test(s)))return null;
+  if(!validPages(pages,n)||pages.reduce((bytes,page)=>bytes+page.length,0)>18000000)return null;
   const music=withMusic(content)&&content.music?.title?.trim()?content.music:null;
   if(!story&&withMusic(content)&&!music)return null;
   const song=music?[music.title,music.composer,music.artist].filter(Boolean).join(' · '):'';

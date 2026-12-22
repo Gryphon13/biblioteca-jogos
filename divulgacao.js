@@ -1,9 +1,9 @@
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios128';
-import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios123';
+import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios128';
 import {studioLink} from './links.js?v=ios128';
 import {campaign,taggedLink} from './audiencia.js?v=ios128';
-import {draw,money,shortDate,deadline} from './arte.js?v=ios123';
+import {draw,money,shortDate,deadline} from './arte.js?v=ios128';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -215,6 +215,7 @@ export async function mountStudio(root,ctx){
       draw(canvas,content,false,i,pictures[Math.max(0,i-1)]);
       images.push(canvas.toDataURL('image/jpeg',.92).split(',')[1]);
     }
+    if(images.length>20)throw Error('O limite é de 20 imagens, contando a capa.');
     return images;
   }
   async function sendStory(){
@@ -263,6 +264,7 @@ export async function mountStudio(root,ctx){
     try{
       if(email){
         const pages=feedImages(content);
+        if(pages.reduce((n,s)=>n+s.length,0)>18000000)throw Error('As imagens ultrapassam o tamanho do e-mail. Baixe o ZIP da versão aprovada.');
         const {accepted}=await instagram({action,id,revision,pages});
         kits.unshift({post:id,revision,accepted});
         msg.textContent='Envio aceito pela Brevo. Confira seu e-mail com a legenda e '+(pages.length===1?'a arte.':pages.length+' artes numeradas.')+' Nada foi publicado no Instagram.';

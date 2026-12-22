@@ -165,6 +165,42 @@ function editorial(c,data,h,page,image){
   c.fill(new Path2D('M1 5l22 8 8-5 13 5 3 8-9-3-8 6 8 1-5 12-11 7-9-10 10 3 5-7-12 2-9-8 16 2-18-9 16 2L1 5Z M5 4h25l-8 5z'));c.restore();
   label('Universo Gryphon',155,100,450,36);
   label(data.kind.toLocaleUpperCase('pt-BR'),1008,99,435,30,accent,'right');
+  // Retrospectiva. Cada barra é proporcional à nota daquele jogo, na ordem do carrossel.
+  if(data.ranking&&!image){
+    const scores=data.items.map(i=>i.score);
+    const best=data.ranking==='best',gold=best?'#ffda83':'#ffac98';
+    const icon=best?['0011111111100','1111111111111','1011111111101','1011111111101','0111111111110','0001111111000','0000111110000','0000001000000','0000001000000','0000111110000','0001111111000']:
+      ['0011100011100','0111110111110','1111111011111','1111110111111','1111101111111','0111110111110','0011111011100','0001110111000','0000110110000','0000010100000','0000001000000'];
+    const drawIcon=(x,y,s)=>icon.forEach((row,i)=>[...row].forEach((v,j)=>{
+      if(v==='1'){c.fillStyle=i<4?gold:accent;c.fillRect(x+j*s,y+i*s,s+.5,s+.5)}
+    }));
+    c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,146,936,2);c.globalAlpha=1;
+    if(!page){
+      drawIcon(708,219,22);
+      label('10',58,502,590,380,ink);
+      paragraph(story&&data.storyHeadline||data.headline,555,298,100,true,false);
+      label(story&&data.storySubtitle||data.subtitle,72,924,934,38,accent);
+      scores.forEach((score,i)=>{
+        const height=score*1.55;
+        c.fillStyle=i===scores.length-1?gold:accent;c.globalAlpha=.4+.06*i;
+        c.fillRect(72+i*95,1155-height,80,height);
+      });
+      c.globalAlpha=1;
+    }else{
+      label(String(page<=scores.length?scores.length+1-page:page).padStart(2,'0'),60,479,520,310);
+      drawIcon(860,222,11);
+      label(item.score+' / 100',1008,475,405,78,gold,'right');
+      c.fillStyle=bg;c.fillRect(72,546,936,15);
+      c.fillStyle=gold;c.fillRect(72,546,9.36*item.score,15);
+      label(item.tag,72,651,936,38,accent);
+      const end=paragraph(item.title,709,209,82,true,false);
+      paragraph(item.line,end+38,1160-end-38,47,false,false);
+    }
+    c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,1210,936,2);c.globalAlpha=1;
+    label('@universo.gryphon',72,1280,425,33);
+    label(story||page===scores.length?'E na sua lista?':page?'Próximo jogo   →':'Deslize para ver   →',1008,1280,484,33,accent,'right');
+    c.restore();return;
+  }
   if(image){
     const w=936,box=page?530:610,iw=image.naturalWidth,ih=image.naturalHeight;
     const scale=iw/ih<1.26?Math.min(w/iw,box/ih):Math.max(w/iw,box/ih);

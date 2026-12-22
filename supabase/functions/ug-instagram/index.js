@@ -1,4 +1,4 @@
-import {withMusic,postLink,kit} from './kit.js';
+import {withMusic,postLink,kit,validPages} from './kit.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
@@ -301,7 +301,7 @@ async function action(req){
   const at=data.due?Date.parse(data.due):Date.now();
   check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');
   const n=1+row.content.items.filter(i=>i.scene).length;
-  check(data.pages?.length===n&&n<=6,'Confira todas as páginas antes de enviar.');
+  check(validPages(data.pages,n),'Confira todas as páginas antes de enviar.');
   await account();await validate(row.content,at);
   const files=[],folder=crypto.randomUUID();
   try{

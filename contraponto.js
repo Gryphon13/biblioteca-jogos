@@ -1,5 +1,5 @@
 import {publicPost} from './publicacao/substack.js?v=ios128';
-import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios124';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios128';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
 import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios128';
 import {rearrange} from './leituras.js?v=ios115';
