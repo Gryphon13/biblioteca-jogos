@@ -185,8 +185,16 @@ function publicPool(){
 function currentShelf(home=true){
   return shelf(highlightsFor(publicPool(),curated),artwork,home);
 }
+function publicCounts(){
+  if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return '';
+  const owned=works.filter(w=>w.published&&w.collected);
+  const groups=[['games-biblioteca','Jogos',new Set(app.games().map(g=>gameKey(g.title))).size],
+    ['livros','Livros, HQs e mangás',owned.filter(w=>reading.includes(w.kind)).length],
+    ['colecoes','LPs',owned.filter(w=>w.kind==='LP').length],['mesa','Jogos de mesa',owned.filter(w=>w.kind==='Board game').length]];
+  return `<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
+}
 function refreshFront(){
-  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+invitationLink:'';
+  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+invitationLink+publicCounts():'';
 }
 export function homeChoice(){
   refreshFront();

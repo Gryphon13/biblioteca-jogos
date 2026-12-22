@@ -417,3 +417,29 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-receive strong{font:600 25px var(--cp-serif);color:var(--wine)}
 .ug-receive small{font:400 15px/1.5 system-ui;color:var(--muted)}
 .ug-receive a[data-receive]{display:inline-flex;align-items:center;justify-content:center;border-radius:26px;font:650 15px system-ui;min-height:46px;color:var(--bg);background:var(--wine);padding:8px 20px;text-decoration:none}
+
+.ug-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:32px auto;max-width:1240px;gap:20px 0}
+.ug-counts a{display:grid;text-align:center;min-height:48px;font-size:15px;color:var(--muted);border-left:1px solid var(--ug-rule);text-decoration:none}
+.ug-counts a:first-child{border:0}
+.ug-counts a:hover{color:var(--accent)}
+.ug-counts strong{font-size:30px;letter-spacing:-.04em;color:var(--text)}
+@media(max-width:650px){.ug-counts{grid-template-columns:1fr 1fr}.ug-counts a:nth-child(odd){border:0}.ug-counts a{font-size:14px}}
+
+.ug-counts a{padding:6px 8px}
+.ug-pinned .news-list{max-width:none}
+#portal .ug-pinned .by,#portal .ug-art .reference,#portal .ug-overline,.site-footer a{font-size:12px}
+#portal .ug-item-actions button,#portal .ug-public-share:not(.tool),.topbar .header-actions button{min-width:44px;min-height:44px}
+#portal .ug-actions>a,.site-footer a{display:inline-flex;align-items:center;min-height:44px}
+.topbar nav a,.topbar #cp-more{min-height:44px}
+@media(max-width:760px){
+  .topbar nav a,.topbar nav #cp-more{font-size:12px}
+  .ug-hero .ug-actions{gap:6px}
+  .ug-hero .ug-actions .ug-white{padding-inline:12px}
+  .ug-hero .ug-actions>a{font-size:12px}
+  .ug-hero .ug-actions .ug-public-share:not(.tool){margin:0}
+  .ug-counts a{display:flex;flex-direction:column;justify-content:center;align-items:center}
+}
+
+@media(min-width:761px){.topbar nav a[aria-current]:not(.cp-nav){background:var(--selected);color:var(--ink)}}
+@media(max-width:760px){.topbar nav a[aria-current]:not(.cp-nav){color:#d6efff}
+  [data-theme=light] .topbar nav a[aria-current]:not(.cp-nav){color:#00346c}}
