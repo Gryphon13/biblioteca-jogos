@@ -2499,7 +2499,8 @@
   "platform": "Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Psikyo#Compilations",
   "context": "Shoot 'em up · Edia",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Whisk",
@@ -2514,7 +2515,8 @@
   "summary": "Whisk é um jogo de plataforma para dois jogadores sobre movimento compartilhado e comunicação.",
   "studio": "Double Dusk Inc.",
   "steamBR": "2027-02-18",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Road of Dust and Sorrow",
@@ -2529,7 +2531,11 @@
   "summary": "The Road of Dust and Sorrow é um jogo de terror narrativo e tenso em pixel art com inspiração em clássicos dos anos 90.",
   "studio": "Painted Black Games",
   "steamBR": "2027-02-19",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-road-of-dust-and-sorrow/9P40542LMBWP"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Tales of Tuscany",
@@ -2542,7 +2548,8 @@
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/3334170/",
   "summary": "A choose-your-own-adventure RPG with fast-paced bullet hell battles!",
-  "studio": "Nico Papalia"
+  "studio": "Nico Papalia",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Fable",
@@ -2558,7 +2565,11 @@
   "summary": "Torna-te no Herói que queres ser num imersivo RPG de ação em mundo aberto, onde cada escolha molda a tua jornada, a reputação é tudo e os finais felizes nunca estão garantidos.",
   "studio": "Playground Games",
   "steamBR": "2027-02-23",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/fable/9PMN4DGRT1LN"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Final Fantasy XIV: Evercold",
@@ -2574,7 +2585,8 @@
   "summary": "Warrior of Light – Sob céus despedaçados, não vague sozinho.",
   "studio": "Square Enix",
   "steamBR": "2027-02-23",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
@@ -2589,7 +2601,8 @@
   "summary": "Atelier Karia conta a história de uma aventureira sem memória que enfrenta o seu passado.",
   "studio": "KOEI TECMO GAMES CO., LTD.",
   "steamBR": "2027-02-24",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Demon Kill Demon: Yomi 1984 (JP)",
@@ -2612,7 +2625,11 @@
   "summary": "Sweep the fields of Shiverly, a Yorkshire village in 1999, with your metal detector.",
   "studio": "Full Stop Studios",
   "steamBR": "2027-02-25",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-detectorist-guild/9NV5378GHB0M"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Hyrule Warriors: Age of Calamity – Definitive Edition",
@@ -2621,7 +2638,11 @@
   "url": "https://en.wikipedia.org/wiki/Hyrule_Warriors:_Age_of_Calamity",
   "context": "Hack and slash · Omega Force",
   "artChecked": "2026-12-19",
-  "summary": "Hyrule Warriors: Age of Calamity is a 2020 hack and slash game developed by Koei Tecmo's Omega Force and published by Nintendo…"
+  "summary": "Hyrule Warriors: Age of Calamity is a 2020 hack and slash game developed by Koei Tecmo's Omega Force and published by Nintendo…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/hyrule-warriors-age-of-calamity-definitive-edition-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Seeker Eye (JP)",
@@ -2629,7 +2650,8 @@
   "platform": "Switch, Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Terror, Visual novel · Mages",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Storybook Series: The Liar Princess / The Cruel King (JP)",
