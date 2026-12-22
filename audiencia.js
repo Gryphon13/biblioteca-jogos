@@ -1,4 +1,4 @@
-import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios72';
+import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
   contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
@@ -58,7 +58,7 @@ let shareTag=()=>'';
 export function taggedLink(url,tag=shareTag()){
   if(!tag)return url;
   const u=new URL(url);
-  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&u.pathname==='/'))return url;
+  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&/^\/(?:(?:obra|ensaio)\/[^/]+\/)?$/.test(u.pathname)))return url;
   u.searchParams.set('via',tag);
   return u.href;
 }
@@ -76,7 +76,7 @@ function landing(hash,section,channel){
   }
   // Work sheets and essays can finish loading after the first page view.
   const title=()=>Array.from(document.querySelectorAll('button.ug-public-share[data-share-kind="'+kind+'"]'))
-    .find(b=>b.dataset.publicUrl==='https://www.universogryphon.com.br/'+hash)?.dataset.shareTitle;
+    .find(b=>b.dataset.originalHash===hash||b.dataset.publicUrl==='https://www.universogryphon.com.br/'+hash)?.dataset.shareTitle;
   const ready=title();
   if(ready)return sendShare(channel,kind,ready);
   const observer=new MutationObserver(()=>{const label=title();if(label)finish(label)});

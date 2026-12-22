@@ -1,4 +1,4 @@
-import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios72';
+import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios91';
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';

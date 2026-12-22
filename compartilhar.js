@@ -1,5 +1,5 @@
-import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios72';
-import {trackShare,taggedLink} from './audiencia.js?v=ios74';
+import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios91';
+import {trackShare,taggedLink} from './audiencia.js?v=ios91';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -9,7 +9,19 @@ const paths=new Map(Object.entries({
   ofertas:'ofertas','ofertas/psn':'psn','ofertas/steam':'steam','ofertas/xbox':'xbox',
   'ofertas/nintendo':'nintendo','ofertas/humble':'humble'
 }));
+let previews={};
+const originalRoute=new Map();
+if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.querySelector?.('meta[property="og:url"]')){
+  fetch('/previas.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(index=>{
+    previews=index;
+    for(const [route,path] of Object.entries(index))originalRoute.set(site.slice(0,-1)+path,'#'+route);
+    for(const b of document.querySelectorAll('[data-public-url]')){
+      if(b.dataset.publicUrl.startsWith(site)){b.dataset.originalHash=b.dataset.publicUrl.slice(site.length-1);b.dataset.publicUrl=pageURL(b.dataset.publicUrl.slice(site.length))||b.dataset.publicUrl;}
+    }
+  }).catch(()=>{});
+}
 export function pageURL(page){
+  if(Object.hasOwn(previews,page)&&/^(obra|ensaio)\/[\p{L}\p{N}_-]+\/$/u.test(previews[page]))return site.slice(0,-1)+previews[page];
   if(paths.has(page))return 'https://nogrifo.com.br/'+paths.get(page);
   if(/^(sobre|comunidade|contraponto\/(trilhas|autor)|(?:obra|escolhas|contraponto\/ler)\/[^/?#]+)$/.test(page))return site+page;
   return '';
@@ -84,7 +96,7 @@ function safe(url){
 export function shareButton(url,title,label='',text='',kind='page'){
   if(!safe(url))return '';
   const name=esc('Compartilhar '+title);
-  return `<button type="button" class="ug-public-share${label?' tool':''}" data-public-url="${esc(url)}" data-share-kind="${esc(kind)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}" title="${name}" aria-label="${name}">
+  return `<button type="button" class="ug-public-share${label?' tool':''}" data-public-url="${esc(url)}" data-original-hash="${esc(originalRoute.get(url)||'')}" data-share-kind="${esc(kind)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}" title="${name}" aria-label="${name}">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
 }
 

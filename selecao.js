@@ -1,6 +1,6 @@
-import {groupLink,groupPicker} from './grupos.js?v=ios72';
-import {taggedLink} from './audiencia.js?v=ios74';
-import {shortURL,slugify} from './links.js?v=ios72';
+import {groupLink,groupPicker} from './grupos.js?v=ios91';
+import {taggedLink} from './audiencia.js?v=ios91';
+import {shortURL,slugify} from './links.js?v=ios91';
 import {shelves,ranges} from './leituras.js?v=ios65';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 

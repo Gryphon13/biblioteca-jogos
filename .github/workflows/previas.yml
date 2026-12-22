@@ -1,0 +1,40 @@
+name: Prévias das fichas e ensaios
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['publicacao/**', '.github/workflows/previas.yml', 'capas.js']
+  schedule:
+    - cron: '26 4,16 * * *'
+permissions:
+  contents: write
+  pages: write
+concurrency: previas-gryphon
+jobs:
+  publicar:
+    if: github.repository == 'Gryphon13/biblioteca-jogos' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node publicacao/previas.mjs "$RUNNER_TEMP/previas"
+      - name: Atualizar somente as páginas geradas e solicitar a compilação do Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for part in obra ensaio; do
+            mkdir -p "$part"
+            rsync -r --delete "$RUNNER_TEMP/previas/$part/" "$part/"
+          done
+          cp "$RUNNER_TEMP/previas/"{previas.json,sitemap.xml} .
+          git add -- obra ensaio previas.json sitemap.xml
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Atualiza prévias públicas e mapa do site'
+            git push origin HEAD:main
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi

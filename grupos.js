@@ -6,7 +6,7 @@ export const validGroup=code=>/^[0-9a-f]{12}$/.test(code||'');
 export function groupLink(address,code){
   if(!validGroup(code))return address;
   const u=new URL(address);
-  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&['/','/ir/'].includes(u.pathname)))return address;
+  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&(/^\/(?:ir\/|(?:obra|ensaio)\/[^/]+\/)?$/.test(u.pathname))))return address;
   u.searchParams.set('via','wa');
   u.searchParams.set('g',code);
   return u.href;

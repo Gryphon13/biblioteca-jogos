@@ -169,3 +169,7 @@ Para *Alice no País das Maravilhas* (2010), de Tim Burton, a [referência do fi
 ### Fall Guys no PS4
 
 Em 21/12/2026 a primeira ficha recebeu a capa e a observação da segunda. A importação da PSNProfiles ficou arquivada. O progresso exibido vem do Exophase (17 de 35, quatro horas). Os sete troféus da outra importação continuam registrados separadamente e podem coincidir com os primeiros.
+
+### Prévias de compartilhamento
+
+A rotina de prévias usa a chave pública do navegador, respeita as políticas de leitura e gera somente fichas públicas e ensaios publicados. A cada execução, substitui os diretórios exclusivos de saída obra e ensaio, o índice previas.json e o sitemap. Não editar esses diretórios à mão. O Pages recebe um pedido de nova compilação quando há mudanças. A rotina roda duas vezes ao dia e permite atualização manual em Actions. Uma alteração pode continuar visível até a próxima atualização e no cache das redes sociais. O botão mantém o endereço com # se a página individual ainda não estiver no índice. As páginas transferem origem e código do grupo ao abrir o site.
