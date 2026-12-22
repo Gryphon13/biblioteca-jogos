@@ -2393,6 +2393,22 @@
   "earlyAccess": false
  },
  {
+  "title": "Monsterest",
+  "date": "2027-02-15",
+  "platform": "PC",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Simulação · Sile",
+  "summary": "Administre uma aconchegante hospedaria para monstros.",
+  "studio": "Sile",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2895410/4e423c9db4db23657c957ef3b37d91f23a2c3ac1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2895410/0886c5d792348f6efde055aa8e37ea43ffa09d75/ss_0886c5d792348f6efde055aa8e37ea43ffa09d75.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2895410/",
+  "artChecked": "2026-12-22",
+  "steamBR": "2027-02-15",
+  "earlyAccess": true
+ },
+ {
   "title": "Witchfire",
   "date": "2027-02-16",
   "platform": "PC",
@@ -3411,7 +3427,12 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Spyro%3A_A_Realm_Beyond",
   "artChecked": "2026-12-19",
-  "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…"
+  "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/spyro-a-realm-beyond/9PHJCLJPZWX4",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/spyro-a-realm-beyond-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Exodus",
@@ -3427,7 +3448,11 @@
   "summary": "Seja imparável em EXODUS™ — um RPG de ação cinemático para um jogador em um novo universo futurista de ficção científica.",
   "studio": "Archetype Entertainment",
   "steamBR": "2027-04-07",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/exodus/9NZRHCH0PL9B"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Final Fantasy VII Revelation",
@@ -3443,7 +3468,11 @@
   "summary": "Chegou a hora da batalha final que decidirá o destino do mundo.",
   "studio": "Square Enix",
   "steamBR": "2027-04-08",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/final-fantasy-vii-revelation-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Xelan Force AE (JP)",
@@ -3451,7 +3480,8 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Tiro com rolagem horizontal · PiXEL",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Psycho Dead",
@@ -3490,7 +3520,8 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Aventura · Beeworks",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Kitaria Fables 2",
@@ -3506,7 +3537,11 @@
   "summary": "Junte-se aos novos heróis Alice e Dusty numa aventura épica pela misteriosa Península de Arkadera.",
   "studio": "Secret Level Studios, Twin Hearts",
   "steamBR": "2027-04-22",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/kitaria-fables-2/9P35XSFCDFXB"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Lufia I & II: The Sinistrals Saga",
@@ -3520,7 +3555,8 @@
   "imagePage": "https://store.steampowered.com/app/4027620/",
   "artChecked": "2026-12-19",
   "summary": "Duas aventuras emocionantes da era de ouro dos RPGs de 16-bits.",
-  "studio": "TAITO"
+  "studio": "TAITO",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Melty Blood: Twi-Lumina",
@@ -3535,7 +3571,11 @@
   "summary": "A loucura da noite de luar muda de palco com a participação de novos personagens e um sistema de luta aprimorado.",
   "studio": " FRENCH-BREAD, TYPE-MOON,  Lasengle Inc., TAMSOFT CORPORATION",
   "steamBR": "2027-04-21",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "XBO": "https://www.xbox.com/pt-BR/games/store/melty-blood-twi-lumina/9MVP487KVWWH"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Rabi x Laby: The Forgotten Story (JP)",
@@ -3543,7 +3583,8 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Rabi_x_Laby:_The_Forgotten_Story",
   "context": "Ação, Quebra-cabeça · SilverStarJapan",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Design & Conjure",
@@ -3558,7 +3599,11 @@
   "summary": "Junte-se a Dalia, a Bruxa da Natureza, em uma jornada acolhedora para restaurar sua terra natal.",
   "studio": "Tiny Kiwi Games",
   "steamBR": "2027-04-23",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/design-and-conjure/9P1GTBC38NGV"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Mega Man: Dual Override",
