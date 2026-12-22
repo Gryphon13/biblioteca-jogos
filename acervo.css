@@ -108,11 +108,14 @@
 #game-priorities .ug-choices{flex:1;overflow:visible;flex-wrap:wrap;padding:0}
 #game-priorities button{display:flex;align-items:center;justify-content:center;gap:9px;color:var(--label-color,var(--text))}
 #game-priorities b{font-size:.92em;font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:12px;background:color-mix(in srgb,currentColor 12%,transparent)}
+#game-priorities [data-priority-choice="sem"]{color:var(--muted);border-style:dashed}
+#game-priorities [data-priority-choice="sem"][aria-pressed=true]{color:var(--text);border-style:solid}
 #game-priorities button[data-hue][aria-pressed=true]{background:var(--label-color);color:var(--priority-text);border-color:transparent;box-shadow:none}
-@media(max-width:760px){
+@media(max-width:900px){
  #game-priorities{display:grid;gap:7px}
  #game-priorities .ug-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
  #game-priorities button{flex-direction:column;gap:2px;padding:7px 0;border-radius:16px}
+ #game-priorities [data-priority-choice="sem"]{grid-column:1/-1;flex-direction:row;gap:9px}
  #game-priorities b{font-size:15px;padding:0;background:none}
 }
 .ug-choices{grid-column:1/-1;flex-basis:100%;min-width:0}

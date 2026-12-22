@@ -145,6 +145,7 @@ export function describeList(page,filters){
   const hints=[];
   for(const [key,value] of params){
     if(key==='id'||key==='ordem'&&value==='title'||key==='versoes'&&value==='juntas')continue;
+    if(key==='prioridade'&&value==='sem'){hints.push('Sem prioridade');continue}
     const prefix={sem:'Sem ',semTipo:'Sem ',prioridade:'Prioridade ',ordem:'Ordem ',versoes:'Versões ',trofeus:'Troféus '}[key]||'';
     const priority=key==='prioridade'&&Object.hasOwn(gamePriorities,value);
     hints.push(prefix+(priority?gamePriorities[value].toLowerCase():value));

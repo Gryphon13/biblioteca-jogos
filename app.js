@@ -1,11 +1,11 @@
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios74';
 import {rearrange} from './leituras.js?v=ios65';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios74';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios77';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
 import {startVisits,trackOpen} from './audiencia.js?v=ios74';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios74';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios74';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios77';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios77';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -272,7 +272,7 @@ const priorityHues={'1':'red','2':'amber','3':'blue'};
 const priorityFilter=$('#priority-filter');
 const priorityBar=$('#game-priorities');
 const priorityChoices=Object.entries(gamePriorities).map(([value,name])=>[value,name,priorityHues[value]]);
-priorityBar.innerHTML=`<span>Prioridade</span>${choices([['','Todas'],...priorityChoices],'','data-priority-choice','Prioridade para jogar')}`;
+priorityBar.innerHTML=`<span>Prioridade</span>${choices([['','Todas'],...priorityChoices,['sem','Sem prioridade']],'','data-priority-choice','Prioridade para jogar')}`;
 const priorityButtons=priorityBar.querySelectorAll('[data-priority-choice]');
 for(const button of priorityButtons)button.append(document.createElement('b'));
 priorityBar.onclick=e=>{
@@ -404,7 +404,8 @@ function matchingGames(active,mix){
 // Filtrar antes de agrupar permite que versões do mesmo jogo tenham prioridades diferentes.
 function priorityGroups(list,priority){
   const market=$('#market-filter').value;
-  const groups=groupGames(priority?list.filter(g=>g.priority===priority):list);
+  const value=priority==='sem'?'':priority;
+  const groups=groupGames(priority?list.filter(g=>g.priority===value):list);
   return market?groups.filter(gr=>meets(gr.primary,market)):groups;
 }
 function updatePriorities(list){
@@ -436,7 +437,7 @@ function render(animate=false) {
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
   tintSelect($('#console-filter'));
-  if(priorityFilter.value)priorityFilter.dataset.hue=priorityHues[priorityFilter.value];
+  if(priorityHues[priorityFilter.value])priorityFilter.dataset.hue=priorityHues[priorityFilter.value];
   else delete priorityFilter.dataset.hue;
   const platform=platformSelect.value;
   $('#ug-game-genres').hidden=!active.some(g=>gameData(g).genres);

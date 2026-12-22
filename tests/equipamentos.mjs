@@ -24,6 +24,10 @@ check('linux e windows',['Tecnologia','Sistemas operacionais']);
 assert(!check('apple tv apresenta serie',['Tela'],'Tela').includes(audio));
 assert.equal(sourceRule('Clube do Áudio e Vídeo').priority,1);
 assert.equal(describeList('colecoes',{sem:['Infantil']}).suggested,'lps-sem-infantil');
+const missingPriority=describeList('games-biblioteca',{prioridade:'sem'});
+assert.equal(missingPriority.dest,'#games-biblioteca?prioridade=sem');
+assert.equal(missingPriority.suggested,'jogos-sem-prioridade');
+assert.ok(missingPriority.caption.endsWith('Sem prioridade'));
 for(const [prioridade,name] of [['1','alta'],['2','normal'],['3','baixa']]){
   const game=describeList('games-biblioteca',{prioridade});
   assert.ok(game.caption.includes('Prioridade '+name));
