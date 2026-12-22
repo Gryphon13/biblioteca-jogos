@@ -228,7 +228,9 @@ export async function manageLinks(root,app){
         await drawQR(canvas,shortURL(slug,service.ready,'qr'));
         qr.querySelector('a').href=canvas.toDataURL('image/png');
       }catch{qr.textContent='Não foi possível gerar o QR Code. Tente novamente.'}
-    }else if(action==='share')await navigator.share({url,title:r.title}).catch(()=>{});
+    }else if(action==='share')await navigator.share({url}).catch(error=>{
+      if(error.name!=='AbortError')message('Use Copiar link para compartilhar este endereço.');
+    });
     else if(['copy','sharecopy'].includes(action)){
       try{await navigator.clipboard.writeText(url);message('Link copiado.')}
       catch{selected=slug;if(action==='copy')via='';detail();reveal();$('#ng-focus input[readonly]')?.select();message('Selecione Copiar no aparelho.')}

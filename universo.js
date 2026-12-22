@@ -1,5 +1,5 @@
-import {shareButton,pageURL,collectionURL} from './compartilhar.js?v=ios68';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios67';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios69';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios69';
 import {coverReview,rememberImage} from './capas.js?v=ios65';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
@@ -9,11 +9,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios67';
-import {mountStudio} from './divulgacao.js?v=ios68';
+import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios69';
+import {mountStudio} from './divulgacao.js?v=ios69';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios68';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios68';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios69';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios69';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -186,7 +186,7 @@ export function homeChoice(){
       <div class="ug-overline"><i></i> Grifo nosso</div>
       <h1>${esc(w.title)}</h1><div class="ug-credit">${esc([w.creator,w.kind==='LP'?'Álbum':w.kind].filter(Boolean).join('  ·  '))}</div>
       <blockquote>“${esc(pick.quote)}” <cite>— Gryphon</cite></blockquote>
-      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Arquivo de grifos</a>${shareButton(pageURL(pick.id?'escolhas/'+encodeURIComponent(pick.id):'obra/'+encodeURIComponent(w.id)),'Grifo nosso · '+w.title)}</div>
+      <div class="ug-actions"><button class="ug-white" data-work="${w.id}">${w.id===album.id?'Ver ficha e ouvir':'Ver ficha'} <span>↗</span></button><a href="#escolhas">Arquivo de grifos</a>${shareButton(pageURL(pick.id?'escolhas/'+encodeURIComponent(pick.id):'obra/'+encodeURIComponent(w.id)),'Grifo nosso · '+w.title,'','','pick')}</div>
     </div>
     <button class="ug-sleeve" data-work="${w.id}" aria-label="Abrir ${esc(w.title)}">${artwork(w,false)}</button>
   </section>`;
@@ -197,6 +197,13 @@ function tabs(items){
 let requestedWork='';
 export function openLinkedWork(){
   if(!requestedWork||!location.hash.startsWith('#obra/'))return;
+  if(!findWork(requestedWork)){
+    const original=legacyItem(requestedWork,[...works.filter(w=>w.published),...allGames()],w=>workInvite(w.id,w.title));
+    if(original){
+      requestedWork=original.id;
+      history.replaceState(history.state,'','#obra/'+encodeURIComponent(original.id));
+    }
+  }
   const w=findWork(requestedWork);
   if(!w||w.published===false)return;
   requestedWork='';
@@ -479,13 +486,13 @@ function paint(){
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
-        <p>Contamos visitas por horário, origem e país quando disponível, páginas vistas, aberturas de textos e fichas e cliques nos links do No Dawn. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <p>Contamos visitas por horário, origem e país quando disponível, páginas vistas, aberturas de textos e fichas, cliques nos links do No Dawn e ações de compartilhamento por título público. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
         <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
         <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title):''}</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title,'','','pick'):''}</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
@@ -502,7 +509,15 @@ function paint(){
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
   if(screen==='escolhas'&&location.hash.startsWith('#escolhas/')){
-    const pickId=location.hash.split('/')[1];
+    let pickId=location.hash.slice('#escolhas/'.length);
+    try{pickId=decodeURIComponent(pickId)}catch{}
+    if(!picks.some(p=>p.id===pickId)){
+      const match=legacyItem(pickId,picks.filter(p=>byId(p.work_id)?.published),p=>'Grifo nosso · '+byId(p.work_id).title);
+      if(match){
+        pickId=match.id;
+        history.replaceState(history.state,'','#escolhas/'+encodeURIComponent(pickId));
+      }
+    }
     requestAnimationFrame(()=>{
       const entry=[...root.querySelectorAll('[data-grifo]')].find(el=>el.dataset.grifo===pickId);
       if(entry){entry.focus({preventScroll:true});entry.scrollIntoView({block:'center'})}
@@ -558,7 +573,9 @@ function paint(){
       itens:mkFilter,status:viewFilter,servico:provider
     });
     function syncFilters(){
-      root.querySelector('.ug-head .ug-public-share').dataset.publicUrl=collectionURL(selectionLink(screen,publicFilters()));
+      const publicButton=root.querySelector('.ug-head .ug-public-share');
+      publicButton.dataset.publicUrl=collectionURL(selectionLink(screen,publicFilters()));
+      if(screen==='livros')publicButton.dataset.shareTitle=reading.includes(mediaType)?mediaType+'s':'Leituras';
       tintSelect($('#ug-state'));tintSelect($('#ug-service'));
       $('#ug-clear').hidden=!filtered();
       const summary=tools.querySelector('.ug-selected');
@@ -799,6 +816,7 @@ function openWork(id,count=true){
   $('#ug-body').dataset.work=id;
   discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
 }
+const workInvite=(id,title)=>id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
 export function discussion(parent,id,title,kind){
   const section=document.createElement('div');
   section.className='ug-talk';
@@ -831,8 +849,7 @@ export function discussion(parent,id,title,kind){
     const grifo=picks.find(p=>p.id&&(p.work_id===id||kind==='Game'&&byId(p.work_id)?.kind==='Game'&&gameKey(byId(p.work_id).title)===id));
     const actions=document.createElement('div');
     actions.className='ug-actions ug-share';
-    const invite=id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
-    actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',invite);
+    actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',workInvite(id,title),'work');
     if(grifo){
       const entry=document.createElement('a');
       entry.className='ug-link';entry.href='#escolhas/'+encodeURIComponent(grifo.id);

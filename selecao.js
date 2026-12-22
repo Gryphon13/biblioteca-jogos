@@ -1,4 +1,4 @@
-import {shortURL,slugify} from './links.js?v=ios67';
+import {shortURL,slugify} from './links.js?v=ios69';
 import {shelves,ranges} from './leituras.js?v=ios65';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 

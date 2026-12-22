@@ -186,3 +186,4 @@ button.ug-public-share:not(.tool):is(:hover,:focus-visible){background:color-mix
 .ug-send-public p{overflow-wrap:anywhere}
 .ug-send-public .tool{flex:1;justify-content:center;text-decoration:none}
 #news-tools{scroll-margin-top:18px}
+#filters,dialog[open],#sheet-body:has(#market-filter){overscroll-behavior-y:contain}

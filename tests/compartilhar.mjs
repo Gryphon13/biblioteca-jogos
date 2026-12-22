@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {shareButton,pageURL,feedURL,feedRoute,collectionURL,sharePublic} from '../compartilhar.js';
+import {repairRoute,legacyItem,shareButton,pageURL,feedURL,feedRoute,collectionURL,sharePublic} from '../compartilhar.js';
 import {selectionLink} from '../selecao.js';
 import {pageOf} from '../audiencia.js';
 
@@ -37,7 +37,21 @@ assert.equal(feedRoute('lancamentos?plataforma=Xbox').read('plataforma',['Xbox']
 let captured;
 Object.defineProperty(globalThis,'navigator',{configurable:true,value:{share:async data=>{captured=data}}});
 await sharePublic(pageURL('games'),'No Dawn');
-assert.deepEqual(captured,{url:short+'nodawn',title:'No Dawn',text:'No Dawn'});
+assert.deepEqual(captured,{url:short+'nodawn'});
+for(const address of [short+'lps',short+'contraponto',site+'livros?tipo=Livro',site+'contraponto/ler/DVPHwQjkZbd','https://example.com/a?b=1&c=2']){
+  await sharePublic(address,'Leituras','Texto extra');
+  assert.deepEqual(captured,{url:address});
+}
+assert.equal(repairRoute('sobreUniverso%20Gryphon'),'sobre');
+assert.equal(repairRoute('comunidadeIndica%C3%A7%C3%B5es'),'comunidade');
+assert.equal(repairRoute('livros?tipo=LivroLeituras'),'livros?tipo=Livro');
+assert.equal(repairRoute('livros?tipo=Mang%C3%A1Leituras'),'livros?tipo=Mang%C3%A1');
+assert.equal(repairRoute('contraponto/trilhasContraponto'),'contraponto/trilhas');
+assert.equal(repairRoute('colecoes?sem=InfantilLPs'),'colecoes?sem=Infantil');
+assert.equal(repairRoute('livros?tipo=Livro'),'livros?tipo=Livro');
+const sample=[{id:'abc',content:{title:'Um ensaio'}}];
+assert.equal(legacyItem('abcUmensaio',sample,()=>''),sample[0]);
+assert.equal(legacyItem('abcXYZ',sample,()=>''),undefined);
 navigator.share=async()=>{throw new DOMException('Cancelado','AbortError')};
 await sharePublic(pageURL('games'),'No Dawn');
 console.log('Compartilhamento público OK');

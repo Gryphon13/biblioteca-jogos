@@ -1,4 +1,4 @@
-import {pageURL,shareButton,sharePublic} from './compartilhar.js?v=ios68';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios69';
 import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -403,7 +403,7 @@ function readArticle(row,preview=false){
     <label>Fundo<select name="paper"><option value="auto">Do site</option><option value="light">Claro</option><option value="sepia">Sépia</option><option value="dark">Escuro</option></select></label>
     <button data-cp="focus">Alternar concentração</button></div></details></div>
     <progress class="cp-progress" value="0" max="1" aria-label="Progresso de leitura"></progress>
-    <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}${draft?'':shareButton(articleURL(row),d.title,'',invitation(row))}</h1>
+    <header><div class="cp-kicker">${esc(d.tags)}</div><h1>${esc(d.title)}${draft?'':shareButton(articleURL(row),d.title,'',invitation(row),'article')}</h1>
     ${d.subtitle?`<p>${esc(d.subtitle)}</p>`:''}
     <small>Fábio Souza　·　${dateLabel(d.date||row.published_at)}　·　${minutes(d)} de leitura</small></header>
     ${d.transcript&&d.images>1?music(d)+gallery(row):gallery(row)+music(d)}
@@ -568,8 +568,17 @@ export function renderColumn(force=false){
   if(!active()||(!force&&currentView===location.hash))return;
   leaveColumn();
   currentView=location.hash;
-  const [,view='ensaios',id]=location.hash.split('/');
+  let [,view='ensaios',id]=location.hash.split('/');
   if(!loaded){root().innerHTML='<p role="status">Carregando Contraponto…</p>';return}
+  if(view==='ler'&&id&&!get(id)){
+    let value=location.hash.slice('#contraponto/ler/'.length);
+    try{value=decodeURIComponent(value)}catch{}
+    const match=legacyItem(value,published(),invitation);
+    if(match){
+      id=match.id;currentView=linkTo(match);
+      history.replaceState(history.state,'',currentView);
+    }
+  }
   if(view==='ler'&&get(id)?.status==='published')readArticle(get(id));
   else if(isOwner()&&['ler','revisar'].includes(view)&&draftFor(id))readArticle({...draftFor(id),status:'draft'});
   else if(isOwner()&&view==='versoes'&&draftFor(id))versions(draftFor(id)).catch(()=>app.toast('Não foi possível comparar as versões.'));
@@ -628,7 +637,7 @@ async function action(button){
   if(key==='share'||key==='quote'){
     if(row.status!=='published')return;
     const address=articleURL(row);
-    if(key==='share')return sharePublic(address,row.content.title,invitation(row));
+    if(key==='share')return sharePublic(address,row.content.title,invitation(row),'article');
     await navigator.clipboard.writeText(`“${row.content.quote}” — Fábio Souza, Contraponto\n${address}`);
     app.toast('Copiado.');return;
   }

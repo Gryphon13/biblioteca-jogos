@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {siteRoot,sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen} from '../audiencia.js';
+import {siteRoot,sourceOf,campaign,renderAudience,pageOf,startVisits,trackOpen,trackShare} from '../audiencia.js';
 globalThis.location=new URL("https://gryphon13.github.io/biblioteca-jogos/");
 for(const addr of ['https://www.universogryphon.com.br/','https://universogryphon.com.br/','https://gryphon13.github.io/biblioteca-jogos/']){
   assert(siteRoot(new URL(addr)));
@@ -23,6 +23,10 @@ const data={daily,since:'2026-12-01',items:[{metric:'article',label:'<img src=x>
 assert.match(renderAudience(data),/\+100%/);
 assert.doesNotMatch(renderAudience(data),/<img/);
 assert.match(renderAudience({...data,since:'2026-12-19'}),/Sem período anterior/);
+const panel=renderAudience({...data,shares:{methods:{native:3,copy:2,whatsapp:1},ranking:[{category:'article',label:'<Teste>',hits:3}]}});
+assert.match(panel,/Compartilhamentos · 6 ações/);
+assert.match(panel,/Contraponto · &lt;Teste&gt;/);
+assert.match(panel,/WhatsApp aberto/);
 const sent=[];
 globalThis.location=new URL('https://gryphon13.github.io/biblioteca-jogos/?utm_source=instagram&utm_content=ig-pessoal#contraponto/ler/test');
 globalThis.window=new EventTarget();
@@ -42,9 +46,17 @@ location.hash='#games';
 window.dispatchEvent(new Event('hashchange'));
 assert.equal(sent.at(-1).first_source,null);
 owner=true;
+trackShare('copy','page','LPs');
 trackOpen('game','test');
 owner=false;
 localStorage.getItem=()=> '1';
 trackOpen('work','test');
+trackShare('native','work','Teste');
 assert.equal(sent.length,3);
+localStorage.getItem=()=>null;
+trackShare('copy','page','https://example.com');
+assert.equal(sent.length,3);
+document.visibilityState='hidden';
+trackShare('native','article','Teste');
+assert.deepEqual(sent.slice(3),[{channel:'native',kind_key:'article',item_label:'Teste'}]);
 console.log('OK · origens, comparações, conteúdo, deduplicação, privacidade');

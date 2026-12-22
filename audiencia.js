@@ -1,4 +1,4 @@
-// The browser keeps a timestamp per tab. Only category names reach the counters.
+// Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
   inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
   games:'Jogos independentes',biblioteca:'Biblioteca de jogos',colecoes:'LPs',livros:'Leituras',mesa:'Jogos de mesa',
@@ -47,7 +47,10 @@ export function pageOf(hash){
   if(/^contraponto\/(ensaios|trilhas|salvos|autor|ler\/[\w-]+)$/.test(id))return 'contraponto';
   return Object.hasOwn(pages,id)?id:null;
 }
-let sendOpen,articleHash='';
+let sendOpen,sendShare,articleHash='';
+export function trackShare(channel,kind,title){
+  sendShare?.(channel,kind,title);
+}
 export function trackOpen(kind,id){
   if(id&&sendOpen)sendOpen(kind,id);
 }
@@ -60,6 +63,13 @@ export function startVisits({api,owner}){
   let lastHash, lastTime=0, arrival=true;
   const send=(rpc,body)=>api('/rest/v1/rpc/'+rpc,{method:'POST',access:false,keepalive:true,referrerPolicy:'no-referrer',
     body:JSON.stringify(body)}).catch(()=>{});
+  sendShare=(channel,kind_key,title)=>{
+    // A share sheet may put the page in the background before resolving.
+    if(disabled()||owner()||!title)return;
+    const item_label=Array.from(title.replace(/\s+/g,' ').trim()).slice(0,150).join('');
+    if(!item_label||/@|:\/\/|www\.|[<>]|\d{11,}/i.test(item_label))return;
+    send('ug_share',{channel,kind_key,item_label});
+  };
   sendOpen=(kind_key,item_key)=>{
     if(disabled()||owner()||document.visibilityState!=='visible')return;
     send('ug_open',{kind_key,item_key});
@@ -138,7 +148,18 @@ function chart(title,points,hourly=false){
     <div tabindex="0" role="group" aria-label="${title}">${points.map(({name,value})=>`<div${hourly&&value===max?' data-peak':''}>
     <b>${value==null?'–':fmt(value)}</b><i style="height:${Math.round(78*(value||0)/max)}px"></i><small>${name}</small></div>`).join('')}</div></section>`;
 }
-export function renderAudience({totals,daily,items,since,details_since}){
+function sharePanel(shares){
+  if(!shares)return '<section><h3>Compartilhamentos</h3><small>Não foi possível consultar os compartilhamentos. Tente atualizar.</small></section>';
+  const types={page:'Página',work:'Ficha',article:'Contraponto',pick:'Grifo nosso',news:'Notícia',video:'Vídeo',release:'Agenda',offer:'Oferta'};
+  const methods={native:'Menu do aparelho',copy:'Link copiado',whatsapp:'WhatsApp aberto'};
+  const channels=Object.entries(methods).map(([key,label])=>({label,hits:Number(shares.methods?.[key]||0)}));
+  const total=sum(channels);
+  const ranked=(shares.ranking||[]).map(r=>({label:types[r.category]+' · '+r.label,hits:r.hits}));
+  return `<section><h3>Compartilhamentos · ${fmt(total)} ${total===1?'ação':'ações'}</h3>
+    <small>O menu do aparelho, a cópia do link e a abertura do WhatsApp são contados separadamente. O envio e a entrega não são confirmados. Seus testes com a conta de curadoria ficam de fora.</small>
+    ${total?`<div class="aud-columns">${bars('Mais compartilhados',ranked,total)}${bars('Como compartilharam',channels,total)}</div>`:'<p>Sem ações registradas neste período.</p>'}</section>`;
+}
+export function renderAudience({totals,daily,items,since,details_since,shares}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
@@ -161,6 +182,7 @@ export function renderAudience({totals,daily,items,since,details_since}){
   const range=rows=>rows.length===1?short(rows[0].day):short(rows[0].day)+' a '+short(rows.at(-1).day);
   return `<p class="aud-period">${range(current)} · Comparação com ${period} (${range(previous)})</p>
     <div class="aud-totals">${tile('Visitas','visits')}${tile('Páginas vistas','views')}</div>
+    ${sharePanel(shares)}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
     ${timed?chart('Visitas por horário · Brasília',Array.from({length:24},(_,i)=>{
       const h=String(i).padStart(2,'0');return {name:h+'h',value:hours.get(h)||0};
@@ -184,9 +206,11 @@ export function bindAudience(box,app){
     result.textContent='Consultando acessos…';
     try{
       if(!await app.ensureSession()||!app.owner())throw Error();
-      const data=await app.api('/rest/v1/rpc/ug_dashboard',{method:'POST',body:JSON.stringify({days:Number(period.value)})});
+      const body=JSON.stringify({days:Number(period.value)});
+      const report=rpc=>app.api('/rest/v1/rpc/'+rpc,{method:'POST',body});
+      const [data,shares]=await Promise.all([report('ug_dashboard'),report('ug_shares').catch(()=>null)]);
       if(current===request&&box.isConnected&&app.owner()){
-        result.innerHTML=renderAudience(data);
+        result.innerHTML=renderAudience({...data,shares});
         result.querySelectorAll('.aud-chart>div').forEach(el=>{
           const peak=el.querySelector('[data-peak]');
           el.scrollLeft=peak?peak.offsetLeft-(el.clientWidth-peak.offsetWidth)/2:el.scrollWidth;

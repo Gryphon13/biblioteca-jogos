@@ -1,12 +1,12 @@
-import {feedURL,feedRoute,shareButton} from './compartilhar.js?v=ios68';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios69';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionRoute} from './selecao.js?v=ios67';
+import {choices,selectionRoute} from './selecao.js?v=ios69';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios62';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios67';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios68';
+import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios69';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios67';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -223,11 +223,12 @@ function newsGroups(list){
 const marked=x=>saved.some(y=>y.url===x.url&&y.title===x.title);
 let buttons=[];
 function bookmark(x,address=x.url){
+  const kind=tab==='lancamentos'?'release':x.video?'video':(x.shop||x.price!=null)?'offer':x.platform?'release':'news';
   let id=buttons.findIndex(a=>a.url===x.url&&a.title===x.title);
   if(id<0)id=buttons.length;
   buttons[id]=x;
   const on=marked(x);
-  return `<div class="ug-item-actions"><button class="save glass" data-save="${id}" aria-pressed="${on}" title="${on?'Remover dos favoritos':'Salvar nos favoritos'}" aria-label="${on?'Remover dos favoritos':'Salvar nos favoritos'}">${svg('bookmark')}</button>${shareButton(address,x.title)}</div>`;
+  return `<div class="ug-item-actions"><button class="save glass" data-save="${id}" aria-pressed="${on}" title="${on?'Remover dos favoritos':'Salvar nos favoritos'}" aria-label="${on?'Remover dos favoritos':'Salvar nos favoritos'}">${svg('bookmark')}</button>${shareButton(address,x.title,'','',kind)}</div>`;
 }
 function picture(x,lazy=true){
   if(!safe(x.image))return '';
@@ -786,7 +787,9 @@ export function startPortal(refresh,libraryRoute){
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
   function route(){
-    const {page,selection}=selectionRoute(location.hash.slice(1));
+    const raw=location.hash.slice(1),route=repairRoute(raw);
+    if(route!==raw)history.replaceState(history.state,'','#'+route);
+    const {page,selection}=selectionRoute(route);
     const {page:rawHash,read}=feedRoute(page);
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const posted=rawHash==='lancamentos/radar';

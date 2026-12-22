@@ -1,3 +1,4 @@
+import {trackShare} from './audiencia.js?v=ios69';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -49,6 +50,29 @@ export function feedRoute(raw){
     return allowed?.includes(value)?value:'';
   }};
 }
+// Some clipboard targets concatenate separate Web Share fields. Repair known
+// old routes, without blindly truncating a valid title, ID or query.
+export function repairRoute(raw){
+  if(/^sobreUniverso(?:%20)?Gryphon$/.test(raw))return 'sobre';
+  if(raw==='comunidadeIndica%C3%A7%C3%B5es')return 'comunidade';
+  const page=raw.split('?')[0];
+  const suffix={livros:'Leituras',colecoes:'LPs',mesa:'Board games','games-biblioteca':'Biblioteca de jogos',
+    indica:'Na mira do Grifo',inicio:'Últimas notícias',analises:'Vídeos',lancamentos:'Agenda de lançamentos',ofertas:'Ofertas'}[page];
+  if(typeof suffix==='string'&&raw.includes('?')){
+    for(const ending of [encodeURIComponent(suffix),encodeURIComponent(suffix.replaceAll(' ',''))]){
+      if(raw.endsWith(ending)&&!raw.endsWith('='+ending))return raw.slice(0,-ending.length);
+    }
+  }
+  for(const view of ['contraponto','contraponto/trilhas','contraponto/autor']){
+    if(raw===view+'Contraponto')return view;
+  }
+  return raw;
+}
+export function legacyItem(value,rows,caption){
+  const compact=v=>v.replace(/\s+/g,'');
+  return rows.find(row=>row.id&&value.startsWith(row.id)&&value!==row.id&&
+    [caption(row),row.title,row.content?.title].some(t=>t&&compact(value.slice(row.id.length))===compact(t)));
+}
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 function safe(url){
   try{
@@ -56,18 +80,19 @@ function safe(url){
     return u.protocol==='https:'&&!u.username&&!u.password;
   }catch{return false}
 }
-export function shareButton(url,title,label='',text=''){
+export function shareButton(url,title,label='',text='',kind='page'){
   if(!safe(url))return '';
   const name=esc('Compartilhar '+title);
-  return `<button type="button" class="ug-public-share${label?' tool':''}" data-public-url="${esc(url)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}" title="${name}" aria-label="${name}">
+  return `<button type="button" class="ug-public-share${label?' tool':''}" data-public-url="${esc(url)}" data-share-kind="${esc(kind)}" data-share-title="${esc(title)}" data-share-text="${esc(text)}" title="${name}" aria-label="${name}">
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
 }
 
-export async function sharePublic(url,title,text=''){
+export async function sharePublic(url,title,text='',kind='page'){
   if(!safe(url))return;
-  const data={title,url,text:text||title};
+  const record=channel=>trackShare(channel,kind,title);
   if(navigator.share){
-    try{return await navigator.share(data)}
+    // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.
+    try{await navigator.share({url});record('native');return}
     catch(error){if(error.name==='AbortError')return}
   }
   const box=document.createElement('dialog');
@@ -81,10 +106,11 @@ export async function sharePublic(url,title,text=''){
   box.querySelector('p').textContent=title;
   input.value=url;
   input.onclick=()=>input.select();
-  box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(data.text+'\n'+url);
+  box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+url);
+  box.querySelector('a').onclick=()=>record('whatsapp');
   box.querySelector('button').onclick=()=>box.close();
   box.querySelector('.ug-send button').onclick=async()=>{
-    try{await navigator.clipboard.writeText(url);status.textContent='Link copiado.'}
+    try{await navigator.clipboard.writeText(url);record('copy');status.textContent='Link copiado.'}
     catch{input.focus();input.select();status.textContent='Link selecionado. Use a opção Copiar do seu aparelho.'}
   };
   box.onclose=()=>box.remove();
@@ -95,6 +121,6 @@ export async function sharePublic(url,title,text=''){
 if(typeof document!=='undefined')document.addEventListener('click',event=>{
   const button=event.target.closest('button.ug-public-share');
   if(!button)return;
-  const {publicUrl,shareTitle,shareText}=button.dataset;
-  sharePublic(publicUrl,shareTitle,shareText);
+  const {publicUrl,shareTitle,shareText,shareKind}=button.dataset;
+  sharePublic(publicUrl,shareTitle,shareText,shareKind);
 });
