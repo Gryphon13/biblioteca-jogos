@@ -25,6 +25,10 @@ async function route(path,target,referrer=''){
     fetch:async(url,o)=>{request=JSON.parse(o.body);return Response.json(target)}});
   return {request,redirect};
 }
+const reader=await route('/nodawn?via=leitor','#games','https://web.whatsapp.com/');
+assert.equal(reader.redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=leitor#games');
+assert.equal(reader.request.via,'whatsapp');
+assert.equal((await route('/lps?via=leitor','#colecoes')).redirect,'https://www.universogryphon.com.br/?via=leitor#colecoes');
 const a=await route('/KAFKA/?via=ig','#contraponto/ler/DVPHwQjkZbd');
 assert.equal(a.request.code,'kafka');assert.equal(a.request.via,'instagram');
 assert.equal(a.redirect,'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon#contraponto/ler/DVPHwQjkZbd');

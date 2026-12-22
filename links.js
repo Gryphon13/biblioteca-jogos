@@ -33,7 +33,7 @@ export function metrics(rows,period,now=Date.now()){
 function bars(data){
   return data.channels.map(([k,n])=>`<div class="ng-source"><span>${esc(sources[k]||k)}</span><meter min="0" max="${data.hits}" value="${n}"></meter><b>${num(n)}</b></div>`).join('')||'<small>Nenhum acesso no período.</small>';
 }
-async function load(app){
+export async function loadLinks(app){
   if(!app.owner()||!await app.ensureSession()||!app.owner())throw Error();
   const data=await app.api('/rest/v1/rpc/ng_catalog',{method:'POST',body:'{}'});
   if(!app.owner()||!data?.service)throw Error();
@@ -41,7 +41,7 @@ async function load(app){
 }
 export async function studioLink(root,app,id,copy){
   try{
-    const {service,links}=await load(app);
+    const {service,links}=await loadLinks(app);
     const r=links.find(x=>x.origin==='post:'+id);
     if(!root.isConnected)return;
     if(!r){root.innerHTML='<a class="ug-link" href="#painel/links">Criar link na Central →</a>';return}
@@ -68,7 +68,7 @@ export async function drawQR(canvas,url){
 export async function manageLinks(root,app){
   let rows,service,library=[],selected=location.hash.split('/')[2]||'',period=30,query='',group='',sort='recent',via='',saving=false;
   const $=s=>root.querySelector(s);
-  const data=async()=>{const d=await load(app);rows=d.links;service=d.service};
+  const data=async()=>{const d=await loadLinks(app);rows=d.links;service=d.service;if(root.isConnected)app.linkCounts?.(rows)};
   try{await data()}catch{
     root.innerHTML='<div class="cr-box">Não foi possível abrir os links. '+btn('retry','Tentar novamente')+'</div>';
     $('button').onclick=()=>manageLinks(root,app);return;

@@ -21,7 +21,7 @@ begin
   if (hdr->>'origin') is distinct from 'https://gryphon13.github.io'
      or coalesce(hdr->>'user-agent','') ~* 'bot|crawler|spider|preview|headless'
      or section_key is null or section_key not in
-      ('inicio','analises','favoritos','lancamentos','ofertas','games','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','contraponto')
+      ('inicio','analises','favoritos','lancamentos','ofertas','games','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','contraponto','contato')
      or first_source not in ('instagram','whatsapp','facebook','youtube','substack','google','busca','no-dawn','direto','outros','app')
      or (auth.uid() is not null and private.is_library_owner(auth.uid())) then return;
   end if;

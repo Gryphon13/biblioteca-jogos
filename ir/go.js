@@ -34,6 +34,7 @@ async function go(){
     const dest=new URL(home);
     if(via!=='direto')dest.searchParams.set('utm_source',via);
     if(via==='instagram'&&params.get('via')==='ig')dest.searchParams.set('utm_content','ig-gryphon');
+    if(params.get('via')==='leitor')dest.searchParams.set('via','leitor');
     dest.hash=target;
     location.replace(dest.href);
   }catch{state.textContent='Não foi possível consultar o atalho. Confira a conexão e tente de novo.';retry.hidden=false}

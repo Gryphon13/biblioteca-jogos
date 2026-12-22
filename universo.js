@@ -1,19 +1,19 @@
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios69';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios69';
-import {coverReview,rememberImage} from './capas.js?v=ios65';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios70';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios70';
+import {coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios70';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
-import {marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios62';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios62';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
-import {accountSetup,refreshBadge,layout,bindPanel} from './curadoria.js?v=ios69';
-import {mountStudio} from './divulgacao.js?v=ios69';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios70';
+import {mountStudio} from './divulgacao.js?v=ios70';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios69';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios69';
+import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios70';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios70';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -91,6 +91,7 @@ export async function updateUniverse(){
     offline=true;
   }
   loadMarket({...app,openWork},works,request);
+  app.refreshCounts();
   paint();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
@@ -486,7 +487,7 @@ function paint(){
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
-        <p>Contamos visitas por horário, origem e país quando disponível, páginas vistas, aberturas de textos e fichas, cliques nos links do No Dawn e ações de compartilhamento por título público. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <p>Contamos visitas por horário, origem e país quando disponível, páginas vistas, aberturas de textos e fichas, cliques nos links do No Dawn e ações de compartilhamento por título público. Um marcador igual para todos nos links compartilhados por visitantes permite contar as visitas que começam por eles. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
         <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
         <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;
@@ -528,8 +529,7 @@ function paint(){
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
     const cx=$('#cr-connections');
     if(cx)manageConnections(cx,{works:connectionWorks(),links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
-    const count=connections.filter(c=>c.state==='pending').length;
-    if(count)$('#curadoria a[href="#painel/conexoes"]').insertAdjacentHTML('beforeend','<b>'+count+'</b>');
+
   }
   if($('#ug-audience')&&isAdmin())bindAudience($('#ug-audience'),app);
   if($('#ug-opt-out'))privacyControl($('#ug-opt-out'));
@@ -1071,7 +1071,19 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  app.pendingCounts=()=>({
+    covers:coverItems(works,app,coverChoices).filter(item=>coverIssue(item)).length,
+    catalog:app.triageQueue().length,
+    connections:connections.filter(c=>c.state==='pending').length,
+    watch:countHits()
+  });
+  let frame;
+  app.refreshCounts=()=>{
+    if(!isAdmin()||frame)return;
+    frame=requestAnimationFrame(()=>{frame=null;updateCounts(app)});
+  };
   document.addEventListener('ug-market',()=>{
+    app.refreshCounts();
     if($('#ug-market')&&$('#universe .ug-rows')){
       $('#universe .ug-rows').innerHTML=entries();
       $('#universe .ug-collection-tools')?.sync?.();

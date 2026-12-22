@@ -1,4 +1,4 @@
-import {trackShare} from './audiencia.js?v=ios69';
+import {trackShare,readerLink} from './audiencia.js?v=ios70';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -89,6 +89,7 @@ export function shareButton(url,title,label='',text='',kind='page'){
 
 export async function sharePublic(url,title,text='',kind='page'){
   if(!safe(url))return;
+  url=readerLink(url);
   const record=channel=>trackShare(channel,kind,title);
   if(navigator.share){
     // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.

@@ -1,6 +1,6 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
-import {sourceRule,newsOrder} from './noticias.js?v=ios67';
+import {sourceRule,newsOrder} from './noticias.js?v=ios70';
 import {shortDate} from './arte.js?v=ios57';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;

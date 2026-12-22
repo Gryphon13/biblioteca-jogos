@@ -16,3 +16,20 @@ for (const id of ['news','video']){
 item.detail='Cobertura parcial · 3574 ofertas válidas';
 item.state='warn';item.more=['Produtos únicos encontrados · 3575 de 3737 anunciados pela loja.'];
 assert.match(verificationText(payload,'xbox'),/3575 de 3737/);
+
+const {queueCounts,layout}=await import('../curadoria.js');
+const {coverItems,coverIssue}=await import('../capas.js');
+const works=[{published:true,collected:true,kind:'Livro'},{published:true,recommended:true,kind:'Livro',cover:'ok'},{published:false,collected:true}];
+const catalog=coverItems(works,{games:()=>[{}],consoleFor:()=>'',coverOf:()=>null},w=>[w.cover].filter(Boolean));
+assert.equal(catalog.length,3);
+const covers=catalog.filter(item=>coverIssue(item)).length;
+assert.equal(covers,2);
+const counts=queueCounts({tasks:{community:1,works:2,studio:1,comments:1,conflicts:0,essays:1},issues:2},
+ {catalog:5,covers,connections:3,watch:7,links:1,channels:4,press:2});
+assert.equal(counts.column,2);
+assert.equal(counts.total,18);
+globalThis.location={hash:'#painel'};
+globalThis.document={documentElement:{dataset:{letters:'1'}}};
+const menu=layout({});
+for(const key of ['covers','connections','catalog','watch','links','channels','press','studio','column','community','works','issues'])
+ assert.ok(menu.includes('data-qty="'+key+'"'),key);

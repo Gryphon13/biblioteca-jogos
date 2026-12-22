@@ -1,6 +1,6 @@
 // Cache apenas nesta aba. Os endereços pertencem às fichas públicas.
 const checked=new Map();
-let category='Leituras';
+let category='Tudo';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function rememberImage(img,ok){
   const url=img.getAttribute('src');
@@ -27,8 +27,8 @@ export function coverIssue({urls,blank},cache=checked){
   if(urls.every(url=>cache.get(url)===false))return 'Imagem não carregou';
   return blank?'Sem capa cadastrada':'';
 }
-export function coverReview(root,works,app,coverChoices){
-  const all=()=>[
+export function coverItems(works,app,coverChoices){
+  return [
     ...works.filter(w=>w.published&&(w.collected||w.recommended)).map(w=>({
       id:w.id,title:w.title,detail:[w.kind,w.creator,w.editions?.[0]].filter(Boolean).join(' · '),
       area:['Livro','Mangá','HQ'].includes(w.kind)?'Leituras':w.kind==='LP'?'LPs':w.kind==='Board game'?'Mesa':'Indicações',
@@ -36,6 +36,9 @@ export function coverReview(root,works,app,coverChoices){
     })),
     ...app.games().map(g=>({id:g.id,title:g.title,detail:app.consoleFor(g)||g.platform,area:'Jogos',game:true,urls:[app.coverOf(g)].filter(Boolean)}))
   ];
+}
+export function coverReview(root,works,app,coverChoices){
+  const all=()=>coverItems(works,app,coverChoices);
   root.innerHTML=`<p>Confira as fichas sem capa ou com imagens que falharam neste aparelho. A verificação testa também as alternativas e pode usar dados móveis.</p>
     <div class="ug-actions"><select aria-label="Coleção para verificar">${['Leituras','LPs','Mesa','Indicações','Jogos','Tudo'].map(v=>`<option>${v}</option>`).join('')}</select>
     <button class="tool" data-check-covers>Verificar imagens</button></div>
@@ -47,6 +50,7 @@ export function coverReview(root,works,app,coverChoices){
   function draw(){
     const list=selected(),issues=list.filter(item=>coverIssue(item));
     const pending=list.filter(item=>item.urls.length&&!item.urls.some(url=>checked.get(url))&&item.urls.some(url=>!checked.has(url)));
+    if(!running)app.refreshCounts();
     if(!running)status.textContent=issues.length+' para revisar · '+pending.length+' sem verificação · '+list.length+' fichas';
     out.innerHTML=issues.map((item,i)=>`<div class="cr-pin"><div><small>${coverIssue(item)}</small><strong>${esc(item.title)}</strong><small>${esc(item.detail)}</small></div>
       <button class="tool" ${item.game?'data-fix-game="'+i+'"':'data-edit-work="'+esc(item.id)+'"'}>Editar capa</button></div>`).join('');

@@ -8,7 +8,10 @@ export function sourceRule(name){
 export const newsOrder=(a,b)=>Date.parse(b.date)-Date.parse(a.date)+((b.priority||0)-(a.priority||0))*9*3600000;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let counts={};
-export function reportNews(items){
+let failures=[];
+export const newsFailures=()=>failures.length;
+export function reportNews(items,failed=[]){
+  failures=failed;
   counts={};
   for(const x of items)if(!x.video)counts[x.source]=(counts[x.source]||0)+1;
   document.getElementById('cr-press')?.refresh?.();
@@ -27,7 +30,7 @@ export async function managePress(root,app){
     const summary=()=>{
       const group=all.filter(s=>!language.value||s.language===language.value).filter(s=>s.name.toLowerCase().includes(input.value.trim().toLowerCase()));
       status.textContent=group.length+' fontes · '+group.filter(s=>counts[s.name]).length+' com conteúdo · '+group.reduce((n,s)=>n+(counts[s.name]||0),0)+' matérias na edição';
-      box.innerHTML=group.map(c=>`<label><span>${esc(c.name)}<small>${c.language==='pt'?'Português':'Inglês'} · ${counts[c.name]||0} na edição</small></span>
+      box.innerHTML=group.map(c=>`<label><span>${esc(c.name)}<small>${c.language==='pt'?'Português':'Inglês'} · ${counts[c.name]||0} na edição${failures.includes(c.name)?' · Falha na coleta':''}</small></span>
       ${`<select aria-label="Prioridade de ${esc(c.name)}" data-source="${esc(c.name)}">${['Baixa','Normal','Alta'].map((name,i)=>`<option value="${i-1}" ${i-1===c.priority?'selected':''}>${name}</option>`).join('')}</select>`}</label>`).join('');
     };
     root.refresh=input.oninput=language.onchange=summary;summary();

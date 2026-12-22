@@ -28,6 +28,7 @@ const options=(pairs,current)=>Object.entries(pairs).map(([id,n])=>`<option valu
 const names=values=>Object.fromEntries(values.map(n=>[n,n]));
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 let report={},failures=[],recoveries=[];
+export const videoFailures=()=>failures.length;
 export function channelReport(data){
   if(!data.channels)return;
   report=data.channels;

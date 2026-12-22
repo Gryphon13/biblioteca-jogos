@@ -1,6 +1,6 @@
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
-  inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
+  contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
   games:'Jogos independentes',biblioteca:'Biblioteca de jogos',colecoes:'LPs',livros:'Leituras',mesa:'Jogos de mesa',
   sobre:'Sobre',escolhas:'Grifo nosso',indica:'Na mira do Grifo',comunidade:'Comunidade',contraponto:'Contraponto'
 };
@@ -48,6 +48,44 @@ export function pageOf(hash){
   return Object.hasOwn(pages,id)?id:null;
 }
 let sendOpen,sendShare,articleHash='';
+let canMark=()=>false;
+export function readerLink(url){
+  if(!canMark())return url;
+  const u=new URL(url);
+  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&u.pathname==='/'&&u.hash))return url;
+  u.searchParams.set('via','leitor');
+  return u.href;
+}
+// Use public labels only. Never collect a raw hash, search term or list of IDs.
+function landing(hash,section){
+  const kind=hash.startsWith('#obra/')?'work':hash.startsWith('#escolhas/')?'pick':hash.startsWith('#contraponto/ler/')?'article':'page';
+  if(kind==='page'){
+    const names={'#games':'No Dawn','#lancamentos/radar':'No radar','#contraponto/trilhas':'Trilhas do Contraponto',
+      '#contraponto/autor':'Autor do Contraponto','#ofertas/psn':'Ofertas da PS Store','#ofertas/xbox':'Ofertas do Xbox',
+      '#ofertas/steam':'Ofertas da Steam','#ofertas/nintendo':'Ofertas da Nintendo','#ofertas/humble':'Ofertas da Humble'};
+    const types=new URLSearchParams(hash.split('?')[1]).getAll('tipo');
+    const books=section==='livros'&&types.length===1&&['Livro','HQ','Mangá'].includes(types[0]);
+    sendShare('visit',kind,books?types[0]+'s':names[hash]||pages[section]);
+    return;
+  }
+  // Work sheets and essays can finish loading after the first page view.
+  const title=()=>Array.from(document.querySelectorAll('button.ug-public-share[data-share-kind="'+kind+'"]'))
+    .find(b=>b.dataset.publicUrl==='https://www.universogryphon.com.br/'+hash)?.dataset.shareTitle;
+  const ready=title();
+  if(ready)return sendShare('visit',kind,ready);
+  const observer=new MutationObserver(()=>{const label=title();if(label)finish(label)});
+  const timeout=setTimeout(fallback,15000);
+  function fallback(){finish({work:'Ficha sem título confirmado',pick:'Grifo sem título confirmado',article:'Texto sem título confirmado'}[kind])}
+  function finish(label){
+    observer.disconnect();clearTimeout(timeout);
+    window.removeEventListener('pagehide',fallback);
+    window.removeEventListener('hashchange',fallback);
+    sendShare('visit',kind,label);
+  }
+  observer.observe(document.body,{subtree:true,childList:true});
+  window.addEventListener('pagehide',fallback);
+  window.addEventListener('hashchange',fallback);
+}
 export function trackShare(channel,kind,title){
   sendShare?.(channel,kind,title);
 }
@@ -60,6 +98,13 @@ export function siteRoot({origin,pathname}){
 }
 export function startVisits({api,owner}){
   if(!siteRoot(location))return;
+  canMark=()=>!owner()&&!disabled();
+  const entry=new URL(location.href);
+  const shared=entry.searchParams.get('via')==='leitor'?entry.hash:'';
+  if(shared){
+    entry.searchParams.delete('via');
+    history.replaceState(history.state,'',entry.href);
+  }
   let lastHash, lastTime=0, arrival=true;
   const send=(rpc,body)=>api('/rest/v1/rpc/'+rpc,{method:'POST',access:false,keepalive:true,referrerPolicy:'no-referrer',
     body:JSON.stringify(body)}).catch(()=>{});
@@ -107,9 +152,11 @@ export function startVisits({api,owner}){
     const first=!lastTime||now-lastTime>=1800000||now<lastTime;
     const first_source=first?sourceOf(arrival?location.search:'',arrival?document.referrer:'',
       navigator.standalone||matchMedia('(display-mode: standalone)').matches):null;
+    const fromReader=arrival&&first&&shared&&shared===hash;
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
     send('ug_count',{section_key,first_source});
+    if(fromReader)landing(hash,section_key);
   }
   window.addEventListener('hashchange',count);
   document.addEventListener('visibilitychange',count);
@@ -148,16 +195,21 @@ function chart(title,points,hourly=false){
     <div tabindex="0" role="group" aria-label="${title}">${points.map(({name,value})=>`<div${hourly&&value===max?' data-peak':''}>
     <b>${value==null?'–':fmt(value)}</b><i style="height:${Math.round(78*(value||0)/max)}px"></i><small>${name}</small></div>`).join('')}</div></section>`;
 }
-function sharePanel(shares){
+function sharePanel(shares,allVisits){
   if(!shares)return '<section><h3>Compartilhamentos</h3><small>Não foi possível consultar os compartilhamentos. Tente atualizar.</small></section>';
   const types={page:'Página',work:'Ficha',article:'Contraponto',pick:'Grifo nosso',news:'Notícia',video:'Vídeo',release:'Agenda',offer:'Oferta'};
   const methods={native:'Menu do aparelho',copy:'Link copiado',whatsapp:'WhatsApp aberto'};
   const channels=Object.entries(methods).map(([key,label])=>({label,hits:Number(shares.methods?.[key]||0)}));
   const total=sum(channels);
-  const ranked=(shares.ranking||[]).map(r=>({label:types[r.category]+' · '+r.label,hits:r.hits}));
+  const rank=list=>(list||[]).map(r=>({label:types[r.category]+' · '+r.label,hits:r.hits}));
+  const visits=Number(shares.visits||0);
+  const percent=allVisits?(100*visits/allVisits).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% das visitas no período. ':'';
   return `<section><h3>Compartilhamentos · ${fmt(total)} ${total===1?'ação':'ações'}</h3>
     <small>O menu do aparelho, a cópia do link e a abertura do WhatsApp são contados separadamente. O envio e a entrega não são confirmados. Seus testes com a conta de curadoria ficam de fora.</small>
-    ${total?`<div class="aud-columns">${bars('Mais compartilhados',ranked,total)}${bars('Como compartilharam',channels,total)}</div>`:'<p>Sem ações registradas neste período.</p>'}</section>`;
+    ${total?`<div class="aud-columns">${bars('Mais compartilhados',rank(shares.ranking),total)}${bars('Como compartilharam',channels,total)}</div>`:'<p>Sem ações registradas neste período.</p>'}
+    <h3>Visitas por links de leitores · ${fmt(visits)}</h3>
+    <small>${esc(percent)}Contamos uma visita quando a sessão começa por um link do site compartilhado pelo botão de um visitante. Uma pessoa pode iniciar mais de uma sessão. Links antigos e destinos externos ficam de fora.</small>
+    ${bars('Conteúdos que trouxeram visitas',rank(shares.landings),visits)}</section>`;
 }
 export function renderAudience({totals,daily,items,since,details_since,shares}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
@@ -182,7 +234,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares}){
   const range=rows=>rows.length===1?short(rows[0].day):short(rows[0].day)+' a '+short(rows.at(-1).day);
   return `<p class="aud-period">${range(current)} · Comparação com ${period} (${range(previous)})</p>
     <div class="aud-totals">${tile('Visitas','visits')}${tile('Páginas vistas','views')}</div>
-    ${sharePanel(shares)}
+    ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}
     ${timed?chart('Visitas por horário · Brasília',Array.from({length:24},(_,i)=>{
       const h=String(i).padStart(2,'0');return {name:h+'h',value:hours.get(h)||0};

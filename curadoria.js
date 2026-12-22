@@ -1,7 +1,7 @@
 import {privateMarket} from './acervo.js?v=ios62';
-import {managePress} from './noticias.js?v=ios67';
-import {manageChannels} from './canais.js?v=ios67';
-import {manageLinks} from './links.js?v=ios69';
+import {managePress,newsFailures} from './noticias.js?v=ios70';
+import {manageChannels,videoFailures} from './canais.js?v=ios70';
+import {manageLinks,loadLinks,linkState} from './links.js?v=ios70';
 const paths={pulse:'M2 12h5l3-9 4 18 3-9h5',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',chart:'M4 20V11 M12 20V4 M20 20V8',books:'M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',send:'M22 2 2 10l9 3 3 9zM11 13 22 2',feather:'M4 20 16 8 M7 17l1-6 7-7a4 4 0 0 1 6 6l-7 7zM12 12h6',chat:'M6 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2zM7 9h10M7 13h6',person:'M5 21a7 7 0 0 1 14 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',plus:'M4 12h16M12 4v16',x:'M6 6l12 12M6 18 18 6',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',camera:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 7h.1',check:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 12l3 3 7-7',exit:'M10 4H4v16h6M9 12h13m-5-5 5 5-5 5',info:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v6M12 7h.1',down:'M12 2v13m-5-5 5 5 5-5M4 17v4h16v-4',mail:'M2 5h20v14H2zM2 5l10 8L22 5',calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',alert:'M12 2 1 21h22zM12 9v5m0 3h.1',tag:'M2 3h10l10 10-9 9L2 11zM7 7h.1'};
 paths.chain='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2';
 paths.play='M3 5h18v14H3zM10 9l5 3-5 3z';
@@ -27,11 +27,11 @@ export function accountSetup(){
 const links=[
   ['','Visão geral','home','blue'],['integracoes','Integrações','pulse','mint','issues'],
   ['acessos','Acessos ao site','chart','purple'],['aprovacoes','Comunidade','chat','amber','community'],
-  ['catalogar','Catalogar jogos','books','blue'],['de-olho','De olho','star','mint'],
-  ['acervo','Acervo','books','purple','works'],['capas','Revisar capas','books','amber'],['noticias','Notícias fixadas','pin','blue'],
-  ['conexoes','Conexões','books','amber'],['fontes','Fontes de notícias','book','blue'],
-  ['canais','Canais de vídeo','play','mint'],
-  ['links','Central de links','chain','mint'],
+  ['catalogar','Catalogar jogos','books','blue','catalog'],['de-olho','De olho','star','mint','watch'],
+  ['acervo','Acervo','books','purple','works'],['capas','Revisar capas','books','amber','covers'],['noticias','Notícias fixadas','pin','blue'],
+  ['conexoes','Conexões','books','amber','connections'],['fontes','Fontes de notícias','book','blue','press'],
+  ['canais','Canais de vídeo','play','mint','channels'],
+  ['links','Central de links','chain','mint','links'],
   ['#divulgacao','Central de divulgação','send','blue','studio'],
   ['#contraponto/curadoria','Contraponto','feather','rose','column']
 ];
@@ -79,15 +79,25 @@ async function request(app,action,section){
   if(!app.owner()||!res?.tasks)throw Error('Sem acesso');
   return res;
 }
-function counts({tasks:t,issues}){
-  const column=t.essays+t.comments+t.conflicts;
-  const total=t.community+t.works+t.studio+column+issues;
+let latest=null,brokenLinks=0,linksChecked=0;
+export function queueCounts(data,extra){
+  const t=data?.tasks||{community:0,works:0,studio:0,essays:0,comments:0,conflicts:0};
+  const issues=data?.issues||0,column=t.essays+t.comments+t.conflicts;
+  // Source and shortcut warnings are details of Integrations. Price hits are alerts.
+  const total=t.community+t.works+t.studio+column+issues+extra.catalog+extra.covers+extra.connections;
+  return {...t,issues,column,...extra,total};
+}
+export function updateCounts(app,data){
+  if(!app.owner())return;
+  if(data)latest=data;
+  const map=queueCounts(latest,{...app.pendingCounts(),press:newsFailures(),channels:videoFailures(),links:brokenLinks});
+  const {total}=map;
+  if($('cr-summary')&&latest)$('cr-summary').innerHTML=overview(latest,map);
   const btn=$('account-button');
   if(total)btn.dataset.pending=String(total);else delete btn.dataset.pending;
   btn.setAttribute('aria-label',$('account-label').textContent+(total?' · '+total+(total===1?' pendência':' pendências'):''));
   $('manage-count').hidden=!total;
   $('manage-count').textContent=total||'';
-  const map={...t,issues,column};
   for(const b of document.querySelectorAll('[data-qty]')){
     const n=map[b.dataset.qty];b.hidden=!n;b.textContent=n||'';
   }
@@ -119,7 +129,7 @@ export function verificationText(data,section){
 }
 export async function refreshBadge(app){
   if(!app.owner()){
-    seq++;flight=null;receipts.clear();
+    seq++;flight=null;receipts.clear();latest=null;brokenLinks=linksChecked=0;
     delete $('account-button').dataset.pending;
     $('manage-count').hidden=true;
     $('manage-count').textContent='';
@@ -129,10 +139,10 @@ export async function refreshBadge(app){
   }
   if(flight)return flight;
   const id=++seq;
-  flight=request(app,'badge').then(data=>{if(seq===id)counts(data);return data}).catch(()=>null).finally(()=>{if(seq===id)flight=null});
+  flight=request(app,'badge').then(data=>{if(seq===id)updateCounts(app,data);return data}).catch(()=>null).finally(()=>{if(seq===id)flight=null});
   return flight;
 }
-function overview(data){
+function overview(data,map){
   if(!data)return '<a href="#painel/integracoes">Conexão indisponível · Verificar integrações →</a>';
   const {tasks:t,issues}=data;
   const rows=[
@@ -141,6 +151,13 @@ function overview(data){
     ['#contraponto/curadoria','Textos em revisão',t.essays],
     ['#contraponto/curadoria','Conflitos com o Obsidian',t.conflicts],
     ['#painel/acervo','Fichas para confirmar',t.works],
+    ['#painel/capas','Capas para revisar',map.covers],
+    ['#painel/catalogar','Jogos a completar',map.catalog],
+    ['#painel/conexoes','Conexões sugeridas',map.connections],
+    ['#painel/links','Atalhos para revisar',map.links],
+    ['#painel/fontes','Fontes com falha',map.press],
+    ['#painel/canais','Canais com falha',map.channels],
+    ['#painel/de-olho','Metas de preço atingidas',map.watch],
     ['#divulgacao','Rascunhos de divulgação',t.studio]
   ].filter(x=>x[2]);
   return `<a class="cr-over" href="#painel/integracoes">${tile('pulse',issues?'amber':'mint')}<div><h2>Integrações</h2><small>${issues?issues===1?'1 item pede atenção':issues+' itens pedem atenção':'Nenhuma falha sinalizada'}</small></div><span aria-hidden="true">›</span></a>
@@ -226,6 +243,18 @@ export function fitMenu(root){
 }
 export function bindPanel(app){
   const root=$('curadoria'),out=$('cr-monitor'),msg=$('cr-result');
+  root.refreshCounts=app.refreshCounts;
+  app.linkCounts=rows=>{
+    if(!app.owner())return;
+    linksChecked=Date.now();
+    brokenLinks=rows.filter(r=>linkState(r)==='Revisar').length;
+    app.refreshCounts();
+  };
+  if(!$('ng-links')&&Date.now()-linksChecked>60000){
+    const last=linksChecked;
+    loadLinks(app).then(d=>{if(last===linksChecked)app.linkCounts(d.links)}).catch(()=>{});
+  }
+  updateCounts(app);
   fitMenu(root);
   privateMarket(app);
   const games=$('cr-games');
@@ -271,7 +300,7 @@ export function bindPanel(app){
     try{
       const data=await request(app,action,section);
       if(!root.isConnected)return;
-      counts(data);
+      updateCounts(app,data);
       out.innerHTML=monitor(data,app);
       selectDay(out.querySelector('[data-day][aria-pressed=true]'));
       for(const row of out.querySelectorAll('[data-integration]'))if(opened.includes(row.dataset.integration))row.open=true;
@@ -298,5 +327,5 @@ export function bindPanel(app){
     if(b.dataset.check)check(b.dataset.check,b);
   };
   if(out)check('read');
-  else refreshBadge(app).then(data=>{if(root.isConnected&&$('cr-summary'))$('cr-summary').innerHTML=overview(data)});
+  else refreshBadge(app).then(data=>{if(!data&&root.isConnected&&$('cr-summary')&&!latest)$('cr-summary').innerHTML=overview(null)});
 }
