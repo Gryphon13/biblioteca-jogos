@@ -2039,7 +2039,8 @@
   "context": "Tiro com rolagem vertical · RS34",
   "artChecked": "2026-12-19",
   "summary": "Karous (カラス, karasu, \"crows\") is a vertical-scrolling shooter video game developed by MileStone Inc. for the Sega NAOMI platform and released in…",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Kimiiro Patra IF (JP)",
@@ -2048,7 +2049,8 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · Entergram",
   "artChecked": "2026-12-19",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Mago: Hyperdelicious Edition",
@@ -2057,7 +2059,8 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Plataforma · Dream Potion Games, Resistance Studio",
   "artChecked": "2026-12-19",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Metroid Ravenous",
@@ -2094,7 +2097,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mirth-island/9PM7CJHG3KTF",
    "Switch": "https://www.nintendo.com/pt-br/store/products/mirth-island-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Seasons of Books and Keys",
@@ -2129,7 +2133,11 @@
   "studio": " Gaming Minds Studios",
   "steamBR": "2027-01-28",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EP4365-PPSA39307_00-00000000TROPICO7"
+  },
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Until Dawn 2",
@@ -2141,7 +2149,11 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Until_Dawn_2",
   "artChecked": "2026-12-19",
-  "summary": "Until Dawn 2 is an upcoming horror adventure game co-developed by Firesprite and AdHoc Studio and published by Sony Interactive Entertainment. It…"
+  "summary": "Until Dawn 2 is an upcoming horror adventure game co-developed by Firesprite and AdHoc Studio and published by Sony Interactive Entertainment. It…",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EP9000-PPSA05719_00-UNTILDAWN2000001"
+  },
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Warhammer 40,000: Dark Heresy",
@@ -2161,7 +2173,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/warhammer-40-000-dark-heresy/9P1J4TL3M04Q"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Witchbrook",
@@ -2183,7 +2196,8 @@
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/witchbrook-switch-2/",
    "Switch": "https://www.nintendo.com/pt-br/store/products/witchbrook-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "The Streamer's Alt Account Labyrinth",
@@ -2208,7 +2222,11 @@
   "studio": "Afterburner Studios​",
   "steamBR": "2027-02-02",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/UP4133-PPSA21225_00-ELTAGAME00000000"
+  },
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Curse Warrior (WW)",
