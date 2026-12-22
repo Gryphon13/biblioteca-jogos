@@ -1,4 +1,4 @@
-import {unpack,details as loadDetails} from './catalogos.js?v=ios83';
+import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios83';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios105';
 import {rearrange} from './leituras.js?v=ios65';
 import {choices,selectionRoute} from './selecao.js?v=ios105';
@@ -394,7 +394,7 @@ function indexOffers(){
 function offerRow(item){
   const shop=item.shop||'Steam';
   const expired=!liveURLs.has(item.url);
-  const owned=onShelf(item);
+  const owned=item.variants?item.variants.some(v=>onShelf(v)):onShelf(item);
   const other=(offersByTitle.get(key(item.title))||[]).filter(x=>x.shop!==shop&&x.department===item.department&&x.condition===item.condition&&x.work===item.work&&(!item.work||x.edition===item.edition));
   const details=[expired?'Oferta arquivada':'',item.member?'Para assinantes':'',owned?'Do meu acervo':'',item.condition,item.edition,item.description,item.seen?'Conferido em '+shortDate(item.seen.slice(0,10)):'',item.until?'Até '+stamp(item.until):''].filter(Boolean).map(esc);
   const info=[label(shop==='Xbox'?'Xbox Store':shop),...platformNames(item.platform).map(label),...details].join(' · ');
@@ -412,7 +412,11 @@ function offerRow(item){
         </div>
       </div>
     </a>
-    ${bookmark(item)}
+    ${bookmark(item.variants?.[0]||item)}
+    ${item.variants?`<div class="news-sources offer-versions">${item.variants.map((v,i)=>{
+      const name=versionName(v),same=item.variants.filter(x=>versionName(x)===name).length>1;
+      return `<a class="tool" href="${safe(v.url)}" ${external}>${esc(name)}${same?' · opção '+(i+1):''} ↗</a>`;
+    }).join('')}</div>`:''}
     ${other.length?`<div class="news-sources">Em outras lojas · ${other.map(x=>`<a href="${safe(x.url)}" ${external}>${label(x.shop)} · ${dealLabel(x)} ↗</a>`).join(' · ')}</div>`:''}
     ${history.length?`<details class="news-sources offer-history">
       <summary>Histórico · mínimo observado ${money(item,Math.min(...history.map(row=>row[1])))}</summary>
@@ -696,7 +700,7 @@ function results(){
   if(subject==='Inteligência artificial')intro=`<section class="radar pane"><h3>${symbol('Inteligência artificial')}Radar de IA</h3><div>${['',...radar].map(k=>`<button data-lens="${k}" aria-pressed="${lens===k}">${symbol(k||'Todas')}${k||'Todas'}</button>`).join('')}</div></section>`;
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   if(tab==='ofertas'){
-    const eligible=available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query)||(tab==='lancamentos'&&offerSearch(x).includes(query.replace(/\be\b/g,'and')))));
+    const eligible=groupOffers(available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query))));
     const options=['',...new Set([...shops,...activePrices().map(x=>x.shop)])];
     intro=`<div class="mk-options"><button type="button" id="mk-shelf" aria-pressed="${!!scope}">Do meu acervo</button>
       <button type="button" id="mk-all" title="Incluir preços sem desconto" aria-pressed="${!!saleType}">Sem desconto também</button></div>
@@ -734,7 +738,7 @@ function results(){
   if(posted)intro='<p class="radar-note">O que vem por aí? · Seleção do Instagram</p>';
   const missing=posted&&radarState==='fetching'?'Carregando os jogos do post…':posted&&radarState==='failed'?
     'Não foi possível abrir a seleção. Toque em No radar para tentar novamente.':'Nenhum resultado para esta seleção.';
-  const entries=agenda?groupAgenda(list):list;
+  const entries=agenda?groupAgenda(list):tab==='ofertas'?groupOffers(list):list;
   const rows=entries.slice(0,limit).map(entry=>agenda?agendaDay(entry,today):card(entry)).join('');
   const listClass=agenda?'news-list agenda-list':tab==='favoritos'?'stories saved-stories':'news-list';
   feed.innerHTML=`<div class="fresh">${note}</div>${intro}

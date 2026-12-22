@@ -16,3 +16,11 @@ for(const [name,shop,id,url] of [
   assert.ok(await details(item,read));
   assert.equal(item.image,'capa');
 }
+
+const {groupOffers,versionName}=await import('../catalogos.js');
+const deal={title:"Robby's Adventure",price:54,shop:'PS Store',platform:'PlayStation'};
+const versions=['PPSA18523','CUSA35450'].map(id=>({...deal,id:'PS Store:UP6695-'+id,url:'https://store.playstation.com/'+id}));
+const grouped=groupOffers([...versions,versions[1],{...deal,price:55},{...deal,member:true},{...deal,shop:'Xbox'}]);
+assert.equal(grouped.length,4);
+assert.deepEqual(grouped[0].variants.map(versionName),['PS5','PS4']);
+assert.deepEqual(grouped[0].variants.map(v=>v.url),versions.map(v=>v.url));

@@ -28,3 +28,25 @@ export function details(item,read){
     return !!row;
   });
 }
+
+// Uma linha por oferta equivalente. Cada versão conserva o endereço do produto.
+export function groupOffers(items){
+  const rows=[],seen=new Map();
+  for(const item of items){
+    if(item.work||(item.department&&item.department!=='Games')){rows.push(item);continue}
+    const k=JSON.stringify([item.shop||'Steam',item.title.normalize('NFC').trim().toLowerCase(),
+      item.price,item.currency||'BRL',!!item.member,item.condition||'Novo',item.edition||'']);
+    if(!seen.has(k)){seen.set(k,rows.length);rows.push(item);continue}
+    const i=seen.get(k),prev=rows[i],versions=prev.variants||[prev];
+    if(!versions.some(v=>v.url===item.url))rows[i]={...prev,variants:[...versions,item]};
+  }
+  return rows;
+}
+export function versionName(item){
+  const id=item.id||'';
+  if(item.shop==='PS Store'){
+    if(/-PPSA\d+/i.test(id))return 'PS5';
+    if(/-CUSA\d+/i.test(id))return 'PS4';
+  }
+  return item.platform||item.shop||'Loja';
+}

@@ -533,3 +533,6 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
   .game-links a{min-height:42px}
   .agenda-radar{padding:13px 14px}
 }
+
+.offer-row .offer-versions{display:flex;flex-wrap:wrap;gap:8px}
+.offer-versions a.tool{min-height:44px;display:inline-flex;align-items:center}
