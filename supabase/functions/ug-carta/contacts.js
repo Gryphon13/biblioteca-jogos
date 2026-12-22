@@ -31,7 +31,7 @@ async function request(path,body){
     body:body?JSON.stringify(body):undefined
   });
   if(!body&&r.status===404)return null;
-  if(!r.ok)throw Error('contacts');
+  if(!r.ok)throw Object.assign(Error('contacts'),{status:r.status});
   return r.status===204?{}:r.json();
 }
 export async function listOK(){

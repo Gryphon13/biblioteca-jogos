@@ -265,6 +265,7 @@ window.fetch=async (input,opts)=>{
   if(url.endsWith('/ug-carta')){
     const data=JSON.parse(opts.body);
     (window.letters??=[]).push(data.action);
+    if(data.action==='health')return Response.json({ready:true});
     if(data.action==='save')window.issue={subject:data.subject,body:data.body,version:'mock'};
     return Response.json({week:'2026-12-21',count:3,available:42,issue:window.issue});
   }
@@ -281,7 +282,7 @@ assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disable
 await click('#cr-carta [type=submit]');
 await until("document.querySelector('#cr-carta [data-send]')?.disabled===false");
 assert.ok(await inspect('document.documentElement.scrollWidth<=innerWidth'));
-assert.deepEqual(await inspect("window.letters"),['health','review','save']);
+assert.deepEqual(await inspect("window.letters"),['review','save']);
 await go('painel/catalogar');
 await until("!!document.querySelector('[data-queue=every]')");
 await click('[data-queue=every]');
@@ -385,6 +386,10 @@ assert.equal(await inspect("getComputedStyle(document.querySelector('.ug-counts'
 assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').length"),0);
 assert.equal(await inspect("document.querySelector('#cp-call > .cp-call')?.hash"),'#contraponto/ler/teste');
 assert.equal(await inspect("document.querySelectorAll('#portal #carta-grifo:not([hidden])').length"),1);
+await inspect("document.querySelector('#carta-form').scrollIntoView({behavior:'instant'})");
+await until("document.querySelector('#carta-form input[type=email]')?.disabled===false");
+assert.equal(await inspect("window.letters.filter(x=>x==='health').length"),1);
+await inspect("scrollTo({top:0,behavior:'instant'})");
 assert.ok(await inspect("document.querySelector('#cp-call .cp-call').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth"));
 await inspect(`document.querySelector('#portal .mira-list [data-work]').insertAdjacentHTML('beforeend','<q class="long-review">'+'Revisão longa. '.repeat(30)+'</q>')`);
 if(process.argv[3]!=='desktop'){

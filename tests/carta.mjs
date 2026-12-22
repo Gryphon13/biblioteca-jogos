@@ -130,3 +130,37 @@ assert.ok(!plain(sample).includes('Oculto'));
 sample.blocks[0].url='javascript:alert(1)';
 assert.ok(!valid(sample)&&!markup(sample).includes('javascript:'));
 console.log('Carta · confirmação protegida, isolamento da lista, cancelamento e prévia OK');
+
+// A indicação em cache não autoriza inscrições nem envios com saldo desconhecido.
+let lease=true, cached=true, requestsToBrevo=0, rateLimited=true;
+globalThis.fetch=async(url,init)=>{
+  if(url.endsWith('/ug_letter_health')){
+    const {op,args}=JSON.parse(init.body);
+    if(op==='read')return Response.json(lease?{ready:cached,lease:'one'}:{ready:cached});
+    assert.equal(args.lease,'one');lease=false;
+    if(op==='store')cached=args.ready;
+    else assert.equal(op,'limited');
+    return Response.json({ready:cached});
+  }
+  if(url.endsWith('/ug_letter_sender'))return Response.json(correct);
+  if(url.includes('aggregatedReport')){
+    requestsToBrevo++;
+    return rateLimited?new Response(null,{status:429}):Response.json({requests:298});
+  }
+  if(url.endsWith('/ug_letter_op')){
+    const {args}=JSON.parse(init.body);
+    assert.equal(args.credits,0);return Response.json({blocked:true});
+  }
+  throw Error('Inesperado');
+};
+const check=async()=> (await call({action:'health'})).json();
+assert.deepEqual(await check(),{ready:true});
+assert.deepEqual(await check(),{ready:true});
+assert.equal(requestsToBrevo,1);
+assert.equal((await call(signup)).status,429);
+assert.equal(requestsToBrevo,2);
+rateLimited=false;lease=true;
+assert.deepEqual(await check(),{ready:false});
+rateLimited=true;lease=true;
+assert.deepEqual(await check(),{ready:false});
+console.log('Carta · cache compartilhado, resposta 429 e saldo real OK');

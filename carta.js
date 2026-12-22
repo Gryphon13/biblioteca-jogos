@@ -4,13 +4,34 @@ export function signup(app){
   const form=document.getElementById('carta-form');
   if(!form)return;
   const status=form.querySelector('[role=status]');
-  status.textContent='Inscrições temporariamente pausadas.';
-  app.api('/functions/v1/ug-carta',{access:false,method:'POST',body:JSON.stringify({action:'health'})}).then(data=>{
-    if(data?.ready===true){
-      form.elements.email.disabled=form.querySelector('button').disabled=false;
-      status.textContent='';
-    }
-  }).catch(()=>{});
+  let pending=false,checked=0;
+  async function check(){
+    if(pending||Date.now()-checked<600000||document.hidden||!form.getClientRects().length)return;
+    pending=true;
+    try{
+      const data=await app.api('/functions/v1/ug-carta',{access:false,method:'POST',body:JSON.stringify({action:'health'})});
+      if(data?.pending){setTimeout(visible,1500);return}
+      const available=data?.ready===true;
+      form.elements.email.disabled=form.querySelector('button').disabled=!available;
+      if(!available)status.textContent='Inscrições temporariamente pausadas.';
+      else if(!checked||status.hasAttribute('data-paused'))status.textContent='';
+      status.toggleAttribute('data-paused',!available);
+      checked=Date.now();
+    }catch{status.textContent='Não consegui verificar a disponibilidade da Carta.'}
+    finally{pending=false}
+  }
+  const visible=()=>{
+    const r=form.getBoundingClientRect();
+    if(r.bottom>0&&r.top<innerHeight)check();
+  };
+  if('IntersectionObserver' in window){
+    const observer=new IntersectionObserver(entries=>{if(entries.at(-1)?.isIntersecting)visible()});
+    observer.observe(form);
+  }else{
+    addEventListener('scroll',visible,{passive:true});addEventListener('resize',visible);
+    addEventListener('hashchange',visible);requestAnimationFrame(visible);
+  }
+  document.addEventListener('visibilitychange',visible);
   form.onsubmit=async e=>{
     e.preventDefault();
     const button=form.querySelector('button'),status=form.querySelector('[role=status]');

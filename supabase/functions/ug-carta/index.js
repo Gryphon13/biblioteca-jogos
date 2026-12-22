@@ -20,9 +20,32 @@ async function quota(){
   if(!provider['api-key']||!await sender())return 0;
   const r=await fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1',
     {headers:provider,redirect:'error',signal:AbortSignal.timeout(7000)});
-  if(!r.ok)return 0;
+  if(!r.ok)throw Object.assign(Error('quota'),{status:r.status});
   const {requests}=await r.json();
-  return Number.isSafeInteger(requests)&&requests>=0?Math.max(0,300-requests):0;
+  if(!Number.isSafeInteger(requests)||requests<0)throw Error('quota');
+  return Math.max(0,300-requests);
+}
+// Apenas a indicação do formulário usa cache. Toda operação de envio consulta a cota real.
+async function health(){
+  const cache=(op,args={})=>rpc('ug_letter_health',{op,args});
+  let row=await cache('read');
+  if(row.pending&&row.ready==null){
+    await new Promise(resolve=>setTimeout(resolve,800));
+    row=await cache('read');
+  }
+  if(row.pending&&row.ready==null)return {pending:true};
+  if(!row.lease)return {ready:row.ready===true};
+  const lease=row.lease;
+  let ready;
+  try{
+    ready=await quota()>40&&await listOK();
+  }catch(e){
+    const limited=e.status===429;
+    await cache(limited?'limited':'failure',{lease});
+    return {ready:limited&&row.ready===true};
+  }
+  await cache('store',{lease,ready});
+  return {ready};
 }
 async function mail(email,subject,body,cancel,layout,tag){
   if(!await sender())return false;
@@ -106,12 +129,12 @@ Deno.serve(async req=>{
       if(result.issue?.layout)result.issue.layout.blocks=visible(result.issue.layout);
       return reply(result);
     }
-    if(action==='health')return reply({ready:await quota()>40&&await listOK()});
+    if(action==='health')return reply(await health());
     if(['subscribe','send','resume'].includes(action)&&!await sender())return error('Carta pausada até a autenticação do remetente.',503);
     if(action==='subscribe'){
       const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
       if(data.website||data.consent!==true||email.length>254||!/^[a-z0-9._%+~-]+@[a-z0-9.-]+\.[a-z]{2,63}$/.test(email))return error('Confira o e-mail.');
-      const credits=await quota();
+      const credits=await quota().catch(()=>0);
       const row=await op('subscribe',{ref:await ref(email),credits,net:await networkTag(req)});
       if(row.limited)return error('Muitas inscrições agora, tente mais tarde',429);
       if(row.blocked)return error('Inscrições pausadas. Tente novamente amanhã.',429);
