@@ -249,7 +249,12 @@ function archive(view){
   const topics=[...new Set(list.flatMap(row=>tags(row.content.tags)))].sort((a,b)=>a.localeCompare(b,'pt'));
   const options=all=>Object.entries(all).map(([key,name])=>`<option value="${esc(key)}">${esc(name)}</option>`).join('');
   root().innerHTML=`<div class="cp-shell"><header class="cp-mast"><h1>Contraponto${shareButton(pageURL(view==='ensaios'?'contraponto':'contraponto/'+view),'Contraponto')}</h1>
-    <p>Psicanálise, arte e cultura <i>·</i> por Fábio Souza</p></header>${tabs(view)}
+    <p>Psicanálise, arte e cultura <i>·</i> por Fábio Souza</p></header>
+    ${view==='ensaios'?`<section class="cp-intro">
+      <p>Há livros que continuam sendo lidos mesmo depois de fechados. Filmes que nos acompanham muito depois dos créditos. Músicas que parecem saber de nós coisas que ainda não conseguimos dizer.</p>
+      <p>É a partir desses encontros que escrevo o Contraponto. Um espaço para pensar, pela psicanálise e pela cultura, aquilo que nos atravessa como sujeitos.</p>
+      <strong>Fábio Souza</strong><small>Psicólogo · CRP 08/47555</small>${invitationLink}</section>`:''}
+    ${tabs(view)}
     ${failed?'<p role="alert">Falha ao carregar a coluna. <button data-cp="retry">Tentar novamente</button></p>':''}
     ${view==='autor'?author():`${admin?`${deskPanel(list)}<div class="cp-actions">
       <a class="tool" href="#contraponto/editar/novo">Novo ensaio</a>

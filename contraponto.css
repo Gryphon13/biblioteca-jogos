@@ -140,3 +140,8 @@
 }
 .cp-call img,.cp-row img{flex-shrink:0}
 .cp-row img{height:auto}
+
+.cp-intro{max-width:680px;margin:12px auto 30px;overflow-wrap:anywhere}
+.cp-intro p{font:400 clamp(18px,2vw,21px)/1.55 var(--cp-serif);margin:0 0 1em}
+.cp-intro>small{display:block;margin-top:4px}
+.cp-intro .ug-receive{margin:20px 0}
