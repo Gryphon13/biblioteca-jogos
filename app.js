@@ -398,12 +398,17 @@ function wireLibrary(){
   $('#game-grid').onclick=e=>{
     const priority=e.target.closest('[data-quick-priority]');
     if(priority){
-      const id=priority.closest('[data-priority-game]').dataset.priorityGame;
       const value=priority.dataset.quickPriority;
-      const game=games.find(g=>g.id===id);
-      if(ownerAccess&&game&&Object.hasOwn(gamePriorities,value)){
-        setCardPriority(game,game.priority===value?'':value);
-      }
+      if(!ownerAccess||!Object.hasOwn(gamePriorities,value))return;
+      const row=priority.closest('[data-priority-game]');
+      const group=visibleGroups[priority.closest('.game-card').querySelector('[data-details]').dataset.details];
+      if(!group)return;
+      const targets=row.hasAttribute('data-all-versions')?group.priorityVersions:
+        group.versions.filter(g=>g.id===row.dataset.priorityGame);
+      if(!targets?.length)return;
+      const next=targets.every(g=>g.priority===value)?'':value;
+      const changes=targets.filter(g=>g.priority!==next).map(g=>({id:g.id,from:g.priority,to:next}));
+      setCardPriorities(changes,targets.length);
       return;
     }
     const edit=e.target.closest('[data-edit]');
@@ -443,6 +448,20 @@ function updatePriorities(list){
   }
   return selected;
 }
+// Usar a mesma identidade da ficha, incluindo os consoles fora do filtro atual.
+function attachPriorityVersions(groups,active){
+  const byTitle=new Map();
+  for(const game of active){
+    const key=gameKey(game.title);
+    if(key==='game:')continue;
+    if(!byTitle.has(key))byTitle.set(key,[]);
+    byTitle.get(key).push(game);
+  }
+  for(const group of groups){
+    const versions=byTitle.get(gameKey(group.primary.title));
+    if(versions?.length>1&&group.versions.every(g=>versions.includes(g)))group.priorityVersions=versions;
+  }
+}
 function render(animate=false,keepLoaded=false) {
   if(location.hash.startsWith("#obra/"))queueMicrotask(openLinkedWork);
   const active=activeGames();
@@ -465,6 +484,7 @@ function render(animate=false,keepLoaded=false) {
   const platform=platformSelect.value;
   $('#ug-game-genres').hidden=!active.some(g=>gameData(g).genres);
   const groups=updatePriorities(matchingGames(active,gameMix));
+  if(ownerAccess)attachPriorityVersions(groups,active);
   const sort=$('#sort-filter').value, byTitle=(a,b)=>a.primary.title.localeCompare(b.primary.title,'pt-BR');
   const best=(gr,f)=>Math.max(...gr.versions.map(f));
   const progress=g=>{const t=trophyProgress(g);return t?t.earned/t.total:-1};
@@ -510,19 +530,28 @@ function appendGames(size=36){
   grid.insertAdjacentHTML('beforeend',visibleGroups.slice(start,end).map((group,i)=>renderCard(group,start+i)).join(''));
   $('#more-games').hidden=end>=visibleGroups.length;
 }
-function cardPriorityButtons(game,version=''){
+function cardPriorityButtons(game,version='',all=null){
+  const current=all&&!all.every(g=>g.priority===game.priority)?'':game.priority;
   const name=escapeHtml([game.title,version].filter(Boolean).join(' · '));
-  return `<div class="card-priorities" role="group" aria-label="Prioridade de ${name}" data-priority-game="${game.id}">
+  return `<div class="card-priorities" role="group" aria-label="Prioridade de ${name}" data-priority-game="${all?'all-':''}${game.id}"${all?' data-all-versions':''}>
     ${priorityChoices.map(([value,label,hue])=>`<button type="button" data-quick-priority="${value}" data-hue="${hue}"
-      aria-pressed="${game.priority===value}" title="${game.priority===value?'Remover prioridade':'Prioridade '+label.toLowerCase()}">${label}</button>`).join('')}
+      aria-pressed="${current===value}" title="${current===value?'Remover prioridade':'Prioridade '+label.toLowerCase()}${all?' em todas as versões':''}">${label}</button>`).join('')}
   </div>`;
+}
+function allVersionControls(game,all,visible){
+  const consoles=[...new Set(all.map(g=>consoleFor(g)||g.platform))].join(' · ');
+  const other=all.length-visible;
+  const label=`Todas as versões (${all.length})`;
+  return `<div class="all-versions"><strong>${label}</strong>
+    <small>${escapeHtml(consoles)}${other?` · ${other} fora deste card`:''}</small>
+    ${cardPriorityButtons(game,label+' · '+consoles,all)}</div>`;
 }
 function versionControls(game,index){
   const version=`${consoleFor(game)||game.platform} · ${formatLabel(game)}`;
   return `<div class="card-version"><button type="button" data-edit="${game.id}">Editar ${escapeHtml(version)}</button>
     ${cardPriorityButtons(game,version+' · versão '+(index+1))}</div>`;
 }
-function renderCard({versions, primary:g}, index) {
+function renderCard({versions, primary:g, priorityVersions}, index) {
   const multi=versions.length>1;
   const coverGame=versions.find(v=>v===g&&coverOf(v))||versions.find(coverOf)||g, cover=coverOf(coverGame);
   const generation=consoleFor(g), consoleOptions=g.platform==='Switch'?['Switch','Switch 2']:['PS5','PS4','PS3','PS Vita'];
@@ -536,9 +565,10 @@ function renderCard({versions, primary:g}, index) {
     return trophyHtml(v,multi?(t?.platforms||consoleFor(v)):'');
   }).join(''):'';
   const meta=[g.status!=='nao_classificado'?STATUS[g.status]:'',g.rating?'★ '+g.rating:''].filter(Boolean);
+  const bulk=ownerAccess&&priorityVersions?allVersionControls(g,priorityVersions,versions.length):'';
   const footer=!ownerAccess?'':multi
-    ? `<div class="card-footer versions-footer"><span>${versions.length} versões</span>${versions.map(versionControls).join('')}</div>`
-    : `<div class="card-footer">${cardPriorityButtons(g)}<select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
+    ? `<div class="card-footer versions-footer">${bulk||`<span>${versions.length} versões</span>`}${versions.map(versionControls).join('')}</div>`
+    : `<div class="card-footer">${bulk}${bulk?`<small class="single-version">Só ${escapeHtml(generation||g.platform)} · ${formatLabel(g)}</small>`:''}${cardPriorityButtons(g)}<select data-console="${escapeHtml(g.id)}" aria-label="Console de ${escapeHtml(g.title)}"><option value="" ${generation?'':'selected'}>Definir console</option>${consoleOptions.map(value=>`<option value="${value}" ${generation===value?'selected':''}>${value}</option>`).join('')}</select><select data-status="${escapeHtml(g.id)}" aria-label="Status de ${escapeHtml(g.title)}">${Object.entries(STATUS).map(([v,l])=>`<option value="${v}" ${g.status===v?'selected':''}>${l}</option>`).join('')}</select><button type="button" data-edit="${escapeHtml(g.id)}">Editar</button></div>`;
   return `<article class="game-card" data-motion-id="${escapeHtml(g.id)}">
     <div class="card-main mk-entry">
       <div class="card-visual">
@@ -754,30 +784,42 @@ async function saveEditor(event) {
   stamp(existing||game); $('#editor-dialog').close(); clearPreviewObjectUrl(); render(); showToast('Jogo salvo'); scheduleSync();
 }
 function deleteGame(){if(!ownerAccess||!currentId)return;const g=games.find(x=>x.id===currentId);if(!g)return;if(!confirm(`Excluir ${g.title} da biblioteca?`))return;g.deletedAt=new Date().toISOString();stamp(g);$('#editor-dialog').close();render();showToast('Jogo excluído');scheduleSync();}
-function setCardPriority(game,value,undoing=false){
-  if(!ownerAccess||session?.user?.id!==OWNER_ID||game.deletedAt)return;
-  const previous=game.priority;
-  const before={priority:previous,console:game.console,updatedAt:game.updatedAt};
-  const pending=dirty.has(game.id);
-  // A primeira edição desativa a consulta ao console da lista inicial.
-  game.console=consoleFor(game);
-  game.priority=value;
-  try{stamp(game)}catch{
-    Object.assign(game,before);
-    if(!pending){
-      dirty.delete(game.id);
-      try{saveDirty()}catch{}
-    }
+function setCardPriorities(changes,total,undoing=false){
+  if(!ownerAccess||session?.user?.id!==OWNER_ID||!changes.length)return;
+  const targets=changes.map(change=>games.find(g=>g.id===change.id));
+  if(targets.some((g,i)=>!g||g.deletedAt||g.priority!==changes[i].from)){
+    showToast('A classificação mudou. Confira as versões do jogo.');
+    return;
+  }
+  const before=targets.map(g=>({priority:g.priority,console:g.console,updatedAt:g.updatedAt}));
+  const pending=new Set(dirty);
+  const now=new Date().toISOString();
+  for(const [i,game] of targets.entries()){
+    // A primeira edição desativa a consulta ao console da lista inicial.
+    game.console=consoleFor(game);
+    game.priority=changes[i].to;
+    game.updatedAt=now;
+    dirty.add(game.id);
+  }
+  try{
+    saveDirty();
+    saveCache();
+  }catch{
+    targets.forEach((g,i)=>{
+      Object.assign(g,before[i]);
+      if(!pending.has(g.id))dirty.delete(g.id);
+    });
+    try{saveDirty()}catch{}
     showToast('Não foi possível salvar a prioridade neste aparelho.');
     return;
   }
   scheduleSync();
   render(true,true);
+  if(undoing)return showToast('Alteração desfeita');
+  const value=changes[0].to;
   const message=value?'Prioridade '+gamePriorities[value].toLowerCase():'Prioridade removida';
-  showToast(undoing?'Alteração desfeita':message,undoing?null:()=>{
-    const current=games.find(g=>g.id===game.id);
-    if(!ownerAccess||!current||current.deletedAt||current.priority!==value)return showToast('A classificação mudou. Confira o jogo.');
-    setCardPriority(current,previous,true);
+  showToast(message+(total>1?` · ${total} versões`:''),()=>{
+    setCardPriorities(changes.map(({id,from,to})=>({id,from:to,to:from})),total,true);
   });
 }
 function setQuickStatus(id,status){if(!ownerAccess)return;const g=games.find(x=>x.id===id);if(!g)return;g.status=status;stamp(g);render();showToast('Status atualizado');scheduleSync();}

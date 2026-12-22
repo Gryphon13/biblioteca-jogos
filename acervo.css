@@ -118,6 +118,13 @@
 @container(max-width:168px){.card-priorities button{font-size:12px}}
 @container(max-width:128px){.card-priorities button{font-size:11px}}
 @media(pointer:coarse){.card-priorities button{min-height:44px}}
+.card-footer .all-versions{
+ display:grid;grid-template-columns:minmax(0,1fr);gap:4px;flex:1 0 100%;min-width:0;
+ padding-bottom:10px;border-bottom:1px solid var(--edge)
+}
+.all-versions strong{font-size:13px}
+.all-versions small,.card-footer .single-version{color:var(--muted);font-size:12px;line-height:1.35}
+.card-footer .single-version{flex-basis:100%;font-weight:600}
 .versions-footer>.card-version{flex:1 0 100%;min-width:0}
 .card-version+.card-version{border-top:1px solid var(--edge);padding-top:4px}
 .compact .card-footer{flex:1 0 230px}
