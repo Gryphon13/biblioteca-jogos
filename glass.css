@@ -300,28 +300,28 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 }
 
 /* Shared reading layout for news and videos. */
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]){
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]){
   --news-ground:#10151f;--news-line:#45506570;--news-surface:#1b2533;
   --news-wash:#29416965;--news-second-wash:transparent;--news-link:#a7d3ff
 }
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=light]{
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=light]{
   --news-ground:#f6f8fb;--news-line:#becad6a8;--news-surface:#e9eff6;
   --news-wash:#d3e4f7;--news-link:#15569a
 }
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original]{
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original]{
   --news-ground:#131a17;--news-line:#677a6275;--news-surface:#222e25;
   --news-wash:#3b582ba0;--news-link:#bde891;--selected:#cde9aa;--ink:#1c321b
 }
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console]{
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console]{
   --news-ground:#0b1731;--news-line:#566eb479;--news-surface:#172848;
   --news-wash:#1b4d9894;--news-second-wash:#81304e55;--news-link:#9ccdff;
   --selected:#baddff;--ink:#132c56
 }
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) body{
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) body{
   background:radial-gradient(ellipse 680px 350px at 100% 0%,var(--news-second-wash),transparent),
     radial-gradient(ellipse 1100px 340px at 10% 0%,var(--news-wash),transparent),var(--news-ground)
 }
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #portal{
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #portal{
   max-width:1240px;margin:0 auto
 }
 .news-edition{
@@ -402,8 +402,8 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 .news-sources a{text-decoration:underline;text-underline-offset:2px}
 .news-row .done{justify-self:start;margin:3px 0 0}
 .saved-stories .news-row{grid-column:1/-1}
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .topics button .symbol{width:14px;height:14px}
-:root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .toolrow{margin-top:21px}
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .topics button .symbol{width:14px;height:14px}
+:root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas]) #news-tools .toolrow{margin-top:21px}
 .video-edition .news-feature-art{aspect-ratio:16/9;max-height:none}
 .video-edition .news-feature h1{font-size:clamp(24px,2.7vw,36px)}
 .video-edition .news-choice-thumb{aspect-ratio:16/9}
@@ -424,10 +424,10 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 .video-row .news-thumb{flex-basis:clamp(110px,13vw,170px)}
 .video-row .news-summary{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
-  :root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original] nav a[aria-current]{
+  :root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=original] nav a[aria-current]{
     background:#cde9aa27;color:#dcf4b7
   }
-  :root:is([data-section=inicio],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console] nav a[aria-current]{
+  :root:is([data-section=inicio],[data-section=noticias],[data-section=analises],[data-section=lancamentos],[data-section=ofertas])[data-theme=console] nav a[aria-current]{
     background:linear-gradient(145deg,#3c8afa61,#bc446345);color:#d8ebff
   }
 }

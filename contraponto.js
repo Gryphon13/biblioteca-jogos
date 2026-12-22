@@ -1,4 +1,4 @@
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios91';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios95';
 import {rearrange} from './leituras.js?v=ios65';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({

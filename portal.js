@@ -1,13 +1,13 @@
 import {unpack,details as loadDetails} from './catalogos.js?v=ios83';
-import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios91';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios95';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionRoute} from './selecao.js?v=ios91';
+import {choices,selectionRoute} from './selecao.js?v=ios95';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios88';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios94';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios95';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -28,6 +28,7 @@ const topics={
   Mobile:/\bmobile\b|android|\bios\b|iphone|pocket gamer/i,
   'Cinema e TV':/filme|serie|anime|cinema|movie|netflix|hbo|live.action|\btv\b|animacao/i
 };
+let front=false;
 const sections={inicio:'Últimas notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda de lançamentos',ofertas:'Ofertas'};
 let items=[],releases=[],store={},saved=[],hero=[],slide=0,videoHero=[],videoSlide=0,tab='inicio',filter='Tudo',query='',source='',limit=12,updated;
 let played=[],collection=[],catalog={},openGame;
@@ -487,6 +488,7 @@ function selectFiltered(list){
   return [...new Set([...first,...ranked])].slice(0,n);
 }
 function highlightItems(){
+  if(front)return [];
   if(tab==='lancamentos')return query||filter==='No radar'?[]:releaseHighlights();
   if(query)return [];
   if(narrowed()&&['inicio','analises'].includes(tab))return filteredPicks;
@@ -639,6 +641,15 @@ function moveResults(){
   },'.news-row,.news-feature,.news-choice,.mk-desk');
 }
 function results(){
+  if(front){
+    const pinned=pinnedNews();
+    $('#feed').innerHTML=`<section class="ug-pinned">
+      <header class="ug-between"><h2>${pinned.length?'Notícias fixadas':'Notícias'}</h2>
+        <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
+      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`;
+    highlights();
+    return;
+  }
   const share=$('#news-tools .ug-public-share');
   if(share)share.dataset.publicUrl=sectionLink();
   let list;
@@ -812,7 +823,7 @@ export function startPortal(refresh,libraryRoute){
     }catch{radarState='failed'}
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
-  const titles={...sections,games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
+  const titles={...sections,inicio:'Início',noticias:'Últimas notícias',games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
     livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',
     indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central de divulgação',contraponto:'Contraponto'};
   function updateTitle(){
@@ -835,7 +846,9 @@ export function startPortal(refresh,libraryRoute){
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const posted=rawHash==='lancamentos/radar';
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
-    const current=routeUniverse(hash,selection);
+    const current=routeUniverse(hash==='inicio'&&read?'noticias':hash,selection);
+    front=current.section==='inicio';
+    $('#news-tools').hidden=front;
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
     portal.hidden=!current.portal;

@@ -1,7 +1,7 @@
 import {selection as highlightsFor,shelf,editor as editShelf} from './mira.js?v=ios92';
 import {setupGroups} from './grupos.js?v=ios91';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios91';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios91';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios95';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios95';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios90';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
@@ -11,11 +11,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios92';
-import {mountStudio} from './divulgacao.js?v=ios91';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios95';
+import {mountStudio} from './divulgacao.js?v=ios95';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios93';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios91';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios95';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios95';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -143,6 +143,9 @@ export function newsPin(item){
   pinItems.set(item.url,item);
   return `<button class="ug-pin" data-pin="${esc(item.url)}">${on?'Desafixar':'Fixar na seleção'}</button>`;
 }
+export function pinnedNews(){
+  return pins.slice(0,4).map(p=>({...p,categories:[],more:[]}));
+}
 export function selectNews(recent){
   const used=new Set(),picked=[];
   const topic=x=>x.area||x.source;
@@ -267,7 +270,7 @@ export function routeUniverse(hash,selection){
     hash=requestedWork.startsWith('game:')?'games-biblioteca':'colecoes';
     queueMicrotask(openLinkedWork);
   }
-  const portal=['inicio','analises','favoritos','lancamentos','ofertas'];
+  const portal=['inicio','noticias','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
   if(hash.startsWith('escolhas/'))hash='escolhas';
@@ -294,7 +297,7 @@ export function routeUniverse(hash,selection){
     }else mkFilter=market;
   }
   paint();homeChoice();
-  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
+  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='noticias'?'inicio':screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
 function row(w,extra='',classification=''){
   const credit=esc(w.creator||(classification?'':w.kind))+extra;

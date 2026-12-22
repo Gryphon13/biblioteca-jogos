@@ -425,6 +425,10 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-counts strong{font-size:30px;letter-spacing:-.04em;color:var(--text)}
 @media(max-width:650px){.ug-counts{grid-template-columns:1fr 1fr}.ug-counts a:nth-child(odd){border:0}.ug-counts a{font-size:14px}}
 
+.ug-pinned{margin:36px auto;max-width:1240px;border-top:1px solid var(--ug-rule);padding-top:24px}
+.ug-pinned .ug-between{justify-content:space-between}
+.ug-pinned .news-summary{display:none}
+
 .ug-counts a{padding:6px 8px}
 .ug-pinned .news-list{max-width:none}
 #portal .ug-pinned .by,#portal .ug-art .reference,#portal .ug-overline,.site-footer a{font-size:12px}

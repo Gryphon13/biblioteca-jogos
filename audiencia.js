@@ -45,6 +45,7 @@ export function sourceOf(search,referrer,standalone){
 export function pageOf(hash){
   if(hash===''||hash==='#')return 'inicio';
   const id=hash.slice(1).replace(/^(colecoes|livros|mesa|indica|games-biblioteca|inicio|analises|lancamentos|ofertas)\?.*$/,'$1');
+  if(id==='noticias')return 'inicio';
   if(id==='lancamentos/radar')return 'lancamentos';
   if(id.startsWith('ofertas/'))return 'ofertas';
   if(id.startsWith('escolhas/'))return 'escolhas';
@@ -66,7 +67,7 @@ export function taggedLink(url,tag=shareTag()){
 function landing(hash,section,channel){
   const kind=hash.startsWith('#obra/')?'work':hash.startsWith('#escolhas/')?'pick':hash.startsWith('#contraponto/ler/')?'article':'page';
   if(kind==='page'){
-    const names={'#games':'No Dawn','#lancamentos/radar':'No radar','#contraponto/trilhas':'Trilhas do Contraponto',
+    const names={'#noticias':'Últimas notícias','#games':'No Dawn','#lancamentos/radar':'No radar','#contraponto/trilhas':'Trilhas do Contraponto',
       '#contraponto/autor':'Autor do Contraponto','#ofertas/psn':'Ofertas da PS Store','#ofertas/xbox':'Ofertas do Xbox',
       '#ofertas/steam':'Ofertas da Steam','#ofertas/nintendo':'Ofertas da Nintendo','#ofertas/humble':'Ofertas da Humble'};
     const types=new URLSearchParams(hash.split('?')[1]).getAll('tipo');
