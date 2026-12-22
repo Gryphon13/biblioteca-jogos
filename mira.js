@@ -1,5 +1,6 @@
+import {handle,orderButton,shrink,appear} from './ordem.js?v=ios111';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-export function selection(pool,saved){
+export function selection(pool,saved,dismissed=[]){
   const available=new Map(pool.map(w=>[w.id,w])),list=[];
   function add({id,phrase,mark}){
     const work=available.get(id);
@@ -8,6 +9,7 @@ export function selection(pool,saved){
     list.push({work,phrase:phrase??work.personal_note??'',mark});
   }
   saved.forEach(add);
+  dismissed.forEach(id=>available.delete(id));
   pool.filter(w=>w.personal_note?.trim()).forEach(add);
   pool.filter(w=>w.rating===5).forEach(add);
   return list;
@@ -17,13 +19,14 @@ export function marked(text,mark){
   if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>text.length)return esc(text);
   return esc(text.slice(0,a))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(text.slice(b));
 }
-export function shelf(list,artwork,home){
+export function shelf(list,artwork,home,fixed){
   if(!list.length)return '';
   return `<section class="mira" aria-label="Na mira do Grifo">
-    ${home?'<header><h2>Na mira do Grifo</h2><a href="#indica">Ver todas <span aria-hidden="true">→</span></a></header>':''}
-    <div class="mira-list">${list.map(({work:w,phrase,mark})=>`<button data-work="${esc(w.id)}">
-      ${artwork(w)}<small>${esc(w.kind)}</small><strong>${esc(w.title)}</strong>
-      ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button>`).join('')}</div></section>`;
+    ${home?`<header><h2>Na mira do Grifo</h2>${fixed?orderButton('mira'):''}<a href="#indica">Ver todas <span aria-hidden="true">→</span></a></header>`:''}
+    <div class="mira-list" data-zone="mira">${list.map(({work:w,phrase,mark})=>`<div data-place="${esc(w.id)}">
+      ${fixed?handle(w.title,!fixed.has(w.id)):''}<button data-work="${esc(w.id)}">
+      ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' volumes':''}</small><strong>${esc(w.title)}</strong>
+      ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button></div>`).join('')}</div></section>`;
 }
 const phraseFields=`<label>Sua frase pública (opcional, até 400 caracteres)<textarea maxlength="400" rows="3"></textarea></label>
   <div class="ug-actions"><button type="button" data-highlight>Grifar trecho selecionado</button>
@@ -55,22 +58,22 @@ function bindPhrase(root,item,work,status){
   update();
 }
 
-export function editChoice(work,saved,save,replacements=[]){
+export function editChoice(work,saved,save,replacements=[],media=false){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   dialog.className='account-dialog mira-edit';
   dialog.setAttribute('aria-labelledby','mira-edit-title');
-  dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${saved?'Editar na Mira':'Fixar na Mira'}</h2>
+  dialog.innerHTML=`<div class="dialog-head"><h2 id="mira-edit-title">${media?(saved?'Editar destaque':'Fixar na capa'):(saved?'Editar na Mira':'Fixar na Mira')}</h2>
     <button type="button" class="icon-button" aria-label="Fechar">×</button></div>
     <div class="ug-form"><strong>${esc(work.title)}</strong>
       <fieldset class="mira-replace" hidden>
-        <legend>As cinco vagas estão ocupadas. Qual indicação sai?</legend>
+        <legend>As ${media?'quatro':'cinco'} vagas estão ocupadas. Qual indicação sai?</legend>
         <div data-options></div>
       </fieldset>
       ${phraseFields}<small data-swap hidden></small><p role="status"></p>
       <div class="ug-actions"><button class="tool" data-save></button>
         <button class="ug-pin" data-cancel>Cancelar</button>
-        ${saved?'<button class="ug-pin" data-unpin>Desafixar da Mira</button>':''}</div>
+        ${saved?'<button class="ug-pin" data-unpin>Desafixar</button>':''}</div>
     </div>`;
   const status=dialog.querySelector('[role=status]');
   bindPhrase(dialog,item,work,status);
@@ -112,9 +115,19 @@ export function editChoice(work,saved,save,replacements=[]){
       const updated=await save(next,selected?.id);
       if(updated){
         showOptions(updated);
-        status.textContent=updated.length?'A Mira mudou. Escolha de novo qual indicação substituir.':'Uma vaga ficou livre. Confirme para fixar.';
+        status.textContent=updated.length?'A seleção mudou. Escolha de novo qual indicação substituir.':'Uma vaga ficou livre. Confirme para fixar.';
         dialog.scrollTop=0;
         return;
+      }
+      if(selected){
+        const old=picker.querySelector('[aria-pressed=true]');
+        await shrink(old);
+        const title=document.createElement('strong');
+        title.textContent=work.title;
+        old.replaceChildren(title);
+        old.style.gridTemplateColumns='1fr';
+        old.getAnimations().forEach(a=>a.cancel());
+        await appear(old);
       }
       dialog.close();
     }catch{

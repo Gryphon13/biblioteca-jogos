@@ -4,8 +4,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios107';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios110';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios110';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios111';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios111';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -296,7 +296,7 @@ $('#filters').insertAdjacentHTML('afterbegin',marketFilter('market-filter',''));
 $('#category').parentElement.insertAdjacentHTML('beforeend',shareButton(pageURL('games-biblioteca'),'Biblioteca de jogos'));
 const platformSelect=$('#platform-filter');
 platformSelect.hidden=true;
-$('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
+$('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button id="order-games" class="tool" data-arrange="mira" hidden>Ordenar na capa</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
 $('.ug-library-tools').onclick=e=>{
   const b=e.target.closest('[data-platform-choice]');
   if(!b||platformSelect.value===b.dataset.platformChoice)return;
@@ -562,6 +562,7 @@ function render(animate=false,keepLoaded=false) {
   if(publicFilters.ordem==='title')delete publicFilters.ordem;
   if(publicFilters.versoes==='juntas')delete publicFilters.versoes;
   $('.controls .ug-public-share').dataset.publicUrl=collectionURL(selectionLink('games-biblioteca',publicFilters));
+  $('#order-games').hidden=!ownerAccess;
   $('#share-games').hidden=!ownerAccess;
   $('#share-games').disabled=!groups.length;
   $('#sync-status').textContent=ownerAccess?(dirty.size?'Sincronização pendente':'Sincronizado com sua conta'):'';

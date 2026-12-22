@@ -1,6 +1,7 @@
+import {setupOrder,move,handle,orderPanel,orderButton} from './ordem.js?v=ios111';
 import {editorialURL,videoOrder} from './indicacoes.js?v=ios107';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,editor as editShelf} from './mira.js?v=ios110';
+import {selection as highlightsFor,shelf,editChoice,marked,editor as editShelf} from './mira.js?v=ios111';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios107';
@@ -49,7 +50,15 @@ export const gameKey=t=>'game:'+norm(t);
 export const titleCount=games=>new Set(games.map(g=>gameKey(g.title))).size;
 const gameWork=g=>({id:gameKey(g.title),title:g.title,kind:'Game',cover:app.coverOf(g),rating:g.rating,game:g});
 const allGames=()=>app.games().map(gameWork);
-const findWork=id=>byId(id)||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
+function seriesWorks(){
+  return shelves(works.filter(w=>w.published&&w.collected&&reading.includes(w.kind))).filter(g=>g.volumes).map(g=>{
+    const first=g.volumes[0].work;
+    return {id:'series:'+g.key,title:g.name,kind:first.kind,creator:first.creator,published:true,
+      cover:first.cover,volumes:g.volumes,genres:[...new Set(g.volumes.flatMap(v=>v.work.genres||[]))],
+      description:g.volumes.length+' volumes · '+ranges(g.volumes)};
+  });
+}
+const findWork=id=>byId(id)||(id.startsWith('series:')&&seriesWorks().find(w=>w.id===id))||(id.startsWith('game:')?allGames().find(g=>g.id===id):null);
 const reviews=id=>posts.filter(p=>p.target===id&&p.entry==='review'&&p.approved_at);
 function summary(id){
   const list=reviews(id);
@@ -88,14 +97,15 @@ export async function updateUniverse(){
       request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
       getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
       getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null),
-      request('ug_mira?select=escolhas&id=eq.1').catch(()=>null),
+      request('ug_mira?select=escolhas,dismissed&id=eq.1').catch(()=>null),
       getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null)]);
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
     linksReady=Array.isArray(data[7]);
     if(linksReady)links=data[7];
     curationReady=Array.isArray(data[6]?.[0]?.escolhas);
-    if(curationReady)curated=data[6][0].escolhas;
+    if(curationReady){curated=data[6][0].escolhas;dismissed=data[6][0].dismissed||[]}
+    pins.sort((a,b)=>(a.display_order??5)-(b.display_order??5)||Date.parse(b.pinned_at)-Date.parse(a.pinned_at)||a.url.localeCompare(b.url));
     nodes=(data[5]||[]).map(n=>({...n,published:true}));
     connectionError=data[4]===null||data[5]===null;connections=data[4]||[];
     offline=false;
@@ -149,7 +159,7 @@ export const manualLinks=()=>links;
 export const pinnedVideos=()=>videoOrder(links);
 export function addLinkButton(video){
   if(!isAdmin())return '';
-  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button>`;
+  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${orderButton(video?'video':'news')}`;
 }
 function addLink(video){
   if(!linksReady)return;
@@ -162,8 +172,8 @@ function addLink(video){
     <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
     <label>Data original (opcional)<input name="date" type="date"></label>
     <small>Sem data, será exibido o dia em que você adicionou o link.</small>
-    <label><input type="checkbox" name="pin" ${full?'disabled':''}> Fixar também na capa</label>
-    ${full?'<small>As quatro vagas estão ocupadas. Desafixe um item para abrir espaço.</small>':''}
+    <label><input type="checkbox" name="pin"> Fixar também na capa</label>
+    ${full?'<small>Ao fixar, escolha qual dos quatro destaques substituir.</small>':''}
     <button class="tool" type="submit">Publicar na lista</button><p role="status"></p></form>`);
   const form=$('#ug-body form'),check=form.querySelector('a'),status=form.querySelector('[role=status]');
   const fields=form.elements;
@@ -192,39 +202,56 @@ function addLink(video){
     const item=old||{url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
       area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
     if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
-    if(!confirm(`${pin?'Publicar e fixar na capa':'Publicar na lista'} “${item.title}”?\n${item.source} · ${item.area}\n${item.url}`))return;
+    if(pin)return editMedia({...item,manual:true});
+    if(!confirm(`Publicar na lista “${item.title}”?\n${item.source} · ${item.area}\n${item.url}`))return;
     await request('rpc/ug_save_editorial','POST',{item,pin});
     await saved(pin?'Publicado e fixado na capa.':'Publicado na lista.');
   });
 }
-async function changeVideo(key,feature){
-  if(!linksReady)return;
-  const existing=pinnedVideos().find(x=>x.url===key);
-  if(existing){
-    await request('ug_editorial_links?url=eq.'+encodeURIComponent(key)+'&slot=eq.'+existing.slot,'PATCH',
-      feature?{featured_at:new Date().toISOString()}:{slot:null,featured_at:null});
-  }else{
-    if(feature)return;
-    if(pinnedVideos().length>=4)return app.toast('Desafixe um dos quatro vídeos na capa primeiro.');
-    const {url,title,source,date,image,area}=pinItems.get(key);
-    await request('rpc/ug_save_editorial','POST',{item:{video:true,url,title,source,date,image,area:area||'Games'},pin:true});
-  }
-  await updateUniverse();
-}
 const pinItems=new Map();
+const mediaRows=key=>key==='video'?pinnedVideos():pins;
+const mediaChoices=rows=>rows.map(x=>({id:x.url,...x.annotation}));
+const mediaOption=x=>({id:x.url,title:x.title,kind:x.source,cover:artwork({title:x.title,cover:x.image})});
+async function saveMedia(key,expected,items,entry=null){
+  if(!isAdmin()||!linksReady)throw Error();
+  await request('rpc/ug_set_highlights','POST',{section:key,expected,items,entry});
+}
+function editMedia(item){
+  const key=item.video?'video':'news',id=item.url;
+  let shown=mediaRows(key),expected=mediaChoices(shown);
+  const saved=expected.find(v=>v.id===id);
+  const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
+  editChoice({id,title:item.title},saved,async(next,replaceId)=>{
+    const target=saved?id:replaceId;
+    const list=!next?expected.filter(v=>v.id!==id):target?expected.map(v=>v.id===target?next:v):[...expected,next];
+    const {url,title,source,date,image,summary,area,manual}=item;
+    const entry=saved?null:{url,title,source,date,image,summary,area:area||'Games',video:key==='video',manual:!!manual};
+    try{await saveMedia(key,expected,list,entry)}
+    catch(err){
+      await updateUniverse();
+      if(!saved&&!sameChoices(mediaChoices(mediaRows(key)),expected)&&!mediaRows(key).some(x=>x.url===id)){
+        shown=mediaRows(key);expected=mediaChoices(shown);return choices();
+      }
+      throw err;
+    }
+    if(manual)close();
+    await updateUniverse();
+    app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
+  },choices(),true);
+}
 export function newsPin(item){
-  if(!isAdmin()||!url(item.url))return '';
-  if(item.video){
-    if(!linksReady)return '';
-    const list=pinnedVideos(),pos=list.findIndex(v=>v.url===item.url);
-    pinItems.set(item.url,item);
-    return `<div class="ug-video-controls">
-      <button class="ug-pin" data-video-pin="${esc(item.url)}">${pos===-1?'Fixar na capa':'Desafixar vídeo'}</button>
-      ${pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
-  }
-  const on=pins.some(p=>p.url===item.url);
+  if(!isAdmin()||!linksReady||!url(item.url))return '';
+  const key=item.video?'video':'news',pos=mediaRows(key).findIndex(x=>x.url===item.url);
   pinItems.set(item.url,item);
-  return `<button class="ug-pin" data-pin="${esc(item.url)}">${on?'Desafixar':'Fixar na seleção'}</button>`;
+  return `<div class="ug-video-controls">
+    <button class="ug-pin" ${item.video?'data-video-pin':'data-pin'}="${esc(item.url)}">${pos===-1?'Fixar na capa':'Editar destaque'}</button>
+    ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
+}
+export const ownerOrder=()=>isAdmin()&&linksReady;
+export function mediaControls(item){
+  const note=item.annotation;
+  return (note?.phrase?`<q class="editor-quote">${marked(note.phrase,note.mark)}</q>`:'')+
+    (ownerOrder()?handle(item.title):'');
 }
 export function pinnedNews(){
   return pins.slice(0,4).map(p=>({...p,categories:[],more:[]}));
@@ -240,21 +267,64 @@ export function selectNews(recent){
   }
   return picked;
 }
-async function togglePin(key){
-  const item=pinItems.get(key);
-  if(pins.some(p=>p.url===key))await request('pinned_news?url=eq.'+encodeURIComponent(key),'DELETE');
-  else{
-    if(pins.length>=4)return app.toast('Desafixe uma das quatro notícias no painel.');
-    const {url,title,source,image,date,summary}=item;
-    await request('pinned_news','POST',{url,title,source,image,date,summary});
+function orderedRows(key){
+  if(key!=='mira')return mediaRows(key).map(mediaOption);
+  return highlightsFor(publicPool(),curated,dismissed).map(({work:w})=>({
+    id:w.id,title:w.title,cover:artwork(w),automatic:!fixedInMira(w.id)
+  }));
+}
+function openOrder(key){
+  if(!isAdmin())return;
+  if(!orderedRows(key).length)return app.toast('Ainda não há destaques nesta seção.');
+  orderPanel(key,()=>orderedRows(key));
+}
+function refreshMira(){
+  syncMiraButtons();
+  refreshFront();
+  if(screen==='indica')paint();
+}
+async function reorder(key,ids,from,to){
+  if(!isAdmin())return;
+  const mira=key==='mira',rows=orderedRows(key),before=mira?curated:mediaChoices(mediaRows(key));
+  const hidden=dismissed;
+  const auto=mira&&(rows[from]?.automatic||rows[to]?.automatic);
+  try{
+    if(ids.length!==rows.length||ids.some((v,i)=>v!==rows[i].id))throw Error();
+    if(mira&&(curated.some(v=>!ids.includes(v.id))||!curationReady))throw Error();
+    const removed=!mira&&to<0?mediaRows(key)[from]:null;
+    const base=auto?ids.map(id=>before.find(v=>v.id===id)||{id}):before;
+    const next=move(base,from,to);
+    const write=async(expected,list,excluded)=>{
+      if(!mira)return saveMedia(key,expected,list);
+      const [latest]=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
+      if(!sameChoices(latest?.escolhas,expected))throw Error();
+      await saveChoices(list,excluded);
+    };
+    await write(before,next,mira&&to<0?[...new Set([...hidden,ids[from]])]:hidden);
+    const refresh=()=>mira?refreshMira():updateUniverse();
+    return async()=>{
+      await refresh();
+      app.toast(to<0?'Destaque retirado da capa.':auto?'Ordem salva e indicações fixadas.':'Ordem salva.',async()=>{
+        try{
+          const entry=to<0&&!mira?removed:null;
+          if(entry)await saveMedia(key,next,before,{...entry,video:key==='video',area:entry.area||'Games'});
+          else await write(next,before,hidden);
+          await refresh();
+          app.toast('Seleção anterior restaurada.');
+        }catch{app.toast('A seleção mudou ou a conexão falhou. Confira a capa.')}
+      });
+    };
+  }catch(err){
+    app.toast('Não foi possível salvar a ordem. Confira a seleção atual.');
+    throw err;
   }
-  await updateUniverse();
 }
 function coverChoices(w,small=false){
   if(w.published&&reading.includes(w.kind))return readingCovers(w,small).map(art).filter(Boolean);
   return [art(w.cover),w.kind==='LP'&&art(w.reference_cover)].filter(Boolean);
 }
 function artwork(w,lazy=true){
+  if(w.volumes)return `<span class="ug-art series-art">${w.volumes.slice(0,3).reverse().map(v=>artwork(v.work,lazy)).join('')}</span>`;
   const [img,...rest]=coverChoices(w,lazy);
   const ref=art(w.reference_cover);
   const queue=rest.map(src=>src.replaceAll('&amp;','&'));
@@ -263,13 +333,14 @@ function artwork(w,lazy=true){
 export function latestRadar(){
   return app.api('/rest/v1/rpc/latest_radar',{method:'POST',body:'{}',access:false,signal:AbortSignal.timeout(7500)});
 }
-let curated=[],curationReady=false,lastCounts='',retrying=false;
+let curated=[],dismissed=[],curationReady=false,lastCounts='',retrying=false;
 function publicPool(){
   const games=new Map(allGames().map(w=>[w.id,w]));
-  return [...works.filter(w=>w.published),...games.values()];
+  return [...works.filter(w=>w.published),...games.values(),...seriesWorks()];
 }
 function currentShelf(home=true){
-  return shelf(highlightsFor(publicPool(),curated),artwork,home);
+  const fixed=isAdmin()&&curationReady?new Set(curated.map(v=>v.id)):null;
+  return shelf(highlightsFor(publicPool(),curated,dismissed),artwork,home,fixed);
 }
 function publicCounts(){
   if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return lastCounts;
@@ -432,25 +503,26 @@ function sameChoices(a,b){
   return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.phrase===b[i].phrase&&
     JSON.stringify(v.mark)===JSON.stringify(b[i].mark));
 }
-async function saveChoices(escolhas){
+async function saveChoices(escolhas,hidden=dismissed){
   if(!isAdmin()||!curationReady)throw Error();
-  await request('ug_mira?id=eq.1','PATCH',{escolhas});
-  const rows=await request('ug_mira?select=escolhas&id=eq.1');
+  const excluded=hidden.filter(id=>!escolhas.some(v=>v.id===id));
+  await request('ug_mira?id=eq.1','PATCH',{escolhas,dismissed:excluded});
+  const rows=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
   if(!sameChoices(rows?.[0]?.escolhas,escolhas))throw Error();
-  curated=rows[0].escolhas;
+  curated=rows[0].escolhas;dismissed=rows[0].dismissed||[];
 }
 const fixedInMira=id=>curated.some(v=>v.id===id);
-const choiceLabel=(pinned,inMira)=>pinned?'Editar na Mira':inMira?'Fixar na capa':'Fixar na Mira';
+const choiceLabel=(pinned,inMira,id)=>pinned?'Editar na Mira':inMira?'Fixar na capa':id.startsWith('series:')?'Fixar série na Mira':'Fixar na Mira';
 export function miraButton(id,inMira=false){
   if(!isAdmin())return '';
   const pinned=fixedInMira(id);
-  return `<button type="button" class="ug-pin" data-mira-pin="${esc(id)}" aria-pressed="${pinned}" ${curationReady?'':'hidden'}>${choiceLabel(pinned,inMira)}</button>`;
+  return `<button type="button" class="ug-pin" data-mira-pin="${esc(id)}" aria-pressed="${pinned}" ${curationReady?'':'hidden'}>${choiceLabel(pinned,inMira,id)}</button>`;
 }
 function syncMiraButtons(){
   for(const b of document.querySelectorAll('[data-mira-pin]')){
     const pinned=fixedInMira(b.dataset.miraPin);
     b.hidden=!isAdmin()||!curationReady;
-    b.textContent=choiceLabel(pinned,b.closest('.ug-pick-row'));
+    b.textContent=choiceLabel(pinned,b.closest('.ug-pick-row'),b.dataset.miraPin);
     b.setAttribute('aria-pressed',String(pinned));
   }
 }
@@ -470,7 +542,7 @@ function openChoice(button){
   let displayed=curated;
   const saved=displayed.find(v=>v.id===id);
   editChoice(work,saved,async (next,replaceId)=>{
-    const rows=await request('ug_mira?select=escolhas&id=eq.1');
+    const rows=await request('ug_mira?select=escolhas,dismissed&id=eq.1');
     const current=rows?.[0]?.escolhas;
     if(!current)throw Error();
     const existing=current.filter(v=>v.id===id);
@@ -556,6 +628,7 @@ function prioritize(tags){
 function sourceWorks(){
   if(screen==='indica'){
     const list=works.filter(w=>w.published&&(w.recommended||fixedInMira(w.id)));
+    list.push(...seriesWorks().filter(w=>fixedInMira(w.id)));
     const wanted=new Set(curated.map(v=>v.id).filter(id=>id.startsWith('game:')));
     if(wanted.size){
       for(const game of app.games()){
@@ -603,6 +676,7 @@ function readingRows(list){
       <span><strong>${esc(g.name)}</strong>
         <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} volumes"></button>
         <small class="ug-genres">${label(first.kind)} · ${a.length} volumes · ${ranges(a)}</small>
+        ${miraButton('series:'+g.key)}
         ${lowest?priceBadge(lowest.work,'Vol. '+lowest.number+' · '):''}
       </span><span class="stack-chevron" aria-hidden="true">⌄</span>
     </article><div class="book-volumes ug-rows" id="volumes-${i}" ${expanded?'':'hidden'}>
@@ -621,6 +695,7 @@ function selectedType(){return typesIn.length||typesOut.length?null:mediaType}
 function filtered(){return sharedIds||mkFilter||query||selectedTags()||mediaType||viewFilter||provider}
 function collectionFilters(){
   return `<div class="ug-collection-tools">
+    ${isAdmin()&&screen!=='indica'?orderButton('mira'):''}
     ${['livros','indica'].includes(screen)?readingTypes():''}
     ${screen==='indica'?'':marketFilter('ug-market',mkFilter)}
     <button class="tool" id="ug-combine">${screen==='mesa'?'Mecânicas':screen==='colecoes'?'Gêneros':'Combinar filtros'} <span></span>⌄</button>
@@ -712,7 +787,7 @@ function paint(){
       <div id="mira-choices" ${filtered()?'hidden':''}>${currentShelf(false)}</div>
       <div id="mira-options"><div class="ug-between"><input class="ug-search" aria-label="Buscar indicação"  placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
       <p>Tem coisa aqui que eu veria de novo hoje. E tem coisa que ainda não consegui ver nem a primeira vez. Se está na lista, por algum motivo me chamou a atenção.</p>
-      ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button>':''}
+      ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button> '+orderButton('mira'):''}
       ${collectionFilters()}</div><div class="ug-rows ug-recs">${entries()}</div>`);
   }
   else if(['painel','divulgacao'].includes(screen))html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
@@ -849,7 +924,7 @@ function paint(){
       grid.onclick=e=>{
         const fold=e.target.closest('[data-fold]');
         const header=fold?fold.parentElement.previousElementSibling:e.target.closest('.book-stack');
-        if(!header||e.target.closest('a'))return;
+        if(!header||e.target.closest('a,[data-mira-pin]'))return;
         const panel=header.nextElementSibling,button=header.querySelector('button');
         const expand=button.getAttribute('aria-expanded')!=='true';
         if(expand)opened.add(header.dataset.series);
@@ -996,6 +1071,10 @@ function openWork(id,count=true){
   const w=findWork(id);
   if(!w)return;
   $('#info').close();
+  if(w.volumes){
+    modal(w.title,`<p>${esc(w.description)}</p>${miraButton(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`);
+    return;
+  }
   if(w.kind==='Game'){
     const game=w.game||app.games().find(g=>gameKey(w.title)===gameKey(g.title));
     if(game){close();app.openGame(game);return}
@@ -1151,7 +1230,7 @@ function panel(){
       <div class="ug-actions"><button class="tool" data-approve="${p.id}">Aprovar</button><button data-discard="${p.id}">Recusar</button></div></article>`).join('')}
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
   `;
-  const news=pins.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span><button class="tool" data-pin="${esc(p.url)}">Desafixar</button></div>`).join('')||'<p class="cr-empty">Nenhuma notícia fixada.</p>';
+  const news=pins.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span><button class="tool" data-pin="${esc(p.url)}">Editar destaque</button></div>`).join('')||'<p class="cr-empty">Nenhuma notícia fixada.</p>';
   const library=`<p><a class="ug-link" href="#painel/capas">Revisar capas ausentes ou indisponíveis →</a></p>${drafts.length?'<h3>Acervo a confirmar</h3>':'<p class="cr-empty">Nenhuma ficha para confirmar.</p>'}
     <div class="cr-search" ${drafts.length?'':'hidden'}><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
     <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, artista ou ISBN" aria-label="Buscar rascunhos">
@@ -1297,9 +1376,14 @@ async function click(button){
   }
   if(!isAdmin())return;
   if(d.addLink)return addLink(d.addLink==='video');
-  if(d.videoPin||d.videoFeature)return changeVideo(d.videoPin||d.videoFeature,!!d.videoFeature);
+  if(d.videoFeature){
+    const ids=pinnedVideos().map(v=>v.url);
+    const done=await reorder('video',ids,ids.indexOf(d.videoFeature),0);
+    return done?.();
+  }
+  if(d.videoPin||d.pin)return editMedia(pinItems.get(d.videoPin||d.pin)||pins.find(p=>p.url===d.pin));
   if(d.miraPin)return openChoice(button);
-  if(d.pin)return togglePin(d.pin);
+
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);
   if(d.confirmWork)await request('works?id=eq.'+d.confirmWork,'PATCH',{published:true});
@@ -1314,6 +1398,7 @@ async function click(button){
 }
 export function setupUniverse(context){
   app=context;
+  setupOrder(openOrder,reorder);
   setupGroups(context);
   app.pendingCounts=()=>({
     covers:coverItems(works,app,coverChoices).filter(item=>coverIssue(item)).length,

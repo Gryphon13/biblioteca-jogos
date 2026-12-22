@@ -1,3 +1,4 @@
+import {orderButton} from './ordem.js?v=ios111';
 import {mergeLinks} from './indicacoes.js?v=ios107';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios107';
@@ -8,7 +9,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios110';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios111';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios67';
@@ -276,7 +277,7 @@ function editorialRow(item){
   const mark=bookmark(item);
   const done=finished.has(item.url);
   const alternateSources=item.more?.length ? `<details class="news-sources"><summary>Mais ${item.more.length} ${item.more.length===1?'fonte':'fontes'}</summary><div>${item.more.map(source=>`<a href="${safe(source.url)}" ${external}>${esc(source.source)}</a>`).join(' · ')}</div></details>` : '';
-  return `<article class="news-row${item.video?' video-row':''}">
+  return `<article ${front?`data-place="${esc(item.url)}"`:''} class="news-row${item.video?' video-row':''}">
     <a class="news-link" ${watch(item)} href="${safe(item.url)}" ${external}>
       ${editorialImage(item,'news-thumb')}
       <div class="news-copy">
@@ -286,7 +287,7 @@ function editorialRow(item){
         ${item.reason ? `<small class="reason">${esc(item.reason)}</small>` : ''}
       </div>
     </a>
-    ${mark}${['inicio','analises'].includes(tab)?newsPin(item):''}
+    ${mark}${front?mediaControls(item):''}${['inicio','analises'].includes(tab)?newsPin(item):''}
     ${youtube(item)}${collectionLink(item.title)}${alternateSources}
     ${tab==='favoritos'?`<button class="done" data-finish="${buttons.findIndex(x=>x.url===item.url&&x.title===item.title)}" aria-pressed="${done}">${done?'✓ Concluído · desfazer':item.video?'Marcar como assistido':'Marcar como lido'}</button>`:''}
   </article>`;
@@ -650,23 +651,23 @@ function moveResults(){
 function videoShelf(){
   const [main,...rest]=pinnedVideos();
   if(!main)return '';
-  const render=(v,featured)=>`<article>
+  const render=(v,featured)=>`<article data-place="${esc(v.url)}">
     <a class="ug-video-title" ${watch(v)} href="${safe(v.url)}" ${external}>
       ${featured&&safe(v.image)?editorialImage(v,'news-feature-art'):''}
       <strong>${esc(v.title)}</strong><span>${esc(v.source)} ↗</span>
-    </a>${newsPin(v)}</article>`;
+    </a>${mediaControls(v)}${newsPin(v)}</article>`;
   return `<section class="ug-pinned ug-videos" aria-label="Vídeos indicados">
-    <header class="ug-between"><h2>Vídeos indicados</h2><a href="#analises" class="ug-link">Ver todos os vídeos →</a></header>
-    <div class="ug-video-grid">${render(main,true)}${rest.length?`<div>${rest.map(v=>render(v,false)).join('')}</div>`:''}</div>
+    <header class="ug-between"><h2>Vídeos indicados</h2>${ownerOrder()?orderButton('video'):''}<a href="#analises" class="ug-link">Ver todos os vídeos →</a></header>
+    <div class="ug-video-grid" data-zone="video">${render(main,true)}${rest.length?`<div>${rest.map(v=>render(v,false)).join('')}</div>`:''}</div>
   </section>`;
 }
 function results(){
   if(front){
     const pinned=pinnedNews();
     $('#feed').innerHTML=videoShelf()+(pinned.length?`<section class="ug-pinned">
-      <header class="ug-between"><h2>Notícias fixadas</h2>
+      <header class="ug-between"><h2>Notícias fixadas</h2>${ownerOrder()?orderButton('news'):''}
         <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
-      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>');
+      <div class="news-list" data-zone="news">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>');
     highlights();
     return;
   }
