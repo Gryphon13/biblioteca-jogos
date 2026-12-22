@@ -154,7 +154,7 @@ function revise(field){
     if(!field.isConnected||field.value!==value)return;
     try{
       if(!worker){
-        worker=new Worker('/ortografia.js?v=128',{type:'module'});
+        worker=new Worker('/ortografia.js?v=129',{type:'module'});
         worker.onmessage=e=>renderReview(e.data);
         worker.onerror=()=>{worker.terminate();worker=null;renderReview({id:current.id,failed:true})};
       }

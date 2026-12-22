@@ -61,7 +61,20 @@ export function dictionary(dic,aff){
   }
   return text=>{
     const errors=[],seen=new Set();
+    const known=new Map([['deçadas','décadas'],['supreende','surpreende'],['inflluências','influências'],['odisséia','odisseia']]);
+    for(const hit of text.matchAll(/(?<![\p{L}])(?:à todos|The Legenda of)(?![\p{L}])/giu)){
+      const fix=hit[0].toLowerCase()==='à todos'?(hit[0][0]==='À'?'A todos':'a todos'):'The Legend of';
+      errors.push({word:hit[0],index:hit.index,options:[fix]});
+      if(errors.length===8)return errors;
+    }
     for(const {0:word,index} of text.matchAll(/https?:\/\/\S+|[\w.+-]+@\S+|[\p{L}\p{N}_]+/gu)){
+      const correction=known.get(clean(word));
+      if(correction&&!seen.has(word)){
+        seen.add(word);
+        errors.push({word,index,options:[word[0]===word[0].toUpperCase()?correction[0].toUpperCase()+correction.slice(1):correction]});
+        if(errors.length===8)break;
+        continue;
+      }
       if(!/^\p{L}{3,32}$/u.test(word)||word===word.toUpperCase()||seen.has(word)||valid(clean(word)))continue;
       seen.add(word);errors.push({word,index,options:suggest(word)});
       if(errors.length===8)break;
