@@ -2880,7 +2880,11 @@
   "summary": "Torne-se o piloto que nasceu para ser.",
   "studio": "Bandai Namco Studios Inc.",
   "steamBR": "2027-03-04",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/gundam-rogue-orbit/9PND4CGSV9SX"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Clutch",
@@ -2896,7 +2900,8 @@
   "summary": "CLUTCH é um jogo de ação e direção cinematográfico em mundo aberto, no qual os mundos das corridas de rua profissionais e clandestinas colidem na Riviera Francesa.",
   "studio": "Maverick Games",
   "steamBR": "2027-03-08",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Petal Runner",
@@ -2911,7 +2916,11 @@
   "summary": "Suba na sua moto e siga Cali e Kira em sua jornada como Petal Runners pela ensolarada cidade de Vale Safira!",
   "studio": "Nano Park Studios",
   "steamBR": "2027-03-08",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/petal-runner-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Aliens: Fireteam Elite 2",
@@ -2925,7 +2934,8 @@
   "imagePage": "https://store.steampowered.com/app/3448650/",
   "artChecked": "2026-12-19",
   "summary": "Isto não é uma missão de salvamento, é uma luta pela sobrevivência.",
-  "studio": "Cold Iron Studios"
+  "studio": "Cold Iron Studios",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Grave Seasons",
@@ -2940,7 +2950,11 @@
   "summary": "Grave Seasons é um simulador de fazenda narrativo com uma reviravolta assustadora: um dos moradores da cidade é um assassino em série com ligações sobrenaturais.",
   "studio": "Perfect Garbage",
   "steamBR": "2027-03-09",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/grave-seasons/9N36KGDXKM0S"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Ghost Haunting",
@@ -2955,7 +2969,11 @@
   "summary": "Uma aventura clássica de apontar e clicar em 2D e linda baixa resolução!",
   "studio": "Three Headed Monkey Studios",
   "steamBR": "2027-03-10",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ghost-haunting/9MXZLLH87K4N"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Into the Dead: Our Darkest Days",
@@ -2969,7 +2987,11 @@
   "imagePage": "https://store.steampowered.com/app/2239710/",
   "artChecked": "2026-12-19",
   "summary": "Um survival horror de rolagem lateral no Texas de 1980.",
-  "studio": "PikPok"
+  "studio": "PikPok",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/into-the-dead-our-darkest-days/9PLV1H5TW8GQ"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Shadow of the Road",
@@ -3014,7 +3036,8 @@
   "summary": "Você é um ladrão nojento de braços longos.",
   "studio": "Toot Games",
   "steamBR": "2027-03-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Nautus",
@@ -3044,7 +3067,11 @@
   "summary": "Transporte cargas de 40 toneladas pelo sul dos Estados Unidos, gerenciando entregas, carretas e rotas.",
   "studio": "Saber Interactive",
   "steamBR": "2027-03-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/road-kings/9NLZ1QJKT090"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Talos Principle 3",
@@ -3059,7 +3086,11 @@
   "summary": "The Talos Principle 3 é o último capítulo da inspiradora série de enigmas em primeira pessoa, que leva você a uma jornada…",
   "studio": "Croteam",
   "steamBR": "2027-03-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-talos-principle-3/9NTKKWJHCGRG"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Nobunaga's Ambition : Hishou (JP/AS)",
