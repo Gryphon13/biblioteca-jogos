@@ -1,0 +1,76 @@
+const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+export function selection(pool,saved){
+  const available=new Map(pool.map(w=>[w.id,w])),list=[];
+  function add({id,phrase,mark}){
+    const work=available.get(id);
+    if(!work||list.length>=5)return;
+    available.delete(id);
+    list.push({work,phrase:phrase??work.personal_note??'',mark});
+  }
+  saved.forEach(add);
+  pool.filter(w=>w.personal_note?.trim()).forEach(add);
+  pool.filter(w=>w.rating===5).forEach(add);
+  return list;
+}
+export function marked(text,mark){
+  const a=mark?.[0],b=mark?.[1];
+  if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>text.length)return esc(text);
+  return esc(text.slice(0,a))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(text.slice(b));
+}
+export function shelf(list,artwork,home){
+  if(!list.length)return '';
+  return `<section class="mira" aria-label="Na mira do Grifo">
+    ${home?'<header><h2>Na mira do Grifo</h2><a href="#indica">Ver todas <span aria-hidden="true">→</span></a></header>':''}
+    <div class="mira-list">${list.map(({work:w,phrase,mark})=>`<button data-work="${esc(w.id)}">
+      ${artwork(w)}<small>${esc(w.kind)}</small><strong>${esc(w.title)}</strong>
+      ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button>`).join('')}</div></section>`;
+}
+export function editor(root,pool,saved,save){
+  const list=structuredClone(saved);
+  root.innerHTML=`<p>Escolha até cinco fichas públicas. As vagas livres mostram primeiro suas frases e depois as notas 5.</p>
+    <div class="ug-form"><label>Buscar título<input type="search"></label><label>Obra<select></select></label>
+    <button class="tool" data-add>Acrescentar</button><div data-list></div>
+    <button class="tool" data-save>Salvar seleção pública</button><p role="status"></p></div>`;
+  const get=s=>root.querySelector(s),input=get('input'),select=get('select'),status=get('[role=status]');
+  const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  function search(){
+    select.replaceChildren();
+    for(const w of pool)if(!list.some(v=>v.id===w.id)&&norm(w.title).includes(norm(input.value)))
+      select.add(new Option(w.title+' · '+w.kind,w.id));
+    get('[data-add]').disabled=!select.value||list.length>=5;
+  }
+  function render(){
+    search();
+    get('[data-list]').replaceChildren();
+    list.forEach((item,i)=>{
+      const w=pool.find(v=>v.id===item.id),el=document.createElement('fieldset');
+      el.innerHTML=`<legend>${i+1}. ${esc(w?.title||'Ficha indisponível')}</legend>
+        <label>Sua frase pública<textarea maxlength="400" rows="3"></textarea></label>
+        <div class="ug-actions"><button>Grifar trecho selecionado</button><button>Limpar grifo</button></div>
+        <p></p><div class="ug-actions"><button>Subir</button><button>Descer</button><button>Retirar</button></div>`;
+      const field=el.querySelector('textarea'),[highlight,clear,up,down,remove]=el.querySelectorAll('button');
+      const update=()=>el.querySelector('p').innerHTML=marked(field.value,item.mark);
+      field.value=item.phrase??w?.personal_note??'';
+      field.oninput=()=>{item.phrase=field.value;delete item.mark;update()};
+      highlight.onclick=()=>{
+        if(field.selectionStart===field.selectionEnd){status.textContent='Primeiro selecione o trecho da frase.';return}
+        item.mark=[field.selectionStart,field.selectionEnd];item.phrase=field.value;update();
+      };
+      clear.onclick=()=>{delete item.mark;update()};
+      up.disabled=i===0;down.disabled=i===list.length-1;
+      up.onclick=()=>{list.splice(i-1,0,...list.splice(i,1));render()};
+      down.onclick=()=>{list.splice(i+1,0,...list.splice(i,1));render()};
+      remove.onclick=()=>{list.splice(i,1);render()};
+      update();get('[data-list]').append(el);
+    });
+  }
+  input.oninput=search;
+  get('[data-add]').onclick=()=>{list.push({id:select.value});input.value='';render()};
+  get('[data-save]').onclick=async e=>{
+    const b=e.currentTarget;b.disabled=true;
+    try{await save(structuredClone(list));status.textContent='Seleção salva.'}
+    catch{status.textContent='Não foi possível salvar. Confira a conexão e a sessão.'}
+    finally{b.disabled=false}
+  };
+  render();
+}

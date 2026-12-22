@@ -1,3 +1,4 @@
+import {selection as highlightsFor,shelf,editor as editShelf} from './mira.js?v=ios92';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios91';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios91';
@@ -10,7 +11,7 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos} from './videoteca.js?v=ios67';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios91';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios92';
 import {mountStudio} from './divulgacao.js?v=ios91';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios91';
@@ -82,9 +83,12 @@ export async function updateUniverse(){
     const data=await Promise.all([getAll('works?select=*&order=title,id'),getAll('picks?select=*&order=picked_at.desc,id'),
       request('pinned_news?select=*&order=pinned_at.desc'),getAll('contributions?select='+fields+'&order=approved_at.desc.nullsfirst,created_at.desc,id'),
       getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
-      getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null)]);
+      getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null),
+      request('ug_mira?select=escolhas&id=eq.1').catch(()=>null)]);
     if(generation!==seq||owner!==isAdmin())return;
     [works,picks,pins,posts]=data;
+    curationReady=Array.isArray(data[6]?.[0]?.escolhas);
+    if(curationReady)curated=data[6][0].escolhas;
     nodes=(data[5]||[]).map(n=>({...n,published:true}));
     connectionError=data[4]===null||data[5]===null;connections=data[4]||[];
     offline=false;
@@ -173,7 +177,19 @@ function artwork(w,lazy=true){
 export function latestRadar(){
   return app.api('/rest/v1/rpc/latest_radar',{method:'POST',body:'{}',access:false,signal:AbortSignal.timeout(7500)});
 }
+let curated=[],curationReady=false;
+function publicPool(){
+  const games=new Map(allGames().map(w=>[w.id,{...w,rating:w.game.rating}]));
+  return [...works.filter(w=>w.published),...games.values()];
+}
+function currentShelf(home=true){
+  return shelf(highlightsFor(publicPool(),curated),artwork,home);
+}
+function refreshFront(){
+  $('#ug-front').innerHTML=screen==='inicio'?currentShelf():'';
+}
 export function homeChoice(){
+  refreshFront();
   columnCall(screen==='inicio');
   const box=$('#choice');
   if(screen!=='inicio'){box.replaceChildren();return}
@@ -199,6 +215,7 @@ let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
 export function finishGameLoad(success){
   gamesLoaded=true;
   gamesUnavailable=!success;
+  refreshFront();
   openLinkedWork();
 }
 export function openLinkedWork(){
@@ -540,6 +557,14 @@ function paint(){
   }
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);
+    if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
+    else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,async escolhas=>{
+      if(!isAdmin())throw Error();
+      await request('ug_mira?id=eq.1','PATCH',{escolhas});
+      const rows=await request('ug_mira?select=escolhas&id=eq.1');
+      if(!rows?.length||rows[0].escolhas.map(v=>v.id).join()!==escolhas.map(v=>v.id).join())throw Error();
+      curated=rows[0].escolhas;
+    });
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
     const cx=$('#cr-connections');
     if(cx)manageConnections(cx,{works:connectionWorks(),links:connections,request,watchStates,reload:saved,failed:connectionError||offline});

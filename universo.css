@@ -391,3 +391,23 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
   #ug-audience .aud-totals small{font-size:12px}
 }
 .ug-art.book>span:not(.reference){font:600 12px/1.35 system-ui;padding:6px;text-align:center;overflow-wrap:anywhere;color:white}
+.mira{margin:40px auto;max-width:1240px}
+.mira header,.ug-counts,.ug-receive{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.mira h2,.ug-pinned h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.045em;margin:0}
+.mira header a,.ug-pinned a.ug-link{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;font-weight:650;color:var(--accent)}
+.mira-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2vw,28px);padding-block:16px}
+.mira-list button{display:flex;flex-direction:column;text-align:left;align-items:flex-start;gap:6px;border:0;padding:0;background:none;color:inherit;overflow-wrap:anywhere}
+.mira-list .ug-art{width:100%;aspect-ratio:4/5;border-radius:14px;margin-bottom:8px;background:#172232}
+.mira-list .ug-art img{object-fit:contain}
+.mira-list small{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.09em;text-transform:uppercase}
+.mira-list strong{font-size:18px;letter-spacing:-.03em;line-height:1.2}
+.mira-list q{font-size:15px;color:var(--muted);line-height:1.5;font-weight:400}
+.mira mark,#cr-mira mark{background:#ffd67d;color:#16191e;padding:0 .08em}
+#cr-mira fieldset{min-width:0;margin:20px 0;padding:16px;border:1px solid var(--ug-rule);border-radius:16px;overflow-wrap:anywhere}
+#cr-mira button{min-height:44px}
+@media(max-width:760px){
+  .mira-list{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
+  .mira-list button{flex:0 0 min(63vw,222px);scroll-snap-align:start}
+  .mira header{gap:8px}
+  .mira header a{font-size:13px}
+}
