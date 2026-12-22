@@ -1,3 +1,4 @@
+import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios72';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
   contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
@@ -103,7 +104,9 @@ export function startVisits({api,owner}){
   const entry=new URL(location.href);
   const tag=entry.searchParams.get('via');
   const shared=['leitor','grifo','wa'].includes(tag);
+  const group=entry.searchParams.get('g');
   if(shared){
+    entry.searchParams.delete('g');
     entry.searchParams.delete('via');
     history.replaceState(history.state,'',entry.href);
   }
@@ -158,7 +161,10 @@ export function startVisits({api,owner}){
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
     send('ug_count',{section_key,first_source});
-    if(fromShare)landing(hash,section_key,tag==='leitor'?'visit':first_source==='whatsapp'?'owner_wa':'owner');
+    if(fromShare){
+      const wa=validGroup(group)?'owner_wa:'+group:'owner_wa';
+      landing(hash,section_key,tag==='leitor'?'visit':first_source==='whatsapp'?wa:'owner');
+    }
   }
   window.addEventListener('hashchange',count);
   document.addEventListener('visibilitychange',count);
@@ -197,6 +203,16 @@ function chart(title,points,hourly=false){
     <div tabindex="0" role="group" aria-label="${title}">${points.map(({name,value})=>`<div${hourly&&value===max?' data-peak':''}>
     <b>${value==null?'–':fmt(value)}</b><i style="height:${Math.round(78*(value||0)/max)}px"></i><small>${name}</small></div>`).join('')}</div></section>`;
 }
+function groupReport(groups,wa,rank){
+  if(!groups)return '';
+  const general=Math.max(0,wa-sum(groups));
+  const count=n=>fmt(n)+(n===1?' visita':' visitas');
+  return `<section class="wa-report"><h3>Visitas por grupo do WhatsApp</h3>
+    ${groups.map(g=>`<details><summary><span>${esc(g.name)}${g.active?'':' · Arquivado'}</span><b>${count(g.hits)}</b></summary>
+      ${bars('Conteúdos mais acessados',rank(g.items),g.hits)}</details>`).join('')}
+    <p>Sem grupo <b>${count(general)}</b></p>
+    <small>${groups.length?'Abra um grupo para ver até dez conteúdos. O link encaminhado mantém a atribuição original.':'Cadastre um grupo para acompanhar suas próximas divulgações.'} <a href="#painel/links">Gerenciar grupos →</a></small></section>`;
+}
 function sharePanel(shares,allVisits){
   if(!shares)return '<section><h3>Compartilhamentos</h3><small>Não foi possível consultar os compartilhamentos. Tente atualizar.</small></section>';
   const types={page:'Página',work:'Ficha',article:'Contraponto',pick:'Grifo nosso',news:'Notícia',video:'Vídeo',release:'Agenda',offer:'Oferta'};
@@ -220,7 +236,8 @@ function sharePanel(shares,allVisits){
     <h3>Das minhas divulgações, quantas vieram pelo WhatsApp?</h3>
     <p><strong>${fmt(wa)} de ${fmt(own)} visitas</strong> · Use “Copiar para WhatsApp” ou escolha WhatsApp na <a href="#painel/links">Central de links</a> antes de divulgar.</p>
     ${wa?bars('Meus links no WhatsApp',rank(shares.whatsapp_landings),wa):''}
-    <small>Contamos sessões que começam por links marcados. Encaminhamentos mantêm a marca original. O menu do aparelho nem sempre informa o aplicativo escolhido. O site não identifica grupos ou destinatários.</small></section>`;
+    ${groupReport(shares.wa_groups,wa,rank)}
+    <small>Contamos sessões iniciadas por links marcados. O aplicativo nem sempre informa o canal. A atribuição usa o grupo escolhido ao criar o link. Não temos acesso às conversas ou aos destinatários.</small></section>`;
 }
 export function renderAudience({totals,daily,items,since,details_since,shares}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
@@ -283,11 +300,14 @@ export function bindAudience(box,app){
   }
   box.ontoggle=()=>{if(box.open)load()};
   const destination=box.querySelector('[data-destination]');
+  let chosenGroup='';
   destination.onchange=()=>{
     for(const input of box.querySelectorAll('[data-campaign]')){
-      input.value=taggedLink(campaign(input.dataset.campaign,destination.value),'grifo');
+      const url=taggedLink(campaign(input.dataset.campaign,destination.value),'grifo');
+      input.value=input.dataset.campaign==='whatsapp'?groupLink(url,chosenGroup):url;
     }
   };
+  groupPicker(box.querySelector('[data-aud-group]'),code=>{chosenGroup=code;destination.onchange()});
   for(const input of box.querySelectorAll('input[readonly]')){
     input.onclick=()=>input.select();
     input.nextElementSibling.onclick=async()=>{
@@ -313,6 +333,7 @@ export const audiencePanel=`<details id="ug-audience"><summary>Acessos ao site</
       <option value="">Padrão de cada canal</option>
       ${Object.entries(pages).filter(([k])=>!['favoritos','comunidade'].includes(k)).map(([k,name])=>`<option value="#${k}">${name}</option>`).join('')}
     </select>
+    <div data-aud-group></div>
     ${[...Object.keys(placements),'whatsapp','facebook','no-dawn','substack','youtube'].map(id=>`<label for="aud-${id}">${placements[id]||sources[id]}</label><div><input id="aud-${id}" data-campaign="${id}" readonly value="${esc(taggedLink(campaign(id),'grifo'))}"><button type="button" class="tool" aria-label="Copiar link · ${placements[id]||sources[id]}">Copiar</button></div>`).join('')}
   </details>
   <div role="status"></div>

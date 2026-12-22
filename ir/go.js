@@ -38,6 +38,8 @@ async function go(){
     const tag=params.get('via');
     if(tag==='leitor')dest.searchParams.set('via','leitor');
     else if(tag==='grifo'||Object.hasOwn(names,tag))dest.searchParams.set('via','grifo');
+    const group=params.get('g');
+    if(tag==='wa'&&/^[a-f0-9]{12}$/.test(group||''))dest.searchParams.set('g',group);
     dest.hash=target;
     location.replace(dest.href);
   }catch{state.textContent='Não foi possível consultar o atalho. Confira a conexão e tente de novo.';retry.hidden=false}

@@ -208,3 +208,23 @@
     scrollbar-color:var(--muted) transparent;scroll-padding-block:12px
   }
 }
+
+/* Divulgação por grupo */
+#ng-groups summary{font-size:1.1em;font-weight:680}
+#ng-groups form,#ng-groups [data-groups]>div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:12px}
+#ng-groups form{align-items:end}
+#ng-groups [data-groups]>div{border-top:1px solid var(--ug-rule)}
+#ng-groups :is(label,strong){flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+#ng-groups [role=status]:empty{display:none}
+#ng-groups [role=status]{color:var(--cr-blue);padding-bottom:10px}
+.wa-picker,.wa-picker label{display:grid;min-width:0;gap:6px}
+.wa-picker select{min-width:0;width:100%;text-overflow:ellipsis}
+.wa-picker small{color:var(--muted);line-height:1.45}
+#ug-audience .wa-picker{display:grid;gap:6px;margin:14px 0}
+#ug-audience .wa-report{margin-block:22px}
+#ug-audience .wa-report :is(summary,p){display:flex;gap:12px;align-items:center;margin:0;padding:14px 0;border-top:1px solid var(--ug-rule)}
+#ug-audience .wa-report summary{cursor:pointer;color:var(--accent)}
+#ug-audience .wa-report summary::before{content:'›';font-size:1.25em}
+#ug-audience .wa-report details[open]>summary::before{transform:rotate(90deg)}
+#ug-audience .wa-report summary span{overflow-wrap:anywhere}
+#ug-audience .wa-report :is(summary,p)>b{white-space:nowrap;margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums}

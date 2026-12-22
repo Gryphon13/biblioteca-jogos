@@ -1,11 +1,11 @@
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios71';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios72';
 import {rearrange} from './leituras.js?v=ios65';
-import {choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios71';
+import {choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios72';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios62';
-import {startVisits,trackOpen} from './audiencia.js?v=ios71';
+import {startVisits,trackOpen} from './audiencia.js?v=ios72';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios71';
-import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios71';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios72';
+import {setupUniverse, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios72';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';

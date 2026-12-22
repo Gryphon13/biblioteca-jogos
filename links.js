@@ -1,3 +1,4 @@
+import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios72';
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';
@@ -85,6 +86,7 @@ export async function manageLinks(root,app){
      <div class="ng-metrics"></div>
      <details class="ng-breakdown"><summary>Comparar origens</summary><div id="ng-sources"></div><small>Contamos aberturas, sem identificar pessoas. Use o link de cada rede quando a origem não for informada pelo aplicativo.</small></details>
     </section>
+    <section class="cr-box" id="ng-groups"></section>
     <div id="ng-msg" role="status"></div><div id="ng-focus"></div>
     <section class="cr-box"><div class="cr-bar"><h2>Meus links</h2><select id="ng-period" aria-label="Período dos acessos"><option value="30">Últimos 30 dias</option><option value="7">Últimos 7 dias</option><option value="1">Hoje</option><option value="0">Desde o início</option></select></div>
      <div class="ng-search"><input id="ng-query" type="search" placeholder="Buscar título ou atalho" aria-label="Buscar título ou atalho">
@@ -95,6 +97,7 @@ export async function manageLinks(root,app){
     $('#ng-filter').value=group;$('#ng-filter').onchange=e=>{group=e.target.value;list()};
     $('#ng-sort').value=sort;$('#ng-sort').onchange=e=>{sort=e.target.value;list()};
     $('#ng-query').value=query;$('#ng-query').oninput=e=>{query=e.target.value;list()};
+    manageGroups($('#ng-groups'),()=>{if(active()&&!$('#ng-form'))detail()});
     list();detail();
   }
   function list(){
@@ -116,13 +119,26 @@ export async function manageLinks(root,app){
       <small>${status(r)} · Criado em ${stamp(r.created)}${r.origin?' · Automático':''}</small>
       <p class="ng-target">Destino · <a href="${esc(base+r.target)}" target="_blank" rel="noopener">${esc(r.kind==='list'?'Abrir lista filtrada':sections[r.target.slice(1)]||(r.target.startsWith('#obra/')?'Abrir ficha':'Ler ensaio'))} ↗</a></p>
       ${online?`<label>Canal de divulgação<select id="ng-via">${choices({grifo:'Minha divulgação',...networks,'':'Link sem marca'})}</select></label>
+      <div data-picker></div>
       <input aria-label="Link para compartilhar" readonly value="${esc(url)}">
-      <div class="ng-actions">${btn('sharecopy','Copiar link')}<a href="https://wa.me/?text=${encodeURIComponent((r.slug==='nodawn'?'Curte jogo de cartas? Dá uma olhada no No Dawn.':r.title)+' Encontra lá no Grifo. '+shortURL(r.slug,service.ready,'wa'))}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
+      <div class="ng-actions">${btn('sharecopy','Copiar link')}<a data-group-wa target="_blank" rel="noopener noreferrer">WhatsApp ↗</a>${btn('qr','QR Code')}${navigator.share?btn('share','Compartilhar'):''}</div>
       <div id="ng-qr"></div>`:'<p>O atalho está indisponível. Os acessos anteriores continuam no histórico.</p>'}
       <h3>Acessos no período · ${num(metrics([r],period).hits)}</h3>${bars(metrics([r],period))}
       <div class="ng-actions">${r.kind==='list'?btn('remove-list','Excluir atalho'):btn('edit','Editar')+btn('alias','Criar outro atalho')}${btn('toggle',r.active?'Pausar':'Reativar')}</div>
     </section>`;
-    if(online){$('#ng-via').value=via;$('#ng-via').onchange=e=>{via=e.target.value;detail();$('#ng-via').focus()}}
+    if(online){
+      const network=$('#ng-via'),input=el.querySelector('input[readonly]');
+      network.value=via;network.onchange=e=>{via=e.target.value;detail();$('#ng-via').focus()};
+      const update=code=>{
+        if(code)network.value=via='wa';
+        input.value=groupLink(shortURL(r.slug,service.ready,via),code);
+        const wa=groupLink(shortURL(r.slug,service.ready,'wa'),code);
+        const intro=r.slug==='nodawn'?'Curte jogo de cartas? Dá uma olhada no No Dawn.':r.title;
+        el.querySelector('[data-group-wa]').href='https://wa.me/?text='+encodeURIComponent(intro+' Encontra lá no Grifo. '+wa);
+      };
+      update('');
+      groupPicker(el.querySelector('[data-picker]'),update);
+    }
   }
   async function form(mode){
     const editing=mode==='edit',r=mode==='new'?null:active();
@@ -219,7 +235,7 @@ export async function manageLinks(root,app){
       if(r.active&&!confirm('Pausar /'+r.slug+'? O histórico será preservado.'))return;
       return save(r,{active:!r.active});
     }
-    const url=shortURL(slug,service.ready,action==='copy'?'grifo':via);
+    const url=action==='copy'?shortURL(slug,service.ready,'grifo'):$('#ng-focus input[readonly]')?.value;
     if(action==='qr'){
       const qr=$('#ng-qr');
       qr.innerHTML='<canvas aria-label="QR Code para o atalho"></canvas><small>O QR Code registra a origem como QR Code.</small><a download="nogrifo-'+slug+'.png">Baixar PNG</a>';
@@ -233,7 +249,7 @@ export async function manageLinks(root,app){
     });
     else if(['copy','sharecopy'].includes(action)){
       try{await navigator.clipboard.writeText(url);message('Link copiado.')}
-      catch{selected=slug;if(action==='copy')via='grifo';detail();reveal();$('#ng-focus input[readonly]')?.select();message('Selecione Copiar no aparelho.')}
+      catch{if(action==='copy'){selected=slug;via='grifo';detail();reveal()}$('#ng-focus input[readonly]')?.select();message('Selecione Copiar no aparelho.')}
     }
   };
   screen();if(active())reveal();

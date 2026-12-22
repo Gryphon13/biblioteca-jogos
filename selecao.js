@@ -1,5 +1,6 @@
-import {taggedLink} from './audiencia.js?v=ios71';
-import {shortURL,slugify} from './links.js?v=ios71';
+import {groupLink,groupPicker} from './grupos.js?v=ios72';
+import {taggedLink} from './audiencia.js?v=ios72';
+import {shortURL,slugify} from './links.js?v=ios72';
 import {shelves,ranges} from './leituras.js?v=ios65';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 
@@ -159,7 +160,7 @@ export async function shareList(page,list,filters,api){
   const spec=describeList(page,filters),direct=selectionLink(page,filters);
   const request=async name=>api('/rest/v1/rpc/ng_list',{method:'POST',signal:AbortSignal.timeout(7500),
     body:JSON.stringify({...spec,...(name?{suggested:name,manual:true}:{})})});
-  let url,text,chunks;
+  let url,text,chunks,currentSlug,group='';
   const dialog=sheet('Compartilhar lista',`
     <p>Seleção atual · ${list.length} ${list.length===1?'item':'itens'}. O link abre esta seleção no site. Quem receber pode limpar os filtros e ver o restante do acervo.</p>
     <small data-info role="status">Preparando o link do No Grifo…</small>
@@ -170,12 +171,13 @@ export async function shareList(page,list,filters,api){
     <textarea readonly aria-label="Prévia da lista" spellcheck="false"></textarea>
     <div class="ug-send"><button class="tool" data-copy>Copiar tudo</button><button class="tool" data-file>Salvar TXT</button>
       ${navigator.share?'<button class="tool" data-send>Compartilhar…</button>':''}</div>
-    <div class="ug-send" data-whatsapp></div>
+    <div data-picker></div><div class="ug-send" data-whatsapp></div>
     <small role="status" data-status></small>`);
   const get=s=>dialog.querySelector(s),box=get('textarea'),status=get('[data-status]');
   const link=get('input'),form=get('form'),info=get('[data-info]');
   function preview(slug){
-    url=taggedLink(slug?shortURL(slug,true):direct,'grifo');
+    currentSlug=slug;
+    url=groupLink(taggedLink(slug?shortURL(slug,true):direct,'grifo'),group);
     text=listText(page,list,url);
     const longLink=encodeURIComponent(url).length>1500;
     chunks=parts(longLink?text.replace(url+'\n',''):text.replace(url,taggedLink(url,'wa')));
@@ -189,7 +191,7 @@ export async function shareList(page,list,filters,api){
       try{await navigator.clipboard.writeText(wa);status.textContent='Link para WhatsApp copiado.'}
       catch{link.value=wa;link.focus();link.select();status.textContent='Link para WhatsApp selecionado. Use Copiar.'}
     };
-    const choose=get('select');
+    const choose=get('[data-whatsapp] select');
     const update=()=>{
       get('[data-wa]').href='https://wa.me/?text='+encodeURIComponent(chunks[Number(choose?.value||0)]);
       status.textContent=longLink?'Endereço longo. Use Copiar link para enviá-lo separadamente.':choose?'O link está na primeira parte. Selecione a próxima ao voltar.':'';
@@ -202,6 +204,12 @@ export async function shareList(page,list,filters,api){
   const slug=await request().catch(()=>null);
   if(!dialog.open)return;
   preview(slug);lock(false);
+  groupPicker(get('[data-picker]'),code=>{
+    group=code;
+    const draft=form.querySelector('input').value;
+    preview(currentSlug);
+    form.querySelector('input').value=draft;
+  });
   form.onsubmit=async e=>{
     e.preventDefault();
     const name=slugify(form.querySelector('input').value);

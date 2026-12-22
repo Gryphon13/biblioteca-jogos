@@ -25,6 +25,11 @@ async function route(path,target,referrer=''){
     fetch:async(url,o)=>{request=JSON.parse(o.body);return Response.json(target)}});
   return {request,redirect};
 }
+const grouped=await route('/lps?via=wa&g=ab0123456789','#colecoes?sem=Infantil');
+assert.equal(grouped.redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=grifo&g=ab0123456789#colecoes?sem=Infantil');
+assert.deepEqual(grouped.request,{code:'lps',via:'whatsapp',measure:true});
+for(const q of ['via=wa&g=Grupo','via=leitor&g=ab0123456789','g=ab0123456789','via=ig&g=ab0123456789'])
+  assert.ok(!new URL((await route('/lps?'+q,'#colecoes')).redirect).searchParams.has('g'));
 const reader=await route('/nodawn?via=leitor','#games','https://web.whatsapp.com/');
 assert.equal(reader.redirect,'https://www.universogryphon.com.br/?utm_source=whatsapp&via=leitor#games');
 assert.equal(reader.request.via,'whatsapp');
@@ -42,3 +47,13 @@ assert.equal((await route('/ofertas?to=bad','https://invalid.example')).redirect
 assert.equal((await route('/a/b','#inicio')).request,undefined);
 assert.equal((await route('/','#inicio','https://m.facebook.com/')).request.via,'facebook');
 console.log('No Grifo · período, estados, QR, Story, redirecionamento e origens OK');
+
+const {groupLink,validGroup}=await import('../grupos.js');
+const direct='https://www.universogryphon.com.br/?via=grifo#livros?tipo=Livro';
+assert.equal(groupLink(direct,'ab0123456789'),direct.replace('via=grifo','via=wa&g=ab0123456789'));
+assert.equal(groupLink(shortURL('lps',false,'grifo'),'ab0123456789'),'https://www.universogryphon.com.br/ir/?l=lps&via=wa&g=ab0123456789');
+assert.equal(groupLink('https://example.com/s','ab0123456789'),'https://example.com/s');
+for(const invalid of ['','Grupo','000','123456789abc123',null]){
+ assert.equal(validGroup(invalid),false);
+ assert.equal(groupLink(direct,invalid),direct);
+}

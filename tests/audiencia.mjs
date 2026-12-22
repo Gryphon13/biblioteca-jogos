@@ -130,3 +130,22 @@ assert.match(attributed,/Links de leitores<b>1/);
 assert.match(attributed,/2 de 3 visitas/);
 assert.match(attributed,/Contraponto · &lt;Kafka&gt;/);
 assert.match(attributed,/Ficha · Lateralus/);
+
+localStorage.getItem=()=>null;
+visits.length=0;
+arrive('?via=wa&g=ab0123456789#livros?tipo=Livro');
+assert.equal(location.href,direct+'#livros?tipo=Livro');
+arrive('?via=wa&g=123456abcdef#games',true);
+arrive('?utm_source=whatsapp&via=grifo&g=ab0123456789#games');
+arrive('?via=leitor&g=ab0123456789#games');
+arrive('?via=wa&g=Nome%20privado#games');
+arrive('?via=grifo&g=ab0123456789#games');
+arrive('?g=ab0123456789#games');
+assert.deepEqual(visits.map(x=>x.channel),['owner_wa:ab0123456789','owner_wa:ab0123456789','visit','owner_wa','owner']);
+assert.ok(!JSON.stringify(visits).includes('privado'));
+const groupsPanel=renderAudience({...data,shares:{owner_visits:4,owner_whatsapp:3,wa_groups:[
+  {name:'A <B>',active:false,hits:2,items:[{category:'work',label:'LP',hits:2}]},
+  {name:'Novo',active:true,hits:0,items:null}]}});
+assert.match(groupsPanel,/A &lt;B&gt; · Arquivado/);
+assert.match(groupsPanel,/Sem grupo <b>1 visita/);
+assert.match(groupsPanel,/Ficha · LP/);

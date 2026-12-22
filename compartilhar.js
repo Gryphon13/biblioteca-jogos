@@ -1,4 +1,5 @@
-import {trackShare,taggedLink} from './audiencia.js?v=ios71';
+import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios72';
+import {trackShare,taggedLink} from './audiencia.js?v=ios72';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -90,9 +91,11 @@ export function shareButton(url,title,label='',text='',kind='page'){
 export async function sharePublic(url,title,text='',kind='page'){
   if(!safe(url))return;
   const marked=taggedLink(url);
-  const personal=marked!==url&&new URL(marked).searchParams.get('via')==='grifo';
+  const personal=canGroup();
+  const outside=personal&&marked===url;
+  const section={news:'inicio',video:'analises',offer:'ofertas',release:'lancamentos'}[kind]||'inicio';
   url=marked;
-  const wa=personal?taggedLink(url,'wa'):url;
+  let wa=personal?taggedLink(url,'wa'):url,copyUrl=url;
   const record=channel=>trackShare(channel,kind,title);
   if(navigator.share&&!personal){
     // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.
@@ -106,7 +109,7 @@ export async function sharePublic(url,title,text='',kind='page'){
     <p></p><input aria-label="Link para compartilhar" readonly>
     <div class="ug-send"><button class="tool" type="button">Copiar link</button>
     ${personal&&navigator.share?'<button class="tool" data-native type="button">Outros apps</button>':''}
-    ${personal?'</div><div class="ug-send"><button class="tool" type="button" data-copy-wa>Copiar para WhatsApp</button>':''}
+    ${personal?'</div><div data-picker></div><small data-external></small><div class="ug-send"><button class="tool" type="button" data-copy-wa>Copiar para WhatsApp</button>':''}
     <a class="tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><small role="status"></small>`;
   const input=box.querySelector('input'),status=box.querySelector('small');
   box.querySelector('p').textContent=title;
@@ -116,16 +119,33 @@ export async function sharePublic(url,title,text='',kind='page'){
   box.querySelector('a').onclick=()=>record('whatsapp');
   box.querySelector('button').onclick=()=>box.close();
   const copy=async address=>{
-    input.value=address;
+    if(!address.includes('\n'))input.value=address;
     try{await navigator.clipboard.writeText(address);record('copy');status.textContent=personal&&address===wa?'Link para WhatsApp copiado.':'Link copiado.'}
-    catch{input.focus();input.select();status.textContent='Link selecionado. Use a opção Copiar do seu aparelho.'}
+    catch{
+      let field=input;
+      if(address.includes('\n')){
+        field=document.createElement('textarea');field.readOnly=true;field.value=address;
+        field.setAttribute('aria-label','Mensagem para WhatsApp');input.after(field);
+        field.onblur=()=>field.remove();
+      }
+      field.focus();field.select();status.textContent='Use a opção Copiar do seu aparelho.';
+    }
   };
-  box.querySelector('.ug-send button').onclick=()=>copy(url);
+  box.querySelector('.ug-send button').onclick=()=>copy(copyUrl);
   if(personal){
+    groupPicker(box.querySelector('[data-picker]'),code=>{
+      const target=groupLink(outside?pageURL(section):url,code);
+      wa=code?(outside?url+'\nNo Universo Gryphon · '+target:target):taggedLink(url,'wa');
+      copyUrl=code&&!outside?target:url;
+      input.value=copyUrl;
+      box.querySelector('[data-external]').textContent=code&&outside?'O WhatsApp leva o link original e o da seção. Só a abertura do Universo Gryphon conta como visita.':'';
+      box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+wa);
+      status.textContent='';
+    });
     box.querySelector('[data-copy-wa]').onclick=()=>copy(wa);
     const native=box.querySelector('[data-native]');
     if(native)native.onclick=async()=>{
-      try{await navigator.share({url});box.close()}
+      try{await navigator.share({url:copyUrl});box.close()}
       catch(error){if(error.name!=='AbortError')status.textContent='Use Copiar link.'}
     };
   }
