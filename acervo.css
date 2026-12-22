@@ -116,7 +116,7 @@
 .card-priorities button[aria-pressed=true]{background:var(--label-color);color:var(--priority-text);border-color:transparent}
 .card-priorities button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
 @container(max-width:168px){.card-priorities button{font-size:12px}}
-@container(max-width:128px){.card-priorities button{font-size:11px}}
+@container(max-width:128px){.card-priorities button{font-size:12px}}
 @media(pointer:coarse){.card-priorities button{min-height:44px}}
 .card-footer .all-versions{
  display:grid;grid-template-columns:minmax(0,1fr);gap:4px;flex:1 0 100%;min-width:0;

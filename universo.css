@@ -11,7 +11,7 @@
 .ug-hero:before,.ug-haze{position:absolute;inset:0;width:100%;height:100%;z-index:-2;pointer-events:none}
 .ug-haze{object-fit:cover;filter:blur(43px) saturate(165%);opacity:.72;transform:scale(1.2)}
 .ug-hero:before{content:'';z-index:-1;background:linear-gradient(102deg,#070b18ed,#0d1123c2 35%,#0a13303d 70%,#15213a33);border:1px solid #ffffff25;border-radius:inherit}
-.ug-overline,.ug-head>span{font-size:11px;letter-spacing:.15em;font-weight:750;text-transform:uppercase;color:var(--accent)}
+.ug-overline,.ug-head>span{font-size:12px;letter-spacing:.15em;font-weight:750;text-transform:uppercase;color:var(--accent)}
 .ug-hero .ug-overline{color:#d1e7ff;display:flex;align-items:center;gap:10px}
 .ug-overline i{height:16px;width:20px;background:currentColor;clip-path:polygon(0 30%,10% 30%,10% 70%,0 70%,0 30%,22% 30%,22% 6%,34% 6%,34% 94%,22% 94%,22% 30%,45% 30%,45% 20%,56% 20%,56% 80%,45% 80%,45% 30%,68% 30%,68% 0,79% 0,79% 100%,68% 100%,68% 30%,90% 30%,90% 34%,100% 34%,100% 66%,90% 66%,90% 30%)}
 .ug-copy h1{font-size:clamp(38px,5vw,76px);line-height:1.03;letter-spacing:-.053em;margin:18px 0 4px;text-wrap:balance}
@@ -83,12 +83,12 @@
 @media(max-width:1100px) and (min-width:761px){.topbar{flex-wrap:wrap;gap:10px}.topbar nav{order:3;width:100%}.topbar nav a{flex:1;justify-content:center}}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
  .topbar nav{display:grid;grid-template-columns:1fr 1fr 1.1fr 1fr 1.27fr}
- .topbar nav a{font-size:clamp(10px,2.8vw,12px)}
+ .topbar nav a{font-size:clamp(12px,2.8vw,12px)}
  #ug-links{margin:0 0 16px;gap:3.3vw}
  #ug-links a{font-size:clamp(12px,3.4vw,14px);padding-inline:0}
  .ug-hero{padding:22px 20px 17px;grid-template-columns:minmax(0,1fr) 34%;gap:0 12px;border-radius:22px}
  .ug-copy{display:contents}
- .ug-copy .ug-overline{font-size:9px;letter-spacing:.08em;gap:5px;align-self:end}
+ .ug-copy .ug-overline{font-size:12px;letter-spacing:.08em;gap:5px;align-self:end}
  .ug-copy .ug-overline i{width:14px;height:13px}
  .ug-sleeve{grid-column:2;grid-row:1/4;width:93%}
  .ug-sleeve .ug-art{border-radius:6px}
@@ -115,7 +115,7 @@
 }
 @media(max-width:365px){
  .ug-hero{padding:17px 13px}
- .ug-copy .ug-actions{gap:8px;font-size:11px}
+ .ug-copy .ug-actions{gap:8px;font-size:12px}
  .ug-white{font-size:12px;padding-inline:10px}
  .ug-copy .ug-overline i{display:none}
  .topbar .brand{white-space:normal}
@@ -176,7 +176,7 @@ button.ug-direct{text-align:left;padding:0}
 .ug-collection-tools button{min-height:40px}
 .ug-art.book{aspect-ratio: .72;border-radius:5px;background:linear-gradient(145deg,#233d62,#13243d)}
 .ug-art.book img{object-fit:contain}
-.ug-art .reference{position:absolute;bottom:0;margin:0!important;width:100%;font:500 10px/1.6 system-ui;background:#09111cd9;color:#fff!important;text-align:center}
+.ug-art .reference{position:absolute;bottom:0;margin:0!important;width:100%;font:500 12px/1.6 system-ui;background:#09111cd9;color:#fff!important;text-align:center}
 .ug-art:not(:has(img)) .reference{display:none}
 .ug-row .ug-genres{font-size:12px;color:var(--muted);line-height:1.35}
 .ug-shops button{min-height:44px;padding-inline:6px;border-bottom:2px solid transparent}
@@ -203,7 +203,7 @@ button.ug-direct{text-align:left;padding:0}
   .ug-shops{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px 5px;overflow:visible}
   .ug-shops button{font-size:clamp(12px,3.4vw,14px);padding:6px 0}
   .ug-shops button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:12px;border-color:transparent}
-  .ug-shops span{font-size:11px}
+  .ug-shops span{font-size:12px}
 }
 
 /* Classification ink. The game banner stays dark in every theme. */
