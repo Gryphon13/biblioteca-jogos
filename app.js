@@ -268,6 +268,7 @@ $('#share-games').onclick=()=>{
       id:selectedIds(visibleGroups.flatMap(gr=>gr.versions.map(g=>g.id)),$('#search').value,market,sharedGames)
     },api);
 };
+const priorityHues={'1':'red','2':'amber','3':'blue'};
 const gameFields={plataforma:'platform',console:'console',midia:'format',status:'status',prioridade:'priority',ordem:'sort'};
 let sharedGames=null,sharedGrouping=null;
 let gameMix={include:[],exclude:[]};
@@ -403,6 +404,9 @@ function render(animate=false) {
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
   $('#stat-platinum').textContent=groupStat(allGroups,g=>trophiesFor(g)?.earnedByType.platinum>0||g.completion==='platinado');
   tintSelect($('#console-filter'));
+  const priorityFilter=$('#priority-filter');
+  if(priorityFilter.value)priorityFilter.dataset.hue=priorityHues[priorityFilter.value];
+  else delete priorityFilter.dataset.hue;
   const platform=platformSelect.value;
   $('#ug-game-genres').hidden=!active.some(g=>gameData(g).genres);
   const groups=filteredGames(active,gameMix);
@@ -464,7 +468,7 @@ function renderCard({versions, primary:g}, index) {
       <div class="card-visual">
         ${cover?`<img src="${escapeHtml(cover)}" alt="" loading="lazy" style="object-position:${coverPosition(coverGame.coverPositionX)}% ${coverPosition(coverGame.coverPositionY)}%">`:''}
         <span class="placeholder" style="${cover?'display:none':''}">${escapeHtml(initials(g.title))}</span>
-        ${g.priority?`<span class="priority-pill" title="Prioridade para jogar">${gamePriorities[g.priority]}</span>`:''}
+        ${g.priority?`<span class="priority-pill" data-hue="${priorityHues[g.priority]}" title="Prioridade para jogar">${gamePriorities[g.priority]}</span>`:''}
       </div>
       <div class="card-body">
         <h3>${escapeHtml(g.title)}</h3><button class="mk-open" data-details="${index}" aria-label="Abrir ficha de ${escapeHtml(g.title)}"></button>
@@ -496,7 +500,8 @@ function choiceFields(platform) {
   ];
 }
 function chipGroupHtml(def,current,scope) {
-  return `<div class="chip-field" data-chip-field="${def.name}"><span class="chip-label">${escapeHtml(def.label)}</span><div class="chip-row">${def.options.map(([v,l])=>`<button type="button" class="chip${current===v?' selected':''}" data-${scope}-field="${def.name}" data-value="${escapeHtml(v)}" aria-pressed="${current===v}">${escapeHtml(l)}</button>`).join('')}</div></div>`;
+  const hue=value=>def.name==='priority'?` data-hue="${priorityHues[value]}"`:'';
+  return `<div class="chip-field" data-chip-field="${def.name}"><span class="chip-label">${escapeHtml(def.label)}</span><div class="chip-row">${def.options.map(([v,l])=>`<button type="button" class="chip${current===v?' selected':''}" data-${scope}-field="${def.name}"${hue(v)} data-value="${escapeHtml(v)}" aria-pressed="${current===v}">${escapeHtml(l)}</button>`).join('')}</div></div>`;
 }
 function starsHtml(value,scope) {
   return `<div class="chip-field"><span class="chip-label">Minha nota</span><div class="chip-row stars-row" role="group" aria-label="Nota de 1 a 5">${[1,2,3,4,5].map(n=>`<button type="button" class="star${n<=value?' active':''}" data-${scope}-star="${n}" aria-pressed="${value===n}" aria-label="${n} de 5 estrelas">★</button>`).join('')}<span class="star-hint">${value?`${value} de 5 · toque de novo para limpar`:'Sem nota'}</span></div></div>`;

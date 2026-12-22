@@ -81,7 +81,13 @@ body{background:radial-gradient(circle at 80% -10%,var(--body-glow) 0,transparen
 .game-card:hover{border-color:var(--hover-edge)}
 .card-visual{background:linear-gradient(140deg,var(--visual-start),var(--visual-mid) 65%,var(--visual-end))}
 .placeholder{color:var(--placeholder)}.platform-pill{background:var(--pill-bg);color:var(--pill-text)}
-.priority-pill{color:var(--priority-text)}.status-badge{background:var(--badge-bg);color:var(--badge-text)}
+.priority-pill[data-hue],.chip[data-hue].selected{
+  background:var(--label-color);color:var(--priority-text);border-color:transparent
+}
+.priority-pill[data-hue]{font-size:12px;letter-spacing:.02em;padding:5px 9px;border-radius:8px;box-shadow:0 1px 5px #0006}
+.chip[data-hue]:not(.selected){color:var(--label-color);border-color:color-mix(in srgb,currentColor 50%,transparent)}
+.chip[data-hue]:not(.selected):hover{border-color:currentColor}
+.status-badge{background:var(--badge-bg);color:var(--badge-text)}
 .status-badge.zerado{background:var(--finished-bg);color:var(--finished-text)}
 .status-badge.jogando{background:var(--playing-bg);color:var(--playing-text)}
 .card-footer select{background:var(--footer-control)}
