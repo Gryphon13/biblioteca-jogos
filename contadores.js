@@ -50,7 +50,16 @@ function update(field){
   else field.removeAttribute('aria-invalid');
 }
 
+// Usa o dicionário do navegador também nas fichas e janelas abertas depois.
+const writing='textarea,input:not([type]),input[type="text"]';
+const technical='[inputmode="numeric"],[inputmode="decimal"],[autocomplete="one-time-code"],[autocapitalize="none"],[autocapitalize="off"],[name="gallery"],[name="website"],[name="cover"],[name="art"],[name="query"],[name="slug"],[name="address"],[name="target"],[name="alias"]';
+function spelling(field){
+  if(field.hasAttribute('spellcheck')||field.readOnly)return;
+  field.spellcheck=!field.matches(technical);
+  if(field.spellcheck&&!field.lang)field.lang='pt-BR';
+}
 function refresh(root){
+  root.querySelectorAll(writing).forEach(spelling);
   root.querySelectorAll(limited).forEach(update);
 }
 
@@ -65,6 +74,7 @@ for(const type of ['input','change','reset']){
   });
 }
 document.addEventListener('focusin',event=>{
+  if(event.target.matches(writing))spelling(event.target);
   if(event.target.matches(limited))update(event.target);
 });
 window.addEventListener('pageshow',()=>refresh(document));
@@ -82,6 +92,7 @@ new MutationObserver(records=>{
     if(scope)scopes.add(scope);
     else for(const node of addedNodes){
       if(node.nodeType!==1||!node.isConnected)continue;
+      if(node.matches(writing))spelling(node);
       if(node.matches(limited))update(node);
       else if(node.childElementCount)scopes.add(node);
     }

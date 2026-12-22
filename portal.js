@@ -1,5 +1,5 @@
 import {prepareDrag} from './ordem.js?v=ios112';
-import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios122';
+import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios126';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios125';
 import {rearrange} from './leituras.js?v=ios115';
@@ -9,7 +9,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios125';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios126';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -654,8 +654,8 @@ function videoShelf(){
   if(!main&&!ownerOrder())return '';
   const render=(v,featured)=>`<article data-place="${esc(v.url)}" data-thumbnail="${safe(v.image)}">
     <a class="ug-video-title" ${watch(v)} href="${safe(v.url)}" ${external}>
-      ${featured&&safe(v.image)?editorialImage(v,'news-feature-art'):''}
-      <strong>${esc(v.title)}</strong><span>${esc(v.source)} ↗</span>
+      ${editorialImage(v,featured?'news-feature-art':'news-choice-thumb')}
+      <div class="ug-video-copy"><strong>${esc(v.title)}</strong><span>${esc(v.source)} ↗</span></div>
     </a>${mediaControls(v)}${newsPin(v)}</article>`;
   return `<section class="ug-pinned ug-videos" aria-label="Vídeos indicados">
     <header class="ug-between"><h2>Vídeos indicados</h2>${ownerOrder()?addLinkButton(true,!!main):''}<a href="#analises" class="ug-link">Ver todos os vídeos →</a></header>

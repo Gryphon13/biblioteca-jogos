@@ -269,6 +269,8 @@ const fillText=async(selector,text)=>{
   await inspect(`{const f=document.querySelector(${JSON.stringify(selector)});f.focus();f.select()}`);
   await send('Input.insertText',{text});
 };
+assert.ok(await inspect("document.querySelector('#triage-notes').spellcheck && document.querySelector('#triage-notes').lang==='pt-BR'"));
+assert.equal(await inspect("document.querySelector('#editor-form [name=cover]').spellcheck"),false);
 await fillText('#triage-notes','a'.repeat(4002));
 await wait(650);
 await click('#triage-next');
@@ -491,6 +493,10 @@ await click('.mira-edit [data-cancel]');
 assert.equal(await inspect(featuredImage+".style.objectPosition"),videoPosition);
 await click('[data-video-feature]');
 await until("document.querySelector('.ug-video-title').href.endsWith('12345678901')");
+const smallVideo="document.querySelector('.ug-videos .news-choice-thumb img')";
+assert.equal(await inspect(smallVideo+".style.objectPosition"),videoPosition);
+assert.ok(await inspect(smallVideo+".closest('a').href.endsWith('abcdefghijk')"));
+assert.ok(await inspect(smallVideo+".offsetWidth>0 && "+smallVideo+".offsetWidth<=156"));
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
 await click('[data-video-pin]');
 await click('.mira-edit [data-unpin]');
@@ -863,6 +869,7 @@ console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta
 // A preparação não grava nem envia. A confirmação libera só os dois e-mails.
 await go('contraponto/editar/privado');
 await until("!!document.querySelector('#cp-form [name=manual]')");
+assert.ok(await inspect("document.querySelector('#cp-form [name=original]').spellcheck && !document.querySelector('#cp-form [name=gallery]').spellcheck"));
 const substack='https://fabiosouzagyp.substack.com/p/um-jogo-de-carteiro';
 const tracked=substack+'?r=exemplo&utm_campaign=post&utm_medium=web';
 const pastePost=value=>inspect(`(()=>{const f=document.querySelector('#cp-form [name=substack_url]');

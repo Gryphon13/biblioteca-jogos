@@ -621,3 +621,11 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 #ug-audience .aud-sub summary b{color:var(--accent);font-size:14px;display:inline-block;margin-left:10px}
 #ug-audience .aud-sub small{font-size:14px;line-height:1.5}
 #ug-audience .aud-sub p{margin:6px 0 12px;line-height:1.5}
+
+.ug-video-copy{display:grid;gap:6px;min-width:0}
+.ug-video-title:has(>.news-choice-thumb:not([hidden])){grid-template-columns:clamp(90px,31%,156px) minmax(0,1fr);gap:clamp(10px,1.2vw,16px);align-items:start}
+.ug-video-title>.news-choice-thumb{aspect-ratio:16/9;width:100%;border-radius:9px}
+.ug-video-title>.news-choice-thumb img{display:block;width:100%;height:100%;object-fit:cover}
+.ug-video-title>.news-choice-thumb[hidden]{display:none}
+.ug-video-title>.news-choice-thumb .duration{font-size:12px}
+.highlight-preview .ug-video-title:has(.news-choice-thumb) strong{font-size:17px}

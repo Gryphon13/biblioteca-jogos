@@ -130,7 +130,11 @@ export const pictureFields=(tip,direct=false)=>`
 
 export function homepageItem(row){
   const note=row.annotation;
-  return {...row,title:note?.headline||row.title,image:note?.image||row.image,image_frame:note?.frame??row.image_frame};
+  let image=note?.image||row.image;
+  if(!image&&row.video&&row.url){
+    try{image=editorialURL(row.url).image||image}catch{}
+  }
+  return {...row,title:note?.headline||row.title,image,image_frame:note?.frame??row.image_frame};
 }
 
 // Direct editing only changes the annotation on the pin, never its source.
@@ -151,11 +155,9 @@ export function editHighlight(dialog,draft,row,featured,upload,marked){
   const initialPhrase=phrase();
   const preview=document.createElement('details');
   preview.className='highlight-preview';
-  const showImage=!video||featured;
   preview.innerHTML=`<summary>Prévia na capa</summary>
-    ${showImage?'':'<small>Este vídeo aparece só com o título e o canal até se tornar o principal.</small>'}
     <div class="${video?'ug-video-title':'news-link'}">
-      <div hidden data-art class="${video?'news-feature-art':'news-thumb'}"></div>
+      <div hidden data-art class="${video?(featured?'news-feature-art':'news-choice-thumb'):'news-thumb'}"></div>
       <div class="news-copy"><strong></strong><small class="by"></small></div>
     </div><q class="editor-quote"></q>`;
   dialog.querySelector('.mira-preview').after(preview);
@@ -166,7 +168,7 @@ export function editHighlight(dialog,draft,row,featured,upload,marked){
     preview.querySelector('strong').textContent=title.value.trim()||row.title;
     quote.hidden=!draft.phrase;
     quote.innerHTML=marked(draft.phrase||'',draft.mark);
-    const img=showImage&&form.querySelector('[data-preview-frame] img');
+    const img=form.querySelector('[data-preview-frame] img');
     art.hidden=!img;
     if(!img)art.replaceChildren();
     else if(art.firstChild?.src===img.src)art.firstChild.style.cssText=img.style.cssText;

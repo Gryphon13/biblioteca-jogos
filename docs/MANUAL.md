@@ -226,7 +226,7 @@ Na capa, arraste o próprio cartão ou a alça de pontos até outra posição no
 
 Fora da capa, **Ordenar na capa** abre uma janela da própria página. Arraste as alças ou use as setas. As escolhas da Mira, os vídeos e as notícias têm ordens independentes. Nos vídeos e nas notícias, é possível escrever e grifar a frase, trocar uma das quatro indicações quando as vagas estiverem cheias e usar **Editar destaque** depois.
 
-Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
+Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande e os outros três ficam em lista com miniaturas clicáveis. O recorte da imagem acompanha o vídeo quando você muda a ordem. **Tornar destaque** troca o vídeo principal. Desafixar mantém o link na lista. Sem vídeos fixados, o bloco desaparece. As quatro vagas de notícias são independentes.
 
 Na capa ou nas listas de **Notícias** e **Vídeos**, toque em **Adicionar por link** e cole o endereço HTTPS público da matéria ou do vídeo. O Grifo procura o título, a fonte ou canal e a data original, e sugere uma categoria. A miniatura do YouTube aparece assim que o Grifo reconhece o endereço. Nas notícias, a imagem aparece quando a consulta encontra uma foto. Use **Abrir imagem** para ver a foto inteira em outra aba. Ao adicionar uma notícia, desmarque **Usar a imagem da página** se preferir publicar sem a foto.
 
@@ -253,3 +253,7 @@ Uma leitura estimada exige 30 segundos de texto visível e avanço de pelo menos
 O editor guarda o endereço limpo. Na saída para o Substack de Fábio, os botões informam apenas a origem do site e usam os parâmetros públicos `utm_source=universogryphon.com.br`, `utm_medium=referral`, `utm_campaign=contraponto` e `utm_content` com a ação e a identificação pública do ensaio ou da seção. O painel do Substack pode agrupar visitas ou não identificar a origem. O canal de chegada ao Gryphon é mantido por categoria na aba durante a visita, com intervalo de 30 minutos. A identificação do grupo e a URL de entrada não são repassadas. A conta proprietária reconhecida e navegadores com métricas desativadas ficam fora da medição do Gryphon.
 
 Na recuperação do site, aplique [audiencia-substack.sql](../audiencia-substack.sql) depois de [audiencia-leitura.sql](../audiencia-leitura.sql) e gere as páginas públicas com o fluxo de prévias. Basta cadastrar o link público de cada ensaio. O recurso vale tanto na página de leitura quanto nos links diretos em `/ensaio/`.
+
+### Revisão da escrita
+
+Os campos de escrita usam a verificação ortográfica do navegador em português do Brasil. Isso inclui ensaios, legendas, comentários, títulos e notas. O sublinhado e o dicionário dependem do navegador e do sistema. O site não troca palavras automaticamente nem envia o texto para um serviço de revisão. A preferência do navegador pela revisão básica ou avançada é independente do site.
