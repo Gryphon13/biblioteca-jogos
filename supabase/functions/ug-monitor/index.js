@@ -3,7 +3,7 @@ function requiredSetting(name) {
   if (!value) throw new Error('Falta configurar ' + name)
   return value
 }
-import {summarize,pending} from './signals.js';
+import {summarize,pending,isGrifoPage} from './signals.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const owner=requiredSetting("UG_OWNER_ID");
 const headers={'Cache-Control':'private, no-store',Vary:'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -60,7 +60,7 @@ async function linkStatus(){
     if(!res.ok)return false;
     if(path==='health.json')return (await res.json()).site==='nogrifo';
     const page=await res.text();
-    return page.includes('src="/go.js"')&&page.includes('No Grifo');
+    return isGrifoPage(page);
   };
   const [directory,home,path,code]=await Promise.all([
     db('/rest/v1/rpc/ng_catalog',{}),
@@ -105,6 +105,7 @@ async function handler(req){
     if(!await rpc('worker_ok',{bearer}))return reply({},403);
   }else if(!auth?.startsWith('Bearer ')||(await db('/auth/v1/user',null,'GET',auth).catch(()=>null))?.id!==owner)return reply({},403);
   const {action,section}=await req.json();
+  if(bearer&&action==='links')return reply(await linkStatus());
   if(bearer&&action!=='scan'||!bearer&&!['read','badge','verify','import'].includes(action))return reply({},400);
   let row=await last(),message='';
   if(action==='import'){

@@ -91,3 +91,7 @@ export function summarize(d,external,previous={}){
 export function pending(d){
   return {community:d.community,comments:d.comments,works:d.drafts,essays:d.desk.work,studio:d.studio,conflicts:d.desk.conflicts};
 }
+
+export function isGrifoPage(page){
+  return page.includes('No Grifo')&&/<script\b[^>]*\ssrc\s*=\s*(["'])\/go\.js(?:\?v=[\w.-]+)?\1/i.test(page);
+}

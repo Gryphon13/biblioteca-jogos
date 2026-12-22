@@ -55,3 +55,7 @@ assert.equal(xbox(90,100).state,'ok');
 assert.equal(xbox(89,100).state,'warn');
 assert.equal(xbox(92,100,{found:97,advertised:100}).state,'warn');
 assert.equal(xbox(94,100,{found:97,advertised:100}).state,'ok');
+import {isGrifoPage} from '../supabase/functions/ug-monitor/signals.js';
+for(const src of ['/go.js','/go.js?v=128','/go.js?v=ios129'])assert.ok(isGrifoPage(`No Grifo<script defer src="${src}"></script>`));
+for(const src of ['/go.js.bak','https://elsewhere/go.js','/go.js?v='])assert.ok(!isGrifoPage(`No Grifo<script src="${src}"></script>`));
+assert.ok(!isGrifoPage('<script src="/go.js"></script>'));
