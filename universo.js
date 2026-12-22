@@ -1039,9 +1039,29 @@ function edit(w={},full=false){
 }
 function choose(id){
   const list=works.filter(w=>w.published);
-  modal('Grifo nosso',`<form class="ug-form"><label>Ficha<select name="work_id">${list.map(w=>`<option value="${w.id}" ${w.id===id?'selected':''}>${esc(w.title)} · ${esc(w.creator||w.kind)}</option>`).join('')}</select></label>
+  modal('Grifo nosso',`<form class="ug-form">
+    <label>Buscar por título<input type="search" id="ug-find-title" autocomplete="off" placeholder="Digite parte do título"></label>
+    <label>Ficha<select name="work_id" required aria-describedby="ug-picked-title"></select></label>
+    <small id="ug-picked-title" aria-live="polite"></small>
     <label>Frase do grifo<textarea name="quote" required maxlength="350"></textarea></label>
     <small>O grifo atual vai para o arquivo. Para escolher um jogo da biblioteca, abra a ficha dele e use “Destacar na capa”.</small>${submit('Publicar na capa')}</form>`);
+  const input=$('#ug-find-title'),select=input.form.elements.work_id;
+  const submitButton=input.form.querySelector('[type=submit]');
+  const describe=()=>{
+    $('#ug-picked-title').textContent=select.selectedOptions[0]?.text||'Nenhuma ficha encontrada.';
+    submitButton.disabled=!select.value;
+  };
+  const search=()=>{
+    const q=norm(input.value),previous=select.value||id;
+    const matches=list.filter(w=>norm(w.title).includes(q));
+    select.replaceChildren(...matches.map(w=>new Option(w.title+' · '+(w.creator||w.kind),w.id)));
+    if(matches.some(w=>w.id===previous))select.value=previous;
+    describe();
+  };
+  select.onchange=describe;
+  input.oninput=search;
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select.focus()}};
+  search();
   formAction(async data=>{await request('picks','POST',data);await saved('Novo grifo publicado.');location.hash='inicio'});
 }
 async function click(button){

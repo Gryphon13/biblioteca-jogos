@@ -64,7 +64,10 @@
 .ug-pin{font-size:13px;padding:10px 0}
 .news-row .ug-pin{grid-column:1;justify-self:start}
 #ug-modal{width:min(580px,calc(100vw - 24px))}
-.ug-form label{display:grid;gap:5px;font-size:14px}
+.ug-form,.ug-form *{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.ug-form label{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;font-size:14px}
+.ug-form label> :is(select,textarea,input:not([type=checkbox])){width:100%}
+.ug-form select{text-overflow:ellipsis}
 .ug-form label:has([type=checkbox]){display:flex;align-items:center}
 .ug-form input[type=checkbox]{width:18px;min-height:20px;margin:0 5px 0 0}
 .ug-form [role=status]:empty{display:none}
