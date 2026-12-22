@@ -48,21 +48,42 @@ const source=x=>x.cover||x.reference_cover||x.heroImage||x.image||'tipo:obra';
 function card(title,line,scene,tag,url){
   return {title:clip(title,104),line:fullSentence(line)||((clean(line).length<=180&&!/…|\.\.\./.test(line))?clean(line):''),scene,tag:clip(tag,52),url};
 }
+const newsText=items=>'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+items.map(n=>n.title+' · '+n.tag).join('\n');
+const footer=kind=>'\n\nEncontra lá no Grifo. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,'');
+// Somente sugestões novas. Cada troca leva junto o texto, a origem e o link.
+export async function replaceMissingPhotos(row,images,load,valid){
+  if(row.status!=='idea'||!row.alternates?.length||!valid())return null;
+  const items=row.content.items.slice();
+  let changed=false;
+  const queue=row.alternates.slice();
+  for(const [i,image] of images.entries()){
+    if(image.status!=='rejected')continue;
+    while(queue.length&&valid()){
+      const next=queue.shift();
+      if(items.some(n=>n.scene===next.scene||n.title===next.title||n.tag===next.tag))continue;
+      try{await load(next)}catch{continue}
+      items[i]=next;changed=true;break;
+    }
+  }
+  if(!changed||!valid())return null;
+  return {...row.content,items,caption:suggestedCaption(newsText(items),footer('Notícias'))};
+}
 export function pauta({works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
   const rows=[];
   function add(key,kind,headline,subtitle,section,items,caption,palette='azul'){
     if(!items.length||items.some(i=>!i.line))return;
     const id=key+'-'+(['agenda','noticias'].includes(key)?date:week);
     rows.push({id,status:'idea',content:{editorial:true,kind,headline:clip(headline,64),subtitle,section,items,date,palette,
-      caption:suggestedCaption(caption,'\n\nEncontra lá no Grifo. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,''))}});
+      caption:suggestedCaption(caption,footer(kind))}});
   }
   const unique=(values,key)=>{const seen=new Set();return values.filter(v=>!seen.has(v[key])&&seen.add(v[key]))};
   const today=Date.parse(date);
-  const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&Date.parse(n.date)>today-86400000&&n.title.length<105)
+  const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&/^https:\/\/[^\s#]{1,1792}$/i.test(n.image)&&Date.parse(n.date)>today-86400000&&n.title.length<105)
     .map(n=>({...n,...(rules[n.source]||sourceRule(n.source))})).filter(n=>n.language==='pt'&&pt(n.title+' '+(n.summary||''))&&pt(n.summary))
-    .sort(newsOrder),'source').slice(0,4);
-  add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#noticias',headlines.map(n=>card(n.title,n.summary,source(n),n.source,n.url)),
-    'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+headlines.map(n=>n.title+' · '+n.source).join('\n'));
+    .sort(newsOrder),'source').slice(0,12).map(n=>card(n.title,n.summary,n.image,n.source,n.url));
+  const selected=headlines.slice(0,4);
+  add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#noticias',selected,newsText(selected));
+  if(selected.length)rows.at(-1).alternates=headlines.slice(4);
   const planned=releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
     planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,destinations(x,platformNames(x.platform)).primary)),

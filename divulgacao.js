@@ -1,6 +1,6 @@
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios131';
-import {themeDraft,pauta,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios129';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios129';
 import {studioLink} from './links.js?v=ios128';
 import {campaign,taggedLink} from './audiencia.js?v=ios131';
 import {rankEditor,freshRanking} from './ranking.js?v=ios129';
@@ -407,7 +407,7 @@ export async function mountStudio(root,ctx){
     const target=current,seq=++loading;
     loadingPhotos=!!slides.length;
     if(!slides.length)return;
-    Promise.allSettled(slides.map(async item=>{
+    const loadImage=async item=>{
       if(item.scene.startsWith('tipo:'))return null;
       if(/^cp:[\w-]+$/.test(item.scene)){
         const [data]=await request('cp_images?select=jpeg&position=eq.0&article=eq.'+item.scene.slice(3));
@@ -433,7 +433,17 @@ export async function mountStudio(root,ctx){
       if(!/^covers\/[a-z0-9._ ()%-]+\.(jpe?g|png|webp)$/i.test(item.scene))throw Error();
       const img=new Image();img.src=item.scene;
       await img.decode();return img;
-    })).then(images=>{
+    };
+    Promise.allSettled(slides.map(loadImage)).then(async images=>{
+      const valid=()=>seq===loading&&target===current&&active()&&!busy&&!dirty&&source()?.status==='idea';
+      const replacement=await replaceMissingPhotos(target,images,loadImage,valid);
+      if(replacement&&valid()){
+        const idea=source();
+        idea.content=replacement;
+        idea.alternates=[];
+        edit(idea.id);
+        return;
+      }
       if(seq!==loading||target!==current||!active())return;
       loadingPhotos=false;
       const failed=images.flatMap((v,i)=>v.status==='rejected'?[i+1]:[]);

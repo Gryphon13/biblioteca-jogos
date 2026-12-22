@@ -1,3 +1,4 @@
+import {picture} from './pictures.js';
 import {withMusic,postLink,kit,validPages} from './kit.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
@@ -230,18 +231,10 @@ async function action(req){
   if(!await owner(req))return reply({message:'Acesso privado.'},403);
   const data=await req.json();
   if(data.action==='scene'){
-    const url=new URL(data.url);
-    const editorial=['assetsio.gnwcdn.com','upload.wikimedia.org','acdn-us.mitiendanube.com','cdn.awsli.com.br','photos.enjoei.com.br','media.vinilrecords.com.br','cdn.immub.org','covers.openlibrary.org','images-na.ssl-images-amazon.com','imgsrv.crunchyroll.com','images.metahub.space','cdn.myanimelist.net','www.comix.com.br','martinsfontespaulista.vteximg.com.br','www.adrenaline.com.br','cdn.ome.lt','macmagazine.com.br','tl.ctcdn.com.br','sm.ign.com','rollingstone.com.br','tecnoblog.net','files.tecnoblog.net','www.outerspace.com.br','xboxwire.thesourcemediaassets.com','blog.br.playstation.com','live.staticflickr.com','covers.openlibrary.org','devir.com.br','cdn.svc.asmodee.net','nodawntcg.com'].includes(url.hostname)||
-      url.hostname==='storage.googleapis.com'&&url.pathname.startsWith('/ludopedia-capas/');
-    check(url.protocol==='https:'&&!url.username&&!url.password&&!url.port&&
-      (editorial||url.hostname==='image.api.playstation.com'&&url.pathname.startsWith('/vulcan/')||/^[\w.-]+\.steamstatic\.com$/.test(url.hostname)&&url.pathname.includes('/apps/')),'Origem inválida.');
-    const image=await fetch(url,{redirect:'error',signal:AbortSignal.timeout(14000)});
-    check(image.ok&&/^image\/(png|jpeg|webp)/.test(image.headers.get('content-type')||''),'Imagem indisponível.');
-    const bytes=new Uint8Array(await image.arrayBuffer());
-    check(bytes.length<6000000,'Imagem grande demais.');
+    const {mime,bytes}=await picture(data.url,raw+'portal.json').catch(()=>{throw new Issue('Imagem indisponível ou fora da edição atual.')});
     let str='';
     for(let i=0;i<bytes.length;i+=24000)str+=btoa(String.fromCharCode(...bytes.subarray(i,i+24000)));
-    return reply({src:'data:'+image.headers.get('content-type')+';base64,'+str});
+    return reply({src:'data:'+mime+';base64,'+str});
   }
   if(data.action==='status'){await account();return reply({ok:true})}
   check(/^[a-z0-9-]{1,80}$/.test(data.id)&&Number.isInteger(data.revision),'Versão inválida.');

@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import {pauta} from '../pauta.js';
+import {pauta,replaceMissingPhotos} from '../pauta.js';
 const date='2026-12-20';
 const news=[
   {source:'IGN',title:'The first look',summary:'The game will be coming soon',date},
-  {source:'JBC',title:'Mangá novo chega ao Brasil',summary:'O livro vai sair em nova edição.',date},
+  {source:'JBC',image:'https://editor.com/a.jpg',title:'Mangá novo chega ao Brasil',summary:'O livro vai sair em nova edição.',date},
   {source:'JBC',title:'Second look',summary:'The game has a new story.',date}
 ];
 const works=[{kind:'Board game',title:'Carcassonne',description:'O jogo começa com uma peça. Você decide onde construir.',collected:true,cover:'covers/exemplo.jpg'}];
@@ -28,3 +28,15 @@ for(const status of ['draft','approved']){
 const other={...articles[0],id:'outro'};
 const next=pauta({...essayInput,articles:[...articles,other],saved:[{...saved,status:'approved'}]});
 assert.equal(next.find(r=>r.content.kind==='Contraponto').content.section,'#contraponto/ler/outro');
+
+const headline=rows.find(x=>x.content.kind==='Notícias');
+const sample=headline.content.items[0];
+const backup={...sample,tag:'JBox',title:'Mais um anime chega ao Brasil',scene:'https://jbox.com/b.jpg',url:'https://jbox.com/post'};
+headline.alternates=[{...sample,tag:'IGN',title:'Jogo novo',scene:'https://example.org/fail.jpg'},backup];
+const replace=(row,valid=()=>true)=>replaceMissingPhotos(row,[{status:'rejected'}],async i=>{if(i!==backup)throw Error()},valid);
+const fixed=await replace(headline);
+assert.deepEqual(fixed.items,[backup]);
+assert.ok(fixed.caption.includes(backup.title)&&!fixed.caption.includes(sample.title));
+assert.equal(await replace({...headline,status:'draft'}),null);
+assert.equal(await replace(headline,()=>false),null);
+assert.equal(headline.content.items[0],sample);
