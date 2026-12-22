@@ -84,6 +84,7 @@ window.fetch=async (input,opts)=>{
   if(url.includes('/rest/v1/works?'))return Response.json([{id:'test',title:'Teste de leitura',kind:'Livro',published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.includes('/rest/v1/ug_mira?')){
+    if(window.failHome)return new Response(null,{status:503});
     if(opts?.method==='PATCH')window.slot=JSON.parse(opts.body).escolhas;
     return Response.json([{escolhas:window.slot||[]}]);
   }
@@ -159,6 +160,11 @@ assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').
 assert.equal(await inspect("document.querySelector('#cp-call > .cp-call')?.hash"),'#contraponto/ler/teste');
 assert.equal(await inspect("document.querySelector('#cp-call > [data-receive]')?.href"),'https://fabiosouzagyp.substack.com/subscribe');
 assert.ok(await inspect("document.querySelector('#cp-call [data-receive]').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth"));
+await inspect(`window.failHome=true;import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());void 0`);
+await until("!!document.querySelector('[data-retry-home]')");
+await inspect("window.failHome=false");
+await click('[data-retry-home]');
+await until("!document.querySelector('[data-retry-home]') && !!document.querySelector('.ug-counts')");
 if(await inspect("document.querySelector('#cp-more').offsetWidth>0")){
   await click('#cp-more');
   await click('#cp-menu a[href="#noticias"]');

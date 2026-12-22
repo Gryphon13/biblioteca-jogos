@@ -643,10 +643,10 @@ function moveResults(){
 function results(){
   if(front){
     const pinned=pinnedNews();
-    $('#feed').innerHTML=`<section class="ug-pinned">
-      <header class="ug-between"><h2>${pinned.length?'Notícias fixadas':'Notícias'}</h2>
+    $('#feed').innerHTML=pinned.length?`<section class="ug-pinned">
+      <header class="ug-between"><h2>Notícias fixadas</h2>
         <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
-      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`;
+      <div class="news-list">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>';
     highlights();
     return;
   }

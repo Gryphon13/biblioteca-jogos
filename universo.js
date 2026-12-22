@@ -181,7 +181,7 @@ function artwork(w,lazy=true){
 export function latestRadar(){
   return app.api('/rest/v1/rpc/latest_radar',{method:'POST',body:'{}',access:false,signal:AbortSignal.timeout(7500)});
 }
-let curated=[],curationReady=false;
+let curated=[],curationReady=false,lastCounts='',retrying=false;
 function publicPool(){
   const games=new Map(allGames().map(w=>[w.id,{...w,rating:w.game.rating}]));
   return [...works.filter(w=>w.published),...games.values()];
@@ -190,15 +190,18 @@ function currentShelf(home=true){
   return shelf(highlightsFor(publicPool(),curated),artwork,home);
 }
 function publicCounts(){
-  if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return '';
+  if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return lastCounts;
   const owned=works.filter(w=>w.published&&w.collected);
   const groups=[['games-biblioteca','Jogos',titleCount(app.games())],
     ['livros','Livros, HQs e mangás',owned.filter(w=>reading.includes(w.kind)).length],
     ['colecoes','LPs',owned.filter(w=>w.kind==='LP').length],['mesa','Jogos de mesa',owned.filter(w=>w.kind==='Board game').length]];
-  return `<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
+  return lastCounts=`<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
 }
 function refreshFront(){
-  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+publicCounts():'';
+  const failure=offline||gamesUnavailable||worksLoaded&&!curationReady;
+  const notice=failure?`<div class="ug-actions" role="status"><span>Não foi possível atualizar toda a capa.</span>
+    <button class="tool" data-retry-home ${retrying?'disabled':''}>${retrying?'Atualizando…':'Tentar de novo'}</button></div>`:'';
+  $('#ug-front').innerHTML=screen==='inicio'?notice+currentShelf()+publicCounts():'';
 }
 export function homeChoice(){
   refreshFront();
@@ -1117,6 +1120,13 @@ function choose(id){
 }
 async function click(button){
   const d=button.dataset;
+  if(d.retryHome!=null){
+    if(retrying)return;
+    retrying=true;refreshFront();
+    try{await Promise.all([updateUniverse(),gamesUnavailable&&app.retryGames()])}
+    finally{retrying=false;refreshFront()}
+    return;
+  }
   if(d.login!=null)return $('#account-button').click();
   if(d.work)return openWork(d.work);
   if(d.suggest!=null)return contribute();
@@ -1166,7 +1176,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});
