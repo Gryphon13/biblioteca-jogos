@@ -893,6 +893,10 @@ await until("document.querySelectorAll('[data-row]').length===3 && document.quer
 await fillText('#studio-slide','Título de teste');
 await click('#ranking-panel [data-row="2"] [data-up]');
 await until("document.querySelector('#ranking-panel [data-row=\"1\"] [data-go]')?.textContent.includes('Título de teste')");
+await inspect("document.querySelector('.rank-sequence [data-go]').textContent='Título muito longo '.repeat(15);document.querySelector('.rank-fields details').open=true");
+const rankSize=await inspect('[document.documentElement.scrollWidth,innerWidth]');
+console.log('Ranking aberto · página e tela',rankSize);
+assert.equal(rankSize[0],rankSize[1]);
 await click('#ranking-panel [data-end]');
 await until("document.querySelectorAll('#studio-pager button').length===5");
 assert.ok(await inspect("document.querySelector('#ig-form').hidden && document.documentElement.scrollWidth<=innerWidth"));

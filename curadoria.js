@@ -1,4 +1,4 @@
-import {review} from './carta.js?v=ios129';
+import {review} from './carta.js?v=ios131';
 import {privateMarket} from './acervo.js?v=ios88';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';

@@ -47,7 +47,7 @@
 .cr-nav a[aria-current]{background:color-mix(in srgb,var(--cr-blue) 14%,transparent);color:var(--cr-blue)}
 .cr-nav a:nth-child(4),.cr-nav a:nth-child(7){margin-top:14px;position:relative}
 .cr-nav a:nth-child(4):before,.cr-nav a:nth-child(7):before{content:'';position:absolute;inset:-9px 10px auto;border-top:1px solid var(--ug-rule)}
-.cr-nav b,.cr-queue b,.cr-count{margin-left:auto;font-size:.93em;color:var(--cr-amber);font-weight:640}
+.cr-nav b,.cr-queue b,.cr-count{white-space:nowrap;flex-shrink:0;margin-left:auto;font-size:.93em;color:var(--cr-amber);font-weight:640}
 .cr-count{color:var(--muted);font-size:.82em}
 .cr-tile,.cr-status{display:inline-flex;align-items:center;justify-content:center;flex:none;gap:6px;font-weight:620}
 .cr-tile{width:2.32em;height:2.32em;background:color-mix(in srgb,currentColor 12%,transparent);border-radius:.74em}
@@ -228,3 +228,15 @@
 #ug-audience .wa-report details[open]>summary::before{transform:rotate(90deg)}
 #ug-audience .wa-report summary span{overflow-wrap:anywhere}
 #ug-audience .wa-report :is(summary,p)>b{white-space:nowrap;margin-left:auto;color:var(--text);font-variant-numeric:tabular-nums}
+
+#cr-carta,#cr-carta :is(form,details,summary,select,[data-blocks],.ug-actions){min-width:0;max-width:100%;overflow-wrap:anywhere}
+#cr-carta select{width:100%;min-height:44px;color:var(--text);background:var(--cr-pane);border:1px solid var(--ug-rule);padding:9px 12px;border-radius:12px;font-size:16px}
+#cr-carta [data-blocks] details{padding:6px 12px;border-bottom:1px solid var(--ug-rule)}
+#cr-carta [data-blocks] details[open]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:18px}
+#cr-carta summary[draggable=true]{cursor:grab}
+#cr-carta [data-preview]{white-space:normal;width:100%;margin:18px auto}
+#cr-carta canvas{display:block;width:min(100%,220px)}
+#cr-carta [data-warn]{color:var(--gold,var(--text));font-size:14px}
+#cr-carta .ug-actions{display:flex;flex-wrap:wrap;gap:8px}
+#cr-carta .ug-actions select{flex:1 1 200px}
+#cr-carta [data-issue]{margin-block:12px}

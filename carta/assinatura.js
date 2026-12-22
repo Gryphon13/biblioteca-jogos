@@ -1,4 +1,4 @@
-const match=location.hash.match(/^#(confirmar|sair)\/([0-9a-f-]{36})$/);
+const match=location.hash.match(/^#(confirmar|sair)\/([0-9a-f-]{36}(?:\.[A-Za-z0-9_-]{40,390})?)$/);
 history.replaceState(null,'',location.pathname);
 const statusBox=document.querySelector('p'),button=document.querySelector('button');
 if(match){

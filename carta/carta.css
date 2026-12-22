@@ -1,2 +1,6 @@
 body{display:grid;min-height:100svh;margin:0;place-items:center;background:#101520;color:#f8fafc;font:17px/1.5 system-ui}
 main{max-width:28rem;padding:2rem}a,strong{color:#85d2ff}button{font:inherit;border:0;border-radius:2rem;background:#85d2ff;color:#102338;min-height:44px;padding:.6rem 1.1rem;cursor:pointer}a{display:block;margin-top:1.5rem}
+
+.archive{box-sizing:border-box;max-width:680px;width:100%;padding:16px;overflow-wrap:anywhere}
+.archive article a{display:inline;margin:0}
+.archive nav a{min-height:44px}

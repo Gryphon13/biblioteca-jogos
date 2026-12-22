@@ -4,8 +4,8 @@ import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios122';
 import {setupGroups} from './grupos.js?v=ios128';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios128';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios128';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios131';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios131';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -15,11 +15,11 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios129';
-import {mountStudio} from './divulgacao.js?v=ios129';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios131';
+import {mountStudio} from './divulgacao.js?v=ios131';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios129';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios128';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios131';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios131';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1012,7 +1012,7 @@ function paint(){
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
         <h3>Carta do Grifo</h3>
-        <p>O Universo Gryphon usa a Brevo para enviar a confirmação e a Carta semanal gratuita. A lista é independente do Substack. Guardamos em área privada seu e-mail, as datas do pedido e da confirmação e os códigos de confirmação e cancelamento. O pedido expira em 48 horas e a limpeza é diária. A inscrição confirmada dura até você clicar em “Cancelar inscrição” no rodapé de qualquer edição. O clique remove seu cadastro.</p>
+        <p>O Universo Gryphon usa a Brevo para enviar a confirmação e a Carta semanal gratuita. A lista é independente do Substack. O endereço da inscrição fica na Brevo, que processa os envios. No banco da Carta guardamos identificadores de controle, as datas do pedido e da confirmação e os códigos de confirmação e cancelamento. O link de confirmação contém o endereço cifrado. Não incluímos a lista no backup do acervo. O pedido expira em 48 horas e a limpeza é diária. A inscrição confirmada dura até você clicar em “Cancelar inscrição” no rodapé de qualquer edição. O clique retira você da lista da Carta na Brevo e remove o registro da inscrição no site. O cancelamento não apaga registros de entrega da Brevo nem afeta outras listas.</p>
         <p>Para limitar abusos, guardamos um identificador da rede por 24 horas, com limpeza diária. Por até 90 dias após a semana da edição, mantemos o identificador interno da inscrição e o estado do envio para evitar repetições. O histórico editorial e as contagens gerais não incluem o endereço.</p>
         <h3>Acessos</h3>
         <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço no ensaio, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
@@ -1665,11 +1665,14 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios129';
+import {signup} from './carta.js?v=ios131';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();
-  context.letterPicks=()=>({news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:orderedRows('mira')});
+  context.letterPicks=()=>({news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:highlightsFor(publicPool(),curated,dismissed).map(({work,phrase,mark})=>{
+    const image=coverChoices(work.volumes?.[0]?.work||work)[0]?.replaceAll('&amp;','&');
+    return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
+  })});
   app=context;
   setupBack();
   setupOrder(openOrder,reorder);

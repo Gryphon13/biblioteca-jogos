@@ -109,7 +109,7 @@ export function rankEditor(root,c,api){
  $('[data-history-rank]').onclick=async()=>{
    const dest=$('[data-revisions]');dest.textContent='Buscando…';
    try{
-    const versions=await request('ug_rank_versions?select=revision,saved_at&post=eq.'+id+'&order=saved_at.desc&limit=12');
+    const versions=await request('ug_rank_versions?select=revision,saved_at&post=eq.'+id+'&order=saved_at.desc,revision.desc&limit=12');
     dest.textContent=versions.length?'':'Nenhuma versão anterior.';
     for(const v of versions){
       const b=document.createElement('button');b.type='button';b.textContent=(v.revision?'Versão '+v.revision:'Automático')+' · '+new Date(v.saved_at).toLocaleString('pt-BR');

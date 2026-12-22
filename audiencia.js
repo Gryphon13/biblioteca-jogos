@@ -1,3 +1,4 @@
+const clickLabel=n=>Number(n)===1?'clique':'cliques';
 import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios128';
 import {substackTarget} from './publicacao/substack.js?v=ios128';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
@@ -372,8 +373,8 @@ function substackPanel(data,periodEnd){
     .sort((a,b)=>total(b.items)-total(a.items)||b.views-a.views);
   return `<section class="aud-sub"><h3>Do Gryphon para o Substack</h3>
     <div class="aud-columns">
-      <p><strong>${value(sum(rows,'post'))}</strong> cliques em “Ler no Substack”</p>
-      <p><strong>${value(sum(rows,'subscribe'))}</strong> cliques para receber o próximo ensaio</p>
+      <p><strong>${value(sum(rows,'post'))}</strong> ${clickLabel(sum(rows,'post'))} em “Ler no Substack”</p>
+      <p><strong>${value(sum(rows,'subscribe'))}</strong> ${clickLabel(sum(rows,'subscribe'))} para receber o próximo ensaio</p>
       <p><strong>${ratio(rows)}</strong> das leituras estimadas com saída</p>
     </div>
     <small>${data.since?'Saídas registradas a partir de '+short(data.since)+'/'+data.since.slice(0,4)+'.':'Aguardando os primeiros registros.'}
@@ -383,7 +384,7 @@ function substackPanel(data,periodEnd){
     <h4>Por ensaio</h4>
     ${ranked.map(e=>{
       const bySource=group(e.items,'source',sources);
-      return `<details><summary><span>${esc(e.title)}</span><b>${value(total(e.items))} cliques</b></summary>
+      return `<details><summary><span>${esc(e.title)}</span><b>${value(total(e.items))} ${clickLabel(total(e.items))}</b></summary>
         <p>${fmt(e.views)} aberturas · ${fmt(e.readings)} leituras estimadas</p>
         <p>Ler no Substack · ${value(sum(e.items,'post'))} &nbsp; Receba · ${value(sum(e.items,'subscribe'))}</p>
         <p>Leituras com saída · ${ratio(e.items)} <small>(${fmt(sum(e.items,'paired'))} de ${fmt(sum(e.items,'measured'))} medidas)</small></p>
@@ -418,7 +419,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
     <section><h3>Contraponto e divulgação</h3>
       <div class="aud-columns">
         <p><strong>${fmt(sum(detail('reading')))}</strong> leituras estimadas<br><small>${fmt(sum(detail('article')))} aberturas de ensaios</small></p>
-        <p><strong>${fmt(sum(detail('receive')))}</strong> cliques em “Receba o próximo ensaio” no histórico</p>
+        <p><strong>${fmt(sum(detail('receive')))}</strong> ${clickLabel(sum(detail('receive')))} em “Receba o próximo ensaio” no histórico</p>
         <p><strong>${shares?fmt(Number(shares.visits||0)+Number(shares.owner_visits||0)):'—'}</strong> visitas por links compartilhados</p>
       </div>
       <small>Estimamos uma leitura após 30 segundos com o texto visível e ao alcançar 75% dele. O clique abre o Substack e não confirma uma assinatura.</small>
@@ -428,7 +429,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
     ${Array.isArray(paths)?`<section class="wa-report"><h3>Divulgação por ensaio</h3>
       <small>Aberturas por link, leituras estimadas e cliques para ler no Substack. Reabrir o link pode contar outra vez.</small>
       ${paths.map(p=>`<p><strong>${esc(p.title)}</strong> · ${esc(({qr:'QR Code',grifo:'Minha divulgação',leitor:'Link de leitor'})[p.channel]||sources[p.channel]||p.channel)}
-        <br>${fmt(p.visits)} aberturas · ${fmt(p.readings)} leituras · ${fmt(p.posts)} cliques no Substack</p>`).join('')||'<p>Sem aberturas medidas no período.</p>'}</section>`:''}
+        <br>${fmt(p.visits)} aberturas · ${fmt(p.readings)} leituras · ${fmt(p.posts)} ${clickLabel(p.posts)} no Substack</p>`).join('')||'<p>Sem aberturas medidas no período.</p>'}</section>`:''}
     ${instagramPosts(posts)}
     ${sharePanel(shares,sum(current,'visits'))}
     ${n>1?chart('Visitas por dia',current.map(({day,visits})=>({name:short(day),value:!since||day<since?null:visits}))):''}

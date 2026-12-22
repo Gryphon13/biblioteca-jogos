@@ -1,6 +1,6 @@
 import {listCovers,cardTools} from './cartoes.js?v=ios128';
 import {groupLink,groupPicker} from './grupos.js?v=ios128';
-import {taggedLink} from './audiencia.js?v=ios128';
+import {taggedLink} from './audiencia.js?v=ios131';
 import {shortURL,slugify} from './links.js?v=ios128';
 import {shelves,ranges} from './leituras.js?v=ios115';
 import {label,toneFor} from './classificacoes.js?v=ios67';
