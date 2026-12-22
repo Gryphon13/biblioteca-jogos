@@ -1,7 +1,7 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios120';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,framingFields,highlightFrame} from './indicacoes.js?v=ios121';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios121';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios115';
@@ -292,14 +292,7 @@ function addLink(video){
     <small aria-live="polite" data-lookup></small>
     <strong data-existing hidden></strong>
     <div data-picture hidden>
-      <div data-preview-frame aria-label="Enquadramento da imagem" aria-describedby="frame-tip" role="group"></div>
-      <div data-framing hidden>
-        <small id="frame-tip">Arraste a imagem ou use as setas. Amplie para ajustar mais.</small>
-        <div class="ug-zoom">
-          <label>Zoom <output>100%</output><input type="range" min="100" max="250" value="100" step="1" aria-label="Zoom da imagem"></label>
-          <button type="button" class="ug-pin" data-reset-frame>Redefinir</button>
-        </div>
-      </div>
+      ${framingFields("frame-tip")}
       <a class="ug-link" target="_blank" rel="noopener noreferrer">Abrir imagem ↗</a>
       <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
     </div>
@@ -358,10 +351,11 @@ function editMedia(item,fromLink=false,photo=null,frame){
   const key=item.video?'video':'news',id=item.url;
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
+  const crop=saved&&!fromLink?highlightFrame(shown.find(row=>row.url===id),key==='video'):null;
   const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
   editChoice({id,title:item.title},saved,async(next,replaceId)=>{
     if(next){
-      const framing=frame??(!saved?item.image_frame:null);
+      const framing=crop?.read()??frame??(!saved?item.image_frame:null);
       if(framing)next.frame=framing;
     }
     if(next&&photo){
@@ -385,7 +379,7 @@ function editMedia(item,fromLink=false,photo=null,frame){
     if(manual||fromLink)close();
     await updateUniverse();
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
-  },choices(),{media:true});
+  },choices(),{media:true,picture:crop?.element});
 }
 export function newsPin(item){
   if(!isAdmin()||!linksReady||!url(item.url))return '';
@@ -403,7 +397,7 @@ export function mediaControls(item){
     (ownerOrder()?handle(item.title):'');
 }
 export function pinnedNews(){
-  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,image_frame:p.annotation?.frame,categories:[],more:[]}));
+  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,image_frame:p.annotation?.frame??p.image_frame,categories:[],more:[]}));
 }
 export function selectNews(recent){
   const used=new Set(),picked=[];

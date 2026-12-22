@@ -100,6 +100,40 @@ export function panFrame(start,width,height,naturalWidth,naturalHeight,dx,dy){
   const move=(pos,delta,extra)=>extra>.5?pos-100*delta/extra:pos;
   return framing([move(x,dx,naturalWidth*scale-width),move(y,dy,naturalHeight*scale-height),zoom]);
 }
+export const framingFields=tip=>`
+      <div data-preview-frame aria-label="Enquadramento da imagem" aria-describedby="${tip}" role="group"></div>
+      <div data-framing hidden>
+        <small id="${tip}">Arraste a imagem ou use as setas. Amplie para ajustar mais.</small>
+        <div class="ug-zoom">
+          <label>Zoom <output>100%</output><input type="range" min="100" max="250" value="100" step="1" aria-label="Zoom da imagem"></label>
+          <button type="button" class="ug-pin" data-reset-frame>Redefinir</button>
+        </div>
+      </div>`;
+
+export function highlightFrame(row,video){
+  const src=row.annotation?.image||row.image;
+  if(!src)return null;
+  const element=document.createElement('div');
+  element.innerHTML=framingFields('highlight-tip');
+  const frame=element.querySelector('[data-preview-frame]'),crop=frameEditor(element,frame);
+  const position=row.annotation?.frame??row.image_frame;
+  const img=new Image();
+  img.alt=video?'Miniatura do vídeo':'Imagem da notícia';
+  img.referrerPolicy='no-referrer';
+  frame.textContent='Carregando imagem…';
+  img.onload=()=>{
+    frame.replaceChildren(img);
+    crop.set(img,position);
+  };
+  img.onerror=()=>{
+    const note=document.createElement('small');
+    note.textContent='Prévia indisponível. O enquadramento salvo será mantido.';
+    element.replaceChildren(note);
+  };
+  try{img.src=photoURL(src)}catch{img.onerror()}
+  return {element,read:crop.read};
+}
+
 function frameEditor(picture,frame){
   const tools=picture.querySelector('[data-framing]'),zoom=tools.querySelector('input'),output=tools.querySelector('output');
   let image,value,drag;

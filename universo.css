@@ -94,7 +94,7 @@ dialog [data-back]+:is(h2,strong,div){flex:1;min-width:0;overflow-wrap:anywhere}
 .ug-form .ug-zoom output{min-width:4ch;font-variant-numeric:tabular-nums}
 .ug-form .ug-zoom input[type=range]{width:100%;min-width:0;accent-color:var(--accent);margin:0;padding:0;border:none;background:transparent}
 .ug-form .ug-zoom button{min-height:44px}
-.ug-form [data-picture] label{min-height:44px}
+.ug-form :is([data-picture],[data-framing]) label{min-height:44px}
 .ug-form [data-swap-picture]{display:grid;gap:8px}
 .ug-form [data-swap-picture] .ug-actions{gap:6px 10px}
 .ug-form [data-swap-picture] button{min-height:44px;font-size:14px}

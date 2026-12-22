@@ -71,7 +71,7 @@ export function stars(value,title='Nota do Gryphon'){
       ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${value===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
       <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>`;
 }
-export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false}={}){
+export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false,picture=null}={}){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   const automatic=fromShelf&&!saved;
@@ -94,6 +94,7 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
         ${saved?'<button class="ug-pin" data-unpin>Desafixar</button>':''}</div>
     </div>`;
   const status=dialog.querySelector('[role=status]');
+  if(picture)dialog.querySelector('.ug-form > strong').after(picture);
   bindPhrase(dialog,item,work,status);
   if(!media){
     for(const radio of dialog.querySelectorAll('[name=rating]'))radio.onchange=()=>{item.rating=Number(radio.value)};
