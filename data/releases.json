@@ -596,7 +596,11 @@
   "summary": "O Path of Exile 2 é um RPG de Ação da nova geração criado pela Grinding Gear Games.",
   "studio": "Grinding Gear Games",
   "steamBR": "2026-12-11",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/path-of-exile-2/9ND8N4RW5GHX"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Dome Keeper",
@@ -610,7 +614,11 @@
   "imagePage": "https://store.steampowered.com/app/1637320/",
   "artChecked": "2026-12-18",
   "summary": "Defenda-se de hordas de alienígenas neste roguelike de ação e mineração.",
-  "studio": "Bippinbits"
+  "studio": "Bippinbits",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/dome-keeper-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "The Invincible",
@@ -621,7 +629,11 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/5/59/The_Invincible_cover_art.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/The_Invincible_%28video_game%29",
-  "summary": "The Invincible is a 2023 adventure video game developed by Starward Industries and published by 11 Bit Studios. It is an adaptation…"
+  "summary": "The Invincible is a 2023 adventure video game developed by Starward Industries and published by 11 Bit Studios. It is an adaptation…",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/the-invincible-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Silver Palace",
@@ -644,7 +656,11 @@
   "imagePage": "https://store.steampowered.com/app/3936730/",
   "artChecked": "2026-12-18",
   "summary": "STARDUST: Wish of Witch is a single-player SRPG beautifully crafted in pixel art.",
-  "studio": "Kniv Studio Co., Ltd."
+  "studio": "Kniv Studio Co., Ltd.",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/stardust-wish-of-witch-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Commandos: Origins Deluxe Edition",
@@ -653,7 +669,11 @@
   "url": "https://en.wikipedia.org/wiki/Commandos:_Origins",
   "context": "RTS · Claymore Game Studios, Engine Software",
   "artChecked": "2026-12-19",
-  "summary": "Commandos: Origins is a real-time tactics video game, developed by Claymore Game Studios and published by Kalypso Media for PlayStation 5, Xbox…"
+  "summary": "Commandos: Origins is a real-time tactics video game, developed by Claymore Game Studios and published by Kalypso Media for PlayStation 5, Xbox…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/commandos-origins-deluxe-edition-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Crushed Nuts",
@@ -683,7 +703,11 @@
   "imagePage": "https://store.steampowered.com/app/1635500/",
   "artChecked": "2026-12-19",
   "summary": "Unleash the power of the elements and face your destiny.",
-  "studio": "ShrooMoon UG"
+  "studio": "ShrooMoon UG",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/elements-destiny-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Hubert",
@@ -710,7 +734,11 @@
   "summary": "A atemporal aventura de terror psicológico do tipo “apontar e clicar”, Sanitarium™, retorna com novas melhorias.",
   "studio": "QUByte Interactive, DreamForge Intertainment",
   "steamBR": "2026-12-15",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sanitarium-enhanced/9MXK2BDBF8HS"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Star Wars: The Old Republic – Masters of the Force",
@@ -727,7 +755,11 @@
   "url": "https://en.wikipedia.org/wiki/Yooka-Laylee_and_the_Impossible_Lair",
   "context": "Plataforma · Playtonic Games",
   "artChecked": "2026-12-18",
-  "summary": "Yooka-Laylee and the Impossible Lair is a platform game developed by Playtonic Games and published by Team17 in 2019. A spin-off to…"
+  "summary": "Yooka-Laylee and the Impossible Lair is a platform game developed by Playtonic Games and published by Team17 in 2019. A spin-off to…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/yooka-laylee-and-the-impossible-lair-definitive-edition-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Bokura",
@@ -757,7 +789,11 @@
   "summary": "Why survive the zombie apocalypse when you can start one?",
   "studio": "THE FIRST ZOMBIE 製作委員会",
   "steamBR": "2026-12-16",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/the-first-zombie-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Ame no Chi Hare Onna (JP)",
@@ -787,7 +823,11 @@
   "imagePage": "https://store.steampowered.com/app/1812860/",
   "artChecked": "2026-12-18",
   "summary": "Molde e lidere sua família completamente personalizável (e atolada em dívidas) de Inquisidores, com a tarefa de caçar monstros cromáticos que infestam a cidade.",
-  "studio": "Chromatic Ink"
+  "studio": "Chromatic Ink",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/dice-gambit-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 2 [ s ]",
@@ -960,7 +1000,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/everholm/9N53MXMQ3MV3",
    "Switch": "https://www.nintendo.com/pt-br/store/products/everholm-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Bad House",
@@ -1784,7 +1825,8 @@
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/villion-code-switch-2/",
    "Switch": "https://www.nintendo.com/pt-br/store/products/villion-code-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Voivod: The Nuclear Warrior",
@@ -1805,7 +1847,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/voivod-the-nuclear-warrior/9P7W15Z73W5P",
    "Switch": "https://www.nintendo.com/pt-br/store/products/voivod-the-nuclear-warrior-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Caladrius 2/Dark Element",
@@ -1822,7 +1865,8 @@
   "studio": "MOSS Co., Ltd.",
   "steamBR": "2027-01-27",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Hollow Home",
@@ -1856,7 +1900,8 @@
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/2975260/",
   "summary": "Desperte como uma boneca em busca de sua amada.",
-  "studio": "Glass Head Dolls"
+  "studio": "Glass Head Dolls",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Rockbeasts",
@@ -1871,7 +1916,8 @@
   "summary": "Um RPG de gestão em que você guia uma banda grunge da obscuridade da garagem para a glória do palco.",
   "studio": "LICHTHUND",
   "steamBR": "2027-01-27",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "psChecked": "2026-12-22"
  },
  {
   "title": "The 9th Dragon",
@@ -1888,7 +1934,8 @@
   "studio": "FrameOver",
   "steamBR": "2027-01-28",
   "earlyAccess": false,
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Come to my Party!",
@@ -1938,7 +1985,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ever-after-again-a-stories-adventure/9NSXN3QCQ552",
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/ever-after-again-a-stories-adventure-switch-2/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Fate/Extra Record",
@@ -1959,7 +2007,8 @@
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/fate-extra-record-switch-2/",
    "Switch": "https://www.nintendo.com/pt-br/store/products/fate-extra-record-switch/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-21",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Gal Guardians: Servants of the Dark",
