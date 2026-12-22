@@ -1,4 +1,4 @@
-import {prepareCover,usableImage} from './capas.js?v=ios119';
+import {prepareCover,usableImage} from './capas.js?v=ios120';
 
 export function editorialURL(raw){
   const u=new URL(raw.trim());
@@ -48,6 +48,7 @@ export function mergeLinks(items,links){
     const key=editorialKey(item.url),saved=manual.get(key);
     if(!saved)return item;
     manual.delete(key);
+    if(saved.image_frame&&saved.image)return {...item,url:saved.url,image:saved.image,image_frame:saved.image_frame};
     return saved.url===item.url?item:{...item,url:saved.url};
   });
   return [...manual.values(),...collected];
@@ -84,6 +85,62 @@ export function photoURL(raw){
   return url.href;
 }
 
+const percent=(n,min,max,fallback)=>Number.isFinite(n)?Math.max(min,Math.min(max,Math.round(n))):fallback;
+function framing(value){
+  return [percent(value?.[0],0,100,50),percent(value?.[1],0,100,50),percent(value?.[2],100,250,100)];
+}
+export function frameStyle(value){
+  const [x,y,zoom]=framing(value),point=x+'% '+y+'%';
+  // Usar a mesma origem para o zoom mantém as bordas do quadro cobertas.
+  return 'object-position:'+point+';transform-origin:'+point+';transform:scale('+zoom/100+')';
+}
+export function panFrame(start,width,height,naturalWidth,naturalHeight,dx,dy){
+  const [x,y,zoom]=framing(start);
+  const scale=Math.max(width/naturalWidth,height/naturalHeight)*zoom/100;
+  const move=(pos,delta,extra)=>extra>.5?pos-100*delta/extra:pos;
+  return framing([move(x,dx,naturalWidth*scale-width),move(y,dy,naturalHeight*scale-height),zoom]);
+}
+function frameEditor(picture,frame){
+  const tools=picture.querySelector('[data-framing]'),zoom=tools.querySelector('input'),output=tools.querySelector('output');
+  let image,value,drag;
+  function update(next){
+    value=framing(next);
+    if(image)image.style.cssText=frameStyle(value);
+    zoom.value=value[2];
+    output.value=value[2]+'%';
+  }
+  function set(img,position){
+    drag=null;image=img;
+    tools.hidden=!img;
+    if(img){img.draggable=false;frame.tabIndex=0}
+    else frame.removeAttribute('tabindex');
+    update(position);
+  }
+  zoom.oninput=()=>update([value[0],value[1],zoom.valueAsNumber]);
+  tools.querySelector('[data-reset-frame]').onclick=()=>update();
+  frame.onpointerdown=e=>{
+    if(!image||!e.isPrimary||e.button!==0)return;
+    frame.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:value};
+  };
+  frame.onpointermove=e=>{
+    if(drag?.id!==e.pointerId)return;
+    update(panFrame(drag.start,frame.clientWidth,frame.clientHeight,image.naturalWidth,image.naturalHeight,
+      e.clientX-drag.x,e.clientY-drag.y));
+  };
+  frame.onlostpointercapture=frame.onpointercancel=frame.onpointerup=e=>{
+    if(drag?.id===e.pointerId)drag=null;
+  };
+  frame.onkeydown=e=>{
+    if(!image||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+    e.preventDefault();
+    const step=e.shiftKey?10:2;
+    update(panFrame(value,frame.clientWidth,frame.clientHeight,image.naturalWidth,image.naturalHeight,
+      e.key==='ArrowLeft'?-step:e.key==='ArrowRight'?step:0,e.key==='ArrowUp'?-step:e.key==='ArrowDown'?step:0));
+  };
+  return {set,read:()=>image?value:undefined};
+}
+
 // Nothing is uploaded until the owner confirms the list or highlight.
 function pictureEditor(form,upload){
   const fields=form.elements,controls=form.querySelector('[data-swap-picture]');
@@ -91,9 +148,11 @@ function pictureEditor(form,upload){
   const toggle=controls.querySelector('[data-image-url]'),restore=controls.querySelector('[data-original]');
   const note=controls.querySelector('[data-photo-status]');
   const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
-  const frame=picture.querySelector('[data-preview-frame]'),option=picture.querySelector('label');
-  let base,stored,optional,video,local,timer,generation=0,choice,pending=false;
-  function show(src,custom=false){
+  const frame=picture.querySelector('[data-preview-frame]'),option=fields.includeImage.closest('label');
+  const crop=frameEditor(picture,frame);
+  let base,baseFrame,stored,optional,video,local,timer,generation=0,choice,pending=false;
+  function show(src,custom=false,position){
+    crop.set(null);
     frame.replaceChildren();
     picture.hidden=!src;
     option.hidden=!optional||custom;
@@ -118,6 +177,7 @@ function pictureEditor(form,upload){
       if(!frame.contains(message))return;
       if(custom&&!usableImage(img))return img.onerror();
       message.replaceWith(img);
+      crop.set(img,position);
       if(custom)pending=submit.disabled=false;
     };
     img.src=src;
@@ -138,7 +198,7 @@ function pictureEditor(form,upload){
     clear();urlField(false);picker.value='';
     restore.hidden=true;
     choice=stored?async()=>null:null;
-    show(base);
+    show(base,false,baseFrame);
   }
   function reset(link,existing,isVideo){
     clear();urlField(false);picker.value='';
@@ -147,10 +207,11 @@ function pictureEditor(form,upload){
     optional=false;
     video=existing?.item.video??isVideo;
     base=existing?.item.image||link?.image;
+    baseFrame=existing?.item.image_frame;
     stored=existing?.item.annotation?.image;
     restore.hidden=!stored;
     try{base=photoURL(base)}catch{base=null}
-    show(stored||base);
+    show(stored||base,false,existing?.item.annotation?.frame??baseFrame);
   }
   function automatic(src){
     try{base=photoURL(src)}catch{return}
@@ -216,6 +277,7 @@ function pictureEditor(form,upload){
   return {reset,automatic,read(link){
     if(pending)throw Error();
     if(optional&&fields.includeImage.checked)link.image=base;
+    if(!optional||fields.includeImage.checked||choice)link.image_frame=crop.read();
     return choice;
   }};
 }

@@ -10,7 +10,7 @@ export const columns={
   "ug_channels": "channel,name,area,topic,state,priority,shorts,lives,language,priority_videos",
   "ug_connections": "id,origin,imdb,candidate,relation,target,state,modality,automatic,found_at",
   "ug_divulgacao": "id,content,status,revision,updated_at,approved_at",
-  "ug_editorial_links": "url,title,source,area,image,video,date,slot,featured_at,annotation",
+  "ug_editorial_links": "url,title,source,area,image,image_frame,video,date,slot,featured_at,annotation",
   "ug_mira": "id,escolhas,dismissed,extras",
   "ug_hidden_video": "work,video",
   "ug_links": "slug,title,target,kind,active,expires,created,updated,origin,custom",

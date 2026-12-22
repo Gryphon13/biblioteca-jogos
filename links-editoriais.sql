@@ -5,6 +5,7 @@ create table public.ug_editorial_links (
  source text not null check(length(trim(source)) between 1 and 200),
  area text not null check(length(area) between 1 and 80),
  image text check(image is null or image ~ '^https://[^[:space:]]+$'),
+ image_frame jsonb check(image_frame is null or image_frame::text ~ '^\[([0-9]{1,2}|100), ([0-9]{1,2}|100), (1[0-9]{2}|2[0-4][0-9]|250)\]$'),
  video boolean not null,
  date timestamptz not null default now(),
  slot smallint unique check(slot is null or (slot between 1 and 4 and video)),
@@ -28,8 +29,8 @@ declare
 begin
  if not coalesce((select private.is_library_owner(auth.uid())),false) then raise exception 'Acesso restrito'; end if;
  perform pg_advisory_xact_lock(714023);
- insert into public.ug_editorial_links(url,title,source,area,image,video,date)
- values(item->>'url',item->>'title',item->>'source',item->>'area',nullif(item->>'image',''),(item->>'video')::boolean,coalesce((item->>'date')::timestamptz,now()))
+ insert into public.ug_editorial_links(url,title,source,area,image,image_frame,video,date)
+ values(item->>'url',item->>'title',item->>'source',item->>'area',nullif(item->>'image',''),nullif(item->'image_frame','null'::jsonb),(item->>'video')::boolean,coalesce((item->>'date')::timestamptz,now()))
  on conflict(url) do nothing;
  select * into strict entry from public.ug_editorial_links where url=item->>'url';
  if entry.video is distinct from (item->>'video')::boolean then raise exception 'Tipo diferente'; end if;

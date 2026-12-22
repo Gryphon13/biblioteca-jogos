@@ -50,7 +50,8 @@ begin
     pos:=pos+1;
     target:=choice->>'id';
     note:=choice-'id';
-    if jsonb_typeof(note)<>'object' or note-'phrase'-'mark'-'image'<>'{}'::jsonb
+    if jsonb_typeof(note)<>'object' or note-'phrase'-'mark'-'image'-'frame'<>'{}'::jsonb
+       or (note ? 'frame' and (note->'frame')::text !~ '^\[([0-9]{1,2}|100), ([0-9]{1,2}|100), (1[0-9]{2}|2[0-4][0-9]|250)\]$')
        or (note ? 'image' and (jsonb_typeof(note->'image')<>'string'
          or length(note->>'image')>4096 or note->>'image' !~ '^https://[a-zA-Z0-9.-]+(/[^[:space:]]*)?$'))
        or (note ? 'phrase' and (jsonb_typeof(note->'phrase')<>'string' or length(note->>'phrase')>400))

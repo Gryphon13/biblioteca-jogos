@@ -1,11 +1,11 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios119';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios120';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios115';
-import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios119';
+import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
@@ -292,10 +292,15 @@ function addLink(video){
     <small aria-live="polite" data-lookup></small>
     <strong data-existing hidden></strong>
     <div data-picture hidden>
-      <a target="_blank" rel="noopener noreferrer" aria-label="Abrir imagem em uma nova aba">
-        <span data-preview-frame></span>
-        <span class="ug-link">Abrir imagem ↗</span>
-      </a>
+      <div data-preview-frame aria-label="Enquadramento da imagem" aria-describedby="frame-tip" role="group"></div>
+      <div data-framing hidden>
+        <small id="frame-tip">Arraste a imagem ou use as setas. Amplie para ajustar mais.</small>
+        <div class="ug-zoom">
+          <label>Zoom <output>100%</output><input type="range" min="100" max="250" value="100" step="1" aria-label="Zoom da imagem"></label>
+          <button type="button" class="ug-pin" data-reset-frame>Redefinir</button>
+        </div>
+      </div>
+      <a class="ug-link" target="_blank" rel="noopener noreferrer">Abrir imagem ↗</a>
       <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
     </div>
     <div data-swap-picture hidden>
@@ -325,10 +330,10 @@ function addLink(video){
   formAction(async data=>{
     let link,existing,photo;
     try{({link,existing,photo}=validate())}catch{status.textContent='Confira o endereço e a imagem escolhida.';return}
-    if(existing)return editMedia(existing.item,true,photo);
+    if(existing)return editMedia(existing.item,true,photo,link.image_frame);
     if(!data.title||!data.source){status.textContent='O conteúdo mudou. Cole o link novamente.';return}
     const pin=!!data.pin;
-    const item={url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
+    const item={url:link.url,image:link.image||null,image_frame:link.image_frame,title:data.title.trim(),source:data.source.trim(),
       area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
     if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
     if(pin)return editMedia({...item,manual:true},true,photo);
@@ -349,12 +354,16 @@ async function saveMedia(key,expected,items,entry=null){
   if(!isAdmin()||!linksReady)throw Error();
   await request('rpc/ug_set_highlights','POST',{section:key,expected,items,entry});
 }
-function editMedia(item,fromLink=false,photo=null){
+function editMedia(item,fromLink=false,photo=null,frame){
   const key=item.video?'video':'news',id=item.url;
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
   const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
   editChoice({id,title:item.title},saved,async(next,replaceId)=>{
+    if(next){
+      const framing=frame??(!saved?item.image_frame:null);
+      if(framing)next.frame=framing;
+    }
     if(next&&photo){
       const chosen=await photo();
       if(item.manual)item.image=chosen;
@@ -364,7 +373,7 @@ function editMedia(item,fromLink=false,photo=null){
     const target=saved?id:replaceId;
     const list=!next?expected.filter(v=>v.id!==id):target?expected.map(v=>v.id===target?next:v):[...expected,next];
     const {url,title,source,date,image,summary,area,manual}=item;
-    const entry=saved?null:{url,title,source,date,image,summary,area:area||'Games',video:key==='video',manual:!!manual};
+    const entry=saved?null:{url,title,source,date,image,image_frame:item.image_frame,summary,area:area||'Games',video:key==='video',manual:!!manual};
     try{await saveMedia(key,expected,list,entry)}
     catch(err){
       await updateUniverse();
@@ -394,7 +403,7 @@ export function mediaControls(item){
     (ownerOrder()?handle(item.title):'');
 }
 export function pinnedNews(){
-  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,categories:[],more:[]}));
+  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,image_frame:p.annotation?.frame,categories:[],more:[]}));
 }
 export function selectNews(recent){
   const used=new Set(),picked=[];
@@ -649,7 +658,7 @@ function serviceLinks(w){
 }
 function sameChoices(a,b){
   return a?.length===b.length&&a.every((v,i)=>v.id===b[i].id&&v.rating===b[i].rating&&v.phrase===b[i].phrase&&v.image===b[i].image&&
-    JSON.stringify(v.mark)===JSON.stringify(b[i].mark));
+    JSON.stringify(v.mark)===JSON.stringify(b[i].mark)&&JSON.stringify(v.frame)===JSON.stringify(b[i].frame));
 }
 async function saveChoices(escolhas,hidden=dismissed,previous=curated){
   if(!isAdmin()||!curationReady)throw Error();
