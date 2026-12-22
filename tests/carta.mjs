@@ -6,10 +6,10 @@ const letter=digest([{id:'x',content:{title:'Ensaio'}}],{
 });
 for(const term of ['Ensaio','#contraponto/ler/x','#obra/series%3Aabc','Notícia','Outro título','https://example.org/v'])assert.ok(letter.includes(term));
 const env={SUPABASE_SERVICE_ROLE_KEY:'fake',SUPABASE_URL:'https://example.invalid',CP_BREVO_KEY:'fake',UG_CONTACT_API_KEY:'fake'};
-let api,requests=2,confirmations=[],ops=[];
+let sender='carta@universogryphon.com.br',api,requests=2,confirmations=[],ops=[];
 globalThis.Deno={env:{get:k=>env[k]},serve:f=>api=f};
 globalThis.fetch=async (url,o)=>{
-  if(url.endsWith('/ug_letter_sender'))return Response.json('sender@example.invalid');
+  if(url.endsWith('/ug_letter_sender'))return Response.json(sender);
   if(url.endsWith('/ug_curador'))return Response.json(o.headers.Authorization==='Bearer owner');
   if(url.includes('aggregatedReport'))return Response.json({requests});
   const data=JSON.parse(o.body);
@@ -38,9 +38,16 @@ assert.equal((await call(signup)).status,429);
 requests=null;
 assert.equal((await call(signup)).status,429);
 assert.equal(confirmations.length,0);
+const correct=sender;
+sender=null;
+for(const action of ['subscribe','send','resume'])assert.equal((await call({...signup,action},'Bearer owner')).status,503);
+sender=correct;
 requests=0;
 assert.equal((await call(signup)).status,200);
 assert.equal(confirmations.length,1);
 assert.ok(confirmations[0].textContent.includes('/carta/#confirmar/x'));
 assert.ok(confirmations[0].textContent.includes('/carta/#sair/y'));
 console.log('Carta · seleção, remetente simulado, acesso, consentimento e limite OK');
+
+assert.equal(confirmations[0].sender.email,correct);
+assert.equal(confirmations[0].replyTo.email,'universogryphon@gmail.com');

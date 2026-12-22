@@ -2,6 +2,14 @@ const site='https://www.universogryphon.com.br/';
 export function signup(app){
   const form=document.getElementById('carta-form');
   if(!form)return;
+  const status=form.querySelector('[role=status]');
+  status.textContent='Inscrições temporariamente pausadas.';
+  app.api('/functions/v1/ug-carta',{access:false,method:'POST',body:JSON.stringify({action:'health'})}).then(data=>{
+    if(data?.ready===true){
+      form.elements.email.disabled=form.querySelector('button').disabled=false;
+      status.textContent='';
+    }
+  }).catch(()=>{});
   form.onsubmit=async e=>{
     e.preventDefault();
     const button=form.querySelector('button'),status=form.querySelector('[role=status]');

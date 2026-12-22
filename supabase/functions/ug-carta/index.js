@@ -10,9 +10,9 @@ async function rpc(name,data,jwt='Bearer '+service){
   return r.json();
 }
 const op=(op,args)=>rpc('ug_letter_op',{op,args});
-let verifiedSender;
+const address="carta@universogryphon.com.br";
 async function sender(){
-  return verifiedSender||=await rpc('ug_letter_sender',{});
+  return await rpc('ug_letter_sender',{})===address?address:null;
 }
 async function quota(){
   if(!provider['api-key']||!await sender())return 0;
@@ -23,10 +23,11 @@ async function quota(){
   return Number.isSafeInteger(requests)&&requests>=0?Math.max(0,300-requests):0;
 }
 async function mail(email,subject,body,cancel){
+  if(!await sender())return false;
   const exit=site+'/carta/#sair/'+cancel;
   const response=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:provider,
     signal:AbortSignal.timeout(9000),body:JSON.stringify({
-      sender:{name:'Universo Gryphon',email:await sender()},to:[{email}],subject,
+      sender:{name:'Universo Gryphon',email:address},replyTo:{email:'universogryphon@gmail.com'},to:[{email}],subject,
       textContent:body+'\n\nUniverso Gryphon · Carta do Grifo\nCancelar inscrição em um clique\n'+exit
     })});
   return response.ok;
@@ -68,6 +69,7 @@ Deno.serve(async req=>{
       return reply(await op(action,{token:data.token}));
     }
     if(action==='health')return reply({ready:await quota()>40});
+    if(['subscribe','send','resume'].includes(action)&&!await sender())return error('Carta pausada até a autenticação do remetente.',503);
     if(action==='subscribe'){
       const email=typeof data.email==='string'?data.email.trim().toLowerCase():'';
       if(data.website||data.consent!==true||email.length>254||!/^[a-z0-9._%+~-]+@[a-z0-9.-]+\.[a-z]{2,63}$/.test(email))return error('Confira o e-mail.');
