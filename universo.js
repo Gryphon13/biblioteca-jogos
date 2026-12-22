@@ -637,9 +637,6 @@ function row(w,extra='',classification=''){
     <span><strong>${esc(w.title)}</strong><button class="mk-open" data-work="${esc(w.id)}" aria-label="Abrir ficha de ${esc(w.title)}"></button>${credit?`<small>${credit}</small>`:''}${classification}</span><b aria-hidden="true">›</b></article>`;
 }
 const hasSynopsis=w=>(reading.includes(w.kind)||w.kind==='Board game')&&!!w.description?.trim();
-function rateAction(w){
-  return isAdmin()?`<button type="button" class="ug-pin" data-rate-work="${esc(w.id)}">★ ${w.rating?'Editar nota':'Dar nota'}${w.volumes?' à série':''}</button>`:'';
-}
 function collectionRow(w){
   const tags=w.genres||[];
   const visible=prioritize(tags);
@@ -648,8 +645,7 @@ function collectionRow(w){
   const rating=w.rating?(w.creator?' · ':'')+'Gryphon ★ '+w.rating+'/5':'';
   const classification=labels.length?labels.map(label).join(' · '):esc(w.kind);
   const preview=hasSynopsis(w)?`<span class="ug-excerpt" aria-hidden="true">${esc(w.description)}</span>`:'';
-  const rate=rateAction(w);
-  return row(w,rating,`<small class="ug-genres">${classification}</small>${rate}${referenceScore(w)}${priceBadge(w)}${preview}${miraButton(w.id)}`);
+  return row(w,rating,`<small class="ug-genres">${classification}</small>${referenceScore(w)}${priceBadge(w)}${preview}${miraButton(w.id)}`);
 }
 const watchStates=['Já assisti','Ainda não assisti','Assistindo','Quero assistir','Interrompi'];
 const onScreen=kind=>['Anime','Filme','Série'].includes(kind);
@@ -917,7 +913,6 @@ function readingRows(list){
         <button class="mk-open" aria-expanded="${expanded}" aria-controls="volumes-${i}" aria-label="${esc(g.name)} · ${a.length} ${g.unit}"></button>
         <small class="ug-genres">${label(first.kind)} · ${a.length} ${g.unit} · ${ranges(a)}</small>
         ${groupData('series:'+g.key).rating?`<small>Gryphon ★ ${groupData('series:'+g.key).rating}/5</small>`:''}
-        ${rateAction({id:'series:'+g.key,volumes:a,rating:groupData('series:'+g.key).rating})}
         ${miraButton('series:'+g.key)}
         ${lowest?priceBadge(lowest.work,(g.unit==='boxes'?'Box ':'Vol. ')+lowest.number+' · '):''}
       </span><span class="stack-chevron" aria-hidden="true">⌄</span>
@@ -1172,7 +1167,7 @@ function paint(){
       grid.onclick=e=>{
         const fold=e.target.closest('[data-fold]');
         const header=fold?fold.parentElement.previousElementSibling:e.target.closest('.book-stack');
-        if(!header||e.target.closest('a,[data-mira-pin],[data-rate-work]'))return;
+        if(!header||e.target.closest('a,[data-mira-pin]'))return;
         const panel=header.nextElementSibling,button=header.querySelector('button');
         const expand=button.getAttribute('aria-expanded')!=='true';
         if(expand)opened.add(header.dataset.series);
@@ -1319,7 +1314,7 @@ function openWork(id,count=true){
   const w=findWork(id);
   if(!w)return;
   if(w.volumes){
-    modal(w.title,`<p>${esc(w.description)}</p>${groupComment(id)}${rateAction(w)}${detailMira(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`,id);
+    modal(w.title,`<p>${esc(w.description)}</p>${groupComment(id)}${isAdmin()?`<button type="button" class="tool" data-rate-series="${esc(w.id)}">Avaliar série</button>`: ''}${detailMira(w.id)}<div class="ug-rows series-detail">${w.volumes.map(v=>collectionRow(v.work)).join('')}</div>`,id);
     return;
   }
   if(w.kind==='Game'){
@@ -1337,7 +1332,7 @@ function openWork(id,count=true){
   modal(w.title,`<div class="ug-detail">${artwork(w,false)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
-    <div>${scores(w,true)}${w.collected?rateAction(w):''}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
+    <div>${scores(w,true)}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
     ${w.published&&(w.collected||w.recommended||fixedInMira(w.id))?detailMira(w.id):''}
     ${canClassify?reclassify(w,stack):''}
     ${hasSynopsis(w)?`<section class="ug-summary"><h3>${w.kind==='Board game'?'Como se joga':'Sinopse'}</h3><p>${esc(w.description)}</p></section>`:''}
@@ -1624,23 +1619,15 @@ async function click(button){
   if(!isAdmin())return;
   if(d.editVideo){const v=pinItems.get(d.editVideo);return editVideo(links.some(x=>x.url===v.url)?v:{...v,archive_video:true})}
   if(d.addLink)return addLink(d.addLink==='video');
-  if(d.rateWork){
-    const w=findWork(d.rateWork);
-    const form=$('#ug-body .ug-viewing');
-    if(form&&$('#ug-body').dataset.work===d.rateWork&&$('#ug-modal').open){
-      form.querySelector('[name=rating]:checked, [name=rating]')?.focus();
-      form.scrollIntoView({block:'center'});
-      return;
-    }
-    if(!w?.published)return;
+  if(d.rateSeries){
+    const w=findWork(d.rateSeries);
+    if(!w?.published||!w.volumes)return;
     return editChoice(w,null,async item=>{
       const patch={};
       if(item.rating!==undefined)patch.rating=item.rating;
       if(item.phrase!=null)Object.assign(patch,{personal_note:item.phrase,personal_mark:item.mark??null});
       if(!Object.keys(patch).length)return;
-      if(w.volumes){
-        await request('rpc/ug_rate_series','POST',{key_id:w.id,previous:groupNotes[w.id]??null,patch});
-      }else await request('works?id=eq.'+w.id,'PATCH',patch);
+      await request('rpc/ug_rate_series','POST',{key_id:w.id,previous:groupNotes[w.id]??null,patch});
       await updateUniverse();
       app.toast('Avaliação salva.');
     },[],{rateOnly:true});
@@ -1715,7 +1702,7 @@ export function setupUniverse(context){
   $('#ug-about').onclick=()=>$('#account-dialog').close();
   $('#manage').onclick=()=>{$('#account-dialog').close();location.hash='painel'};
   document.addEventListener('click',e=>{
-    const b=e.target.closest('button[data-edit-video],button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-remove-choice],button[data-rate-work],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
+    const b=e.target.closest('button[data-edit-video],button[data-add-link],button[data-video-pin],button[data-video-feature],button[data-unpin-media],button[data-remove-choice],button[data-rate-series],button[data-mira-pin],button[data-mira-edit],button[data-retry-home],button[data-work],button[data-login],button[data-suggest],button[data-post],button[data-pin],button[data-edit-work],button[data-pick],button[data-confirm-work],button[data-remove-work],button[data-approve],button[data-discard]');
     if(!b)return;
     b.disabled=true;
     click(b).catch(err=>app.toast(errorText(err))).finally(()=>{b.disabled=false});
