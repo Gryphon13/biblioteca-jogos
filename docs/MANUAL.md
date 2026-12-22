@@ -151,9 +151,9 @@ O bloco de compartilhamentos em `audiencia-dominio.sql` depende de `links.sql`. 
 
 Os links internos gerados pelos visitantes recebem `via=leitor`. O redirecionamento `ir/go.js` também está no repositório do No Grifo como `go.js`. O endereço de destino perde o marcador ao abrir. A hora da última visita fica na aba, com intervalo de 30 minutos. Uma nova sessão com esse marcador entra como `visit`, separada das ações. As divulgações da conta proprietária usam `via=grifo` e as destinadas ao WhatsApp usam `via=wa`. O No Grifo traduz os códigos explícitos de campanha da Central para `via=grifo` com a origem do canal. O relatório reúne `owner` e `owner_wa` no total da curadoria e destaca o subconjunto `owner_wa`. A origem WhatsApp sozinha, sem marca de divulgação, não atribui uma visita à conta proprietária. Os títulos vêm de páginas conhecidas ou de botões públicos, sem copiar filtros livres. Se a ficha, o grifo ou o ensaio não carregar a tempo, a contagem usa uma descrição genérica. Um link encaminhado mantém o marcador. Ele não identifica pessoas nem confirma a origem de cada mensagem.
 
-### Proposta para as capas de Leituras
+### Alternativas para as capas de Leituras
 
-Aguardando aprovação. Hoje o site pode priorizar uma imagem da Amazon gerada pelo ISBN, mesmo com uma capa da Open Library cadastrada.
+A capa anterior fica disponível para revisão no mesmo navegador. O editor de Leituras tenta gerar WebP de até 1200 e 280 pixels quando o aparelho permite. Se faltar a miniatura, a lista usa a maior.
 
 1. Preservar a capa que a Curadoria escolheu ou enviou e dar prioridade a ela.
 2. Para edições com ISBN, tentar a Open Library e depois uma segunda fonte correspondente à mesma edição. Validar carregamento, dimensões e imagens genéricas. Marcar como referência uma capa de outra edição.

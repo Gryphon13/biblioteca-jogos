@@ -1,3 +1,21 @@
+export function readingCovers(w,small=false){
+  const cover=w.cover||'';
+  const match=cover.match(/^https:\/\/covers\.openlibrary\.org\/b\/isbn\/([\dX]+)-[MLS]\.jpg/i);
+  const isbn=match?.[1]||(!cover&&(w.editions||[]).join(' ').match(/\bISBN(?:-1[03])?\s*:?\s*(\d{9}[\dX]|\d{13})\b/i)?.[1]);
+  const choices=[cover];
+  if(isbn){
+    choices[0]=`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`;
+    let asin=isbn;
+    if(/^978\d{10}$/.test(isbn)){
+      const base=isbn.slice(3,12),digit=(11-[...base].reduce((s,d,i)=>s+Number(d)*(10-i),0)%11)%11;
+      asin=base+(digit===10?'X':digit);
+    }
+    if(/^\d{9}[\dX]$/i.test(asin))choices.push(`https://images-na.ssl-images-amazon.com/images/P/${asin}.01.L.jpg`);
+  }
+  if(small&&/\/covers\/[^/]+\/obra-dupla-[\w-]+\.webp$/.test(cover))choices.unshift(cover.replace('.webp','-mini.webp'));
+  return [...new Set([...choices,w.reference_cover].filter(Boolean))];
+}
+export const usableImage=img=>img.naturalWidth>=32&&img.naturalHeight>=32;
 // Cache apenas nesta aba. Os endereços pertencem às fichas públicas.
 const checked=new Map();
 let category='Tudo';
@@ -16,7 +34,7 @@ function probe(url){
       if(navigator.onLine)checked.set(url,ok);
       resolve(ok);
     }
-    img.onload=()=>finish(img.naturalWidth>2&&img.naturalHeight>2);
+    img.onload=()=>finish(usableImage(img));
     img.onerror=()=>finish(false);
     img.src=url;
   });
@@ -94,20 +112,29 @@ export function coverSize(width,height){
   const scale=Math.min(1,1200/Math.max(width,height));
   return [Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale))];
 }
-async function prepareCover(file){
+async function prepareCover(file,book){
   const image=new Image(),address=URL.createObjectURL(file);
   try{
     image.src=address;
     await image.decode();
+    if(!usableImage(image))throw Error("Imagem pequena demais");
     const canvas=document.createElement('canvas');
     [canvas.width,canvas.height]=coverSize(image.naturalWidth,image.naturalHeight);
     const ctx=canvas.getContext('2d');
     ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(image,0,0,canvas.width,canvas.height);
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.89));
+    const encode=(c,q)=>new Promise(resolve=>c.toBlob(resolve,book?'image/webp':'image/jpeg',q));
+    const blob=await encode(canvas,.89);
+    let mini;
+    if(book&&blob?.type==='image/webp'){
+      const thumb=document.createElement('canvas'), scale=Math.min(1,280/Math.max(canvas.width,canvas.height));
+      thumb.width=Math.round(canvas.width*scale);thumb.height=Math.round(canvas.height*scale);
+      thumb.getContext('2d').drawImage(canvas,0,0,thumb.width,thumb.height);
+      mini=await encode(thumb,.8);
+    }
     if(!blob?.size||blob.size>5*1024*1024)throw Error('Conversão indisponível');
-    return {blob,width:canvas.width,height:canvas.height};
+    return {blob,mini,width:canvas.width,height:canvas.height};
   }finally{URL.revokeObjectURL(address)}
 }
 export const uploadFields=`<div class="ug-upload">
@@ -115,7 +142,7 @@ export const uploadFields=`<div class="ug-upload">
   <small>Escolha uma foto ou cole a imagem aqui. A capa será ajustada sem cortes. Ao salvar, a cópia ficará pública.</small>
   <div data-preview></div><small data-note aria-live="polite"></small>
   <button type="button" class="tool" data-reset-image hidden>Cancelar imagem</button></div>`;
-export function coverEditor(form,coverURL,upload){
+export function coverEditor(form,coverURL,upload,book=false){
   const field=form.elements.cover,ref=form.elements.reference_cover;
   const picker=form.querySelector('[data-image]'),reset=form.querySelector('[data-reset-image]');
   const preview=form.querySelector('[data-preview]'),note=form.querySelector('[data-note]');
@@ -134,7 +161,7 @@ export function coverEditor(form,coverURL,upload){
       }
     };
     img.onload=()=>{
-      if(img.naturalWidth<=2||img.naturalHeight<=2)return img.onerror();
+      if(!usableImage(img))return img.onerror();
       if(local)URL.revokeObjectURL(src);
     };
     preview.append(img);img.src=src;
@@ -154,9 +181,9 @@ export function coverEditor(form,coverURL,upload){
     submit.disabled=field.readOnly=true;reset.hidden=false;
     note.textContent='Ajustando a imagem…';show('');
     try{
-      const {blob,width,height}=await prepareCover(file);
+      const {blob,mini,width,height}=await prepareCover(file,book);
       if(token!==seq||!form.isConnected)return;
-      choice=blob;
+      choice={blob,mini};
       show(URL.createObjectURL(blob),true);
       note.textContent=`${width} × ${height} pixels · ${Math.ceil(blob.size/1024)} KB. A imagem substituirá a capa da edição ao salvar.`;
     }catch{
@@ -183,7 +210,9 @@ export function coverEditor(form,coverURL,upload){
     picker.disabled=reset.disabled=true;
     note.textContent='Enviando capa…';
     try{
-      uploaded=await upload(choice,'obra-'+crypto.randomUUID());
+      const pair=choice.mini?.size&&choice.mini.type==='image/webp';
+      uploaded=await upload(choice.blob,(pair?'obra-dupla-':'obra-')+crypto.randomUUID());
+      if(pair)await upload(choice.mini,'',uploaded).catch(()=>{});
       note.textContent='Imagem enviada. Salvando a ficha…';
       return uploaded;
     }catch{

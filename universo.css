@@ -390,3 +390,4 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
   #ug-audience .aud-totals{gap:8px;font-size:14px}
   #ug-audience .aud-totals small{font-size:12px}
 }
+.ug-art.book>span:not(.reference){font:600 12px/1.35 system-ui;padding:6px;text-align:center;overflow-wrap:anywhere;color:white}

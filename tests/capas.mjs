@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readingCovers,usableImage} from '../capas.js';
+const w={editions:['ISBN 9780306406157'],reference_cover:'https://ref.org/ref.jpg'};
+const urls=readingCovers(w);
+assert.match(urls[0],/openlibrary/);
+assert.match(urls[1],/0306406152/);
+assert.equal(urls[2],w.reference_cover);
+assert.deepEqual(readingCovers({...w,cover:'https://my.com/me.jpg'}),['https://my.com/me.jpg',w.reference_cover]);
+assert.equal(usableImage({naturalWidth:1,naturalHeight:1}),false);
+assert.match(readingCovers({cover:'https://example.com/covers/me/obra-dupla-x.webp'},true)[0],/-mini.webp/);

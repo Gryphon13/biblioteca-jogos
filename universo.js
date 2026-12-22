@@ -1,7 +1,7 @@
 import {setupGroups} from './grupos.js?v=ios72';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios74';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios77';
-import {coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios88';
+import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios90';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios65';
 import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
@@ -160,19 +160,15 @@ async function togglePin(key){
   }
   await updateUniverse();
 }
-function coverChoices(w){
-  const primary=art(w.cover);
-  if(!w.published)return [primary].filter(Boolean);
-  if(w.kind==='LP'||(reading.includes(w.kind)&&art(w.reference_cover)))return [primary,art(w.reference_cover)].filter(Boolean);
-  if(!reading.includes(w.kind))return [primary].filter(Boolean);
-  const isbn=(w.editions||[]).join(' ').match(/\bISBN\s+(\d{9}[\dX])\b/i)?.[1];
-  if(!isbn||primary&&!primary.startsWith('https://covers.openlibrary.org/b/isbn/'+isbn+'-'))return [primary].filter(Boolean);
-  return ['https://images-na.ssl-images-amazon.com/images/P/'+isbn+'.01.L.jpg',primary].filter(Boolean);
+function coverChoices(w,small=false){
+  if(w.published&&reading.includes(w.kind))return readingCovers(w,small).map(art).filter(Boolean);
+  return [art(w.cover),w.kind==='LP'&&art(w.reference_cover)].filter(Boolean);
 }
 function artwork(w,lazy=true){
-  const [img,backup]=coverChoices(w);
-  const ref=!!w.reference_cover&&!w.cover&&img;
-  return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" ${backup?`data-backup="${backup}" ${w.reference_cover?'data-reference':''}`:''}>`:''}<span aria-hidden="true">${esc(w.title.slice(0,1))}</span>${ref?'<small class="reference">Referência</small>':''}</span>`;
+  const [img,...rest]=coverChoices(w,lazy);
+  const ref=art(w.reference_cover);
+  const queue=rest.map(src=>src.replaceAll('&amp;','&'));
+  return `<span class="ug-art ${w.kind==='LP'?'record':reading.includes(w.kind)?'book':''}">${img?`<img src="${img}" alt="" ${lazy?'loading="lazy"':'fetchpriority="high"'} referrerpolicy="no-referrer" data-next="${esc(JSON.stringify(queue))}" data-reference="${ref}">`:''}<span aria-hidden="true" title="${esc(w.title)}">${reading.includes(w.kind)?esc([w.title,w.creator].filter(Boolean).join(' · ')):esc(w.title.slice(0,1))}</span>${ref&&ref===img?'<small class="reference">Referência</small>':''}</span>`;
 }
 export function latestRadar(){
   return app.api('/rest/v1/rpc/latest_radar',{method:'POST',body:'{}',access:false,signal:AbortSignal.timeout(7500)});
@@ -805,7 +801,7 @@ function openWork(id,count=true){
   const editions=(w.editions||[]).filter(Boolean);
   const canClassify=isAdmin()&&reading.includes(w.kind);
   const stack=canClassify&&readingStack(w);
-  modal(w.title,`<div class="ug-detail">${artwork(w)}
+  modal(w.title,`<div class="ug-detail">${artwork(w,false)}
     <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
     <div>${scores(w,true)}</div>${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
@@ -995,7 +991,16 @@ function edit(w={},full=false){
     ${submit('Salvar ficha')}</form>`);
     bindViewing();
   }
-  const saveCover=coverEditor($('#ug-body form'),coverURL,app.uploadCover);
+  const saveCover=coverEditor($('#ug-body form'),coverURL,app.uploadCover,reading.includes(w.kind));
+  const previous='ug-capa-anterior-'+w.id;
+  const restore=()=>{try{return w.id&&localStorage.getItem(previous)}catch{return null}};
+  if(restore()&&restore()!==w.cover){
+    const button=document.createElement('button');
+    button.type='button';button.className='tool';button.textContent='Rever capa anterior';
+    button.onclick=()=>{const field=button.form.elements.cover;field.value=restore();field.onchange()};
+    $('#ug-covers').before(button);
+  }
+  function keepCover(next){if(w.id&&w.cover&&next!==w.cover)try{localStorage.setItem(previous,w.cover)}catch{}}
   $('#ug-covers').onclick=async e=>{
     const button=e.currentTarget,form=button.form,box=$('#ug-cover-results');
     const title=coverOnly?w.title:form.elements.title.value.trim();
@@ -1020,7 +1025,7 @@ function edit(w={},full=false){
       const patch={cover};
       if('reference_cover' in data)patch.reference_cover=data.reference_cover.trim();
       await request('works?id=eq.'+w.id,'PATCH',patch);
-      return saved('Capa atualizada.');
+      keepCover(cover);return saved('Capa atualizada.');
     }
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
     const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:await saveCover(data.cover),...viewingData(data,data.kind),
@@ -1034,7 +1039,7 @@ function edit(w={},full=false){
     }
     if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
     else await request('works','POST',payload);
-    await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');
+    keepCover(payload.cover);await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.');
   });
 }
 function choose(id){
@@ -1130,15 +1135,16 @@ export function setupUniverse(context){
   function fallback(img){
     if(!img.matches?.('.ug-art img,.ug-haze'))return;
     if(img.closest('.ug-art'))rememberImage(img,false);
-    if(img.dataset.backup){
-      const url=img.dataset.backup;
-      delete img.dataset.backup;
-      if(img.hasAttribute('data-reference'))img.parentElement.insertAdjacentHTML('beforeend','<small class="reference">Referência</small>');
+    const next=JSON.parse(img.dataset.next||'[]');
+    if(next.length){
+      const url=next.shift();
+      img.dataset.next=JSON.stringify(next);
+      if(url===img.dataset.reference)img.parentElement.insertAdjacentHTML('beforeend','<small class="reference">Referência</small>');
       img.src=url;
     }else img.remove();
   }
   document.addEventListener('error',e=>fallback(e.target),true);
-  document.addEventListener('load',e=>{if(e.target.naturalWidth<=2)fallback(e.target)},true);
+  document.addEventListener('load',e=>{if(e.target.matches?.('.ug-art img,.ug-haze'))usableImage(e.target)?rememberImage(e.target,true):fallback(e.target)},true);
   if(!location.hash.includes('access_token'))updateUniverse();
 }
 export function resumeParticipation(){
