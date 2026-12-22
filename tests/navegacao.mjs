@@ -155,7 +155,14 @@ assert.equal(await inspect("document.querySelectorAll('#portal [data-receive]').
 assert.equal(await inspect("document.querySelector('#cp-call > .cp-call')?.hash"),'#contraponto/ler/teste');
 assert.equal(await inspect("document.querySelector('#cp-call > [data-receive]')?.href"),'https://fabiosouzagyp.substack.com/subscribe');
 assert.ok(await inspect("document.querySelector('#cp-call [data-receive]').getBoundingClientRect().height>=44 && document.documentElement.scrollWidth<=innerWidth"));
-await go('noticias');
+if(await inspect("document.querySelector('#cp-more').offsetWidth>0")){
+  await click('#cp-more');
+  await click('#cp-menu a[href="#noticias"]');
+  assert.ok(await inspect("!document.querySelector('#cp-menu').open"));
+}else{
+  await click('.topbar nav a[href="#noticias"]');
+}
+await until("document.querySelector('.topbar nav a[aria-current]')?.hash==='#noticias'");
 assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
 await go('indica');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");

@@ -298,7 +298,7 @@ export function routeUniverse(hash,selection){
     }else mkFilter=market;
   }
   paint();homeChoice();
-  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='noticias'?'inicio':screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
+  return {portal:portal.includes(screen),section:screen==='games-biblioteca'?'biblioteca':screen,nav:screen==='comunidade'?'indica':isGames?'games':isCollection?'colecoes':screen};
 }
 function row(w,extra='',classification=''){
   const credit=esc(w.creator||(classification?'':w.kind))+extra;

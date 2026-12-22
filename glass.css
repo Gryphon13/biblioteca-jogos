@@ -280,8 +280,15 @@ nav a[aria-current] [data-icon],.subnav [aria-pressed=true] [data-icon],button[a
 @media(hover:hover){
  :is(.topics,.radar,.subnav) button:not([aria-pressed=true]):hover{background-color:color-mix(in srgb,var(--text) 10%,transparent)}
 }
+@media(min-width:1101px) and (min-height:501px){
+ .topbar{gap:12px}
+ .header-actions{flex-shrink:0}
+ #account-label{white-space:nowrap}
+ body:has(#library:not([hidden])) .topbar:has(#add-button:not([hidden])){flex-wrap:wrap}
+ body:has(#library:not([hidden])) .topbar:has(#add-button:not([hidden])) nav{order:3;width:100%;justify-content:space-evenly}
+}
 @media(min-width:1340px) and (min-height:501px){
- nav a{display:flex;align-items:center;gap:7px;padding-inline:13px}
+ nav a{display:flex;align-items:center;gap:7px;padding-inline:8px}
  nav [data-icon]{display:flex}
  nav svg{width:17px;height:17px}
 }

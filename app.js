@@ -4,8 +4,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios105';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios105';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios105';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios106';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey} from './universo.js?v=ios106';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -155,6 +155,7 @@ const icons = {
   books:'M3 4h5v16H3zM9 4h4v16H9zM14 5l4-1 4 15-4 1zM4 15h3',
   chat:'M21 11a9 8 0 0 1-9 8l-4-1-5 2 1-5a9 8 0 1 1 17-4ZM8 10h8m-8 4h5',
   stats:'M4 19V9h3v10zM11 19V3h3v16zM18 19v-7h3v7z',
+  newspaper:'M4 20a2 2 0 0 1-2-2V6h4M4 20h16a2 2 0 0 0 2-2V4H6v14a2 2 0 0 1-2 2ZM10 8h8m-8 4h3m3 0h2m-8 4h3m3 0h2',
   home:'M3 10 12 3l9 7v10H15v-7H9v7H3z',
   calendar:'M4 5h16v16H4zM4 10h16M8 3v4m8-4v4M8 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
   video:'M6 4h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V7q0-3 3-3zM10 9l5 3-5 3z',
