@@ -786,6 +786,21 @@ export function startPortal(refresh,libraryRoute){
     }catch{radarState='failed'}
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
+  const titles={...sections,games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
+    livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',
+    indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central de divulgação',contraponto:'Contraponto'};
+  function updateTitle(){
+    const title=$('#info[open] #info-title')?.textContent ||
+      ($('#ug-modal').open && $('#ug-body').dataset.work && $('#ug-title').textContent) ||
+      $('#universe:not([hidden]) .cp-reader h1')?.textContent ||
+      titles[document.documentElement.dataset.section] || 'Início';
+    const next=title.trim()+' · Universo Gryphon';
+    if(document.title!==next)document.title=next;
+  }
+  const titlesObserver=new MutationObserver(updateTitle);
+  for(const element of [$('#universe'),$('#info'),$('#ug-modal')]){
+    titlesObserver.observe(element,{childList:true,subtree:true,attributes:true,attributeFilter:['open','data-work']});
+  }
   function route(){
     const raw=location.hash.slice(1),route=repairRoute(raw);
     if(route!==raw)history.replaceState(history.state,'','#'+route);
@@ -798,6 +813,7 @@ export function startPortal(refresh,libraryRoute){
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
     portal.hidden=!current.portal;
+    updateTitle();
     $('#library').hidden=tab!=='biblioteca';
     libraryRoute(hash==='games-biblioteca'?selection:null);
     document.querySelectorAll('.topbar a').forEach(a=>{

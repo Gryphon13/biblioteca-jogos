@@ -45,6 +45,11 @@ assert.equal(await bannerCount(),0);
 await go('games-biblioteca');
 await until("document.querySelector('#scenery').naturalWidth>0 && [...document.querySelectorAll('#picks img')].some(img=>img.naturalWidth>0)");
 assert.ok(await bannerCount()>0);
+await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
+await click('#details');
+await until("document.title===document.querySelector('#info-title').textContent+' · Universo Gryphon'");
+await inspect("document.querySelector('#info').close()");
+await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
 assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=>img.src.endsWith('.thumb.webp'))"));
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
 }finally{
