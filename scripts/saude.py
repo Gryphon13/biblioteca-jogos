@@ -16,6 +16,9 @@ def record(key, count, *, failed=(), empty=(), ok=True, fallback=(), recovered=(
     now = dt.datetime.now(dt.timezone.utc).isoformat()
     checks[key] = dict(at=now, success=now if ok else last.get('success'), ok=ok,
                        count=count, failed=sorted(failed), empty=sorted(empty))
+    if key == 'news':
+        since = last.get('emptySince', {})
+        checks[key]['emptySince'] = {name: since.get(name, now) for name in empty}
     if coverage:
         checks[key]['coverage'] = coverage
     for field, names in [('fallback', fallback), ('recovered', recovered), ('inactive', inactive)]:

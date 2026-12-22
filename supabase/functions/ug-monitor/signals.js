@@ -61,9 +61,11 @@ export function summarize(d,external,previous={}){
       continue;
     }
     const stale=late(x.at,max),bad=!x.ok||stale,partial=(x.failed||[]).length;
+    const quiet=key==='news'?(x.empty||[]).filter(source=>
+      Date.parse(x.at)-Date.parse(x.emptySince?.[source])>=72*hour):[];
     const gap=key==='xbox'&&x.coverage&&x.coverage.found<x.coverage.advertised;
-    const state=bad?'error':partial||gap||!external.report?'warn':'ok';
-    add(key,name,state,stale?'Coleta atrasada':!x.ok?'Falha na última coleta':gap?'Cobertura parcial · '+x.count+' ofertas válidas':partial?partial+(partial===1?' fonte com falha':' fontes com falha'):x.count+' itens na coleta',x.at,
+    const state=bad?'error':partial||gap||quiet.length||!external.report?'warn':'ok';
+    add(key,name,state,stale?'Coleta atrasada':!x.ok?'Falha na última coleta':gap?'Cobertura parcial · '+x.count+' ofertas válidas':partial?partial+(partial===1?' fonte com falha':' fontes com falha'):quiet.length?quiet.length+(quiet.length===1?' fonte sem itens há 3 dias ou mais':' fontes sem itens há 3 dias ou mais'):x.count+' itens na coleta',x.at,
       ['Última coleta bem-sucedida · '+fmt(x.success),partial?'Falharam nesta consulta · '+x.failed.join(', '):null,
        key==='xbox'&&x.coverage?'Produtos únicos encontrados · '+x.coverage.found+' de '+x.coverage.advertised+' anunciados pela loja. Só entram ofertas com preços em reais confirmados.':null,
        schedule,catalog&&!x.ok?'A coleta falhou. O site mantém o catálogo anterior.':null,
@@ -72,6 +74,8 @@ export function summarize(d,external,previous={}){
        key==='video'&&x.recovered?.length?'Responderam após nova tentativa · '+x.recovered.join(', '):null,
        key==='video'&&x.inactive?.length?'Sem vídeos nos últimos 120 dias · '+x.inactive.join(', '):null,
        key==='video'&&partial?'Os vídeos anteriores continuam disponíveis dentro do período de 120 dias.':null,
+       quiet.length?'Sem itens válidos há pelo menos três dias · '+quiet.join(', '):null,
+       key==='news'&&x.inactive?.length?'Coleta pausada · '+x.inactive.join(', '):null,
        x.empty?.length?'Sem itens válidos na consulta · '+x.empty.join(', '):null,
        !external.report?'Mostrando o último registro disponível.':null],bad);
   }

@@ -23,7 +23,7 @@ add('Música','',{
 add('Música','Rock',{'Loudwire':'https://loudwire.com/feed/','Professor of Rock':'UCOwSCdQi9YRIVq6H2iX3qWg'})
 add('Música','Metal',{'Blabbermouth':'https://blabbermouth.net/feed','Metallica':'UCbulh9WdLtEXiooRcYK7SWw'})
 add('Música','Jazz',{'The Jazz Library':'UCuA8vYqCPCDSpvO2KRrKG1w','JazzTimes':'site:jazztimes.com','DownBeat':'site:downbeat.com/news'})
-add('Música','Clássica',{'CONCERTO':'https://www.concerto.com.br/noticias','Gramophone':'site:gramophone.co.uk/news',
+add('Música','Clássica',{'CONCERTO':'https://www.concerto.com.br/noticias','Gramophone':'site:gramophone.co.uk',
     'Classic FM':'site:classicfm.com/music-news','Inside the Score':'UC4ihNhN8iN9QPg2XTxiiPJw',
     'London Symphony Orchestra':'UCY1yTIi-DaxPbNtLCnwAM1g','Deutsche Grammophon':'UC34DbNyD_0t8tnOc5V38Big','Sony Classical':'UCxt3ESHv8W9Lavl3zfBkkzQ'})
 add('Música','Vinil',{'The Vinyl Factory':'site:thevinylfactory.com/news','Discogs':'site:discogs.com/digs',
@@ -33,7 +33,7 @@ add('Música','Áudio e Hi-Fi',{'What Hi-Fi?':'https://www.whathifi.com/feeds/al
 add('Leituras','Livros',{'Quatro Cinco Um':'https://quatrocincoum.com.br/feed/','PublishNews':'https://www.publishnews.com.br/rss',
     'Ler Antes de Morrer':'UCTubbc8ei3JfOBbicSJYPfQ'})
 add('Leituras','Livros',{'Antofágica':'UCV_Oh99yIfe7GqGN_HZ0OVQ','Companhia das Letras':'UCIvTDL8pbiiWZ821cWvmTsg',
-    'Blog da Companhia':'site:blogdacompanhia.com.br','Grupo Record':'site:record.com.br/blog'},True)
+    'Blog da Companhia':'https://blog.companhiadasletras.com.br/feed/','Grupo Record':'https://www.record.com.br/blogs/news.atom'},True)
 add('Leituras','HQs',{'Universo HQ':'https://universohq.com/feed/','Geekness':'UCmGdvrPLNsKHWIgS5LzDT-w','Pipoca & Nanquim':'UCcq1Xu3SKcwE1CpzGi-N68g'})
 add('Leituras','HQs',{'Marvel':'site:marvel.com/articles/comics','DC':'https://www.dc.com/blog','Panini':'site:panini.com.br/blog'},True)
 add('Leituras','Mangás',{'Biblioteca Brasileira de Mangás':'https://blogbbm.com/feed/'})
@@ -49,17 +49,17 @@ add('Mesa','Board games',{'Ludopedia':'site:ludopedia.com.br/topico/ (lançament
     'BoardGameGeek':'UC3kCMqa1tEnlPyt0fvFUS0A','Tabletop Gaming News':'https://www.tabletopgamingnews.com/feed/',
     'Covil dos Jogos':'UC2X22MnKPeLn2fxl-eVnrTA','The Dice Tower':'UCiwBbXQlljGjKtKhcdMliRA','Shut Up & Sit Down':'UCyRhIGDUKdIOw07Pd8pHxCw'})
 add('Mesa','Board games',{'Devir':'https://devir.com.br/feed/','Devir TV':'UCtCdBRZDibbHLPOODwrCDfg',
-    'Galápagos':'site:galapagosjogos.com.br/blogs','Meeple BR':'site:meeplebr.com/blog'},True)
+    'Galápagos':'site:galapagosjogos.com.br/blogs','Meeple BR':'https://meeplebr.com/feed/'},True)
 add('Mesa','RPG',{'Formação Fireball':'UCbBZVgrtHSVtU1rAt2Dv60Q','Critical Role':'UCpXBGqwsBkpvcYjsJBQ7LEQ',
     'EN World':'https://www.enworld.org/ewr-porta/index.rss'})
-add('Mesa','RPG',{'Jambô':'site:jamboeditora.com.br (Tormenta OR RPG) -loja','Jambô Editora':'UCs5YmJw0bNinbxBjNjTjZ_w','Paizo':'site:paizo.com/community/blog'},True)
+add('Mesa','RPG',{'Jambô':'site:jamboeditora.com.br (Tormenta OR RPG) -loja','Jambô Editora':'UCs5YmJw0bNinbxBjNjTjZ_w','Paizo':'site:paizo.com (blog OR announces) -forum'},True)
 add('Mesa','D&D',{'D&D Beyond':'https://www.dndbeyond.com/posts','Dungeons & Dragons':'UCi-PULMg2eD_v5AO0PlW4sg'},True)
 add('Mesa','Magic',{'Wizards of the Coast':'site:magic.wizards.com/pt-br/news','Magic: The Gathering':'UC8ZGymAvfP97qJabgqUkz4A'},True)
-add('Mesa','TCG',{'Pokémon':'site:pokemon.com/br/noticias-do-pokemon cartas'},True)
+add('Mesa','TCG',{'Pokémon':'site:pokemon.com cartas Pokémon'},True)
 add('Mesa','TCG',{'LigaMagic TV':'UCvkesy3VULcyjZ2r4me6_7A'})
 add('Games','Nintendo',{'Nintendo':'site:www.nintendo.com/pt-br/whatsnew'},True)
 add('Tecnologia','Apple',{'Apple Newsroom':'https://www.apple.com/br/newsroom/rss-feed.rss'},True)
-add('Hardware','',{'NVIDIA':'site:blogs.nvidia.com.br/blog','Intel':'site:newsroom.intel.com','AMD':'site:amd.com/en/newsroom/press-releases',
+add('Hardware','',{'NVIDIA':'https://blog.nvidia.com.br/feed/','Intel':'https://www.intc.com/news-events/press-releases/rss','AMD':'https://ir.amd.com/news-events/press-releases/rss',
     'NVIDIA GeForce':'UCL-g3eGJi1omSDSz48AML-g','Intel TV':'UCk7SjrXVXAj8m8BLgzh6dGA','AMD TV':'UCHQDjDDW8w2RieO-IuqYlyg'},True)
 
 add('Música','Vinil',{'Analog Planet':'https://www.analogplanet.com/rss.xml'})
@@ -119,3 +119,6 @@ equipment_news={
 for name,(site,area,topic) in equipment_news.items():
     query=quote_plus('site:'+site+' when:90d')
     add(area,topic,{name:f'https://news.google.com/rss/search?q={query}&hl=en-US&gl=US&ceid=US%3Aen'})
+
+# Sem canal editorial utilizável. Preservar referências e configurações da Curadoria.
+paused_news = {'Galápagos', 'Panini', 'The Vinyl Factory'}

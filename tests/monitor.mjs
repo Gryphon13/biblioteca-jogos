@@ -33,3 +33,15 @@ globalThis.document={documentElement:{dataset:{letters:'1'}}};
 const menu=layout({});
 for(const key of ['covers','connections','catalog','watch','links','channels','press','studio','column','community','works','issues'])
  assert.ok(menu.includes('data-qty="'+key+'"'),key);
+
+const {summarize}=await import('../supabase/functions/ug-monitor/signals.js');
+const now='2026-12-21T10:00:00Z';
+const signal=(key,properties)=>{
+ const check={at:now,success:now,count:50,ok:true,...properties};
+ return summarize({now,desk:{},cp:{},mail:{},feed:{},games:{}},
+  {report:{checks:{[key]:check}}}).items.find(x=>x.id===key);
+};
+assert.equal(signal('news',{empty:['A']}).state,'ok');
+const empty=signal('news',{empty:['A'],emptySince:{A:'2026-12-18T10:00:00Z'}});
+assert.equal(empty.state,'warn');
+assert.ok(empty.more.some(s=>s.includes('três dias · A')));

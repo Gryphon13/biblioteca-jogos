@@ -1,5 +1,5 @@
 """Build the public news snapshot. No credentials or personal data needed."""
-from editorias import sources
+from editorias import sources, paused_news
 import colecionismo
 import concurrent.futures as futures
 import datetime as dt
@@ -240,7 +240,7 @@ def feed(source,backup=False):
                 image=re.search(r'src="(/sites/[^"]+)"',block)
                 if not title or not date:continue
                 rows.append(dict(title=clean(title[2]),url='https://www.concerto.com.br'+title[1],image='https://www.concerto.com.br'+image[1] if image else '',date=dt.datetime.strptime(date[1],'%d/%m/%Y').isoformat()+'Z'))
-        elif source in ('The Verge','Apple Newsroom','Iron Studios'):
+        elif source in ('The Verge','Apple Newsroom','Iron Studios','Grupo Record'):
             for item in ET.fromstring(raw).findall('{*}entry')[:16]:
                 link=item.find('{*}link').get('href')
                 content=item.findtext('{*}content','')
@@ -274,6 +274,13 @@ def feed(source,backup=False):
                 if source=='JBC' and backup and (not jbc_article(item,link,title.rsplit(' - ',1)[0]) or date<(now-dt.timedelta(days=45)).isoformat()):continue
                 if source=='Tale of Painters' and backup and not colecionismo.from_maker(source,item):continue
                 if 'news.google.com/' in link:
+                    domain={'Gramophone':'gramophone.co.uk','Paizo':'paizo.com','Pokémon':'pokemon.com'}.get(source)
+                    if domain:
+                        publisher=item.find('source')
+                        host=url.urlsplit(publisher.get('url','')).hostname if publisher is not None else ''
+                        if not host or not (host==domain or host.endswith('.'+domain)):continue
+                        if re.match(r'^(?:forums?|all news|archive|products?)\b',title,re.I):continue
+                        if source=='Pokémon' and not re.search(r'cartas|estampas|tcg',title,re.I):continue
                     if source in colecionismo.DOMAINS and not colecionismo.from_maker(source,item):continue
                     title=title.rsplit(' - ',1)[0]
                     if title.lower()=='untitled' or title.startswith(('- ','Fórum |')):continue
@@ -364,7 +371,7 @@ if __name__=='__main__':
         sources[s]=dict(area=c['area'],topic=c['topic'],official=sources.get(s,{}).get('official',False))
     feeds.update(channels)
     with futures.ThreadPoolExecutor(8) as pool:
-        news=pool.map(feed,[s for s in feeds if s not in channels])
+        news=pool.map(feed,[s for s in feeds if s not in channels and s not in paused_news])
         videos,errors,recovered,inactive=collect(channels,prior,now,clean,video_excerpt)
         fresh=[item for batch in news for item in batch]
     failures.update(errors)
@@ -411,7 +418,9 @@ if __name__=='__main__':
     from saude import record
     for video,name in [(False,'news'),(True,'video')]:
         group={k for k,v in feeds.items() if ('youtube.com' in v)==video}
-        results=[a for a in fresh if a['source'] in group]
+        if not video:group-=paused_news
+        # Notícias antigas descartadas do portal não contam como itens válidos.
+        results=[a for a in (fresh if video else items) if a['source'] in group]
         record(name,len(results),failed=group & failures,empty=group-failures-{a['source'] for a in results},
                ok=bool(results) if video else bool(group-failures),fallback=group & alternates,
-               recovered=recovered if video else (),inactive=inactive if video else ())
+               recovered=recovered if video else (),inactive=inactive if video else paused_news)
