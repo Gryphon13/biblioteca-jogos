@@ -1,5 +1,6 @@
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
+import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
 import {shortDate} from './arte.js?v=ios129';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
@@ -48,6 +49,18 @@ const source=x=>x.cover||x.reference_cover||x.heroImage||x.image||'tipo:obra';
 function card(title,line,scene,tag,url){
   return {title:clip(title,104),line:fullSentence(line)||((clean(line).length<=180&&!/…|\.\.\./.test(line))?clean(line):''),scene,tag:clip(tag,52),url};
 }
+// Na pauta automática, a prioridade da fonte não é suficiente para definir o assunto.
+const sectionNames=new Set(Object.keys(areas));
+const culture=/\b(jogos?|games?|videogames?|esports|steam|xbox|playstation|ps[45]|nintendo|switch|rpg|tabuleiro|animes?|mangas?|hqs?|quadrinhos|livros?|literatura|editoras?|cinema|filmes?|series?|temporadas?|netflix|streaming|marvel|vingadores|musica|album|albuns|discos?|vinil|bandas?|shows?|orquestra|jazz|rock|colecionismo|action figures?|estatuas?)\b/;
+const tech=/\b(tecnologia|hardware|software|internet|seguranca digital|inteligencia artificial|ia|gemini|chatgpt|google|microsoft|apple|android|ios|macos|linux|windows|celular|celulares|iphone|smartphones?|computador|computadores|notebooks?|perifericos|processador|processadores|placas? de video|monitor|monitores|smart tv|fones|audio|hi fi|aplicativos?|apps?)\b/;
+function onTopic(n){
+  const normalize=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+  const title=normalize(n.title);
+  const subject=title+' '+normalize([n.tags,n.topic].join(' '));
+  if(/\b(carros?|automoveis|automovel|automotivo|veiculos?|picapes?|suvs?|caminhoes|motocicletas?|motos|montadoras?|sedans?|concessionarias?|formula 1|futebol|loterias?|mega sena|inss|bolsa familia|horoscopo|concursos? publicos?)\b/.test(subject))
+    return /\b(filme|cinema|anime|videogame|forza|gran turismo|mario kart|ea sports|gta|jogo de corrida)\b/.test(title);
+  return sectionNames.has(n.area)||culture.test(subject)||tech.test(subject);
+}
 const newsText=items=>'Separei estas leituras de hoje. Qual delas você quer discutir por aqui?\n\n'+items.map(n=>n.title+' · '+n.tag).join('\n');
 const footer=kind=>'\n\nEncontra lá no Grifo. Link na bio.\n\n#UniversoGryphon #'+kind.replace(/[^\p{L}]/gu,'');
 // Somente sugestões novas. Cada troca leva junto o texto, a origem e o link.
@@ -78,7 +91,7 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
   }
   const unique=(values,key)=>{const seen=new Set();return values.filter(v=>!seen.has(v[key])&&seen.add(v[key]))};
   const today=Date.parse(date);
-  const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&/^https:\/\/[^\s#]{1,1792}$/i.test(n.image)&&Date.parse(n.date)>today-86400000&&n.title.length<105)
+  const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&onTopic(n)&&/^https:\/\/[^\s#]{1,1792}$/i.test(n.image)&&Date.parse(n.date)>today-86400000&&n.title.length<105)
     .map(n=>({...n,...(rules[n.source]||sourceRule(n.source))})).filter(n=>n.language==='pt'&&pt(n.title+' '+(n.summary||''))&&pt(n.summary))
     .sort(newsOrder),'source').slice(0,12).map(n=>card(n.title,n.summary,n.image,n.source,n.url));
   const selected=headlines.slice(0,4);

@@ -40,3 +40,8 @@ assert.ok(fixed.caption.includes(backup.title)&&!fixed.caption.includes(sample.t
 assert.equal(await replace({...headline,status:'draft'}),null);
 assert.equal(await replace(headline,()=>false),null);
 assert.equal(headline.content.items[0],sample);
+
+const topics=['Chevrolet quer picape com tecnologia nova','As dezenas da Mega Sena de hoje','Como cuidar do jardim em casa','O filme de carros do ano','Forza terá novos carros','A IA do Google chega ao Brasil'];
+const sampleNews=topics.map((title,i)=>({...news[1],title,source:'Fonte '+i,image:'https://example.org/'+i+'.jpg'}));
+const newsRow=pauta({...essayInput,articles:[],news:sampleNews,rules:Object.fromEntries(sampleNews.map(n=>[n.source,{language:'pt'}]))})[0];
+assert.deepEqual(newsRow.content.items.map(n=>n.title),topics.slice(3));
