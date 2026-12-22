@@ -108,7 +108,7 @@ function artwork(row,position=0){
   const remote=position===0?url(data.cover):'';
   if(remote)return `<img src="${esc(remote)}" referrerpolicy="no-referrer" alt="${esc(data.title)}">`;
   if(position>=Number(data.images||0))return '';
-  return `<img data-cp-photo="${row.id}" data-position="${position}" alt="${esc(data.title)} · ${position+1}">`;
+  return `<img data-cp-photo="${row.id}" data-position="${position}" alt="" data-alt="${esc(data.title)} · ${position+1}">`;
 }
 function observeImages(container){
   for(const img of container.querySelectorAll('img[data-cp-photo]:not([src])'))observer.observe(img);
@@ -664,13 +664,22 @@ export function returnToColumn(){
 export function setupColumn(context){
   app=context;
   if(observer)return;
+  document.addEventListener('error',e=>{
+    if(e.target.matches?.('.cp-call img,.cp-row img,.cp-gallery img'))e.target.removeAttribute('src');
+  },true);
+  document.addEventListener('load',e=>{
+    if(e.target.matches?.('.cp-call img,.cp-row img,.cp-gallery img')){
+      if(e.target.dataset.alt)e.target.alt=e.target.dataset.alt;
+      e.target.classList.add('cp-loaded');
+    }
+  },true);
   observer=new IntersectionObserver(entries=>{
     for(const {target:img,isIntersecting} of entries){
       if(!isIntersecting)continue;
       observer.unobserve(img);
       app.request(`cp_images?select=jpeg&article=eq.${img.dataset.cpPhoto}&position=eq.${img.dataset.position}`)
-        .then(rows=>{if(rows[0]&&img.isConnected)img.src='data:image/jpeg;base64,'+rows[0].jpeg;else img.remove()})
-        .catch(()=>img.remove());
+        .then(rows=>{if(rows[0]&&img.isConnected)img.src='data:image/jpeg;base64,'+rows[0].jpeg;else img.removeAttribute("data-cp-photo")})
+        .catch(()=>img.removeAttribute("data-cp-photo"));
     }
   },{rootMargin:'250px'});
   $('#cp-more').onclick=()=>$('#cp-menu').showModal();

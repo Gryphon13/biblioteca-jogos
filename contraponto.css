@@ -133,3 +133,10 @@
 .cp-compare p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
 .cp-conflict{border-block:1px solid var(--ug-rule);padding:16px 0}
 @media(max-width:720px){.cp-work{flex-basis:100%;gap:4px 15px}.cp-compare{grid-template-columns:1fr}.cp-work a{display:inline-flex;align-items:center;min-height:42px}.cp-menu-grid>*{padding:13px 7px}}
+
+:is(.cp-row,.cp-call,.cp-gallery) img:not(.cp-loaded){
+  background:color-mix(in srgb,var(--muted) 14%,transparent);
+  color:transparent;font-size:0;object-position:-200vw -200vh
+}
+.cp-call img,.cp-row img{flex-shrink:0}
+.cp-row img{height:auto}
