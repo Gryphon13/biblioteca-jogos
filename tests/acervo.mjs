@@ -75,3 +75,12 @@ assert.ok(grouped[0].url.endsWith('9788576571551&fq=alternateIds_Ean:97885782775
 const listingBook={link:'https://www.martinsfontespaulista.com.br/obra/p',items:[{ean:source.isbn,images:[],sellers:[{commertialOffer:{Price:30,AvailableQuantity:2}}]}]};
 assert.equal(parse(source,JSON.stringify([listingBook])).price,3000);
 assert.equal(parse(grouped[0].batch[1],JSON.stringify([listingBook])),null);
+
+const {orderPrices,platformNote}=await import('../acervo.js');
+const steam={shop:'Steam',platform:'PC',price:14950};
+const ps5={shop:'PS Store',platform:'PlayStation',title:'007 First Light',id:'PS Store:EP3969-PPSA11386_00',price:14995};
+assert.equal(orderPrices([steam,ps5],'PS5')[0],ps5);
+assert.equal(platformNote(ps5,'PS5'),'');
+assert.equal(platformNote(steam,'PS5'),'Outra plataforma · PC');
+assert.match(platformNote(ps5,'PS4'),/Sem confirmação para PS4/);
+assert.equal(orderPrices([ps5,steam],'')[0],steam);
