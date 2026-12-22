@@ -100,7 +100,7 @@ export function panFrame(start,width,height,naturalWidth,naturalHeight,dx,dy){
   const move=(pos,delta,extra)=>extra>.5?pos-100*delta/extra:pos;
   return framing([move(x,dx,naturalWidth*scale-width),move(y,dy,naturalHeight*scale-height),zoom]);
 }
-export const framingFields=tip=>`
+const framingFields=tip=>`
       <div data-preview-frame aria-label="Enquadramento da imagem" aria-describedby="${tip}" role="group"></div>
       <div data-framing hidden>
         <small id="${tip}">Arraste a imagem ou use as setas. Amplie para ajustar mais.</small>
@@ -110,31 +110,95 @@ export const framingFields=tip=>`
         </div>
       </div>`;
 
-export function highlightFrame(row,video){
-  const src=row.annotation?.image||row.image;
-  if(!src)return null;
-  const element=document.createElement('div');
-  element.innerHTML=framingFields('highlight-tip');
-  const frame=element.querySelector('[data-preview-frame]'),crop=frameEditor(element,frame);
-  const position=row.annotation?.frame??row.image_frame;
-  const img=new Image();
-  img.alt=video?'Miniatura do vídeo':'Imagem da notícia';
-  img.referrerPolicy='no-referrer';
-  frame.textContent='Carregando imagem…';
-  img.onload=()=>{
-    frame.replaceChildren(img);
-    crop.set(img,position);
-  };
-  img.onerror=()=>{
-    const note=document.createElement('small');
-    note.textContent='Prévia indisponível. O enquadramento salvo será mantido.';
-    element.replaceChildren(note);
-  };
-  try{img.src=photoURL(src)}catch{img.onerror()}
-  return {element,read:crop.read};
+export const pictureFields=(tip,direct=false)=>`
+    <div data-picture hidden>
+      ${framingFields(tip)}
+      <a class="ug-link" target="_blank" rel="noopener noreferrer">Abrir imagem ↗</a>
+      <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
+    </div>
+    <div data-swap-picture hidden>
+      <div class="ug-actions">
+        <button type="button" class="tool" data-image-url aria-expanded="false">Link da imagem</button>
+        <button type="button" class="tool" data-image-file>Escolher foto</button>
+        ${direct?'<button type="button" class="ug-pin" data-undo-picture hidden>Desfazer troca</button>':''}
+        <button type="button" class="ug-pin" data-original hidden>Usar original</button>
+      </div>
+      <label hidden>Link direto da imagem<input type="url" name="photoUrl" placeholder="https://" autocomplete="off" maxlength="4096"></label>
+      <input type="file" hidden name="photoFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
+      <small data-photo-status aria-live="polite"></small>
+    </div>`;
+
+export function homepageItem(row){
+  const note=row.annotation;
+  return {...row,title:note?.headline||row.title,image:note?.image||row.image,image_frame:note?.frame??row.image_frame};
 }
 
-function frameEditor(picture,frame){
+// Direct editing only changes the annotation on the pin, never its source.
+export function editHighlight(dialog,draft,row,featured,upload,marked){
+  const form=document.createElement('form'),video=!!row.video;
+  form.className='highlight-fields';
+  form.onsubmit=e=>e.preventDefault();
+  form.innerHTML=`<label>Título na capa<input name="headline" maxlength="500"></label>
+    <small>Deixe em branco para usar o título original. As mudanças valem só para a capa.</small>
+    ${pictureFields('highlight-tip',true)}
+    <small>Você também pode colar uma imagem ou arrastar um arquivo para cá.</small>`;
+  dialog.querySelector('.ug-form > strong').replaceWith(form);
+  const title=form.elements.headline,save=dialog.querySelector('[data-save]');
+  title.placeholder=row.title;
+  title.value=draft.headline||'';
+  const initial=title.value;
+  const phrase=()=>JSON.stringify([draft.phrase||'',draft.mark||null]);
+  const initialPhrase=phrase();
+  const preview=document.createElement('details');
+  preview.className='highlight-preview';
+  const showImage=!video||featured;
+  preview.innerHTML=`<summary>Prévia na capa</summary>
+    ${showImage?'':'<small>Este vídeo aparece só com o título e o canal até se tornar o principal.</small>'}
+    <div class="${video?'ug-video-title':'news-link'}">
+      <div hidden data-art class="${video?'news-feature-art':'news-thumb'}"></div>
+      <div class="news-copy"><strong></strong><small class="by"></small></div>
+    </div><q class="editor-quote"></q>`;
+  dialog.querySelector('.mira-preview').after(preview);
+  const art=preview.querySelector('[data-art]'),quote=preview.querySelector('q');
+  preview.querySelector('.by').textContent=row.source;
+  function render(){
+    if(!preview.open)return;
+    preview.querySelector('strong').textContent=title.value.trim()||row.title;
+    quote.hidden=!draft.phrase;
+    quote.innerHTML=marked(draft.phrase||'',draft.mark);
+    const img=showImage&&form.querySelector('[data-preview-frame] img');
+    art.hidden=!img;
+    if(!img)art.replaceChildren();
+    else if(art.firstChild?.src===img.src)art.firstChild.style.cssText=img.style.cssText;
+    else art.replaceChildren(img.cloneNode());
+  }
+  preview.ontoggle=render;
+  dialog.addEventListener('input',render);
+  dialog.addEventListener('click',render);
+  const picture=pictureEditor(form,upload,save,render);
+  picture.reset(row,{item:row},video);
+  return {
+    dirty:()=>title.value!==initial||phrase()!==initialPhrase||picture.dirty(),
+    valid:()=>!save.disabled&&form.reportValidity(),
+    async prepare(){
+      const next=structuredClone(draft),link={};
+      const headline=title.value.trim();
+      if(headline&&headline!==row.title)next.headline=headline;
+      else delete next.headline;
+      const photo=picture.read(link);
+      if(photo){
+        const url=await photo();
+        if(url)next.image=url;
+        else delete next.image;
+      }
+      if(link.image_frame)next.frame=link.image_frame;
+      else delete next.frame;
+      return next;
+    }
+  };
+}
+
+function frameEditor(picture,frame,refresh){
   const tools=picture.querySelector('[data-framing]'),zoom=tools.querySelector('input'),output=tools.querySelector('output');
   let image,value,drag;
   function update(next){
@@ -142,6 +206,7 @@ function frameEditor(picture,frame){
     if(image)image.style.cssText=frameStyle(value);
     zoom.value=value[2];
     output.value=value[2]+'%';
+    refresh?.();
   }
   function set(img,position){
     drag=null;image=img;
@@ -176,18 +241,20 @@ function frameEditor(picture,frame){
 }
 
 // Nothing is uploaded until the owner confirms the list or highlight.
-function pictureEditor(form,upload){
+function pictureEditor(form,upload,submit=form.querySelector('[type=submit]'),refresh){
   const fields=form.elements,controls=form.querySelector('[data-swap-picture]');
-  const picker=fields.photoFile,input=fields.photoUrl,submit=form.querySelector('[type=submit]');
+  const picker=fields.photoFile,input=fields.photoUrl;
   const toggle=controls.querySelector('[data-image-url]'),restore=controls.querySelector('[data-original]');
   const note=controls.querySelector('[data-photo-status]');
   const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
   const frame=picture.querySelector('[data-preview-frame]'),option=fields.includeImage.closest('label');
-  const crop=frameEditor(picture,frame);
+  const crop=frameEditor(picture,frame,refresh),undo=controls.querySelector('[data-undo-picture]');
+  let previous,initial,source,positionAtLoad;
   let base,baseFrame,stored,optional,video,local,timer,generation=0,choice,pending=false;
   function show(src,custom=false,position){
-    crop.set(null);
+    source=src;positionAtLoad=position;
     frame.replaceChildren();
+    crop.set(null);
     picture.hidden=!src;
     option.hidden=!optional||custom;
     imageLink.removeAttribute('href');
@@ -228,15 +295,38 @@ function pictureEditor(form,upload){
     toggle.setAttribute('aria-expanded',String(open));
     if(!open)input.value='';
   }
-  function original(){
+  // Keep one previous draft, including its local photo, until undo or close.
+  function forget(){
+    if(previous?.local)URL.revokeObjectURL(previous.local);
+    previous=null;
+    if(undo)undo.hidden=true;
+  }
+  function remember(){
+    if(!undo||pending)return;
+    forget();
+    previous={source,position:crop.read()??positionAtLoad,choice,local,restoreHidden:restore.hidden,info:note.textContent};
+    local=null;
+    undo.hidden=false;
+  }
+  if(undo)undo.onclick=()=>{
+    if(!previous)return;
     clear();urlField(false);picker.value='';
+    ({choice,local}=previous);
+    restore.hidden=previous.restoreHidden;
+    note.textContent=previous.info;
+    show(previous.source,false,previous.position);
+    previous=null;
+    undo.hidden=true;
+  };
+  function original(){
+    remember();clear();urlField(false);picker.value='';
     restore.hidden=true;
     choice=stored?async()=>null:null;
     show(base,false,baseFrame);
   }
   function reset(link,existing,isVideo){
     clear();urlField(false);picker.value='';
-    controls.hidden=!link;
+    forget();controls.hidden=!link;
     fields.includeImage.checked=false;
     optional=false;
     video=existing?.item.video??isVideo;
@@ -245,7 +335,8 @@ function pictureEditor(form,upload){
     stored=existing?.item.annotation?.image;
     restore.hidden=!stored;
     try{base=photoURL(base)}catch{base=null}
-    show(stored||base,false,existing?.item.annotation?.frame??baseFrame);
+    initial=existing?.item.annotation?.frame??baseFrame;
+    show(stored||base,false,initial);
   }
   function automatic(src){
     try{base=photoURL(src)}catch{return}
@@ -254,7 +345,7 @@ function pictureEditor(form,upload){
     if(restore.hidden)show(base);
   }
   function begin(){
-    clear();
+    remember();clear();
     restore.hidden=false;
     pending=submit.disabled=true;
     return generation;
@@ -262,7 +353,7 @@ function pictureEditor(form,upload){
   toggle.onclick=()=>{urlField(true);input.focus()};
   input.oninput=()=>{
     picker.value='';
-    if(!input.value.trim())return original();
+    if(!input.value.trim())return undo&&previous?undo.click():original();
     const token=begin();
     note.textContent='Conferindo a imagem…';
     timer=setTimeout(()=>{
@@ -276,10 +367,10 @@ function pictureEditor(form,upload){
     },350);
   };
   controls.querySelector('[data-image-file]').onclick=()=>picker.click();
-  picker.onchange=async()=>{
-    const file=picker.files[0];
+  picker.onchange=()=>choose(picker.files[0]);
+  async function choose(file){
     if(!file)return;
-    urlField(false);
+    urlField(false);picker.value='';
     const token=begin();
     note.textContent='Preparando foto…';
     try{
@@ -307,11 +398,36 @@ function pictureEditor(form,upload){
     }
   };
   restore.onclick=original;
-  form.closest('dialog').addEventListener('close',clear,{once:true});
-  return {reset,automatic,read(link){
+  const dialog=form.closest('dialog');
+  if(undo){
+    const image=files=>Array.from(files||[]).find(file=>file.type.startsWith('image/'));
+    dialog.addEventListener('paste',event=>{
+      const file=image(event.clipboardData?.files);
+      if(file){event.preventDefault();choose(file)}
+    });
+    dialog.addEventListener('dragover',event=>{
+      if(!event.dataTransfer.types.includes('Files'))return;
+      event.preventDefault();
+      form.classList.add('photo-over');
+    });
+    dialog.addEventListener('dragleave',event=>{
+      if(!dialog.contains(event.relatedTarget))form.classList.remove('photo-over');
+    });
+    dialog.addEventListener('drop',event=>{
+      form.classList.remove('photo-over');
+      if(!event.dataTransfer.types.includes('Files'))return;
+      event.preventDefault();
+      const file=image(event.dataTransfer.files);
+      if(file)choose(file);
+      else note.textContent='Escolha um arquivo de imagem.';
+    });
+  }
+  dialog.addEventListener('close',()=>{forget();clear()},{once:true});
+  return {reset,automatic,dirty:()=>!!(pending||choice||JSON.stringify(framing(crop.read()??positionAtLoad))!==JSON.stringify(framing(initial))),
+    read(link){
     if(pending)throw Error();
     if(optional&&fields.includeImage.checked)link.image=base;
-    if(!optional||fields.includeImage.checked||choice)link.image_frame=crop.read();
+    if(!optional||fields.includeImage.checked||choice)link.image_frame=crop.read()??positionAtLoad;
     return choice;
   }};
 }

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {editorialURL,editorialKey,linkIndex,mergeLinks,videoOrder,photoURL,panFrame,frameStyle} from '../indicacoes.js';
+import {homepageItem,editorialURL,editorialKey,linkIndex,mergeLinks,videoOrder,photoURL,panFrame,frameStyle} from '../indicacoes.js';
 assert.deepEqual(panFrame([50,50,100],320,180,480,360,80,30),[50,0,100]);
 assert.deepEqual(panFrame([50,50,100],320,180,480,180,-80,20),[100,50,100]);
 assert.deepEqual(panFrame([50,50,200],320,180,320,180,80,-45),[25,75,200]);
@@ -33,3 +33,13 @@ assert.equal(suggestArea({title:'Novo jogo de tabuleiro'},[],false),'Mesa');
 assert.equal(suggestArea({title:'Filme',section:'Livros'},[],false),'Leituras');
 assert.equal(suggestArea({source:'Revista'},[{source:'Revista',area:'Hardware'}],false),'Hardware');
 assert.equal(suggestArea({source:'Revista'},[{source:'Revista',area:'Hardware'},{source:'Revista',area:'Games'}],false),'');
+
+const original={title:'Na lista',image:'https://example.org/a.jpg',image_frame:[50,50,100]};
+const pinned={...original,annotation:{headline:'Na capa',image:'https://example.org/b.jpg',frame:[10,20,180]}};
+const home=homepageItem(pinned);
+assert.equal(home.title,'Na capa');
+assert.equal(home.image,pinned.annotation.image);
+assert.deepEqual(home.image_frame,[10,20,180]);
+assert.equal(pinned.title,original.title);
+assert.equal(pinned.image,original.image);
+assert.deepEqual(homepageItem(original),original);

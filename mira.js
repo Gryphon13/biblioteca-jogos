@@ -71,7 +71,7 @@ export function stars(value,title='Nota do Gryphon'){
       ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${value===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
       <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>`;
 }
-export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false,picture=null}={}){
+export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false,setupHighlight=null}={}){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   const automatic=fromShelf&&!saved;
@@ -94,7 +94,6 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
         ${saved?'<button class="ug-pin" data-unpin>Desafixar</button>':''}</div>
     </div>`;
   const status=dialog.querySelector('[role=status]');
-  if(picture)dialog.querySelector('.ug-form > strong').after(picture);
   bindPhrase(dialog,item,work,status);
   if(!media){
     for(const radio of dialog.querySelectorAll('[name=rating]'))radio.onchange=()=>{item.rating=Number(radio.value)};
@@ -129,16 +128,22 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
     };
   }
   showOptions(replacements);
-  dialog.querySelector('.icon-button').onclick=dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  const highlight=setupHighlight?.(dialog,item);
   let busy=false;
-  dialog.oncancel=e=>{if(busy)e.preventDefault()};
+  const canLeave=()=>!busy&&(!highlight?.dirty()||window.confirm('Descartar as alterações deste destaque?'));
+  dialog.querySelector('.icon-button').onclick=dialog.querySelector('[data-cancel]').onclick=()=>{
+    if(canLeave())dialog.close();
+  };
+  dialog.oncancel=e=>{if(!canLeave())e.preventDefault()};
   async function submit(next){
-    if(busy||next&&!dialog.querySelector('textarea').reportValidity())return;
+    if(busy||(!next&&!canLeave()))return;
+    if(next&&(!dialog.querySelector('textarea').reportValidity()||highlight&&!highlight.valid()))return;
     busy=true;
     dialog.inert=true;
     status.textContent='Salvando…';
     try{
-      const updated=await save(next,selected?.id);
+      const changes=next&&highlight?await highlight.prepare():next;
+      const updated=await save(changes,selected?.id);
       if(updated){
         showOptions(updated);
         status.textContent=updated.length?'A seleção mudou. Escolha de novo qual indicação substituir.':'Uma vaga ficou livre. Confirme para fixar.';

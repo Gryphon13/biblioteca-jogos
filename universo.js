@@ -1,7 +1,7 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,framingFields,highlightFrame} from './indicacoes.js?v=ios121';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios122';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios121';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios122';
 import {setupGroups} from './grupos.js?v=ios91';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios107';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios115';
@@ -191,6 +191,7 @@ function setupBack(){
     button.onclick=()=>{
       if(dialog===work)return returnToWork();
       if(dialog.requestClose)dialog.requestClose();
+      else if(dialog.matches('.mira-edit'))dialog.querySelector('[data-cancel]').click();
       else dialog.close();
     };
     head.prepend(button);
@@ -291,21 +292,7 @@ function addLink(video){
     <label>Endereço público<input name="url" type="url" required maxlength="1800" placeholder="https://"></label>
     <small aria-live="polite" data-lookup></small>
     <strong data-existing hidden></strong>
-    <div data-picture hidden>
-      ${framingFields("frame-tip")}
-      <a class="ug-link" target="_blank" rel="noopener noreferrer">Abrir imagem ↗</a>
-      <label hidden><input type="checkbox" name="includeImage"> Usar a imagem da página</label>
-    </div>
-    <div data-swap-picture hidden>
-      <div class="ug-actions">
-        <button type="button" class="tool" data-image-url aria-expanded="false">Link da imagem</button>
-        <button type="button" class="tool" data-image-file>Escolher foto</button>
-        <button type="button" class="ug-pin" data-original hidden>Usar original</button>
-      </div>
-      <label hidden>Link direto da imagem<input type="url" name="photoUrl" placeholder="https://" autocomplete="off" maxlength="4096"></label>
-      <input type="file" hidden name="photoFile" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif">
-      <small data-photo-status aria-live="polite"></small>
-    </div>
+    ${pictureFields("frame-tip")}
     <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
     <fieldset data-new-link>
     <label>Título<input name="title" required maxlength="500"></label>
@@ -342,7 +329,7 @@ function addLink(video){
 const pinItems=new Map();
 const mediaRows=key=>key==='video'?pinnedVideos():pins;
 const mediaChoices=rows=>rows.map(x=>({id:x.url,...x.annotation}));
-const mediaOption=x=>({id:x.url,title:x.title,kind:x.source,cover:artwork({title:x.title,cover:x.annotation?.image||x.image})});
+const mediaOption=x=>({id:x.url,title:x.annotation?.headline||x.title,kind:x.source,cover:artwork({title:x.title,cover:x.annotation?.image||x.image})});
 async function saveMedia(key,expected,items,entry=null){
   if(!isAdmin()||!linksReady)throw Error();
   await request('rpc/ug_set_highlights','POST',{section:key,expected,items,entry});
@@ -351,11 +338,12 @@ function editMedia(item,fromLink=false,photo=null,frame){
   const key=item.video?'video':'news',id=item.url;
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
-  const crop=saved&&!fromLink?highlightFrame(shown.find(row=>row.url===id),key==='video'):null;
+  const pinned=shown.find(row=>row.url===id);
+  const setupHighlight=pinned&&!fromLink?(dialog,draft)=>editHighlight(dialog,draft,pinned,shown[0]===pinned,app.uploadCover,marked):null;
   const choices=()=>!saved&&shown.length===4?shown.map(mediaOption):[];
   editChoice({id,title:item.title},saved,async(next,replaceId)=>{
     if(next){
-      const framing=crop?.read()??frame??(!saved?item.image_frame:null);
+      const framing=frame??(!saved?item.image_frame:null);
       if(framing)next.frame=framing;
     }
     if(next&&photo){
@@ -379,7 +367,7 @@ function editMedia(item,fromLink=false,photo=null,frame){
     if(manual||fromLink)close();
     await updateUniverse();
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
-  },choices(),{media:true,picture:crop?.element});
+  },choices(),{media:true,setupHighlight});
 }
 export function newsPin(item){
   if(!isAdmin()||!linksReady||!url(item.url))return '';
@@ -397,7 +385,7 @@ export function mediaControls(item){
     (ownerOrder()?handle(item.title):'');
 }
 export function pinnedNews(){
-  return pins.slice(0,4).map(p=>({...p,image:p.annotation?.image||p.image,image_frame:p.annotation?.frame??p.image_frame,categories:[],more:[]}));
+  return pins.slice(0,4).map(p=>({...homepageItem(p),categories:[],more:[]}));
 }
 export function selectNews(recent){
   const used=new Set(),picked=[];

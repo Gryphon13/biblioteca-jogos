@@ -383,13 +383,17 @@ const panPreview=async(scope='#ug-body')=>{
   assert.equal(await inspect(preview+".style.transform"),'scale(1.5)');
   return pos;
 };
-const choosePhoto=async()=>{
+const choosePhoto=async(method='')=>{
+  const scope=method?'.mira-edit':'#ug-body';
+  const preview=method?highlightPreview:"document.querySelector('#ug-body [data-picture] img')";
   await inspect(`{
     const canvas=document.createElement('canvas');canvas.width=2400;canvas.height=1600;
     canvas.toBlob(blob=>{
-      const input=document.querySelector('#ug-body input[type=file]'),dt=new DataTransfer();
+      const input=document.querySelector('${scope} input[type=file]'),dt=new DataTransfer();
       dt.items.add(new File([blob],'celular.png',{type:'image/png'}));
-      input.files=dt.files;input.dispatchEvent(new Event('change'));
+      if('${method}'==='paste')input.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true}));
+      else if('${method}'==='drop')input.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true}));
+      else {input.files=dt.files;input.dispatchEvent(new Event('change'))}
     });
   }`);
   await until(preview+"?.src.startsWith('blob:')");
@@ -739,6 +743,63 @@ await click('.mira-edit [data-save]');
 await until("!document.querySelector('.mira-edit') && document.querySelector('.ug-pinned .news-list img[src*=foto]')?.style.transform==='scale(1)'");
 assert.deepEqual(await inspect('window.news[1].annotation.frame'),[50,50,100]);
 assert.deepEqual(await inspect('[window.links.length,window.lookups.length]'),beforeNews);
+const editPhoto='.mira-edit input[name=photoUrl]',headline='.mira-edit input[name=headline]';
+const openVideo=async()=>{
+  await click('.ug-videos [data-video-pin]');
+  await until('!!'+highlightPreview);
+};
+await openVideo();
+const sourceVideo=await inspect("window.links.find(v=>v.slot===1).title");
+await fillText(headline,'Destaque <ao vivo>');
+await click('.mira-edit [data-image-url]');
+await fillText(editPhoto,'https://example.org/quebrada.jpg');
+await until("document.querySelector('.mira-edit [data-photo-status]').textContent.includes('link direto')");
+assert.ok(await inspect("document.querySelector('.mira-edit [data-save]').disabled"));
+await fillText(editPhoto,'https://example.org/musica.jpg');
+await until(highlightPreview+"?.dataset.testUrl?.endsWith('/musica.jpg')");
+await click('.mira-edit .highlight-preview summary');
+await until("document.querySelector('.highlight-preview strong').textContent==='Destaque <ao vivo>'");
+assert.ok(await inspect("document.querySelector('.highlight-preview img').offsetWidth>0"));
+await inspect("window.confirm=()=>false");
+await click('.mira-edit [data-cancel]');
+assert.ok(await inspect("!!document.querySelector('.mira-edit[open]')"));
+await inspect('window.confirm=()=>true');
+await click('.mira-edit [data-save]');
+await until("!document.querySelector('.mira-edit') && document.querySelector('.ug-video-title strong')?.textContent==='Destaque <ao vivo>'");
+assert.ok(await inspect(featuredImage+".src.endsWith('/musica.jpg')"));
+assert.equal(await inspect("window.links.find(v=>v.slot===1).title"),sourceVideo);
+await openVideo();
+await click('.mira-edit [data-original]');
+await until(highlightPreview+" && !"+highlightPreview+".dataset.testUrl.endsWith('/musica.jpg')");
+await click('.mira-edit [data-undo-picture]');
+await until(highlightPreview+"?.dataset.testUrl?.endsWith('/musica.jpg')");
+await fillText(headline,'');
+await click('.mira-edit [data-original]');
+await click('.mira-edit [data-save]');
+await until("!document.querySelector('.mira-edit')");
+assert.equal(await inspect("document.querySelector('.ug-video-title strong').textContent"),sourceVideo);
+const openNews=async()=>{
+  await inspect("document.querySelector('.ug-pinned .news-list img[src*=foto]').closest('article').querySelector('[data-pin]').click()");
+  await until('!!'+highlightPreview);
+};
+for(const method of ['paste','drop','file']){
+  await openNews();
+  await choosePhoto(method);
+  assert.equal(await inspect('window.photos.length'),1);
+  if(method!=='file')await click('.mira-edit [data-cancel]');
+}
+await fillText(headline,'Notícia em destaque');
+await panPreview('.mira-edit');
+await click('.mira-edit .highlight-preview summary');
+await until("document.querySelector('.highlight-preview .news-thumb img')?.style.transform==='scale(1.5)'");
+assert.ok(await inspect("document.querySelector('.mira-edit').scrollWidth<=document.querySelector('.mira-edit').clientWidth"));
+await click('.mira-edit [data-save]');
+await until("!document.querySelector('.mira-edit') && window.photos.length===2");
+assert.equal(await inspect('window.news[1].title'),article.title);
+assert.equal(await inspect('window.news[1].annotation.headline'),'Notícia em destaque');
+assert.ok(await inspect("window.news[1].annotation.image.includes('/destaque-') && document.querySelector('.ug-pinned .news-list').innerText.includes('Notícia em destaque')"));
+assert.deepEqual(await inspect('[window.links.length,window.lookups.length]'),beforeNews);
+console.log('Edição da capa por link, colagem, arquivo e arraste, título separado, aviso, prévia e restauração OK');
 console.log('Enquadramento direto na capa, persistência, cancelamento e redefinição OK');
 console.log('Itens existentes, cancelamento, edição, troca de notícia e vídeo sem duplicar OK');
 await go('divulgacao');

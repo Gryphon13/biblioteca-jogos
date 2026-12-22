@@ -435,6 +435,19 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 #cr-mira button,.mira-edit button{min-height:44px}
 .mira-edit .icon-button{min-width:44px}
 .mira-edit .ug-form{display:grid;gap:12px}
+.highlight-fields{display:grid;gap:8px}
+.highlight-fields.photo-over{outline:2px dashed var(--accent);outline-offset:4px;border-radius:12px}
+.highlight-fields [data-picture] a{font-size:14px}
+.highlight-fields small,.highlight-preview small{color:var(--muted);font-size:13px}
+.highlight-preview{border-block:1px solid var(--ug-rule);overflow-wrap:anywhere}
+.highlight-preview summary{cursor:pointer;color:var(--accent);line-height:44px;font-weight:600}
+.highlight-preview[open]{padding-bottom:14px}
+.highlight-preview .news-link{gap:12px}
+.highlight-preview .news-thumb{flex-basis:30%}
+.highlight-preview .news-copy{line-height:1.32}
+.highlight-preview .by{display:block;margin-top:5px}
+.highlight-preview .ug-video-title:has(img) strong{font-size:20px}
+.highlight-preview .editor-quote{line-height:1.45}
 .mira-edit .ug-actions{gap:6px 14px}
 .mira-edit .tool{order:0}
 .mira-edit .tool:disabled{opacity:.5}
