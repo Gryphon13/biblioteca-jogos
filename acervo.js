@@ -21,13 +21,17 @@ const watching=()=>owner()?watches:deviceList();
 let guestCache;
 const watch=k=>owner()?watches.find(x=>x.key===k):(guestCache??=new Map(deviceList().map(a=>[a.key,a]))).get(k);
 const device=g=>app?.consoleFor(g)||g.console||g.platform;
+const devices=g=>{
+  const list=app?.devicesOf?.(g);
+  return list?.length?list:[device(g)];
+};
 const valid=x=>x.work?library.has(x.work):(!x.department||x.department==='Games');
 export const onShelf=x=>valid(x)&&library.has(code(x))&&!denied(links,code(x),x.url);
 export const activePrices=()=>physical.filter(x=>current(x)&&onShelf(x));
 const add=(map,k,x)=>{if(!map.has(k))map.set(k,[]);map.get(k).push(x)};
 export function catalogGames(games){
   library=new Map(works.map(w=>[w.id,w]));versions=new Map();
-  for(const g of games){const k=ref(g);library.set(k,g);add(versions,k,device(g))}
+  for(const g of games){const k=ref(g);library.set(k,g);for(const console of devices(g))add(versions,k,console)}
 }
 function rebuild(){
   index=new Map();extras=new Map();
@@ -64,6 +68,7 @@ export function marketFeed(items,data){
 export function marketAgenda(list){agenda=list}
 const offers=w=>(index.get(ref(w))||[]).filter(x=>current(x));
 function platformRank(x,target){
+  if(Array.isArray(target))return Math.min(...target.map(t=>platformRank(x,t)));
   if(!target||compatible(x,target))return 0;
   return /^PS/.test(target)&&x.platform==='PlayStation'?1:2;
 }
@@ -71,23 +76,24 @@ export function orderPrices(rows,target){
   return rows.sort((a,b)=>platformRank(a,target)-platformRank(b,target)||
     Number(!!a.member)-Number(!!b.member)||Number(a.currency==='USD')-Number(b.currency==='USD')||a.price-b.price);
 }
-const targetFor=w=>ref(w).startsWith('game:')?device(w):'';
+const targetFor=w=>ref(w).startsWith('game:')?devices(w):'';
 const ranked=w=>orderPrices(offers(w),targetFor(w));
 export function platformNote(x,target){
   const rank=platformRank(x,target);
   if(!rank)return '';
-  if(rank===1)return 'Sem confirmação para '+target;
+  if(rank===1)return 'Sem confirmação para '+[target].flat().filter(t=>/^PS/.test(t)).join(' / ');
   return 'Outra plataforma · '+(x.platform||x.shop);
 }
 export function cheapestVolume(volumes){
   return volumes.map(v=>({...v,offer:ranked(v.work)[0]})).filter(v=>v.offer).sort((a,b)=>a.offer.price-b.offer.price)[0];
 }
-export function badge(w,prefix=''){
-  const list=ranked(w),alert=watch(ref(w));
+export function badge(w,prefix='',targets){
+  const target=targets?.length?targets:targetFor(w);
+  const list=orderPrices(offers(w),target),alert=watch(ref(w));
   const reached=alert&&list.find(x=>hit(alert,x));
   const x=list[0];
   if(!x)return '';
-  const details=[platformNote(x,targetFor(w)),x.shop,x.member?'assinante':'',x.condition&&x.condition!=='Novo'?x.condition:''];
+  const details=[platformNote(x,target),x.shop,x.member?'assinante':'',x.condition&&x.condition!=='Novo'?x.condition:''];
   if(deal(x))details.push('−'+Number(x.discount)+'%');
   if(reached===x)details.push('De olho ✓');
   const value=x.price===0?'Grátis':priceText(x.price,x.currency);

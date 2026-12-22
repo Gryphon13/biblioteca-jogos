@@ -62,6 +62,65 @@ await inspect("document.querySelector('#info').close()");
 await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
 assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=>img.src.endsWith('.thumb.webp'))"));
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
+
+// Segunda visita local. Credenciais e respostas fictícias, sem acesso ao serviço real.
+const owner=(await fs.readFile('app.js','utf8')).match(/const OWNER_ID = '([^']+)'/)[1];
+await send('Page.addScriptToEvaluateOnNewDocument',{source:`
+const previous=window.fetch;
+let sample={id:crypto.randomUUID(),title:'Exemplo',platform:'PlayStation',console:'PS4',
+  priority:'2',notes:'anotação',trophiesEarned:7,trophiesTotal:35};
+window.writes=[];
+localStorage.setItem('biblioteca-jogos-v1',JSON.stringify([sample]));
+localStorage.setItem('biblioteca-jogos-session-v1',JSON.stringify({access_token:'mock',expires_at:Date.now()/1000+900}));
+window.fetch=async (input,opts)=>{
+  const url=String(input);
+  if(url.endsWith('data/games.json'))return Response.json([sample]);
+  if(!url.startsWith('https://'))return previous(input,opts);
+  if(url.includes('/auth/v1/user'))return Response.json({id:'${owner}',email:'teste@example.com'});
+  if(url.includes('/rest/v1/games?')){
+    if(opts?.method==='POST'){
+      sample=JSON.parse(opts.body).data;
+      window.writes.push({data:sample});
+      return new Response(null,{status:204});
+    }
+    return Response.json([{id:sample.id,data:sample,updated_at:null}]);
+  }
+  if(url.endsWith('/ug-monitor'))return Response.json({items:[],issues:0,tasks:{community:0,works:0,comments:0,essays:0,studio:0,conflicts:0}});
+  return Response.json([]);
+};
+`});
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock#painel/catalogar'});
+
+await until("!!document.querySelector('[data-queue=every]')");
+await click('[data-queue=every]');
+const selected=prefix=>inspect(`[...document.querySelectorAll('[data-${prefix}-field=console][aria-pressed=true]')].map(el=>el.dataset.value).sort()`);
+assert.deepEqual(await selected('tri'),['PS4']);
+await click('[data-tri-field=console][data-value=PS5]');
+await click('[data-tri-field=console][data-value=Switch]');
+assert.deepEqual(await selected('tri'),['PS4','PS5','Switch']);
+await click('#triage-next');
+await until("window.writes.length>0");
+const game=await inspect("window.writes.at(-1).data");
+assert.deepEqual([game.console,...game.extraConsoles],['PS4','PS5','Switch']);
+assert.deepEqual([game.priority,game.notes,game.trophiesEarned],['2','anotação',7]);
+for(const c of ['PS4','PS5','Switch']){
+ await go('games-biblioteca?console='+c);
+ assert.equal(await inspect("document.querySelectorAll('.game-card').length"),1);
+}
+await go('games-biblioteca?plataforma=Switch');
+assert.equal(await inspect("document.querySelectorAll('.game-card').length"),1);
+await go('games-biblioteca');
+await click('[data-edit]');
+assert.deepEqual(await selected('ed'),['PS4','PS5','Switch']);
+await click('[data-ed-field=console][data-value=PS4]');
+assert.deepEqual(await selected('ed'),['PS5','Switch']);
+await inspect("document.querySelector('#editor-form').requestSubmit()");
+await until("!document.querySelector('#editor-dialog').open");
+await click('[data-devices] summary');
+assert.deepEqual(await selected('quick'),['PS5','Switch']);
+await click('[data-quick-field=console][data-value=PS4]');
+assert.deepEqual(await selected('quick'),['PS4','PS5','Switch']);
+console.log('Curadoria, sincronização simulada, filtros, edição, card OK',await inspect("document.documentElement.scrollWidth"),await inspect("innerWidth"));
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});

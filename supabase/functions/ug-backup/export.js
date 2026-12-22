@@ -32,7 +32,9 @@ export function contents(data,stamp){
   const w=data.works;
   const files={
     'universo.json':JSON.stringify({format:'universo-gryphon-1',exportedAt:stamp,counts:Object.fromEntries(Object.entries(data).map(([k,r])=>[k,r.length])),data}),
-    'Jogos.csv':csv(games.filter(g=>!g.deletedAt),{Título:'title',Plataforma:'platform',Console:'console',Formato:'format',Status:'status',Prioridade:'priority',Nota:'rating',Campanha:'completion',Expansões:'expansions',Anotações:'notes',Troféus:'trophiesEarned',Capa:'cover',ID:'id'}),
+    'Jogos.csv':csv(games.filter(g=>!g.deletedAt).map(g=>({
+      ...g,console:[g.console,...(Array.isArray(g.extraConsoles)?g.extraConsoles:[])].filter(Boolean).join(' / ')
+    })),{Título:'title',Plataforma:'platform',Console:'console',Formato:'format',Status:'status',Prioridade:'priority',Nota:'rating',Campanha:'completion',Expansões:'expansions',Anotações:'notes',Troféus:'trophiesEarned',Capa:'cover',ID:'id'}),
     'LPs.csv':csv(w.filter(x=>x.collected&&x.kind==='LP'),book),
     'Leituras.csv':csv(w.filter(x=>x.collected&&['Livro','HQ','Mangá'].includes(x.kind)),book),
     'Jogos-de-mesa.csv':csv(w.filter(x=>x.collected&&['Board game','RPG de mesa'].includes(x.kind)),book),

@@ -342,3 +342,9 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
 @media(max-width:760px){
  #scenery[src*="grand-theft-auto"],#scenery[src*="star-wars"]{object-position:75% center}
 }
+
+.quick-devices{min-width:0;width:100%;flex:1 1 100%;color:var(--text);font-size:13px}
+.quick-devices summary{padding:10px;border:1px solid var(--edge);border-radius:12px;background:var(--footer-control);cursor:pointer;font-weight:700}
+.quick-devices .chip-field{margin:10px 0}
+.quick-devices .chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.quick-devices .chip{min-height:38px;font-size:13px}

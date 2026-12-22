@@ -34,7 +34,7 @@ export function coverItems(works,app,coverChoices){
       area:['Livro','Mangá','HQ'].includes(w.kind)?'Leituras':w.kind==='LP'?'LPs':w.kind==='Board game'?'Mesa':'Indicações',
       blank:!w.cover&&!w.reference_cover,urls:coverChoices(w).map(v=>v.replaceAll('&amp;','&'))
     })),
-    ...app.games().map(g=>({id:g.id,title:g.title,detail:app.consoleFor(g)||g.platform,area:'Jogos',game:true,urls:[app.coverOf(g)].filter(Boolean)}))
+    ...app.games().map(g=>({id:g.id,title:g.title,detail:app.devicesOf?.(g).join(' / ')||app.consoleFor(g)||g.platform,area:'Jogos',game:true,urls:[app.coverOf(g)].filter(Boolean)}))
   ];
 }
 export function coverReview(root,works,app,coverChoices){

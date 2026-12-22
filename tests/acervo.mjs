@@ -84,3 +84,6 @@ assert.equal(platformNote(ps5,'PS5'),'');
 assert.equal(platformNote(steam,'PS5'),'Outra plataforma · PC');
 assert.match(platformNote(ps5,'PS4'),/Sem confirmação para PS4/);
 assert.equal(orderPrices([ps5,steam],'')[0],steam);
+
+assert.equal(orderPrices([steam,ps5],['PS4','PS5','Switch'])[0],ps5);
+assert.equal(platformNote(ps5,['PS4','PS5','Switch']),'');

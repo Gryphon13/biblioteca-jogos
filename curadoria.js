@@ -1,4 +1,4 @@
-import {privateMarket} from './acervo.js?v=ios84';
+import {privateMarket} from './acervo.js?v=ios88';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
 import {manageLinks,loadLinks,linkState} from './links.js?v=ios72';
@@ -259,10 +259,10 @@ export function bindPanel(app){
   privateMarket(app);
   const games=$('cr-games');
   if(games){
-    const queues=[['all','Tudo que falta'],['console','Definir console'],['format','Definir mídia'],['status','Definir status'],['every','Revisar todos']];
+    const queues=[['all','Tudo que falta'],['console','Definir consoles'],['format','Definir mídia'],['status','Definir status'],['every','Revisar todos']];
     const refresh=()=>{
       if(!games.isConnected||!app.owner())return;
-      games.innerHTML='<p>Escolha uma fila. Cada mudança é salva ao tocar na opção. Um jogo pode aparecer em mais de uma fila.</p><div class="mk-grid">'+queues.map(([key,title])=>{
+      games.innerHTML='<p>Escolha uma fila. Marque todos os consoles em que você tem o jogo. Toque de novo para desmarcar. Cada mudança é salva ao tocar na opção.</p><div class="mk-grid">'+queues.map(([key,title])=>{
         const count=app.triageQueue(key).length;
         return `<button data-queue="${key}" ${count?'':'disabled'}>${title} · ${count}</button>`;
       }).join('')+'<button data-new-game>Novo jogo +</button></div>';
