@@ -54,7 +54,12 @@
   "imagePage": "https://store.steampowered.com/app/536270/",
   "artChecked": "2026-12-18",
   "summary": "No Ancestors: The Humankind Odyssey, lidera o teu clã em África há 10 milhões de anos durante a alvorada da humanidade e explora, expande e evolui para sobreviveres.",
-  "studio": "Panache Digital Games"
+  "studio": "Panache Digital Games",
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ancestors-the-humankind-odyssey/BTT48FGF6SWM",
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ancestors-the-humankind-odyssey-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Don't Fret",
@@ -70,7 +75,11 @@
   "summary": "Um violão senciente preso dentro de uma escola de música apavorante.",
   "studio": "Scary Kid Studios",
   "steamBR": "2026-12-08",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/dont-fret/9N6H2HHKDVNK"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Drunken Goddess Reflux",
@@ -113,7 +122,12 @@
   "summary": "Unleash the power of the elements and face your destiny.",
   "studio": "ShrooMoon UG",
   "steamBR": "2026-12-08",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/elements-destiny/9NCMZ07630K6",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/elements-destiny/9NCMZ07630K6"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Guns of Eschaton",
@@ -129,7 +143,11 @@
   "summary": "Este soulslike de tiro em primeira pessoa leva você ao faroeste apocalíptico do lendário Viktor Antonov: uma terra de poeira, sangue e terror.",
   "studio": "Eschatology Entertainment",
   "steamBR": "2026-12-07",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/guns-of-eschaton/9NC7Z1Z6HW8R"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Palia – Nintendo Switch 2 Edition",
@@ -138,7 +156,8 @@
   "url": "https://en.wikipedia.org/wiki/Palia",
   "context": "Simulação de vida, MMO · Singularity 6",
   "artChecked": "2026-12-18",
-  "summary": "Palia is a life simulation massively multiplayer online game developed and published by Singularity 6. The open beta was launched in August…"
+  "summary": "Palia is a life simulation massively multiplayer online game developed and published by Singularity 6. The open beta was launched in August…",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Replaced",
@@ -236,7 +255,11 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/8/8d/Riders_Republic_cover_art.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Riders_Republic",
-  "summary": "Riders Republic is a 2021 sports video game developed by Ubisoft Annecy and published by Ubisoft. In the game, players can participate…"
+  "summary": "Riders Republic is a 2021 sports video game developed by Ubisoft Annecy and published by Ubisoft. In the game, players can participate…",
+  "stores": {
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/riders-republic-switch-2/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "There Are No Ghosts at the Grand",
@@ -250,7 +273,8 @@
   "imagePage": "https://store.steampowered.com/app/3725190/",
   "artChecked": "2026-12-18",
   "summary": "Inherit a crumbling English hotel and restore it by day - while battling ghosts by night.",
-  "studio": "Friday Sundae"
+  "studio": "Friday Sundae",
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "A Wasteland Full of Cats",
@@ -298,7 +322,13 @@
   "summary": "Wish Upon A Llama é um aconchegante RPG de simulação de vida para os amantes dos animais!",
   "studio": "Millionhare Studios",
   "steamBR": "2026-12-09",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/wish-upon-a-llama/9PH2HJHP36S4",
+   "XBO": "https://www.xbox.com/pt-BR/games/store/wish-upon-a-llama/9PH2HJHP36S4",
+   "Switch": "https://www.nintendo.com/pt-br/store/products/wish-upon-a-llama-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Wonderfall",
@@ -328,7 +358,11 @@
   "imagePage": "https://store.steampowered.com/app/2286780/",
   "artChecked": "2026-12-18",
   "summary": "A bread revolution across the world now begins!",
-  "studio": "FromDawn Games"
+  "studio": "FromDawn Games",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/aeruta-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Angelian Trigger (JP)",
@@ -353,7 +387,11 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/f/f6/Arctic_Eggs_artwork.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Arctic_Eggs",
-  "summary": "Arctic Eggs is a 2024 single-player video game developed by The Water Museum and published by Critical Reflex. In it, the player…"
+  "summary": "Arctic Eggs is a 2024 single-player video game developed by The Water Museum and published by Critical Reflex. In it, the player…",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/arctic-eggs-switch/"
+  },
+  "linksChecked": "2026-12-22"
  },
  {
   "title": "Attack on Titan 3",
