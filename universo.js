@@ -14,7 +14,7 @@ import {attachVideos} from './videoteca.js?v=ios67';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios92';
 import {mountStudio} from './divulgacao.js?v=ios91';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios91';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios93';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios91';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -186,7 +186,7 @@ function currentShelf(home=true){
   return shelf(highlightsFor(publicPool(),curated),artwork,home);
 }
 function refreshFront(){
-  $('#ug-front').innerHTML=screen==='inicio'?currentShelf():'';
+  $('#ug-front').innerHTML=screen==='inicio'?currentShelf()+invitationLink:'';
 }
 export function homeChoice(){
   refreshFront();
@@ -514,7 +514,7 @@ function paint(){
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
-      <p>Quando uma coisa me chama a atenção, eu grifo. Às vezes é uma frase. Às vezes é um disco inteiro.</p><p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>
+      <p>Quando uma coisa me chama a atenção, eu grifo. Às vezes é uma frase. Às vezes é um disco inteiro.</p><p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>${invitationLink}
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>

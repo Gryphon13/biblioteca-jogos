@@ -199,6 +199,8 @@ function rowCard(row,admin=false,tracks=false){
       <p>${esc(sub?.slice(0,200))}</p><small>${esc(d.tags)}${!tracks&&d.track?'　♫ '+esc(trackName(d)):''}</small></div>
     </a>${admin?workTools(row):''}</article>`;
 }
+export const invitationLink=`<aside class="ug-receive"><span><strong>Contraponto</strong><small>Ensaios de Fábio Souza no Substack</small></span>
+  <a data-receive href="https://fabiosouzagyp.substack.com/subscribe" ${external}>Receba o próximo ensaio ↗</a></aside>`;
 export function columnCall(home){
   const box=$('#cp-call');
   if(!home){box.replaceChildren();return}
@@ -413,7 +415,7 @@ function readArticle(row,preview=false){
     ${substack?`<a href="${esc(substack)}" ${external}>Ler no Substack ↗</a>`:''}
     ${draft?'':`<button data-cp="save">${saved(row.id)?'Remover dos salvos':'Salvar para ler'}</button>
     <button data-cp="share">Compartilhar</button>${d.quote?'<button data-cp="quote">Copiar citação</button>':''}`}</div>
-    ${author(true)}${connections(row)}${draft?'':conversation(row)}
+    ${author(true)}${connections(row)}${draft?'':invitationLink}${draft?'':conversation(row)}
   </div>`;
   if(!draft){
     root().querySelector('.cp-reader').dataset.publicArticle=row.id;
