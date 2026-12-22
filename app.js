@@ -179,9 +179,15 @@ function rankedGames(active){
     return true;
   }).slice(0,6);
 }
+function bannerImage(url,thumbnail=false){
+  const path=safeCover(url);
+  return /^covers\/banner-[\w-]+\.jpg$/.test(path)
+    ?path.replace(/\.jpg$/,thumbnail?'.thumb.webp':'.webp'):path;
+}
 function spotlight(active){
-  const picks=rankedGames(active);
   clearInterval(timer);
+  if($('#library').hidden)return;
+  const picks=rankedGames(active);
   if(fixed)selected=Math.max(0,picks.findIndex(g=>g.id===fixed));
   const control=$('#rotation');
   control.onclick=()=>{
@@ -198,7 +204,7 @@ function spotlight(active){
   const choose=index=>{
     selected=(index+picks.length)%picks.length;
     const g=picks[selected], t=trophiesFor(g);
-    const src=safeCover(t.banner);
+    const src=bannerImage(t.banner);
     $('#scenery').hidden=!src;
     $('#scenery').classList.toggle('mirror',t.exophase==='vampire-crawlers-psn');
     if(src && $('#scenery').getAttribute('src')!==src){
@@ -218,7 +224,7 @@ function spotlight(active){
     const b=document.createElement('button');
     b.title=g.title;
     b.setAttribute('aria-label',g.title);
-    b.innerHTML=`<img alt="${escapeHtml(g.title)}" src="${escapeHtml(safeCover(trophiesFor(g).banner)||coverOf(g))}">`;
+    b.innerHTML=`<img alt="${escapeHtml(g.title)}" src="${escapeHtml(bannerImage(trophiesFor(g).banner,true)||coverOf(g))}">`;
     b.onclick=()=>choose(i);
     return b;
   }));
@@ -315,7 +321,7 @@ $('#ug-game-genres').onclick=()=>{
 };
 const filters=Array.from(document.querySelectorAll('#filters select'));
 function libraryRoute(selection){
-  if(!selection&&sharedGrouping==null)return;
+  if(!selection&&sharedGrouping==null){spotlight(activeGames());return}
   const params=selection?.params;
   sharedGames=selection?.ids||null;
   sharedGrouping=selection?params.get('versoes')!=='separadas':null;
