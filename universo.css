@@ -81,6 +81,8 @@ dialog [data-back]+:is(h2,strong,div){flex:1;min-width:0;overflow-wrap:anywhere}
 .ug-form label:has([type=checkbox]){display:flex;align-items:center}
 .ug-form input[type=checkbox]{width:18px;min-height:20px;margin:0 5px 0 0}
 .ug-form [role=status]:empty{display:none}
+.ug-form [data-new-link]{display:grid;gap:10px;margin:0;padding:0;border:0}
+.ug-form [data-existing]{font-size:16px;line-height:1.45}
 .ug-detail,.ug-post{display:grid;grid-template-columns:34% minmax(0,1fr);gap:20px;align-items:center;margin:16px 0 20px}
 .ug-post{grid-template-columns:clamp(90px,17vw,180px) minmax(0,1fr)}
 .ug-post h2,.ug-detail h3,.ug-review h3{margin:4px 0;line-height:1.2}

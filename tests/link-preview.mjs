@@ -21,9 +21,10 @@ assert.equal(extract('<title> Meu  livro </title>',url).title,'Meu livro');
 
 let handler,viewer='visitante';
 const calls=[];
-globalThis.Deno={serve:fn=>{handler=fn},env:{get:k=>({SUPABASE_URL:'https://auth.example.com',UG_OWNER_ID:'dono',SUPABASE_ANON_KEY:'fake'})[k]}};
+const env={SUPABASE_URL:'https://auth.example.com',UG_OWNER_ID:'dono',SUPABASE_ANON_KEY:'fake'};
+globalThis.Deno={serve:fn=>{handler=fn},env:{get:k=>env[k]}};
 globalThis.fetch=async(endpoint,options)=>{
-  if(endpoint==='https://auth.example.com/auth/v1/user')return Response.json({id:viewer});
+  if(endpoint===env.SUPABASE_URL+'/auth/v1/user')return Response.json({id:viewer},{status:viewer?200:401});
   calls.push({endpoint,options});
   if(endpoint.startsWith('https://www.youtube.com/oembed?'))return Response.json({title:'Uma entrevista',author_name:'Canal',thumbnail_url:'http://example.org/a.jpg'});
   return new Response('<meta itemprop="datePublished" content="2026-12-18"><meta itemprop="genre" content="Music">');
@@ -66,3 +67,12 @@ response='HTTP/1.0 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n'+htm
 const result=await (await post(url.href,auth)).json();
 assert.equal(result.image,'https://revista.com.br/image.jpg');
 assert.equal(result.title,"Livro & Café — 'HQ'");
+delete env.UG_OWNER_ID;
+assert.equal((await post(yt,auth)).status,503);
+env.SUPABASE_URL='https://yasqxdskeawmpexwwmjj.supabase.co';
+viewer=null;
+assert.equal((await post(yt,auth)).status,401);
+viewer='visitante';
+assert.equal((await post(yt,auth)).status,403);
+viewer='e5723e52-41e4-46cd-85cb-37ae533251d4';
+assert.equal((await post(yt,auth)).status,200);

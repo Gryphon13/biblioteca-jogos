@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {editorialURL,mergeLinks,videoOrder} from '../indicacoes.js';
+import {editorialURL,editorialKey,linkIndex,mergeLinks,videoOrder} from '../indicacoes.js';
 const base='https://www.youtube.com/watch?v=abcdefghijk';
 for(const url of [base+'&si=abc','https://youtu.be/abcdefghijk?si=xyz','https://youtube.com/shorts/abcdefghijk','https://m.youtube.com/watch?v=abcdefghijk']){
   assert.equal(editorialURL(url).url,base);
@@ -8,6 +8,15 @@ for(const url of [base+'&si=abc','https://youtu.be/abcdefghijk?si=xyz','https://
 for(const invalid of ['javascript:alert(1)','https://x:y@example.com','https://youtube.com/channel/123','http://site.com'])assert.throws(()=>editorialURL(invalid));
 assert.equal(editorialURL('https://site.com/a?id=5&utm_source=blog').url,'https://site.com/a?id=5');
 assert.equal(mergeLinks([{url:base}],[{url:base}]).length,1);
+const rick='https://www.youtube.com/watch?v=xcKd9OkMPcc';
+assert.equal(editorialKey('https://youtu.be/xcKd9OkMPcc?t=30'),rick);
+assert.notEqual(editorialKey(rick),editorialKey(rick.toLowerCase()));
+const report={url:'https://site.com/reportagem/?id=5&edicao=2&utm_source=feed'};
+const shared='https://site.com/reportagem?edicao=2&id=5#inicio';
+assert.equal(linkIndex([report]).get(editorialKey(shared)),report);
+assert.notEqual(editorialKey(shared),editorialKey(shared.replace('id=5','id=6')));
+assert.notEqual(editorialKey('https://site.com/#/a'),editorialKey('https://site.com/#/b'));
+assert.deepEqual(mergeLinks([report],[{url:shared}]),[{url:shared}]);
 const list=[{video:true,slot:1},{video:true,slot:2,featured_at:'2026-01-01'},{video:true,slot:null}];
 assert.deepEqual(videoOrder(list),[list[1],list[0]]);
 

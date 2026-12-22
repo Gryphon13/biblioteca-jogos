@@ -16,9 +16,39 @@ export function videoOrder(links){
     (Date.parse(b.featured_at)||0)-(Date.parse(a.featured_at)||0)||a.slot-b.slot).slice(0,4);
 }
 
+// Só para comparar. A fixação usa o endereço original gravado na lista.
+export function editorialKey(raw){
+  try{
+    const link=editorialURL(raw);
+    if(link.youtube)return link.url;
+    const u=new URL(link.url);
+    if(!/^#[!/]/.test(u.hash))u.hash='';
+    u.pathname=u.pathname.replace(/\/$/,'');
+    u.searchParams.sort();
+    return u.href;
+  }catch{return raw}
+}
+
+export function linkIndex(rows){
+  const index=new Map();
+  for(const item of rows){
+    if(!item.url)continue;
+    const key=editorialKey(item.url);
+    if(!index.has(key))index.set(key,item);
+  }
+  return index;
+}
+
 export function mergeLinks(items,links){
-  const existing=new Set(items.map(x=>x.url));
-  return [...links.filter(x=>!existing.has(x.url)),...items];
+  if(!links.length)return items;
+  const manual=linkIndex(links);
+  const collected=items.map(item=>{
+    const key=editorialKey(item.url),saved=manual.get(key);
+    if(!saved)return item;
+    manual.delete(key);
+    return saved.url===item.url?item:{...item,url:saved.url};
+  });
+  return [...manual.values(),...collected];
 }
 
 const plain=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
@@ -45,9 +75,11 @@ export function suggestArea(meta,feed,video){
   return '';
 }
 
-export function completeLink(form,video,lookup){
+export function completeLink(form,video,lookup,find){
   const fields=form.elements,check=form.querySelector('[data-check-link]'),hint=form.querySelector('[data-lookup]');
   const picture=form.querySelector('[data-picture]'),imageLink=picture.querySelector('a');
+  const details=form.querySelector('[data-new-link]'),summary=form.querySelector('[data-existing]');
+  const submit=form.querySelector('[type=submit]');
   let timer,controller,current,image;
   const edited=new Set();
   const names=['title','source','area','date'];
@@ -58,8 +90,9 @@ export function completeLink(form,video,lookup){
   }
   function validate(){
     const link=editorialURL(fields.url.value);
-    if(link.youtube&&!video)throw Error();
-    return link;
+    const existing=find(link.url);
+    if(!existing&&link.youtube&&!video)throw Error();
+    return {link,existing};
   }
   function set(name,value){
     if(edited.has(name)||!value)return;
@@ -72,12 +105,15 @@ export function completeLink(form,video,lookup){
     controller?.abort();
   }
   function changed(){
-    let link;
-    try{link=validate()}catch{}
+    let link,existing;
+    try{({link,existing}=validate())}catch{}
     if(link&&current===link.url)return;
     stop();
     current=link?.url;
     image=null;picture.hidden=true;imageLink.removeAttribute('href');
+    details.disabled=details.hidden=!!existing;
+    summary.hidden=!existing;
+    submit.textContent=existing?(existing.pinned?'Editar destaque':'Fixar na capa'):'Publicar na lista';
     check.hidden=true;
     for(const name of names)if(!edited.has(name))fields[name].value='';
     if(!link){
@@ -85,6 +121,14 @@ export function completeLink(form,video,lookup){
       return;
     }
     check.href=link.url;check.hidden=false;
+    if(existing){
+      const {item,pinned}=existing;
+      const kind=item.video?'Este vídeo':'Esta notícia';
+      hint.textContent=pinned?kind+' já está na capa.':kind+' já está na lista de '+(item.video?'vídeos.':'notícias.');
+      summary.textContent=item.title+' · '+item.source;
+      check.href=item.url;
+      return;
+    }
     hint.textContent='Buscando os dados do link…';
     controller=new AbortController();
     const {signal}=controller;
@@ -102,18 +146,17 @@ export function completeLink(form,video,lookup){
           imageLink.href=image;fields.includeImage.checked=true;picture.hidden=false;
         }catch{/* A imagem é opcional. */}
       }
-      hint.textContent=!meta?.title?'Não encontrei todos os dados. Complete os campos antes de publicar.':
-        'Confira os dados sugeridos. Você pode editar qualquer campo.';
+      hint.textContent=meta?.warning||(!meta?.title?'Não encontrei todos os dados. Complete os campos antes de publicar.':
+        'Confira os dados sugeridos. Você pode editar qualquer campo.');
     },450);
   }
   fields.url.addEventListener('input',changed);
   fields.url.addEventListener('change',changed);
   form.closest('dialog').addEventListener('close',stop,{once:true});
   return ()=>{
-    const link=validate();
+    const {link,existing}=validate();
     stop();
-    hint.textContent='';
     if(link.url===current&&fields.includeImage.checked&&image)link.image=image;
-    return link;
+    return {link,existing};
   };
 }

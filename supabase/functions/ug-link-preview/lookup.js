@@ -100,10 +100,10 @@ async function media(u,signal,youtube){
   const endpoint=youtube?'https://www.youtube.com/oembed':'https://vimeo.com/api/oembed.json';
   const [info,page]=await Promise.all([
     provider(endpoint+'?format=json&url='+encodeURIComponent(u.href),signal,32768).then(JSON.parse).catch(()=>({})),
-    youtube?provider(u.href,signal,2*maximum).then(html=>extract(html,u,true)).catch(()=>({})):{}
+    youtube?provider(u.href,AbortSignal.any([signal,AbortSignal.timeout(5000)]),2*maximum).then(html=>extract(html,u,true)).catch(()=>({})):{}
   ]);
   const title=info.title||page.title;
-  if(!title||/^(YouTube|Before you continue to YouTube|Sign in)$/i.test(title))throw Error();
+  if(!title||/^(?:- )?(YouTube|Before you continue to YouTube|Sign in)$/i.test(title))throw Error();
   return {title,source:info.author_name||page.source,date:page.date||info.upload_date?.slice(0,10),
     image:info.thumbnail_url,section:page.section};
 }

@@ -1,5 +1,5 @@
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
-import {editorialURL,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios116';
+import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea} from './indicacoes.js?v=ios117';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios115';
 import {setupGroups} from './grupos.js?v=ios91';
@@ -253,22 +253,33 @@ export function addLinkButton(video,order=true){
   if(!isAdmin())return '';
   return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${order?orderButton(video?'video':'news'):''}`;
 }
+function existingLinkFinder(){
+  let currentFeed,currentLinks,index;
+  return url=>{
+    const key=editorialKey(url);
+    const pinned=[...pins,...pinnedVideos()].find(x=>editorialKey(x.url)===key);
+    if(pinned)return {item:pinned,pinned:true};
+    if(currentFeed!==feed||currentLinks!==links){
+      currentFeed=feed;currentLinks=links;
+      index=linkIndex([...links,...feed]);
+    }
+    const item=index.get(key);
+    return item?{item,pinned:false}:null;
+  };
+}
 async function lookupLink(link,video,signal){
-  const prefix=link.url.split('?')[0];
-  let meta=[...links,...feed].find(x=>{
-    if(!!x.video!==video||!x.url)return false;
-    if(x.url===link.url)return true;
-    if(link.youtube?!x.url.includes(link.url.slice(-11)):!x.url.startsWith(prefix))return false;
-    try{return editorialURL(x.url).url===link.url}catch{return false}
-  });
-  if(!meta&&link.youtube){
+  let meta;
+  if(link.youtube){
     const id=new URL(link.url).searchParams.get('v');
     meta=await Promise.race([videoById(id),new Promise(resolve=>setTimeout(resolve,1200))]);
   }
   if(!meta){
-    if(signal.aborted||!isAdmin()||!await app.ensureSession()||signal.aborted||!isAdmin())return null;
+    if(signal.aborted||!isAdmin()||!await app.ensureSession()||signal.aborted||!isAdmin())
+      return {warning:'Entre novamente para consultar o link.'};
     meta=await app.api('/functions/v1/ug-link-preview',{method:'POST',access:true,
-      body:JSON.stringify({url:link.url,video}),signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])});
+      body:JSON.stringify({url:link.url,video}),signal:AbortSignal.any([signal,AbortSignal.timeout(13000)])})
+      .catch(error=>{if(/^(Entre novamente|Consulta restrita|A consulta de links|Não consegui confirmar)/.test(error.message))
+        return {warning:error.message};throw error});
   }
   const area=(video&&channelArea(meta.source))||suggestArea(meta,feed,video);
   return {...meta,area};
@@ -280,6 +291,8 @@ function addLink(video){
     <label>Endereço público<input name="url" type="url" required maxlength="1800" placeholder="https://"></label>
     <small aria-live="polite" data-lookup></small>
     <a class="ug-link" data-check-link hidden target="_blank" rel="noopener noreferrer">Conferir link ↗</a>
+    <strong data-existing hidden></strong>
+    <fieldset data-new-link>
     <label>Título<input name="title" required maxlength="500"></label>
     <label>${video?'Canal ou autor':'Fonte'}<input name="source" required maxlength="200"></label>
     <label>Categoria<select name="area" required><option value="">Selecione</option>${options(Object.keys(areas),'')}</select></label>
@@ -289,19 +302,18 @@ function addLink(video){
       <a class="ug-link" target="_blank" rel="noopener noreferrer">Conferir imagem ↗</a></div>
     <label><input type="checkbox" name="pin"> Fixar também na capa</label>
     ${full?'<small>Ao fixar, escolha qual dos quatro destaques substituir.</small>':''}
+    </fieldset>
     <button class="tool" type="submit">Publicar na lista</button><p role="status"></p></form>`);
   const form=$('#ug-body form'),status=form.querySelector('[role=status]');
   form.elements.url.addEventListener('input',()=>{status.textContent=''});
-  const validate=completeLink(form,video,(link,signal)=>lookupLink(link,video,signal));
+  const validate=completeLink(form,video,(link,signal)=>lookupLink(link,video,signal),existingLinkFinder());
   formAction(async data=>{
-    let link;
-    try{link=validate()}catch{status.textContent='Confira o endereço e a seção escolhida.';return}
+    let link,existing;
+    try{({link,existing}=validate())}catch{status.textContent='Confira o endereço e a seção escolhida.';return}
+    if(existing)return editMedia(existing.item,true);
+    if(!data.title||!data.source){status.textContent='O conteúdo mudou. Cole o link novamente.';return}
     const pin=!!data.pin;
-    const old=links.find(x=>x.url===link.url);
-    if(old&&(old.video!==video||!pin||list.some(x=>x.url===link.url))){
-      status.textContent='Esse endereço já está na lista de '+(old.video?'vídeos.':'notícias.');return;
-    }
-    const item=old||{url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
+    const item={url:link.url,image:link.image||null,title:data.title.trim(),source:data.source.trim(),
       area:data.area,date:data.date?data.date+'T12:00:00-03:00':null,video};
     if(!item.title||!item.source){status.textContent='Confira o título e a fonte.';return}
     if(pin)return editMedia({...item,manual:true});
@@ -318,7 +330,7 @@ async function saveMedia(key,expected,items,entry=null){
   if(!isAdmin()||!linksReady)throw Error();
   await request('rpc/ug_set_highlights','POST',{section:key,expected,items,entry});
 }
-function editMedia(item){
+function editMedia(item,fromLink=false){
   const key=item.video?'video':'news',id=item.url;
   let shown=mediaRows(key),expected=mediaChoices(shown);
   const saved=expected.find(v=>v.id===id);
@@ -336,7 +348,7 @@ function editMedia(item){
       }
       throw err;
     }
-    if(manual)close();
+    if(manual||fromLink)close();
     await updateUniverse();
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
   },choices(),{media:true});

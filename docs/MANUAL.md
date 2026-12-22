@@ -222,7 +222,9 @@ Em **Vídeos**, use **Fixar na capa**. O primeiro vídeo ganha uma imagem grande
 
 Na capa ou nas listas de **Notícias** e **Vídeos**, toque em **Adicionar por link** e cole o endereço HTTPS público da matéria ou do vídeo. O Grifo procura o título, a fonte ou canal e a data original, e sugere uma categoria. Consulte a imagem encontrada e desmarque **Usar a imagem da página** se preferir. O YouTube usa a miniatura do vídeo.
 
-Revise as sugestões antes de publicar. Se você trocar o endereço, o formulário mantém os campos que você editou e descarta as sugestões antigas. Quando o site de origem bloqueia a consulta ou falta alguma informação, complete os dados à mão. Sem data, vale o dia de inclusão. Marque **Fixar também na capa** para abrir o editor do destaque. Colar o endereço não publica nada. O link permanece na lista depois das próximas coletas. O backup privado inclui os links e as escolhas em universo.json.
+Quando o endereço já está na lista, o formulário mostra o título e a fonte. Use **Fixar na capa** para escolher a frase e o grifo. Se as quatro vagas estiverem ocupadas, escolha qual destaque substituir. Se o conteúdo já estiver na capa, use **Editar destaque**. O Grifo reconhece variações do mesmo link do YouTube e desconsidera parâmetros comuns de campanha nas notícias.
+
+Para um link novo, revise as sugestões antes de publicar. Se você trocar o endereço, o formulário mantém os campos que você editou e descarta as sugestões antigas. Quando o site de origem bloqueia a consulta ou falta alguma informação, complete os dados à mão. Sem data, vale o dia de inclusão. Marque **Fixar também na capa** para abrir o editor do destaque. Colar o endereço não publica nada. O link permanece na lista depois das próximas coletas. O backup privado inclui os links e as escolhas em universo.json.
 
 Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
 
