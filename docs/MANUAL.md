@@ -165,3 +165,7 @@ Aguardando aprovação. Hoje o site pode priorizar uma imagem da Amazon gerada p
 Em **Revisar capas**, abra a ficha e compare o ano, o título original e a direção com a fonte. O título traduzido pode coincidir com o de outra produção.
 
 Para *Alice no País das Maravilhas* (2010), de Tim Burton, a [referência do filme](https://www.imdb.com/pt/title/tt1014759/) indica o [pôster candidato](https://images.metahub.space/poster/small/tt1014759/img). A imagem aprovada substituiu a anterior mantendo o identificador interno e os vínculos da ficha.
+
+### Fall Guys no PS4
+
+Em 21/12/2026 a primeira ficha recebeu a capa e a observação da segunda. A importação da PSNProfiles ficou arquivada. O progresso exibido vem do Exophase (17 de 35, quatro horas). Os sete troféus da outra importação continuam registrados separadamente e podem coincidir com os primeiros.

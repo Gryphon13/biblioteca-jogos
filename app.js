@@ -132,7 +132,9 @@ async function verifyOwner() {
   document.documentElement.dataset.access = ownerAccess ? 'owner' : 'visitor';
   render();
 }
-function activeGames() { return games.filter(g=>!g.deletedAt); }
+// A importação duplicada pode persistir no cache de instalações antigas.
+const archivedImport = '9ccbfeab-2e75-500e-94a9-a734896cd0a2';
+function activeGames() { return games.filter(g=>!g.deletedAt && g.id!==archivedImport); }
 const CONSOLE_ORDER = ['PS5','PS4','PS3','PS Vita','Switch 2','Switch',''];
 function titleKey(title) { return String(title||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[’']/g,'').replace(/&/g,' and ').replace(/[^a-z0-9]+/g,' ').trim(); }
 function groupGames(list) {
