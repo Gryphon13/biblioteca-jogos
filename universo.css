@@ -642,6 +642,13 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-video-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .ug-video-tabs button{min-height:44px}
 .ug-video-tabs [aria-pressed=true]{color:var(--accent);border-color:currentColor;background:color-mix(in srgb,currentColor 10%,transparent)}
+@media(max-width:760px){
+  .ug-video-tabs{flex-wrap:nowrap;gap:0;margin:6px 0 12px;border-bottom:1px solid var(--ug-rule)}
+  .ug-video-tabs .tool{flex:1 1 0;min-width:0;height:auto;padding:6px 3px;line-height:1.25;white-space:normal;
+    border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;backdrop-filter:none;
+    color:var(--muted);font-weight:600}
+  .ug-video-tabs .tool[aria-pressed=true]{color:var(--accent);border-bottom-color:currentColor}
+}
 .ug-qr canvas,#ng-qr canvas{width:min(100%,300px);height:auto;display:block;margin:16px auto}
 .ug-card-entry{padding:16px 0;display:grid;gap:8px;border-bottom:1px solid #8b98ab55;overflow-wrap:anywhere}
 .ug-card-entry a{color:var(--accent)}

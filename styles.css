@@ -175,7 +175,7 @@ dialog::backdrop{background:var(--backdrop)}
 :root[data-theme=dark]{--bg:#090d16;--panel:#161d2b;--edge:#ffffff20;--muted:#adb7cb}
 body{background:var(--bg)}
 .app-shell{max-width:none;padding:0 var(--gutter) 40px}
-svg,[data-icon],.glass,.tool,#feature-meta,.brand,#details,.views,.card-meta span,.rail,.arrows,#picks,nav,#summary span{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+svg,[data-icon],.glass,.tool,#feature-meta,.brand,#details,.views,.card-meta span,.rail,.arrows,#picks,:where(.topbar)>nav,#summary span{display:inline-flex;align-items:center;justify-content:center;gap:8px}
 svg{flex-shrink:0;vertical-align:middle}
 button{color:inherit;border:none;background:none;transition:background .18s,transform .18s,color .18s}
 button:disabled{opacity:.55;cursor:wait}
@@ -185,10 +185,10 @@ button:active{transform:scale(.97)}
 .brand svg{width:36px;height:36px}
 .header-actions{margin-left:auto;width:auto}
 .header-actions .sync-status:empty{display:none}
-nav{gap:26px}
-nav button{padding:10px 0;color:#d2d7e1;font-weight:500;position:relative}
-nav button:hover,nav button[aria-pressed=true]{color:white}
-nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:1px;left:15%;right:15%;height:3px;background:white;border-radius:4px;box-shadow:0 0 12px #95d6ff}
+:where(.topbar)>nav{gap:26px}
+:where(.topbar)>nav button{padding:10px 0;color:#d2d7e1;font-weight:500;position:relative}
+:where(.topbar)>nav button:hover,:where(.topbar)>nav button[aria-pressed=true]{color:white}
+:where(.topbar)>nav button[aria-pressed=true]:after{content:'';position:absolute;bottom:1px;left:15%;right:15%;height:3px;background:white;border-radius:4px;box-shadow:0 0 12px #95d6ff}
 .glass,.tool,.views,.controls .search-wrap input{border-radius:30px;background:#ffffff15;border:1px solid #ffffff29;backdrop-filter:blur(22px);font-size:14px;height:41px;padding:0 17px;font-weight:500}
 .glass:hover{background:#ffffff30}
 .glass[data-icon]{width:41px;padding:0}
@@ -264,8 +264,8 @@ body:has(dialog[open]){overflow:hidden}
 #summary .bronze svg{color:#cd905d}
 #summary .platinum svg{color:var(--accent)}
 body:has(#feature[hidden]) .topbar{color:var(--text)}
-body:has(#feature[hidden]) nav button{color:var(--text)}
-body:has(#feature[hidden]) nav button:after{background:var(--accent)}
+body:has(#feature[hidden]) :where(.topbar)>nav button{color:var(--text)}
+body:has(#feature[hidden]) :where(.topbar)>nav button:after{background:var(--accent)}
 body:has(#feature[hidden]) .glass{background:var(--panel2)}
 @media(max-width:1040px){
  .controls h2{flex:1 0 100%}
@@ -273,7 +273,7 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
  .controls .search-wrap input{width:100%}
  .sync-status{display:none}
  #feature-title{max-width:54vw}
- nav{gap:16px}
+ :where(.topbar)>nav{gap:16px}
  .topbar{gap:20px}
  #account-label{display:none}
  #account-button{padding:0;width:41px}
@@ -283,7 +283,7 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
  .topbar{min-height:98px;flex-wrap:wrap;gap:0;padding-top:12px}
  .brand{font-size:19px;gap:7px}
  .brand svg{width:29px}
- nav{order:3;width:100%;justify-content:start;gap:24px;font-size:14px}
+ :where(.topbar)>nav{order:3;width:100%;justify-content:start;gap:24px;font-size:14px}
  .header-actions{gap:6px}
  .glass[data-icon],#account-button{width:35px;height:35px}
  #feature{margin-top:-98px;height:450px;padding-top:98px}

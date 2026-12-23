@@ -413,7 +413,29 @@ if(await inspect("document.querySelector('#cp-more').offsetWidth>0")){
 await until("document.querySelector('.topbar nav a[aria-current]')?.hash==='#noticias'");
 assert.ok(await inspect("document.querySelector('#find-news').getBoundingClientRect().width>0"));
 assert.ok(await inspect("!!document.querySelector('[data-add-link=news]')"));
+const checkSectionMenus=async()=>{
+  assert.ok(await inspect(`(()=>{
+    const main=document.querySelector('.topbar nav');
+    if([...document.querySelectorAll('#portal nav')].some(n=>getComputedStyle(n).position==='fixed'))return false;
+    if(innerWidth>760)return true;
+    const r=main.getBoundingClientRect();
+    return getComputedStyle(main).position==='fixed' && r.bottom<=innerHeight &&
+      [...main.children].filter(el=>el.offsetWidth).every(el=>{
+        const b=el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+      });
+  })()`),'A navegação principal precisa permanecer livre para toque');
+};
+await click('#news-tools [data-topic="Colecionismo"]');
+await until("!!document.querySelector('.collector-links')");
+await click('.collector-links summary');
+await checkSectionMenus();
 await go('analises');
+await checkSectionMenus();
+await click('[data-video-mode="acervo"]');
+await until("document.querySelector('[data-video-mode=acervo]')?.ariaPressed==='true'");
+await checkSectionMenus();
+await click('[data-video-mode=""]');
 {
   const selector='.news-side [data-video-pin]';
   await until(`!!document.querySelector('${selector}')`);
@@ -1086,6 +1108,13 @@ const noControls=async()=>assert.equal(await inspect("!!document.querySelector('
 await noControls();
 await go('analises');
 await until("!!document.querySelector('.news-side .news-choice')");
+await checkSectionMenus();
+assert.ok(await inspect(`(()=>{
+  const tabs=document.querySelector('.ug-video-tabs').getBoundingClientRect();
+  return tabs.top>=document.querySelector('#find-news').getBoundingClientRect().bottom &&
+    tabs.bottom<=document.querySelector('#news-tools .topics').getBoundingClientRect().top &&
+    document.querySelectorAll('[data-video-mode]').length===2;
+})()`),'Abas entre a busca e os temas da página de vídeos');
 await noControls();
 await go('noticias');
 await until("!!document.querySelector('.news-side .news-choice')");
