@@ -157,8 +157,8 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       [...articles].sort((a,b)=>Number(!!a.published_at)-Number(!!b.published_at)).map(r=>
       `<article class="extra-row" data-id="${esc(r.id)}"><strong>${esc(r.title)}</strong>
         <small>${r.published_at?(r.featured?'Na capa · ':'Publicado · ')+date(r):'Rascunho privado'}</small>
-        <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar'):
-          button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')}</div></article>`).join('');
+        <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar')+button('delete','Excluir'):
+          button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')+button('unpublish','Voltar para rascunho')}</div></article>`).join('');
     box.onclick=async e=>{
       const b=e.target.closest('button[data-action]');
       if(!b||!isAdmin())return;
@@ -172,8 +172,12 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
           if(!confirm('Publicar “'+r.title+'” no arquivo e na busca do site?'))return;
         }
         if(action==='feature'&&featured()&&!confirm('Substituir “'+featured().title+'” na capa? O texto continuará no arquivo.'))return;
-        await save(r,action);await load();
-        app.toast(({publish:'Texto publicado',feature:'Destaque na capa',remove:'Texto mantido no arquivo'})[action]);
+        if(action==='delete'&&!confirm('Excluir definitivamente o rascunho “'+r.title+'” e a cópia neste aparelho?'))return;
+        if(action==='unpublish'&&!confirm('Voltar “'+r.title+'” para rascunho e retirar da capa, da busca e do arquivo público?'))return;
+        await save(r,action);
+        if(action==='delete')localCopy(app.user(),'extra:'+r.id,app.toast).clear();
+        await load();
+        app.toast(({unpublish:'Texto de volta aos rascunhos',delete:'Rascunho excluído',publish:'Texto publicado',feature:'Destaque na capa',remove:'Texto mantido no arquivo'})[action]);
       }catch{status.textContent='Não foi possível concluir. Atualize a página e tente novamente.'}
       finally{b.disabled=false}
     };

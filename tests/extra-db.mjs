@@ -11,6 +11,7 @@ if(process.argv[2]?.endsWith('index.js')){
     create function auth.uid() returns uuid language sql as $$ select nullif(current_setting('app.uid',true),'')::uuid $$;
     create function private.is_library_owner(uuid) returns boolean language sql as $$select $1='00000000-0000-0000-0000-000000000001'::uuid$$;`);
     await db.exec(readFileSync(new URL('../grifo-extra.sql',import.meta.url),'utf8'));
+    await db.exec(readFileSync(new URL('../extra-estado.sql',import.meta.url),'utf8'));
     const role=async n=>db.exec("reset role;set role "+(n?'authenticated':'anon')+";set app.uid='00000000-0000-0000-0000-00000000000"+n+"'");
     const change=async(action,id=null,rev=null)=>(await db.query('select public.ug_extra_edit($1,$2,$3,$4) as id',[action,id,rev,JSON.stringify({title:'teste',body:'texto',jpeg:'/9j/',alt:''})])).rows[0].id;
     const list=async()=>(await db.query('select * from ug_extra')).rows;
@@ -33,6 +34,19 @@ if(process.argv[2]?.endsWith('index.js')){
     await role(0);assert.equal((await list()).find(r=>r.featured).id,b);
     await role(1);await change('remove',b,3);
     await role(0);assert.equal((await list()).length,2);assert.ok((await list()).every(r=>!r.featured));
+    await role(1);await change('feature',a,4);
+    await assert.rejects(()=>change('delete',a,5));
+    await assert.rejects(()=>change('unpublish',a,4));
+    await role(2);await assert.rejects(()=>change('unpublish',a,5));
+    await role(1);await change('unpublish',a,5);
+    const draft=(await list()).find(r=>r.id===a);
+    assert.ok(!draft.featured&&!draft.published_at&&draft.body==='texto'&&draft.jpeg==='/9j/');
+    for(const n of [0,2]){
+      await role(n);assert.deepEqual((await list()).map(r=>r.id),[b]);
+      await assert.rejects(()=>change('delete',a,6));
+    }
+    await role(1);await assert.rejects(()=>change('delete',a,5));
+    await change('delete',a,6);assert.deepEqual((await list()).map(r=>r.id),[b]);
     console.log('Privacidade, publicação, conflito e destaque OK');
   }finally{await db.close()}
 }
