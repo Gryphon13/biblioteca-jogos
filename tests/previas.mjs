@@ -32,3 +32,13 @@ assert.doesNotMatch(card,/icon-512/);
 import {plainProse,prose} from '../publicacao/texto.js';
 assert.equal(plainProse('### Título\n*Filme* e **livro**'),'Título\nFilme e livro');
 assert.equal(prose('### Título\n*Filme* e **livro**'),'<h3>Título</h3><p><em>Filme</em> e <strong>livro</strong></p>');
+
+import {extraPages} from '../publicacao/previas.mjs';
+const extra={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',title:'Destaque',body:'### Filme\n*Faroeste*',jpeg:'/9j/',updated_at:'2026-12-22'};
+assert.deepEqual(extraPages([extra]),[]);
+assert.deepEqual(extraPages([]),[]);
+const [live]=extraPages([{...extra,published_at:'2026-12-22'}]);
+assert.equal(live.path,'extra/'+extra.id+'/');
+assert.match(html(live),/capa.jpg\?v=/);
+assert.match(html(live),/<h3>Filme/);
+assert.doesNotMatch(live.summary,/[*#]/);

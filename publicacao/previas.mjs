@@ -1,5 +1,5 @@
 import {publicPost} from './substack.js';
-import {articleBody,prose} from './texto.js';
+import {articleBody,prose,plainProse} from './texto.js';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -37,12 +37,28 @@ export function entries(works,games,texts,seed=[]){
   }
   return [...pages.values()];
 }
+export function extraPages(rows){
+  return rows.filter(r=>r.published_at).map(r=>{
+    if(!/^[a-f0-9-]{36}$/.test(r.id)||!r.jpeg?.startsWith('/9j/'))throw Error('Extra inválido');
+    const version=Date.parse(r.updated_at);
+    const path='extra/'+r.id+'/';
+    return {route:'extras/'+r.id,path,title:r.title,summary:plainProse(r.body).replace(/\s+/g,' ').slice(0,220),
+      cover:host+path+'capa.jpg?v='+version,extra:r,version};
+  });
+}
+export async function extraPhoto(jpeg){
+  const {default:sharp}=await import('sharp');
+  return sharp(Buffer.from(jpeg,'base64'),{limitInputPixels:4000000})
+    .resize({width:1000,height:1000,fit:'inside',withoutEnlargement:true})
+    .jpeg({quality:76,mozjpeg:true}).toBuffer();
+}
 export function html(p){
   const title=escape(p.title),url=host+p.path;
   const essay=p.essay;
-  const policy=essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
+  const policy=p.extra?"style-src 'self'; img-src 'self'; ":essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
   const open=`<a href="/#${escape(p.route)}">Abrir no Universo Gryphon</a>`;
-  const body=essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
+  const body=p.extra?`<main class="cp-reader"><header>Grifo Extra · Fábio Souza</header><h1>${title}</h1>
+    ${open}<img src="capa.jpg" width="100%" alt="${escape(p.extra.alt||'')}"><article class="cp-page">${prose(p.extra.body)}</article></main>`:essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
     <header>Contraponto · Fábio Souza</header><h1>${title}</h1>
     ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
     ${open}<article class="cp-page">${prose(essay.body)}</article>
@@ -57,7 +73,7 @@ export function html(p){
 <meta property="og:title" content="${title}"><meta property="og:url" content="${url}">
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 ${essay?`<meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${escape(p.cover)}">`:''}<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
-<meta name="twitter:card" content="summary_large_image">${essay?
+<meta name="twitter:card" content="summary_large_image">${p.extra?`<meta name="ug-version" content="${p.version}"><link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/publicacao/abrir.js"></script>`:essay?
   '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios128"></script>':
   '<script defer src="/publicacao/abrir.js"></script>'}
 </head><body>${body}</body></html>`;
@@ -78,10 +94,14 @@ async function build(out){
   const data=await Promise.all(['works?published=eq.true&select=id,title,kind,creator,description,cover,reference_cover,editions,published','game_cards?select=data','cp_articles?status=eq.published&select=id,status,content'].map(all));
   if(data.some(x=>!x.length))throw Error('Consulta vazia');
   const pages=entries(...data,JSON.parse(await readFile('data/games.json','utf8')));
+  const extras=await all('ug_extra?published_at=not.is.null&select=id,title,body,alt,jpeg,published_at,updated_at');
+  pages.push(...extraPages(extras));
+  await mkdir(resolve(out,'extra'),{recursive:true});
   if(new Set(pages.map(p=>p.path.toLowerCase())).size!==pages.length)throw Error('Conflito de endereços');
   for(const p of pages){
     const dir=resolve(out,p.path);
     await mkdir(dir,{recursive:true});
+    if(p.extra)await writeFile(resolve(dir,'capa.jpg'),await extraPhoto(p.extra.jpeg));
     // O robô do WhatsApp pode usar a capa mesmo sem acesso à loja.
     if(p.essay&&p.cover.startsWith('https://store-images.s-microsoft.com/image/')){
       const res=await fetch(p.cover,{redirect:'error',signal:AbortSignal.timeout(12000)}).catch(()=>null);

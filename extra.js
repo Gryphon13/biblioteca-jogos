@@ -1,3 +1,4 @@
+import {shareButton,sharePublic} from './compartilhar.js?v=ios137';
 import {plainProse,prose} from './publicacao/texto.js?v=ios137';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
@@ -11,7 +12,29 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
   let articles=[],loaded=false,failed=false,generation=0;
   const published=()=>articles.filter(r=>r.published_at);
   const featured=()=>published().find(r=>r.featured);
-  const fieldList='id,title,body,alt,revision,published_at,featured';
+  const fieldList='id,title,body,alt,revision,published_at,updated_at,featured';
+  const fallback=r=>'https://www.universogryphon.com.br/'+link(r.id);
+  const sharing=r=>`<span data-extra-share="${esc(r.id)}">${shareButton(fallback(r),r.title,'Compartilhar','','extra')} <small role="status"></small></span>`;
+  async function checkPreview(row,box){
+    const path='/extra/'+encodeURIComponent(row.id)+'/';
+    const ready=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3000)}).then(async r=>r.ok&&(await r.text()).includes('<meta name="ug-version" content="'+Date.parse(row.updated_at)+'">')).catch(()=>false);
+    box.querySelector('small').textContent=ready?'':'prévia em preparação';
+    return ready?'https://www.universogryphon.com.br'+path:fallback(row);
+  }
+  document.addEventListener('click',async e=>{
+    const button=e.target.closest('[data-extra-share] button');
+    if(!button)return;
+    const box=button.closest('[data-extra-share]'),r=published().find(r=>r.id===box.dataset.extraShare);
+    if(!r)return;
+    const selection=window.getSelection()?.toString().trim()||'';
+    button.disabled=true;
+    try{
+      const url=await checkPreview(r,box);
+      if(!box.isConnected||!published().includes(r))return;
+      const text=plainProse(r.body);
+      await sharePublic(url,r.title,isAdmin()&&text.includes(selection)?selection:'','extra',isAdmin()?text.split(/\n+/).filter(Boolean):[]);
+    }finally{button.disabled=false}
+  });
   async function read(query,owner=false){
     const result=await app.api('/rest/v1/ug_extra?select='+query,{access:owner,cache:'no-store'});
     if(!Array.isArray(result))throw Error();
@@ -73,9 +96,9 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     if(!loaded){root.innerHTML=top+'<p role="status">Carregando…</p>';return}
     if(row){
       root.innerHTML=`<article class="extra-reader"><a class="ug-link" href="#extras">‹ Grifo Extra</a>
-        <h1>${esc(row.title)}</h1><p>Fábio Souza · ${date(row)}</p><img alt="${esc(row.alt)}">
+        <h1>${esc(row.title)}</h1><p>Fábio Souza · ${date(row)}</p>${sharing(row)}<img alt="${esc(row.alt)}">
         <div class="extra-prose">${prose(row.body)}</div></article>`;
-      illustrate(root,row);
+      illustrate(root,row);checkPreview(row,root.querySelector('[data-extra-share]'));
       return;
     }
     root.innerHTML=top+(failed?'<p role="status">Não foi possível atualizar o arquivo.</p>':id?'<p>Texto indisponível.</p>':'')+
@@ -139,7 +162,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       const data=values();
       if(!data.title.trim()){status.textContent='Dê um título ao texto.';return}
       if(live&&(!data.body.trim()||!jpeg)){status.textContent='Inclua o texto e uma imagem.';return}
-      if(live&&!confirm('Atualizar o texto que está publicado?'))return;
+      if(live&&!confirm('Atualizar o texto publicado? O histórico do repositório público pode manter as versões anteriores.'))return;
       button.disabled=true;status.textContent='Salvando…';
       try{
         await save(row,live?'edit':'draft',data);
@@ -159,7 +182,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       `<article class="extra-row" data-id="${esc(r.id)}"><strong>${esc(r.title)}</strong>
         <small>${r.published_at?(r.featured?'Na capa · ':'Publicado · ')+date(r):'Rascunho privado'}</small>
         <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar')+button('delete','Excluir'):
-          button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')+button('unpublish','Voltar para rascunho')}</div></article>`).join('');
+          button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')+button('unpublish','Voltar para rascunho')+sharing(r)}</div></article>`).join('');
     box.onclick=async e=>{
       const b=e.target.closest('button[data-action]');
       if(!b||!isAdmin())return;
@@ -170,7 +193,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
         if(action==='new'||action==='edit')return await edit(r);
         if(action==='publish'){
           if(!r.body.trim()||!await photo(r,true)){status.textContent='Inclua o texto e uma imagem antes de publicar.';return}
-          if(!confirm('Publicar “'+r.title+'” no arquivo e na busca do site?'))return;
+          if(!confirm('Publicar “'+r.title+'” no arquivo e na busca do site? O repositório é público. O histórico pode guardar uma cópia da página e da imagem mesmo depois de despublicar.'))return;
         }
         if(action==='feature'&&featured()&&!confirm('Substituir “'+featured().title+'” na capa? O texto continuará no arquivo.'))return;
         if(action==='delete'&&!confirm('Excluir definitivamente o rascunho “'+r.title+'” e a cópia neste aparelho?'))return;
@@ -178,6 +201,11 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
         await save(r,action);
         if(action==='delete')localCopy(app.user(),'extra:'+r.id,app.toast).clear();
         await load();
+        if(action==='publish'){
+          const entry=featured()?.id===r.id?featured():published().find(x=>x.id===r.id);
+          const share=box.querySelector('[data-extra-share="'+r.id+'"]');
+          if(entry&&share)checkPreview(entry,share);
+        }
         app.toast(({unpublish:'Texto de volta aos rascunhos',delete:'Rascunho excluído',publish:'Texto publicado',feature:'Destaque na capa',remove:'Texto mantido no arquivo'})[action]);
       }catch{status.textContent='Não foi possível concluir. Atualize a página e tente novamente.'}
       finally{b.disabled=false}

@@ -20,6 +20,7 @@ function refreshPreviews(){
     previews=index;
     for(const [route,path] of Object.entries(index))originalRoute.set(site.slice(0,-1)+path,'#'+route);
     for(const b of document.querySelectorAll('[data-public-url]')){
+      if(b.dataset.shareKind==='extra')continue;
       if(b.dataset.publicUrl.startsWith(site)){b.dataset.originalHash=b.dataset.publicUrl.slice(site.length-1);b.dataset.publicUrl=pageURL(b.dataset.publicUrl.slice(site.length))||b.dataset.publicUrl;}
     }
   }).catch(()=>{}).finally(()=>{refreshing=null});
@@ -27,9 +28,9 @@ function refreshPreviews(){
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'&&document.querySelector?.('meta[property="og:url"]'))refreshPreviews();
 export function pageURL(page){
-  if(Object.hasOwn(previews,page)&&/^(obra|ensaio)\/[\p{L}\p{N}_-]+\/$/u.test(previews[page]))return site.slice(0,-1)+previews[page];
+  if(Object.hasOwn(previews,page)&&/^(obra|ensaio|extra)\/[\p{L}\p{N}_-]+\/$/u.test(previews[page]))return site.slice(0,-1)+previews[page];
   if(paths.has(page))return 'https://nogrifo.com.br/'+paths.get(page);
-  if(/^(sobre|comunidade|contraponto\/(trilhas|autor)|(?:obra|escolhas|contraponto\/ler)\/[^/?#]+)$/.test(page))return site+page;
+  if(/^(sobre|comunidade|contraponto\/(trilhas|autor)|(?:obra|escolhas|extras|contraponto\/ler)\/[^/?#]+)$/.test(page))return site+page;
   return '';
 }
 export function collectionURL(link){
@@ -107,7 +108,7 @@ export function shareButton(url,title,label='',text='',kind='page'){
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
 }
 
-export async function sharePublic(url,title,text='',kind='page'){
+export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
   if(!safe(url))return;
   // A aba pode estar aberta desde antes da geração da página do novo ensaio.
   if(kind==='article'&&url.startsWith(site+'contraponto/ler/')&&typeof document!=='undefined'){
@@ -117,7 +118,7 @@ export async function sharePublic(url,title,text='',kind='page'){
   }
   const direct=url;
   const route=originalRoute.get(url)||(url.startsWith(site)?url.slice(site.length-1):'');
-  url=await smartLink(url,route,kind).catch(()=>direct);
+  if(kind!=='extra')url=await smartLink(url,route,kind).catch(()=>direct);
   const media=direct!==url&&['news','video'].includes(kind);
   const marked=taggedLink(url);
   const personal=canGroup();
@@ -142,6 +143,7 @@ export async function sharePublic(url,title,text='',kind='page'){
     <a class="tool" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div><small role="status"></small>`;
   const input=box.querySelector('input'),status=box.querySelector('[role=status]');
   box.querySelector('p').textContent=title;
+  if(kind==='extra'&&new URL(url).hash.startsWith('#extras/'))box.querySelector('p').append(' · prévia em preparação');
   if(personal&&kind==='article'&&new URL(url).hash.startsWith('#contraponto/ler/')){
     box.querySelector('p').append(document.createElement('br'),'A página com a capa ainda não está disponível. Este link abre o ensaio, mas pode mostrar o ícone do site. Para usar a capa, tente novamente mais tarde.');
   }
@@ -174,16 +176,38 @@ export async function sharePublic(url,title,text='',kind='page'){
   };
   box.querySelector('.ug-send button').onclick=()=>copy(copyUrl);
   if(personal){
+    const message=kind==='extra'?document.createElement('textarea'):null;
+    function updateWhatsApp(){
+      box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent(message?message.value:(text||title)+'\n'+wa);
+    }
+    if(message){
+      const label=document.createElement('label');
+      label.textContent='Mensagem para WhatsApp';
+      message.rows=7;message.value=title+'\n\n'+(text?text+'\n\n':'')+wa;
+      const pick=document.createElement('select');
+      pick.setAttribute('aria-label','Trecho do texto para WhatsApp');
+      pick.add(new Option('Escolher trecho para WhatsApp…',''));
+      paragraphs.forEach((p,i)=>pick.add(new Option((i+1)+'. '+p.slice(0,72),String(i))));
+      pick.onchange=()=>{
+        if(pick.value==='')return;
+        message.value=title+'\n\n'+paragraphs[Number(pick.value)]+'\n\n'+wa;
+        updateWhatsApp();
+      };
+      if(paragraphs.length)box.querySelector('[data-picker]').append(pick);
+      message.oninput=updateWhatsApp;label.append(message);box.querySelector('[data-picker]').after(label);updateWhatsApp();
+    }
     groupPicker(box.querySelector('[data-picker]'),code=>{
       const target=groupLink(outside?pageURL(section):url,code);
+      const previous=wa;
       wa=code?(outside?url+'\nNo Universo Gryphon · '+target:target):taggedLink(url,'wa');
       copyUrl=code&&!outside?target:url;
       input.value=copyUrl;
       box.querySelector('[data-external]').textContent=code&&outside?'O WhatsApp leva o link original e o da seção. Só a abertura do Universo Gryphon conta como visita.':'';
-      box.querySelector('a').href='https://wa.me/?text='+encodeURIComponent((text||title)+'\n'+wa);
+      if(message)message.value=message.value.replace(previous,()=>wa);
+      updateWhatsApp();
       status.textContent='';
     });
-    box.querySelector('[data-copy-wa]').onclick=()=>copy(wa);
+    box.querySelector('[data-copy-wa]').onclick=()=>copy(message?message.value:wa);
     const native=box.querySelector('[data-native]');
     if(native)native.onclick=async()=>{
       try{await navigator.share({url:copyUrl});box.close()}
@@ -197,7 +221,7 @@ export async function sharePublic(url,title,text='',kind='page'){
 
 if(typeof document!=='undefined')document.addEventListener('click',event=>{
   const button=event.target.closest('button.ug-public-share');
-  if(!button)return;
+  if(!button||button.dataset.shareKind==='extra')return;
   const {publicUrl,shareTitle,shareText,shareKind}=button.dataset;
   sharePublic(publicUrl,shareTitle,shareText,shareKind);
 });

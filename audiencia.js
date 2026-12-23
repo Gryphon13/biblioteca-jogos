@@ -61,7 +61,7 @@ let shareTag=()=>'';
 export function taggedLink(url,tag=shareTag()){
   if(!tag)return url;
   const u=new URL(url);
-  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&/^\/(?:(?:obra|ensaio)\/[^/]+\/)?$/.test(u.pathname)))return url;
+  if(u.origin!=='https://nogrifo.com.br'&&!(u.origin==='https://www.universogryphon.com.br'&&/^\/(?:(?:obra|ensaio|extra)\/[^/]+\/)?$/.test(u.pathname)))return url;
   u.searchParams.set('via',tag);
   return u.href;
 }

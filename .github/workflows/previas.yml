@@ -22,17 +22,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - run: npm install --no-save --no-package-lock --ignore-scripts --no-audit --no-fund sharp@0.34.5
       - run: node publicacao/previas.mjs "$RUNNER_TEMP/previas"
       - name: Atualizar somente as páginas geradas e solicitar a compilação do Pages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for part in obra ensaio; do
+          for part in obra ensaio extra; do
             mkdir -p "$part"
             rsync -r --delete "$RUNNER_TEMP/previas/$part/" "$part/"
           done
           cp "$RUNNER_TEMP/previas/"{previas.json,sitemap.xml} .
-          git add -- obra ensaio previas.json sitemap.xml
+          git add -A -- obra ensaio previas.json sitemap.xml
+          if [ -d extra ] && { [ -n "$(git ls-files extra)" ] || [ -n "$(ls -A extra)" ]; }; then git add -A -- extra; fi
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m 'Atualiza prévias públicas e mapa do site'
             git push origin HEAD:main
