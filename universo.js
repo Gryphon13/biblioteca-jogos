@@ -1,4 +1,4 @@
-import {protectForm,hasChanges,mayLeave} from './edicao.js?v=ios134';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios134';
 import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
@@ -167,7 +167,7 @@ function modal(title,html,id=''){
   else delete body.dataset.work;
   $('#ug-title').textContent=title;
   body.innerHTML=html;
-  if(!dialog.open)dialog.showModal();
+  if(!dialog.open){dialog.showModal();trackDialog(dialog)}
   else if(!refresh)dialog.querySelector('[data-back]')?.focus({preventScroll:true});
   dialog.scrollTop=top;
 }

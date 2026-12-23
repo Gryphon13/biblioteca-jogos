@@ -1,4 +1,4 @@
-import {protect} from './edicao.js?v=ios134';
+import {trackDialog,protect} from './edicao.js?v=ios134';
 import {handle,orderButton,shrink,appear} from './ordem.js?v=ios112';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function selection(pool,saved,dismissed=[]){
@@ -172,7 +172,7 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
   if(saved)dialog.querySelector('[data-unpin]').onclick=()=>submit(null);
   dialog.onclose=()=>dialog.remove();
   document.body.append(dialog);
-  dialog.showModal();
+  dialog.showModal();trackDialog(dialog);
 }
 
 export function editor(root,pool,saved,save){

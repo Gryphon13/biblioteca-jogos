@@ -43,7 +43,43 @@ export function localCopy(user,entry,report){
     }
   };
 }
+// Uma entrada com o mesmo endereço mantém filtros, posição e links #obra/ intactos.
+let layer;
+export function trackDialog(dialog){
+  if(!layer){
+    layer={url:location.href,top:scrollY,left:scrollX,stack:[],state:history.state};
+    history.pushState({...layer.state,ugDialog:true},'',layer.url);
+  }
+  if(layer.stack.includes(dialog))return;
+  layer.stack.push(dialog);
+  dialog.addEventListener('close',()=>{
+    if(!layer||dialog.open)return;
+    layer.stack=layer.stack.filter(d=>d.open);
+    if(!layer.stack.length&&history.state?.ugDialog&&layer.url===location.href)history.back();
+  },{once:true});
+}
+function backDialog(){
+  if(!layer||location.href!==layer.url||history.state?.ugDialog)return;
+  const current=layer;
+  const dialog=current.stack.filter(d=>d.open).at(-1);
+  if(dialog){
+    if(dialog.requestClose)dialog.requestClose();
+    else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+  }
+  if(current.stack.some(d=>d.open)){
+    history.pushState({...current.state,ugDialog:true},'',current.url);
+    return;
+  }
+  layer=null;
+  if(location.hash.startsWith('#obra/')){
+    const page=document.documentElement.dataset.section;
+    if(page)history.replaceState(current.state,'','#'+(page==='biblioteca'?'games-biblioteca':page));
+  }
+  const url=location.href;
+  requestAnimationFrame(()=>{if(!layer&&location.href===url)scrollTo({top:current.top,left:current.left,behavior:'instant'})});
+}
 export function guardEditors(){
+  window.addEventListener('popstate',backDialog);
   window.addEventListener('beforeunload',e=>{
     if(hasChanges()){e.preventDefault();e.returnValue=true}
   });
@@ -51,9 +87,10 @@ export function guardEditors(){
   window.addEventListener('hashchange',e=>{
     if(!mayLeave()){
       e.stopImmediatePropagation();
-      history.pushState(null,'',e.oldURL);
+      history.pushState(layer?{...layer.state,ugDialog:true}:null,'',e.oldURL);
       return;
     }
+    layer=null;
     for(const d of document.querySelectorAll('dialog[open]')){
       if(d.matches('#ug-modal,#info,#editor-dialog,.mira-edit,.cp-kit'))d.close();
     }

@@ -46,7 +46,26 @@ export async function audit({send,inspect,until,go,click,wait}){
   await click('[data-edit-work=""]');await dialog('#ug-modal','#ug-body [name=title]');
   await click('[data-pick=""]');await dialog('#ug-modal','#ug-body [name=quote]');
   await go('colecoes');await click('.mk-entry [data-work=disco]');
+  const back=async()=>{await inspect('history.back()');await wait(280)};
+  await edit('#ug-body .ug-viewing textarea');
+  await block(back,'#ug-body .ug-viewing textarea');
+  await back();
+  assert.ok(await inspect("!document.querySelector('#ug-modal').open&&location.hash==='#colecoes'"));
+  await click('.mk-entry [data-work=disco]');
   await dialog('#ug-modal','#ug-body .ug-viewing textarea');
+  await go('obra/disco');await until("document.querySelector('#ug-modal').open");
+  assert.equal(await inspect('location.hash'),'#obra/disco');
+  await back();
+  assert.ok(await inspect("!document.querySelector('#ug-modal').open&&location.hash==='#colecoes'"));
+  await go('livros');
+  await inspect("scrollTo({top:350,behavior:'instant'})");
+  const y=await inspect("scrollY");
+  await click('.mk-entry [data-work=test]');await back();
+  assert.ok(await inspect("!document.querySelector('#ug-modal').open&&location.hash==='#livros'"));
+  assert.equal(await inspect('scrollY'),y);
   await go('games-biblioteca');await click('#add-button');
   await dialog('#editor-dialog','#editor-form [name=notes]');
+  await click('.game-card [data-details]');assert.ok(await inspect("document.querySelector('#info').open"));await back();
+  assert.ok(await inspect("!document.querySelector('#info').open&&location.hash==='#games-biblioteca'"));
+  console.log('Voltar, ficha protegida, #obra e posição da lista OK');
 }

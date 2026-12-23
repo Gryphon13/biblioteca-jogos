@@ -105,6 +105,7 @@ await click('#group-toggle');
 await click('#details');
 await until("document.title===document.querySelector('#info-title').textContent+' · Universo Gryphon'");
 await inspect("document.querySelector('#info').close()");
+await until("!history.state?.ugDialog");
 await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
 assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=>img.src.endsWith('.thumb.webp'))"));
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');

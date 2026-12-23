@@ -1,4 +1,4 @@
-import {guardEditors,protectForm,mayLeave} from './edicao.js?v=ios134';
+import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ios134';
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios131';
 import {rearrange} from './leituras.js?v=ios115';
 import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios131';
@@ -283,7 +283,7 @@ function showDetails({primary,versions},refresh=false){
   }).join('');
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary)+marketDetail(primary));
   discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
-  if(!info.open)info.showModal();
+  if(!info.open){info.showModal();trackDialog(info)}
   if(!refresh)trackOpen('game',primary.id);
   info.scrollTop=top;
 }
@@ -777,7 +777,7 @@ function openEditor(id=null) {
   $('#cover-position-y').value=coverPosition(g?.coverPositionY);
   updateCoverPreview();
   protectForm(f,()=>[rating,editorDevices,currentId]);
-  $('#editor-dialog').showModal();
+  $('#editor-dialog').showModal();trackDialog($('#editor-dialog'));
 }
 function duplicateCurrent() {
   const g=games.find(x=>x.id===currentId); if(!g||!ownerAccess)return;
