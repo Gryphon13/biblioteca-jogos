@@ -153,7 +153,7 @@ function groupGames(list) {
 function groupMode() { if(sharedGrouping!=null)return sharedGrouping; try { return localStorage.getItem(GROUP_KEY)!=='separado'; } catch { return true; } }
 function coverOf(g) { return safeCover(g.cover || seedCovers.get(g.id)); }
 function formatLabel(g) { return g.format==='fisico'?'Físico':g.format==='digital'?'Digital':'Formato a definir'; }
-function groupStat(groups, test) { return groups.filter(gr=>gr.versions.some(test)).length; }
+function groupStat(groups, test) { return titleCount(groups.flatMap(gr=>gr.versions).filter(test)); }
 const icons = {
   books:'M3 4h5v16H3zM9 4h4v16H9zM14 5l4-1 4 15-4 1zM4 15h3',
   chat:'M21 11a9 8 0 0 1-9 8l-4-1-5 2 1-5a9 8 0 1 1 17-4ZM8 10h8m-8 4h5',
@@ -315,8 +315,15 @@ $('.ug-library-tools').onclick=e=>{
 $('#share-games').onclick=()=>{
   if(!ownerAccess||!session?.user)return;
   const market=$('#market-filter').value;
-  shareList('games-biblioteca',visibleGroups.map(({primary,versions})=>({title:primary.title,cover:coverOf(primary),
-    platform:[...new Set(versions.flatMap(consoleLabels))].join(' / ')})),{
+  const titles=new Map();
+  for(const {primary,versions} of visibleGroups){
+    const key=gameKey(primary.title);
+    if(!titles.has(key))titles.set(key,{title:primary.title,cover:coverOf(primary),devices:new Set()});
+    const {devices}=titles.get(key);
+    for(const device of versions.flatMap(consoleLabels))devices.add(device);
+  }
+  const list=Array.from(titles.values(),({title,cover,devices})=>({title,cover,platform:[...devices].join(' / ')}));
+  shareList('games-biblioteca',list,{
       ...gameFilters(),
       id:selectedIds(visibleGroups.flatMap(gr=>gr.versions.map(g=>g.id)),$('#search').value,market,sharedGames)
     },api);
@@ -350,7 +357,7 @@ $('#ug-game-genres').onclick=()=>{
   const active=activeGames();
   const values=[...new Set(active.flatMap(genresFor))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
   selectTags({title:'Combinar gêneros',groups:[{name:'Gêneros dos jogos',values,...gameMix}],
-    count:([mix])=>priorityGroups(matchingGames(active,mix),priorityFilter.value).length,
+    count:([mix])=>countTitles(priorityGroups(matchingGames(active,mix),priorityFilter.value)),
     apply:([mix])=>{gameMix=mix;render(true)}});
 };
 const filters=Array.from(document.querySelectorAll('#filters select'));
@@ -527,7 +534,7 @@ function render(animate=false,keepLoaded=false) {
   spotlight(active);
   if(cups)summary(active);
   const allGroups=groupGames(active);
-  $('#stat-total').textContent=allGroups.length;
+  $('#stat-total').textContent=titleCount(active);
   $('#stat-playing').textContent=groupStat(allGroups,g=>g.status==='jogando');
   $('#stat-finished').textContent=groupStat(allGroups,g=>g.completion==='zerado'||g.completion==='platinado'||g.status==='zerado');
   $('#stat-priority').textContent=groupStat(allGroups,g=>g.priority==='1');
