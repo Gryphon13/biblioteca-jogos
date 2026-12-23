@@ -419,7 +419,7 @@ await until("!!document.querySelector('[data-retry-home]')");
 await inspect("window.failHome=false");
 await click('[data-retry-home]');
 await until("!document.querySelector('[data-retry-home]') && !!document.querySelector('.ug-counts')");
-if(await inspect("document.querySelector('#cp-more').offsetWidth>0")){
+if(await inspect("!document.querySelector('.topbar nav a[href=\"#noticias\"]').offsetWidth")){
   await click('#cp-more');
   await click('#cp-menu a[href="#noticias"]');
   assert.ok(await inspect("!document.querySelector('#cp-menu').open"));

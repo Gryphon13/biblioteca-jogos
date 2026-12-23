@@ -307,6 +307,6 @@ A busca usa em memória os dados da página. Só a sessão verificada do proprie
 
 **Curadoria → Grifo Extra → Novo texto** abre o editor. A cópia local é vinculada à conta e ao rascunho. O site oferece recuperar o que ficou no aparelho ao reabrir o editor. Para incluir o material no backup, salve o rascunho no site. A imagem reduzida fica junto do texto, protegida pelas mesmas regras de leitura.
 
-Depois de salvar, escolha **Publicar** na Curadoria. É preciso ter título, texto e foto. O arquivo fica no rodapé e em **#extras**. A busca inclui os textos publicados no grupo Ensaios. Os rascunhos do Extra ficam fora da busca inclusive para o autor. **Destacar na capa** coloca um texto acima de Grifo nosso. **Retirar da capa** preserva a publicação no arquivo. Não há divulgação automática em outros canais.
+Depois de salvar, escolha **Publicar** na Curadoria. É preciso ter título, texto e foto. No celular e no computador, abra **Mais → Grifo Extra** para acessar o arquivo em **#extras**. A busca inclui os textos publicados no grupo Ensaios. Os rascunhos do Extra ficam fora da busca inclusive para o autor. **Destacar na capa** coloca um texto acima de Grifo nosso. **Retirar da capa** preserva a publicação no arquivo. Não há divulgação automática em outros canais.
 
 Para reinstalar, aplique [grifo-extra.sql](../grifo-extra.sql) depois de universo.sql e antes de atualizar o exportador. Para testar as permissões sem gravar no banco do site, execute `node tests/extra-db.mjs "/caminho/do/pglite/dist/index.js"`.
