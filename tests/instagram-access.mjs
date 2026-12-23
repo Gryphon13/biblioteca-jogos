@@ -151,7 +151,7 @@ try{
     paths.push(url);
     if(url.endsWith('rpc/cp_claim'))return Response.json(true);
     if(url.includes('ug_ig_access?profile=eq.fabiosouza.psi'))return Response.json([readNext]);
-    if(url.endsWith('cp_articles?select=id'))return Response.json([]);
+    if(url.endsWith('cp_articles?select=id,source:content->>source&order=id&limit=500&offset=0'))return Response.json([]);
     assert.equal(options.headers.Authorization,'Bearer read-next');
     if(url.endsWith('?fields=id,username'))return Response.json({id:'17841480498928198',username:'fabiosouza.psi'});
     if(url.includes('/media?limit=50'))return Response.json({data:[]});
