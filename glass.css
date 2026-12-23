@@ -530,4 +530,4 @@ summary{cursor:pointer}
 }
 
 .offer-row .offer-versions{display:flex;flex-wrap:wrap;gap:8px}
-.offer-versions a.tool{min-height:44px;display:inline-flex;align-items:center}
+.offer-row .offer-versions a.tool{min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-align:center}
