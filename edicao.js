@@ -45,6 +45,7 @@ export function localCopy(user,entry,report){
 }
 // Uma entrada com o mesmo endereço mantém filtros, posição e links #obra/ intactos.
 let layer;
+const isOpen=el=>el.isConnected&&(el.open||el.getAttribute('aria-expanded')==='true');
 export function trackDialog(dialog){
   if(!layer){
     layer={url:location.href,top:scrollY,left:scrollX,stack:[],state:history.state};
@@ -53,22 +54,23 @@ export function trackDialog(dialog){
   if(layer.stack.includes(dialog))return;
   layer.stack.push(dialog);
   dialog.addEventListener('close',()=>{
-    if(!layer||dialog.open)return;
+    if(!layer||isOpen(dialog)||!layer.stack.includes(dialog))return;
     // Vários diálogos podem fechar na mesma ação. Só o último consome a entrada.
-    layer.stack=layer.stack.filter(d=>d!==dialog);
+    layer.stack=layer.stack.filter(d=>d!==dialog&&d.isConnected);
     if(!layer.stack.length&&history.state?.ugDialog&&layer.url===location.href)history.back();
   },{once:true});
 }
 function requestExit(dialog){
-  if(dialog.requestClose)dialog.requestClose();
+  if(dialog.matches('button[aria-expanded]'))dialog.click();
+  else if(dialog.requestClose)dialog.requestClose();
   else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
 }
 function backDialog(){
   if(!layer||location.href!==layer.url||history.state?.ugDialog)return;
   const current=layer;
-  const dialog=current.stack.filter(d=>d.open).at(-1);
+  const dialog=current.stack.filter(isOpen).at(-1);
   if(dialog)requestExit(dialog);
-  if(current.stack.some(d=>d.open)){
+  if(current.stack.some(isOpen)){
     history.pushState({...current.state,ugDialog:true},'',current.url);
     return;
   }
@@ -94,13 +96,13 @@ export function guardEditors(){
     }
     layer=null;
     for(const d of document.querySelectorAll('dialog[open]')){
-      if(d.matches('#ug-modal,#info,#editor-dialog,.mira-edit,.cp-kit'))d.close();
+      if(d.matches('#ug-modal,#info,#editor-dialog,.mira-edit,.cp-kit,.ug-selection'))d.close();
     }
   },true);
   // Sem ativação recente, o navegador pode emitir um cancel não cancelável para Esc.
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||e.defaultPrevented||e.isComposing)return;
-    const dialog=document.activeElement?.closest('dialog[open]')||layer?.stack.filter(d=>d.open).at(-1);
+    const dialog=document.activeElement?.closest('dialog[open]')||layer?.stack.filter(isOpen).at(-1);
     if(!dialog?.matches('#ug-modal,#editor-dialog,.mira-edit')||!hasChanges(dialog))return;
     e.preventDefault();e.stopImmediatePropagation();
     if(!e.repeat)requestExit(dialog);

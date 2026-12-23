@@ -1,3 +1,4 @@
+import {trackDialog} from './edicao.js?v=ios134';
 import {listCovers,cardTools} from './cartoes.js?v=ios128';
 import {groupLink,groupPicker} from './grupos.js?v=ios128';
 import {taggedLink} from './audiencia.js?v=ios131';
@@ -35,6 +36,7 @@ export function selectTags({title,groups,count,apply}){
         <button aria-label="Incluir ${esc(v)}" data-action="include">Incluir</button>
         <button aria-label="Excluir ${esc(v)}" data-action="exclude">Excluir</button></div>`).join('')}</section>`).join('')}</div>
     <footer><button class="tool" data-reset>Limpar</button><button class="primary-button" data-apply></button></footer>`);
+  trackDialog(dialog);
   const confirm=dialog.querySelector('[data-apply]');
   const search=dialog.querySelector('input');
   if(search)search.oninput=()=>{

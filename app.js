@@ -1084,7 +1084,7 @@ function openSheet(mode){
   if(library){
     body.append(panel);
     panel.hidden=false;
-    const count=visibleGroups.length;
+    const count=countTitles(visibleGroups);
     $('#sheet-done').textContent='Ver '+count+(count===1?' jogo':' jogos');
   }else{
     $('#sheet-title').textContent='Filtrar '+$('#news-tools h2').textContent.toLowerCase();
@@ -1112,6 +1112,7 @@ function openSheet(mode){
     body.replaceChildren();
   };
   sheet.showModal();
+  trackDialog(sheet);
 }
 $('#sheet-done').onclick=()=>$('#sheet').close();
 $('#sheet').onclick=e=>{if(e.target===$('#sheet')&&e.clientY<e.target.getBoundingClientRect().top)e.target.close()};

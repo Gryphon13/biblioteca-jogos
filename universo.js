@@ -1117,7 +1117,15 @@ function paint(){
       itens:mkFilter,status:viewFilter,servico:provider
     });
     const toggle=$('#mira-filter');
-    if(toggle)toggle.onclick=()=>toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+    if(toggle){
+      toggle.onclick=()=>{
+        const open=toggle.getAttribute('aria-expanded')!=='true';
+        toggle.setAttribute('aria-expanded',String(open));
+        if(open)trackDialog(toggle);
+        else toggle.dispatchEvent(new Event('close'));
+      };
+      if(toggle.getAttribute('aria-expanded')==='true'&&toggle.offsetWidth)trackDialog(toggle);
+    }
     function syncFilters(){
       if(toggle){
         $('#mira-choices').hidden=!!filtered();
