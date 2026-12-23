@@ -1,3 +1,4 @@
+import {plainProse,prose} from './publicacao/texto.js?v=ios137';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
 
@@ -61,7 +62,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     box.dataset.key=key;
     box.innerHTML=`<a class="extra-call" href="${link(row.id)}"><img alt="${esc(row.alt)}">
       <div><span class="ug-overline">Grifo Extra</span><h2>${esc(row.title)}</h2>
-      <p>${esc(row.body)}</p><strong>Ler o texto →</strong></div></a>`;
+      <p>${esc(plainProse(row.body))}</p><strong>Ler o texto →</strong></div></a>`;
     illustrate(box,row);
   }
   function archive(){
@@ -73,7 +74,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     if(row){
       root.innerHTML=`<article class="extra-reader"><a class="ug-link" href="#extras">‹ Grifo Extra</a>
         <h1>${esc(row.title)}</h1><p>Fábio Souza · ${date(row)}</p><img alt="${esc(row.alt)}">
-        <div>${esc(row.body)}</div></article>`;
+        <div class="extra-prose">${prose(row.body)}</div></article>`;
       illustrate(root,row);
       return;
     }

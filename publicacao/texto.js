@@ -17,3 +17,7 @@ export function prose(text=''){
     return `<${tag}>${html}</${tag}>`;
   }).join('');
 }
+
+export function plainProse(text=''){
+  return text.replace(/^(?:#{1,5}|>) +/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1').trim();
+}

@@ -28,3 +28,7 @@ const cover='https://store-images.s-microsoft.com/image/capa?q=90&w=1280';
 const card=html(entries([],[],[{id:'publico',status:'published',content:{title:'Um jogo de carteiro',cover}}])[0]);
 assert.ok(card.includes('property="og:image" content="'+cover.replace('&','&amp;')+'"'));
 assert.doesNotMatch(card,/icon-512/);
+
+import {plainProse,prose} from '../publicacao/texto.js';
+assert.equal(plainProse('### Título\n*Filme* e **livro**'),'Título\nFilme e livro');
+assert.equal(prose('### Título\n*Filme* e **livro**'),'<h3>Título</h3><p><em>Filme</em> e <strong>livro</strong></p>');
