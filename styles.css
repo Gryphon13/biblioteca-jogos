@@ -316,8 +316,6 @@ body:has(#feature[hidden]) .glass{background:var(--panel2)}
  .dialog-actions{flex-wrap:wrap}
  .dialog-actions>div{flex:1}
  .form-grid>*{min-width:0}
- .header-actions #add-button{font-size:0}
- #add-button:before{content:'+';font-size:17px}
 }
 @media(max-width:490px){.views{margin-left:auto}.controls h2{flex-basis:60%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

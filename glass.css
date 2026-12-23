@@ -8,7 +8,6 @@ a{color:inherit;text-decoration:none}
 [data-theme=light] .brand :is(svg,b){color:#1359a6}
 .header-actions{margin:0;gap:8px}
 .sync-status{display:none}
-body:has(#library[hidden]) #add-button{display:none}
 :where(.topbar)>nav,.pane,.glass,.topics button,.subnav,.toolrow :is(input,select),.game-card,.game-card:hover,.suggest button,#feature,dialog[open]{
  border:1px solid var(--rim);box-shadow:var(--shine);background:var(--film)}
 :where(.topbar)>nav,.pane,.glass,.subnav,.topics button,.toolrow :is(input,select),dialog[open]{backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
@@ -139,8 +138,7 @@ summary{cursor:pointer}
   .app-shell{padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) var(--dock-space) max(var(--gutter),env(safe-area-inset-left))}
   .topbar{min-height:0;gap:4px;flex-wrap:nowrap;padding:12px 0 16px;z-index:10}
   .header-actions{gap:4px;flex-shrink:0}
-  .header-actions .glass[data-icon],#account-button,.header-actions #add-button{height:42px;width:42px;padding:0;border-radius:50%;font-size:0}
-  .header-actions #add-button:before{content:'+';font-size:20px}
+  .header-actions .glass[data-icon],#account-button{height:42px;width:42px;padding:0;border-radius:50%;font-size:0}
   .brand{font-size:18px;white-space:normal;line-height:1.04;gap:6px}
   .brand svg{width:30px}
   :where(.topbar)>nav{
@@ -202,8 +200,7 @@ summary{cursor:pointer}
 }
 @keyframes sheet-in{from{transform:translateY(85%)}}
 @media(display-mode:standalone){.install{display:none}}
-@media(max-width:365px){.brand{font-size:15px}.brand svg{width:23px}.header-actions .glass[data-icon],#account-button,.header-actions #add-button{width:37px;height:37px}.subnav button{padding:7px 10px}.controls .search-wrap{flex-basis:38%}}
-@media(max-height:500px) and (pointer:coarse){.headline,#feature{min-height:285px}.lead-text{max-width:76%}.headline h1{font-size:25px}.headline{padding-bottom:65px}.header-actions #add-button:before{content:'+'}}
+@media(max-width:365px){.brand{font-size:15px}.brand svg{width:23px}.header-actions .glass[data-icon],#account-button{width:37px;height:37px}.subnav button{padding:7px 10px}.controls .search-wrap{flex-basis:38%}}
 @media(max-width:760px){
   #sheet .dialog-head{touch-action:pan-x pinch-zoom}
   .game-grid:not(.compact) .card-main,.game-grid:not(.compact) .card-body{flex:1}
@@ -284,8 +281,6 @@ summary{cursor:pointer}
  .topbar{gap:12px}
  .header-actions{flex-shrink:0}
  #account-label{white-space:nowrap}
- body:has(#library:not([hidden])) .topbar:has(#add-button:not([hidden])){flex-wrap:wrap}
- body:has(#library:not([hidden])) .topbar:has(#add-button:not([hidden])) nav{order:3;width:100%;justify-content:space-evenly}
 }
 @media(min-width:1340px) and (min-height:501px){
  :where(.topbar)>nav a{display:flex;align-items:center;gap:7px;padding-inline:8px}

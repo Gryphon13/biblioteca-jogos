@@ -305,7 +305,7 @@ $('#filters').insertAdjacentHTML('afterbegin',marketFilter('market-filter',''));
 $('#category').parentElement.insertAdjacentHTML('beforeend',shareButton(pageURL('games-biblioteca'),'Biblioteca de jogos'));
 const platformSelect=$('#platform-filter');
 platformSelect.hidden=true;
-$('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button id="order-games" class="tool" data-arrange="mira" hidden>Ordenar na capa</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
+$('.controls').insertAdjacentHTML('afterend',`<div class="ug-library-tools">${choices(Array.from(platformSelect.options,o=>[o.value,o.value||'Todas']), '', 'data-platform-choice','Plataforma')}<button id="ug-game-genres" class="tool" hidden>Gêneros ⌄</button><button type="button" class="tool" id="add-button" hidden>+ Adicionar jogo</button><button id="order-games" class="tool" data-arrange="mira" hidden>Ordenar na capa</button><button id="share-games" class="tool" hidden>Compartilhar lista ↗</button></div>`);
 $('.ug-library-tools').onclick=e=>{
   const b=e.target.closest('[data-platform-choice]');
   if(!b||platformSelect.value===b.dataset.platformChoice)return;
