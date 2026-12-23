@@ -363,7 +363,19 @@ function attachReader(row,preview){
   };
   observeImages(root());
   window.addEventListener('scroll',remember,{passive:true});
-  stopReading=()=>window.removeEventListener('scroll',remember);
+  const outside=event=>{if(controls.open&&!controls.contains(event.target))controls.open=false};
+  const escape=event=>{
+    if(event.key!=='Escape'||!controls.open||event.defaultPrevented||document.querySelector('dialog[open]'))return;
+    controls.open=false;
+    controls.querySelector('summary').focus({preventScroll:true});
+  };
+  document.addEventListener('click',outside,true);
+  document.addEventListener('keydown',escape);
+  stopReading=()=>{
+    window.removeEventListener('scroll',remember);
+    document.removeEventListener('click',outside,true);
+    document.removeEventListener('keydown',escape);
+  };
   if($('#cp-comment'))$('#cp-comment').onsubmit=async event=>{
     event.preventDefault();
     const form=event.currentTarget;
