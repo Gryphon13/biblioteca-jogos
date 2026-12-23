@@ -92,7 +92,10 @@ Horários de Brasília, conforme a configuração conferida em 21/12/2026. A fil
 | Jogos, LPs, Leituras e Jogos-de-mesa | Uma linha por registro. Abra no Numbers ou Excel usando UTF-8 e ponto e vírgula. Em Leituras, cada volume conserva seu ISBN e sua nota. |
 | Indicacoes e Todas-as-fichas | Uma indicação pode pertencer ao acervo. A lista geral inclui fichas privadas e pendentes. Não some as linhas de todas as planilhas como se fossem itens distintos. |
 | Contraponto e Grifo-nosso | Textos de trabalho, músicas, links e escolhas anteriores. |
-| universo.json | Fonte para recuperação assistida. Guarda IDs, contagens, jogos inclusive excluídos, vínculos, edições, prioridades, metas da conta, divulgação, revisões e imagens internas do Contraponto. |
+| covers/ | Cópias dos objetos do bucket, numeradas para evitar colisões. O manifesto no JSON guarda caminho original, tamanho, tipo e SHA-256. |
+| universo.json | Inclui também a Carta e seu histórico sem assinantes ou códigos, versões de rankings, opção de arquivar vídeos, registro de colaborações e publicações sem os comandos de envio, grupos e respostas do proprietário. Fonte para recuperação assistida. Guarda IDs, contagens, jogos inclusive excluídos, vínculos, edições, prioridades, metas da conta, divulgação, revisões e imagens internas do Contraponto. |
+
+Para testar um ZIP v2 em PostgreSQL temporário, use Node 24, Python 3 e PGlite 0.3.14 instalado fora do site. Execute `node mac/recuperar.mjs "/caminho/do/arquivo.zip" "/caminho/do/pglite/dist/index.js"`. A rotina valida o ZIP, reconstrói o conteúdo em memória com os tipos e relacionamentos de [recuperacao.sql](../mac/recuperacao.sql), confere os valores e relê as imagens locais antes de eliminar o ambiente temporário. Não reinstala serviços, contas nem filas. Em uma migração real, vincule jogos ao proprietário de destino, restaure os objetos com seus nomes originais e revise endereços absolutos. Nunca exponha o esquema de teste pela API.
 
 O ZIP é privado e não tem senha. Não o publique no GitHub. Não contém credenciais de acesso, mensagens de contato, comentários da comunidade, análises de visitantes, arquivos locais pendentes de sincronização ou cópias de todas as capas e mídias externas. Preços e feeds são consultados novamente. O site não oferece restauração automática por upload.
 

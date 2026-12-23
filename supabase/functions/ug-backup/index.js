@@ -1,4 +1,5 @@
 import {columns,contents} from './export.js';
+import postgres from 'npm:postgres@3.4.7';
 import {digest} from './device.js';
 import {zipSync,strToU8} from 'npm:fflate@0.8.2';
 
@@ -17,16 +18,40 @@ async function deviceOK(token){
   const hash=Array.from(new Uint8Array(raw),v=>v.toString(16).padStart(2,'0')).join('');
   return hash===digest;
 }
-async function table(name,owner){
-  const order=({cp_history:'id,revision',cp_images:'article,position',ug_hidden_video:'work,video'})[name]||columns[name].split(',')[0];
-  const path='/rest/v1/'+name+'?select='+columns[name]+'&order='+order+(name==='games'?'&owner_id=eq.'+encodeURIComponent(owner):'');
-  const rows=[];
-  for(;;){
-    const batch=await read(path+'&limit=200&offset='+rows.length);
-    if(!Array.isArray(batch))throw Error();
-    rows.push(...batch);
-    if(batch.length<200)return rows;
-  }
+// Uma fotografia consistente, sem expor o esquema privado na API REST.
+// Identificadores vêm exclusivamente da lista fixa do exportador.
+async function snapshot(owner){
+  const db=postgres(Deno.env.get('SUPABASE_DB_URL'),{prepare:false,max:1,connect_timeout:8});
+  try{
+    return await db.begin('isolation level repeatable read read only',async sql=>{
+      const data={};
+      for(const [name,fields] of Object.entries(columns)){
+        const schema=['ug_letter_issues','ug_letter_history','ug_wa_groups'].includes(name)?'private':'public';
+        const table=({cp_replies:'cp_comments',own_contributions:'contributions'})[name]||name;
+        const where=({games:sql`where owner_id=${owner}`,own_contributions:sql`where author=${owner}`,cp_replies:sql`where reply is not null`})[name]||sql``;
+        const rows=await sql`select row_to_json(t)::text as doc from
+          (select ${sql(fields.split(','))} from ${sql(schema+'.'+table)} ${where} order by 1) t`;
+        data[name]=rows.map(r=>JSON.parse(r.doc));
+      }
+      const objects=await sql`select name,metadata->>'mimetype' as type,(metadata->>'size')::int as size,metadata->>'eTag' as tag
+        from storage.objects where bucket_id='covers' order by name`;
+      return {data,objects};
+    });
+  }finally{await db.end({timeout:1})}
+}
+async function download(obj,i,files){
+  const parts=obj.name.split('/');
+  if(parts.some(v=>!v||v==='.'||v==='..'||v.includes('\\')))throw Error();
+  const r=await fetch(base+'/storage/v1/object/authenticated/covers/'+parts.map(encodeURIComponent).join('/'),{
+    headers:{apikey:key,Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(25000)});
+  if(!r.ok)throw Error();
+  const bytes=new Uint8Array(await r.arrayBuffer());
+  if(bytes.length!==obj.size||(obj.tag&&r.headers.get('etag')&&obj.tag!==r.headers.get('etag')))throw Error();
+  const ext=({'image/jpeg':'jpg','image/webp':'webp','image/png':'png'})[obj.type]||'bin';
+  const file='covers/'+String(i+1).padStart(6,'0')+'.'+ext;
+  files[file]=[bytes,{level:0}];
+  const sha256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),v=>v.toString(16).padStart(2,'0')).join('');
+  return {file,name:obj.name,type:obj.type,size:bytes.length,sha256};
 }
 Deno.serve(async req=>{
   const fail=(status=403)=>new Response(null,{headers,status});
@@ -40,11 +65,12 @@ Deno.serve(async req=>{
     if(!mac&&!id)return fail();
     const owner=(await read('/rest/v1/library_owner?select=owner_id&limit=1'))[0]?.owner_id;
     if(!owner||(!mac&&id!==owner))return fail();
-    const data={},names=Object.keys(columns),stamp=new Date().toISOString();
-    for(let i=0;i<names.length;i+=4)await Promise.all(names.slice(i,i+4).map(async name=>{data[name]=await table(name,owner)}));
+    const stamp=new Date().toISOString(),{data,objects}=await snapshot(owner);
     if(!data.games.length||!data.works.length)throw Error();
-    const files=Object.fromEntries(Object.entries(contents(data,stamp)).map(([k,v])=>[k,strToU8(v)]));
+    const files={},covers=[];
+    for(let i=0;i<objects.length;i+=4) covers.push(...await Promise.all(objects.slice(i,i+4).map((o,j)=>download(o,i+j,files))));
+    for(const [k,v] of Object.entries(contents(data,stamp,covers)))files[k]=strToU8(v);
     const zip=zipSync(files,{level:1});
     return new Response(zip,{headers:{...headers,'Content-Type':'application/zip','Content-Disposition':'attachment; filename="universo-gryphon.zip"'}});
-  }catch{return fail(503)}
+  }catch(e){console.error('Falha na cópia',e.name,e.code);return fail(503)}
 });

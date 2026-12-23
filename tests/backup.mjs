@@ -14,5 +14,10 @@ assert.match(f['Leituras.csv'],/Título ""1""/);
 assert.doesNotMatch(f['Leituras.csv'],/Álbum/);
 assert.match(f['Indicacoes.csv'],/Filme/);
 assert.deepEqual(JSON.parse(f['universo.json']).data,db);
-assert.doesNotMatch(JSON.stringify(columns),/email|owner_id|token|password|secret|contributions|cp_comments|ug_ig_access|link_hits/);
+assert.doesNotMatch(JSON.stringify(columns),/email|owner_id|token|password|secret|"contributions"|ug_letter_members|cancel_key|subscriber_ref|ug_letter_receipts|cp_comments|ug_ig_access|link_hits/);
 console.log('Cópia privada, planilhas, rascunhos e seleção de campos OK');
+
+assert.equal(columns.cp_replies,'id,article,reply');
+assert.match(columns.ug_letter_history,/body,layout/);
+assert.match(columns.ug_editorial_links,/archive_video/);
+assert.match(columns.ug_rank_versions,/content/);

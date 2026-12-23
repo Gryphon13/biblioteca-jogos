@@ -2,6 +2,8 @@
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
+import hashlib
+import re
 import csv
 import fcntl
 import io
@@ -18,7 +20,7 @@ CLOUD = HOME / 'Library/Mobile Documents/com~apple~CloudDocs'
 TARGET = CLOUD / 'Universo Gryphon/Backups'
 ENDPOINT = 'https://yasqxdskeawmpexwwmjj.supabase.co/functions/v1/ug-backup'
 BR = ZoneInfo('America/Sao_Paulo')
-TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch'.split())
+TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -28,14 +30,28 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def validate(path):
     with zipfile.ZipFile(path) as archive:
-        if archive.testzip() or any('/' in x or '..' in x for x in archive.namelist()):
+        names=set(archive.namelist())
+        if archive.testzip() or len(names)!=len(archive.namelist()):
             raise ValueError('ZIP inválido')
         doc = json.loads(archive.read('universo.json'))
         data = doc['data']
         counts = {k:len(rows) for k,rows in data.items()}
-        if (doc['format']!='universo-gryphon-1' or set(counts)!=TABLES or counts!=doc['counts']
+        if (doc['format']!='universo-gryphon-2' or not TABLES.issubset(counts) or counts!=doc['counts']
                 or not counts['works'] or not counts['games']):
             raise ValueError('Tabelas incompletas')
+        files=set()
+        paths=set()
+        for obj in doc['covers']:
+            file=obj['file']
+            if (not re.fullmatch(r'covers/[0-9]{6}\.(jpg|png|webp|bin)',file)
+                or file in files or obj['name'] in paths or '\\' in obj['name']
+                or any(p in ('','.','..') for p in obj['name'].split('/'))):
+                raise ValueError('Caminho inválido')
+            files.add(file)
+            paths.add(obj['name'])
+            raw=archive.read(file)
+            if len(raw)!=obj['size'] or hashlib.sha256(raw).hexdigest()!=obj['sha256']:
+                raise ValueError('Imagem incompleta')
         w = data['works']
         expected = {
             'Todas-as-fichas':len(w),
@@ -46,12 +62,14 @@ def validate(path):
             'Indicacoes':sum(x['recommended'] for x in w),
             'Contraponto':counts['cp_desk'],
             'Grifo-nosso':counts['picks']}
+        if names!=files|{name+'.csv' for name in expected}|{'universo.json','LEIA-ME.txt'}:
+            raise ValueError('Arquivos inesperados')
         for name,n in expected.items():
             rows = csv.reader(io.StringIO(archive.read(name+'.csv').decode('utf-8-sig'),newline=''),delimiter=';',strict=True)
             width = len(next(rows))
             if sum(1 for row in rows if len(row)==width)!=n:
                 raise ValueError('Planilha incompleta')
-        return dict(exportedAt=doc['exportedAt'],rows=expected,images=counts['cp_images'],history=counts['cp_history'])
+        return dict(covers=len(files),tables=counts,exportedAt=doc['exportedAt'],rows=expected,images=counts['cp_images'],history=counts['cp_history'])
 
 
 def run(now, force=False):
@@ -60,13 +78,15 @@ def run(now, force=False):
     cutoff=now.replace(hour=22,minute=0,second=0,microsecond=0)
     if now.hour<22:
         cutoff-=timedelta(days=1)
-    if last.get('ok') and (last['day']==str(now.date()) or
+    if last.get('ok') and last.get('tables') and (last['day']==str(now.date()) or
             (not force and datetime.fromisoformat(last['saved'])>=cutoff)):
         return
     if not CLOUD.is_dir():
         raise OSError('iCloud Drive indisponível')
     TARGET.mkdir(parents=True,exist_ok=True,mode=0o700)
     dest=TARGET/('Universo Gryphon '+str(now.date())+'.zip')
+    if dest.exists() and not last.get('tables'):
+        dest=dest.with_name(dest.stem+' v2.zip')
     if dest.exists():
         receipt=validate(dest)
     else:
