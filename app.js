@@ -11,6 +11,7 @@ const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
 const THEMES = ['dark', 'original', 'light', 'console'];
+const VIEW_KEY = 'biblioteca-jogos-visualizacao-v1';
 const GROUP_KEY = 'biblioteca-jogos-agrupar-v1';
 const STATUS = {
   nao_classificado: 'Para organizar', a_chegar: 'A chegar', prioridade: 'Quero jogar', jogando: 'Jogando', pausado: 'Pausado',
@@ -427,8 +428,13 @@ function wireLibrary(){
   $('#info-body').onclick=e=>{
     if(e.target.dataset.edit)openEditor(e.target.dataset.edit);
   };
-  $('#tiles').onclick=()=>setView(false);
-  $('#rows').onclick=()=>setView(true);
+  try{setView(localStorage.getItem(VIEW_KEY)==='lista')}catch{setView(false)}
+  function chooseView(list){
+    setView(list);
+    try{localStorage.setItem(VIEW_KEY,list?'lista':'grade')}catch{}
+  }
+  $('#tiles').onclick=()=>chooseView(false);
+  $('#rows').onclick=()=>chooseView(true);
   $('#filters-toggle').onclick=()=>{
     if(mobile.matches)return openSheet('library');
     const panel=$('#filters');
