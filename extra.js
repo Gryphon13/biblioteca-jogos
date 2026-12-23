@@ -1,6 +1,6 @@
 import {extraPost,openPost} from './extra-post.js?v=ios137';
 import {shareButton,sharePublic} from './compartilhar.js?v=ios137';
-import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios137';
+import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
 

@@ -1,4 +1,4 @@
-import {setupExtra} from './extra.js?v=ios137';
+import {setupExtra} from './extra.js?v=ios138';
 import {setupSearch} from './busca.js?v=ios136';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
 import {setupCards} from './cartoes.js?v=ios137';
@@ -19,9 +19,9 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios137';
-import {mountStudio} from './divulgacao.js?v=ios137';
+import {mountStudio} from './divulgacao.js?v=ios138';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios137';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios138';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios137';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
