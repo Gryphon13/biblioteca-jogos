@@ -1,4 +1,4 @@
-import {entries,rank} from './ranking-art.js?v=ios129';
+import {entries,rank} from './ranking-art.js?v=ios137';
 export const blank=()=>({title:'',line:'',tag:'',scene:'tipo:foto'});
 export function freshRanking(date,model={}){
  const {kind='Jogos',palette='azul',ranking='best',layout='mosaic',scale=100,scoreKind='',ascending=false,podium=true,ties=false,section='#biblioteca'}=model;

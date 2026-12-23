@@ -279,7 +279,7 @@ export async function review(root,app){
   };
   $('[data-copy]').onclick=async()=>{await navigator.clipboard.writeText(state.issue.subject+'\n'+$('[data-public] a').href);status.textContent='Chamada copiada.'};
   $('[data-qr]').onclick=async()=>{
-    const {drawQR}=await import('./links.js?v=ios128');
+    const {drawQR}=await import('./links.js?v=ios137');
     await drawQR($('canvas'),$('[data-public] a').href);const a=$('[data-download]');a.href=$('canvas').toDataURL();a.hidden=false;
   };
   let failed=false;try{await choices()}catch{failed=true}

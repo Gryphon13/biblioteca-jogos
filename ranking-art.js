@@ -1,4 +1,4 @@
-import {draw} from './arte.js?v=ios129';
+import {draw} from './arte.js?v=ios137';
 export const entries=c=>c.items.filter(x=>!x.question);
 export function orderFor(n,best,seed=0){
   if(n===10&&!seed)return best?[3,6,0,7,2,8,1,9,4,5]:[6,9,4,5,1,2,7,0,3,8];

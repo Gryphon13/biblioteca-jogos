@@ -58,7 +58,7 @@ export function cardTools(root,url){
   root.innerHTML='<div class="ug-send"><button type="button" class="tool" data-preview-edit>Ver e editar prévia</button><button type="button" class="tool" data-get-qr>QR Code</button></div><div class="ug-qr"></div>';
   root.querySelector('[data-preview-edit]').onclick=()=>editCard(slug).catch(()=>app.toast('Não foi possível abrir a prévia.'));
   root.querySelector('[data-get-qr]').onclick=async()=>{
-    const {showQR}=await import('./links.js?v=ios128');
+    const {showQR}=await import('./links.js?v=ios137');
     showQR(root.querySelector('.ug-qr'),slug);
   };
 }

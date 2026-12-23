@@ -1,5 +1,5 @@
-import {cardTools,libraryTools} from './cartoes.js?v=ios128';
-import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios128';
+import {cardTools,libraryTools} from './cartoes.js?v=ios137';
+import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios137';
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const base='https://www.universogryphon.com.br/';

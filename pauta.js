@@ -2,7 +2,7 @@
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate} from './arte.js?v=ios129';
+import {shortDate} from './arte.js?v=ios137';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
