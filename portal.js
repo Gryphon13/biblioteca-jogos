@@ -741,11 +741,17 @@ function results(){
   if(format==='Para você')intro+='<button class="tool interests-link" id="edit-interests">Personalizar interesses</button>';
   if(tab==='ofertas'){
     const eligible=groupOffers(available().filter(x=>eligibleOffer(x,'')&&(!query||offerSearch(x).includes(query))));
-    const options=['',...new Set([...shops,...activePrices().map(x=>x.shop)])];
+    const counts=new Map();
+    for(const {shop} of eligible)counts.set(shop,(counts.get(shop)||0)+1);
+    const options=['',...[...new Set([...shops,...counts.keys()])].filter(k=>counts.has(k))];
+    // Preserve a loja de um link direto durante a carga, sem oferecê-la na lista vazia.
+    for(const option of $('#outlet')?.options||[]){
+      option.hidden=!!option.value&&!counts.has(option.value);
+    }
     intro=`<div class="mk-options"><button type="button" id="mk-shelf" aria-pressed="${!!scope}">Do meu acervo</button>
       <button type="button" id="mk-all" title="Incluir preços sem desconto" aria-pressed="${!!saleType}">Sem desconto também</button></div>
     <div class="ug-shops" role="group" aria-label="Lojas">${options.map(k=>{
-      const count=k?eligible.filter(x=>x.shop===k).length:eligible.length;
+      const count=k?counts.get(k):eligible.length;
       return `<button data-shop="${k}" aria-pressed="${k===source}">${k?label(({'PS Store':'PSN','Martins Fontes Paulista':'Martins Fontes','Sebo Espaço Literário':'Espaço Literário'})[k]||k):'Todas'} <span>${count}</span></button>`;
     }).join('')}</div>`;
     if(scope||condition||saleType||source||platform||priceRange||department||query)intro+='<button class="ug-direct" id="clear-shops">Limpar filtros</button>';
