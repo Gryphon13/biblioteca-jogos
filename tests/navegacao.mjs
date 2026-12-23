@@ -57,7 +57,7 @@ const dragMira=async (trash,byCard=false)=>{
   await event(2,tx,ty);await wait(1000);
   assert.equal(await inspect("!!document.querySelector('.order-bin,.order-ghost')"),false);
 };
-await send('Emulation.setDeviceMetricsOverride',{width:process.argv[3]==='desktop'?1366:375,height:844,deviceScaleFactor:1,mobile:true});
+await send('Emulation.setDeviceMetricsOverride',{width:Number(process.argv[5])||(process.argv[3]==='desktop'?1366:375),height:844,deviceScaleFactor:1,mobile:true});
 
 
 await send('Network.enable');
@@ -110,6 +110,9 @@ await until("document.title==='Biblioteca de jogos · Universo Gryphon'");
 assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=>img.src.endsWith('.thumb.webp'))"));
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
 
+if('auditoria'===process.argv[4]){
+  await (await import('./auditoria.mjs')).surfaces({inspect,until,go,click,wait},false);
+}
 // Segunda visita local. Credenciais e respostas fictícias, sem acesso ao serviço real.
 const owner='curador-mock';
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
@@ -145,6 +148,10 @@ localStorage.setItem('biblioteca-jogos-v1',JSON.stringify([sample]));
 localStorage.setItem('biblioteca-jogos-session-v1',JSON.stringify({access_token:'mock',expires_at:Date.now()/1000+900}));
 window.fetch=async (input,opts)=>{
   const url=String(input);
+  if(${process.argv[4]==='auditoria'}&&url.includes('partes/psn.json')){
+    const rows=['PPSA1','CUSA2'].map(id=>['mock-'+id,'Jogo de auditoria',500,95,10000,null,'https://store.playstation.com/'+id]);
+    return Response.json({checked:new Date().toISOString().slice(0,10),rows});
+  }
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(url.includes('referencias.json'))return Response.json({'mesa':['822',7.41,134900,'2025-09-15'],'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});

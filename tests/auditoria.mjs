@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 export async function audit({send,inspect,until,go,click,wait}){
+  await surfaces({inspect,until,go,click,wait},true);
   await inspect("window.prompts=[];window.allow=false;window.confirm=m=>{prompts.push(m);return allow}");
   const edit=async selector=>{
     await until("!!document.querySelector('"+selector+"')");
@@ -7,6 +8,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   };
   const block=async (action,selector)=>{
     await inspect('allow=false;prompts.length=0');
+    assert.ok(await inspect("!window.dispatchEvent(new Event('beforeunload',{cancelable:true}))"),selector);
     await action();
     assert.deepEqual(await inspect('prompts'),['Descartar as alterações não salvas?'],selector);
     assert.equal(await inspect("document.querySelector('"+selector+"')?.value"),'Texto de teste',selector);
@@ -28,12 +30,20 @@ export async function audit({send,inspect,until,go,click,wait}){
   await block(()=>go('inicio'),'#cr-mira textarea');
   await go('inicio');
   await go('divulgacao');await until("!!document.querySelector('#studio-text')");
+  if(await inspect("innerWidth>760")){
+    await inspect("scrollTo({top:scrollY+document.querySelector('#studio-editor').getBoundingClientRect().top+650,behavior:'instant'})");
+    await wait(160);
+    assert.ok(await inspect("(()=>{const r=document.querySelector('.studio-art canvas').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));
+  }
   await edit('#studio-text');await block(()=>go('inicio'),'#studio-text');
   await go('inicio');
   async function dialog(id,field){
     await edit(field);
     await block(()=>click(id+' [data-back]'),field);
-    await block(async()=>{await inspect("document.querySelector('"+id+"').requestClose()");await wait(100)},field);
+    await block(async()=>{
+      for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
+      await wait(130);
+    },field);
     const x=id+(id==='#editor-dialog'?' #close-editor':' [aria-label="Fechar"]');
     await block(()=>click(x),field);
     await click(x);assert.equal(await inspect("!!document.querySelector('"+id+"[open]')"),false);
@@ -65,7 +75,89 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.equal(await inspect('scrollY'),y);
   await go('games-biblioteca');await click('#add-button');
   await dialog('#editor-dialog','#editor-form [name=notes]');
-  await click('.game-card [data-details]');assert.ok(await inspect("document.querySelector('#info').open"));await back();
+  await click('.game-card [data-details]');
+  await click('#info [data-edit]');
+  await edit('#editor-form [name=notes]');
+  await block(back,'#editor-form [name=notes]');
+  await back();
+  assert.ok(await inspect("document.querySelector('#info').open"));await back();
   assert.ok(await inspect("!document.querySelector('#info').open&&location.hash==='#games-biblioteca'"));
   console.log('Voltar, ficha protegida, #obra e posição da lista OK');
+}
+
+export async function surfaces({inspect,until,go,click,wait},owner){
+  const width=await inspect('innerWidth');
+  const heights=[];
+  for(const route of ['inicio','noticias','analises','games-biblioteca','ofertas']){
+    await go(route);
+    if(owner&&route==='ofertas')await until("!!document.querySelector('.offer-versions a.tool')");
+    const issues=await inspect(`(()=>{
+      const errors=[];
+      if(document.documentElement.scrollWidth>innerWidth)errors.push('largura');
+      if(document.querySelector('.ug-video-tabs') && getComputedStyle(document.querySelector('.ug-video-tabs')).position==='fixed')errors.push('abas fixas');
+      for(const el of document.querySelectorAll('.topbar nav a,.topbar button,.ug-feed-actions button,.ug-video-tabs button,.offer-versions a.tool,.ug-library-tools button,.views button')){
+        if(!el.offsetWidth||el.disabled)continue;
+        el.scrollIntoView({block:'center',inline:'center',behavior:'instant'});
+        const r=el.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;
+        const hit=document.elementFromPoint(x,y);
+        if(!el.contains(hit))errors.push([el.outerHTML.slice(0,75),hit?.outerHTML.slice(0,60)]);
+        if(innerWidth>760&&el.matches('.topbar nav a')){
+          const t=el.lastElementChild.getBoundingClientRect();
+          if(Math.abs(t.y+t.height/2-y)>1)errors.push('alinhamento '+el.textContent);
+        }
+        if(el.matches('.offer-versions a.tool')){
+          const range=document.createRange();
+          range.selectNodeContents(el);
+          const t=range.getBoundingClientRect();
+          if(Math.abs(t.y+t.height/2-y)>2||Math.abs(t.x+t.width/2-x)>2)errors.push('versões '+[t.y+t.height/2-y,t.x+t.width/2-x]);
+        }
+      }
+      scrollTo({top:0,behavior:'instant'});
+      return errors;
+    })()`);
+    assert.deepEqual(issues,[],route+' '+width);
+    heights.push(await inspect("document.querySelector('.topbar').offsetHeight"));
+    if(route==='noticias'||route==='analises'){
+      assert.equal(await inspect("document.querySelectorAll('#news-tools .ug-feed-actions button').length"),owner?2:0);
+    }
+    if(route==='ofertas')assert.ok(await inspect("[...document.querySelectorAll('[data-shop]:not([data-shop=\"\"]) span')].every(b=>Number(b.textContent)>0)"));
+  }
+  assert.equal(new Set(heights).size,1);
+  if(owner){
+    const search=async term=>{
+      await inspect(`{const f=document.querySelector('#find-news');f.value='${term}';f.dispatchEvent(new Event('input'))}`);
+      await wait(200);
+    };
+    await search('xyzsemresultado');
+    assert.equal(await inspect("document.querySelectorAll('[data-shop]').length"),1);
+    await search('jogo de auditoria');
+    assert.equal(await inspect("document.querySelectorAll('.offer-versions a.tool').length"),2);
+  }
+  await go('games-biblioteca');
+  assert.ok(await inspect("document.querySelector('#stat-total').textContent===document.querySelector('#shown-count').textContent"));
+  if(!owner){
+    await click('#details');await inspect('history.back()');await wait(300);
+    assert.ok(await inspect("!document.querySelector('#info').open&&location.hash==='#games-biblioteca'"));
+    await go('livros');await click('.mk-open[data-work=visita]');await inspect('history.back()');await wait(300);
+    assert.ok(await inspect("!document.querySelector('#ug-modal').open&&location.hash==='#livros'"));
+    await go('games-biblioteca');await click('#rows');
+  }else{
+    assert.ok(await inspect("document.querySelector('#game-grid').classList.contains('compact')"));
+    await click('#tiles');
+    const count=await inspect("document.querySelector('#shown-count').textContent");
+    await click('#ug-game-genres');
+    assert.ok(await inspect("document.querySelector('dialog[open] [data-apply]').textContent.startsWith('Ver "+count+" ')"));
+    await inspect("document.querySelector('dialog[open]').close()");
+    await click('#share-games');
+    assert.ok(await inspect("document.querySelector('dialog[open] p').textContent.includes('· "+count+" ')"));
+    await inspect("document.querySelector('dialog[open]').close()");
+    await go('contraponto/ler/teste');await click('.cp-settings summary');await click('.cp-page');
+    assert.ok(await inspect("!document.querySelector('.cp-settings').open"));
+    await click('.cp-settings summary');
+    await inspect("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
+    assert.ok(await inspect("!document.querySelector('.cp-settings').open"));
+    await go('contraponto/curadoria');await click('.cp-desk [data-cp=retry]');
+    await until("document.querySelector('#toast').textContent==='Atualizado agora'");
+  }
+  console.log(width,owner?'administrador':'visitante','menu, acesso aos botões e navegação OK');
 }
