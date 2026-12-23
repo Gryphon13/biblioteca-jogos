@@ -2500,7 +2500,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/tomb-raider-legacy-of-atlantis/9P82C3N2TLSV",
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/tomb-raider-legacy-of-atlantis-switch-2/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Midnight Horde",
@@ -2596,7 +2597,8 @@
   "imagePage": "https://store.steampowered.com/app/3905450/",
   "summary": "Embarque em uma aventura cooperativa de direção para dois com carrinhos de controle remoto.",
   "studio": "Firevolt",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Monster Jam Mania",
@@ -2608,7 +2610,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/monster-jam-mania/9PH8Q86SMNC7"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Mr. Magpie's Harmless Card Game",
@@ -2627,7 +2630,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mr-magpies-harmless-card-game/9PL89ZX5XBNG"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Persona 4 Revival",
@@ -2644,7 +2648,11 @@
   "studio": "ATLUS",
   "steamBR": "2027-02-18",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/JP0005-PPSA23593_00-APPLICATION00000"
+  },
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Psikyo Memories",
@@ -2653,7 +2661,8 @@
   "url": "https://en.wikipedia.org/wiki/Psikyo#Compilations",
   "context": "Shoot 'em up · Edia",
   "artChecked": "2026-12-19",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Whisk",
@@ -2669,7 +2678,8 @@
   "studio": "Double Dusk Inc.",
   "steamBR": "2027-02-18",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "The Road of Dust and Sorrow",
@@ -2688,7 +2698,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-road-of-dust-and-sorrow/9P40542LMBWP"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Tales of Tuscany",
@@ -2702,7 +2713,8 @@
   "imagePage": "https://store.steampowered.com/app/3334170/",
   "summary": "A choose-your-own-adventure RPG with fast-paced bullet hell battles!",
   "studio": "Nico Papalia",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Fable",
