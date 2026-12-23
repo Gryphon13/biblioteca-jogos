@@ -877,7 +877,41 @@ async function saveEditor(event) {
   if(existing)Object.assign(existing,game);else games.push(game);
   stamp(existing||game,false); $('#editor-dialog').close(); clearPreviewObjectUrl(); render(); showToast('Jogo salvo'); scheduleSync();
 }
-function deleteGame(){if(!ownerAccess||!currentId)return;const g=games.find(x=>x.id===currentId);if(!g)return;if(!confirm(`Excluir ${g.title} da biblioteca?`))return;g.deletedAt=new Date().toISOString();stamp(g);$('#editor-dialog').close();render();showToast('Jogo excluído');scheduleSync();}
+function changeDeletion(game,deletedAt){
+  const previous={deletedAt:game.deletedAt,updatedAt:game.updatedAt};
+  const pending=dirty.has(game.id);
+  game.deletedAt=deletedAt;
+  try{stamp(game,false)}
+  catch{
+    Object.assign(game,previous);
+    if(!pending)dirty.delete(game.id);
+    try{saveDirty()}catch{}
+    return false;
+  }
+  scheduleSync();
+  return true;
+}
+function deleteGame(){
+  if(!ownerAccess||!currentId)return;
+  const id=currentId,game=games.find(x=>x.id===id);
+  if(!game||game.deletedAt||!confirm(`Excluir ${game.title} da biblioteca?`))return;
+  const removedAt=new Date().toISOString();
+  if(!changeDeletion(game,removedAt)){
+    $('#editor-error').textContent='Não foi possível salvar a exclusão neste aparelho.';
+    $('#editor-error').hidden=false;
+    return;
+  }
+  // A ficha excluída não deve bloquear o acesso ao aviso.
+  for(const dialog of ['#editor-dialog','#info','#triage-dialog'])$(dialog).close();
+  render(false,true);
+  showToast('Jogo excluído',()=>{
+    const current=games.find(g=>g.id===id);
+    if(!ownerAccess||current?.deletedAt!==removedAt)return showToast('A ficha mudou. Confira a biblioteca.');
+    if(!changeDeletion(current,''))return showToast('Não foi possível restaurar o jogo neste aparelho.');
+    render(false,true);
+    showToast('Jogo restaurado');
+  });
+}
 function setCardPriorities(changes,total,undoing=false){
   if(!ownerAccess||!session?.access_token||!changes.length)return;
   const targets=changes.map(change=>games.find(g=>g.id===change.id));
