@@ -2932,7 +2932,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/cassette-beasts-2002/9MT18CXTNFXN"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Eternal Anima",
@@ -2951,7 +2952,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/eternal-anima/9N813N00B7NR"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Kirby and the World Beyond",
@@ -3011,7 +3013,8 @@
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/trine-6-together-in-time-switch-2/",
    "Switch": "https://www.nintendo.com/pt-br/store/products/trine-6-together-in-time-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Windblown",
@@ -3042,7 +3045,11 @@
   "studio": "KOEI TECMO GAMES CO., LTD.",
   "steamBR": "2027-03-04",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/JP0106-PPSA34857_00-WOLONG2000000000"
+  },
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Gundam Rogue Orbit",
@@ -3059,9 +3066,11 @@
   "steamBR": "2027-03-04",
   "earlyAccess": false,
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/gundam-rogue-orbit/9PND4CGSV9SX"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/gundam-rogue-orbit/9PND4CGSV9SX",
+   "PS5": "https://store.playstation.com/pt-br/product/JP0700-PPSA09840_00-MAINGAME00000000"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Clutch",
@@ -3078,7 +3087,11 @@
   "studio": "Maverick Games",
   "steamBR": "2027-03-08",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EP4133-PPSA40382_00-CLUTCHGAME000000"
+  },
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Petal Runner",
@@ -3131,7 +3144,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/grave-seasons/9N36KGDXKM0S"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Ghost Haunting",
@@ -3150,7 +3164,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/ghost-haunting/9MXZLLH87K4N"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Into the Dead: Our Darkest Days",
@@ -3166,9 +3181,11 @@
   "summary": "Um survival horror de rolagem lateral no Texas de 1980.",
   "studio": "PikPok",
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/into-the-dead-our-darkest-days/9PLV1H5TW8GQ"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/into-the-dead-our-darkest-days/9PLV1H5TW8GQ",
+   "PS5": "https://store.playstation.com/pt-br/product/UP4051-PPSA37617_00-0250901992812139"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Shadow of the Road",
