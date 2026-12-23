@@ -515,6 +515,8 @@ export async function mountStudio(root,ctx){
         <div id="studio-pager" class="studio-switch" role="group" aria-label="Páginas do carrossel" hidden>
         <button data-page="0">Capa</button>${c.items.map((item,i)=>`<button aria-label="${esc(item.title)}" data-page="${i+1}">${i+1}</button>`).join('')}</div>
         <small id="studio-size"></small>
+      </div>
+      <fieldset><strong id="studio-state"></strong>
         <div id="studio-story-tools" hidden>
           <label>Legenda do Story<textarea id="story-text" rows="2" maxlength="90" data-counter="story-length" aria-describedby="story-count" placeholder="Uma frase curta"></textarea></label>
           <small id="story-count"><span class="char-count" id="story-length"></span>Uma linha, sem parágrafos</small>
@@ -538,8 +540,6 @@ export async function mountStudio(root,ctx){
           <button type="button" id="studio-type" class="tool">Usar só texto</button> <button type="button" id="studio-restore" class="tool">Restaurar imagem</button></details>
         </div>
         <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="${c.editorial?180:148}" ${readonly}></textarea></label>
-      </div>
-      <fieldset><strong id="studio-state"></strong>
       <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
       <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       ${c.rankingVersion?'<fieldset id="ranking-panel"></fieldset>':''}

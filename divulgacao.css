@@ -88,3 +88,9 @@
 .rank-fields button{min-height:44px;min-width:44px;background:var(--control-bg);color:var(--accent);border-radius:14px;border:1px solid var(--ug-rule);padding:7px}
 .rank-sequence>div{margin:6px 0;cursor:grab}
 .rank-sequence [data-go]{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+
+@media(min-width:761px){
+  .studio-art{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow-y:auto;grid-template-columns:minmax(0,1fr)}
+  .studio-art canvas{max-width:min(435px,55dvh)}
+  .studio-art canvas[height="1920"]{max-width:min(335px,40dvh)}
+}
