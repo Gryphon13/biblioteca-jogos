@@ -2734,7 +2734,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/fable/9PMN4DGRT1LN"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Final Fantasy XIV: Evercold",
@@ -2751,7 +2752,8 @@
   "studio": "Square Enix",
   "steamBR": "2027-02-23",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
@@ -2767,7 +2769,11 @@
   "studio": "KOEI TECMO GAMES CO., LTD.",
   "steamBR": "2027-02-24",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/JP0106-PPSA37010_00-KARIA10000MASTER"
+  },
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Demon Kill Demon: Yomi 1984 (JP)",
@@ -2775,7 +2781,8 @@
   "platform": "PC, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "RPG · Experience",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-19",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "The Detectorist Guild",
@@ -2794,7 +2801,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-detectorist-guild/9NV5378GHB0M"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Hyrule Warriors: Age of Calamity – Definitive Edition",
@@ -2816,7 +2824,8 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Terror, Visual novel · Mages",
   "artChecked": "2026-12-19",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Storybook Series: The Liar Princess / The Cruel King (JP)",
@@ -2826,7 +2835,8 @@
   "context": "Adventure / RPG · Nippon Ichi Software",
   "artChecked": "2026-12-19",
   "summary": "The Liar Princess and the Blind Prince (Japanese: 嘘つき姫と盲目王子, Hepburn: Usotsuki Hime to Mōmoku Ōji) is an action-adventure game developed and published…",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Ys VIII: Lacrimosa of Dana",
@@ -2865,7 +2875,8 @@
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/1783360/",
   "summary": "Assuma o controle do monstro mais rabugento do Submundo.",
-  "studio": "Odencat"
+  "studio": "Odencat",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "State of Decay 3",
@@ -2900,7 +2911,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/acornia-mirror-worlds/9NDNM8F5BV3Q"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Cassette Beasts 2002",
