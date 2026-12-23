@@ -15,7 +15,7 @@ const db=new PGlite();
 try{
   execFileSync('python3',['-B','-c',`
 from acervo import *
-validate(sys.argv[1])
+validate(sys.argv[1],previous=True)
 root=Path(sys.argv[2])
 with zipfile.ZipFile(sys.argv[1]) as z:
     doc=json.loads(z.read('universo.json'))
@@ -28,6 +28,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 `,resolve(zip),folder],{cwd:import.meta.dirname});
   const {data,covers,counts,exportedAt}=JSON.parse(readFileSync(join(folder,'universo.json')));
   const recovered={};
+  if(!Object.hasOwn(counts,'ug_extra')){counts.ug_extra=0;data.ug_extra=[];console.warn('Cópia anterior ao Grifo Extra.')}
   if(Object.keys(counts).length!==Object.keys(columns).length)throw Error('Confira a versão do exportador.');
   // Recarregar primeiro as linhas das quais as demais dependem.
   await db.transaction(async tx=>{

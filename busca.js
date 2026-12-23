@@ -1,11 +1,11 @@
-import {trackDialog} from './edicao.js?v=ios135';
+import {trackDialog} from './edicao.js?v=ios136';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const names=['Acervo','Indicações','Ensaios','Conexões','Notícias','Vídeos'];
 const join=parts=>parts.filter(Boolean).join(' · ');
 
 // O índice vive somente enquanto a janela está aberta. Não envia consultas nem grava resultados.
-export function buildSearch({works,games,articles,drafts,connections,feed,choices,owner}){
+export function buildSearch({works,games,articles,drafts,extras=[],connections,feed,choices,owner}){
   const groups=names.map(name=>({name,items:[]}));
   function add(group,title,detail,target,more=[]){
     if(!title)return;
@@ -39,6 +39,7 @@ export function buildSearch({works,games,articles,drafts,connections,feed,choice
     nodes.set(id,c);
     add(2,c.title,c.subtitle,{id},[c.original,c.expanded,c.tags,c.track,c.artist]);
   }
+  for(const a of extras)if(a.published_at)add(2,a.title,'Grifo Extra',{extra:a.id},[a.body]);
   if(owner)for(const a of drafts){
     if(a.status==='published')continue;
     const c=a.content;
@@ -63,13 +64,13 @@ export function matches(groups,query){
   return groups.map(({name,items})=>({name,items:key?items.filter(item=>words.every(word=>item.text.includes(word)))
     .sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'pt-BR')):[]}));
 }
-export function setupSearch(source,openWork,isOwner){
+export function setupSearch(source,openWork,isOwner,app){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
-  let index,owner;
+  let index,owner,expiry;
   const el=(tag,value='')=>{const e=document.createElement(tag);e.textContent=value;return e};
   function clear(){
-    index=null;field.value='';out.replaceChildren();status.textContent='';
+    clearTimeout(expiry);index=null;field.value='';out.replaceChildren();status.textContent='';
   }
   function close(){clear();dialog.close()}
   function draw(){
@@ -98,6 +99,7 @@ export function setupSearch(source,openWork,isOwner){
             if(owner!==isOwner()){close();return}
             close();
             if(item.draft)location.hash='contraponto/editar/'+encodeURIComponent(item.draft);
+            else if(item.extra)location.hash='extras/'+encodeURIComponent(item.extra);
             else openWork(item.id);
           };
           link.append(el('strong',item.title+(item.url?' ↗':'')),el('small',item.detail));
@@ -114,8 +116,13 @@ export function setupSearch(source,openWork,isOwner){
     if(!dialog.open)return;
     index=buildSearch(source());draw();
   }
-  document.querySelector('#ug-search-open').onclick=()=>{
-    owner=isOwner();dialog.showModal();trackDialog(dialog);field.focus();refresh();
+  document.querySelector('#ug-search-open').onclick=async()=>{
+    if(isOwner()&&app.sessionUntil()<=Date.now()&&(!await app.ensureSession()||!isOwner())){
+      app.toast('Sessão expirada. Entre novamente para consultar os itens privados.');return;
+    }
+    owner=isOwner();
+    if(owner)expiry=setTimeout(close,Math.max(0,app.sessionUntil()-Date.now()));
+    dialog.showModal();trackDialog(dialog);field.focus();refresh();
   };
   field.oninput=draw;
   dialog.onclose=clear;

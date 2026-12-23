@@ -286,3 +286,11 @@ Os campos de escrita usam a verificação ortográfica do navegador em portuguê
 Abra a lupa do cabeçalho. A busca ignora acentos e maiúsculas e combina termos. O acervo agrupa os jogos por título. Depois vêm indicações, ensaios e conexões aprovadas entre itens disponíveis. Notícias e vídeos ficam recolhidos. Nos celulares mais estreitos, use **Mais → Preferências** para mudar o tema.
 
 A busca usa em memória os dados da página. Só a sessão verificada do proprietário inclui anotações dos jogos, fichas privadas e rascunhos do Contraponto. Fechar a janela limpa o índice e a consulta. Nenhum índice é publicado.
+
+## Grifo Extra
+
+**Curadoria → Grifo Extra → Novo texto** abre o editor. A cópia local é vinculada à conta e ao rascunho. O site oferece recuperar o que ficou no aparelho ao reabrir o editor. Para incluir o material no backup, salve o rascunho no site. A imagem reduzida fica junto do texto, protegida pelas mesmas regras de leitura.
+
+Depois de salvar, escolha **Publicar** na Curadoria. É preciso ter título, texto e foto. O arquivo fica no rodapé e em **#extras**. A busca inclui os textos publicados no grupo Ensaios. Os rascunhos do Extra ficam fora da busca inclusive para o autor. **Destacar na capa** coloca um texto acima de Grifo nosso. **Retirar da capa** preserva a publicação no arquivo. Não há divulgação automática em outros canais.
+
+Para reinstalar, aplique [grifo-extra.sql](../grifo-extra.sql) depois de universo.sql e antes de atualizar o exportador. Para testar as permissões sem gravar no banco do site, execute `node tests/extra-db.mjs "/caminho/do/pglite/dist/index.js"`.

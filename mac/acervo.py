@@ -20,7 +20,7 @@ CLOUD = HOME / 'Library/Mobile Documents/com~apple~CloudDocs'
 TARGET = CLOUD / 'Universo Gryphon/Backups'
 ENDPOINT = 'https://yasqxdskeawmpexwwmjj.supabase.co/functions/v1/ug-backup'
 BR = ZoneInfo('America/Sao_Paulo')
-TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
+TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_extra ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -28,7 +28,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
         raise ValueError('Destino inesperado')
 
 
-def validate(path):
+def validate(path, *, previous=False):
     with zipfile.ZipFile(path) as archive:
         names=set(archive.namelist())
         if archive.testzip() or len(names)!=len(archive.namelist()):
@@ -36,7 +36,7 @@ def validate(path):
         doc = json.loads(archive.read('universo.json'))
         data = doc['data']
         counts = {k:len(rows) for k,rows in data.items()}
-        if (doc['format']!='universo-gryphon-2' or not TABLES.issubset(counts) or counts!=doc['counts']
+        if (doc['format']!='universo-gryphon-2' or not (TABLES-({'ug_extra'} if previous else set())).issubset(counts) or counts!=doc['counts']
                 or not counts['works'] or not counts['games']):
             raise ValueError('Tabelas incompletas')
         files=set()
@@ -78,15 +78,15 @@ def run(now, force=False):
     cutoff=now.replace(hour=22,minute=0,second=0,microsecond=0)
     if now.hour<22:
         cutoff-=timedelta(days=1)
-    if last.get('ok') and last.get('tables') and (last['day']==str(now.date()) or
+    if last.get('ok') and TABLES.issubset(last.get('tables',{})) and (last['day']==str(now.date()) or
             (not force and datetime.fromisoformat(last['saved'])>=cutoff)):
         return
     if not CLOUD.is_dir():
         raise OSError('iCloud Drive indisponível')
     TARGET.mkdir(parents=True,exist_ok=True,mode=0o700)
     dest=TARGET/('Universo Gryphon '+str(now.date())+'.zip')
-    if dest.exists() and not last.get('tables'):
-        dest=dest.with_name(dest.stem+' v2.zip')
+    if dest.exists() and not TABLES.issubset(last.get('tables',{})):
+        dest=dest.with_name(dest.stem+' completo.zip')
     if dest.exists():
         receipt=validate(dest)
     else:

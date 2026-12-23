@@ -91,6 +91,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   await until("window.writes.at(-1)?.data.deletedAt===''");
   assert.ok(await inspect("writes[0].data.id===writes.at(-1).data.id&&writes.at(-1).data.notes==='anotação'"));
   console.log('Desfazer após sincronização simulada OK');
+  await extraAndSearch({send,inspect,until,go,click,wait});
 }
 
 export async function surfaces({inspect,until,go,click,wait},owner){
@@ -184,4 +185,53 @@ export async function surfaces({inspect,until,go,click,wait},owner){
     await until("document.querySelector('#toast').textContent==='Atualizado agora'");
   }
   console.log(width,owner?'administrador':'visitante','menu, acesso aos botões e navegação OK');
+}
+
+async function extraAndSearch({send,inspect,until,go,click,wait}){
+  await inspect(`window.asked=[];window.answer=false;window.confirm=m=>{window.asked.push(m);return answer};
+  window.entries=[];const baseFetch=window.fetch;window.fetch=async (path,opts)=>{
+    if(path.includes('ug_extra_edit')){
+      const {action,item,fields}=JSON.parse(opts.body);let r=entries[0];
+      if(action==='draft')entries.push({...fields,id:'local',published_at:null,revision:1});
+      if(action==='publish')r.published_at=new Date().toISOString();
+      if(action==='feature'||action==='remove')r.featured=action==='feature';
+      return Response.json('local');
+    }
+    if(path.includes('ug_extra?'))return Response.json(entries);
+    return baseFetch(path,opts)
+  };`);
+  await go('painel/extra');await click('#cr-extra [data-action=new]');
+  await inspect(`for(const [name,value] of [['title','Éxtraordinário'],['body','Texto pessoal.']]){
+   const field=document.querySelector('.extra-form [name='+name+']');field.value=value;field.dispatchEvent(new Event('input',{bubbles:true}))
+  }`);
+  await click('#ug-modal [data-back]');
+  assert.equal(await inspect('asked.length'),1);
+  assert.ok(await inspect('document.querySelector("#ug-modal").open'));
+  await inspect("answer=true");await click('#ug-modal [data-back]');await wait(200);
+  await click('#cr-extra [data-action=new]');
+  assert.equal(await inspect("document.querySelector('.extra-form textarea').value"),'Texto pessoal.');
+  const {root}=await send("DOM.getDocument");
+  const {nodeId}=await send("DOM.querySelector",{nodeId:root.nodeId,selector:".extra-form input[type=file]"});
+  await send("DOM.setFileInputFiles",{nodeId,files:[process.cwd()+'/icon-512.png']});
+  await until("document.querySelector('.extra-form img')?.naturalWidth>0");
+  await click('.extra-form [type=submit]');await wait(400);
+  assert.equal(await inspect('entries.length'),1);
+  await click('#ug-search-open');
+  const find=async()=>await inspect("(()=>{const f=document.querySelector('#ug-search input');f.value='extraordinario';f.dispatchEvent(new Event('input'));return document.querySelector('#ug-search').innerText})()");
+  assert.doesNotMatch(await find(),/Éxtraordinário/);
+  await click('#ug-search .icon-button');await wait(200);
+  await click('#cr-extra [data-action=publish]');await click('#cr-extra [data-action=feature]');await go('inicio');
+  assert.ok(await inspect('!!document.querySelector(".extra-call")'));
+  await click(".extra-call");await until("!!document.querySelector('.extra-reader')");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+  await go('painel/extra');await click('#cr-extra [data-action=remove]');await go('inicio');
+  assert.ok(await inspect('!document.querySelector(".extra-call")'));
+  await click('#ug-search-open');assert.match(await find(),/Éxtraordinário/);
+  await click('.ug-results button');await until("!!document.querySelector('.extra-reader')");
+  console.log('Grifo Extra OK');
+  await click('#ug-search-open');
+  await inspect("window.dispatchEvent(new StorageEvent('storage',{key:'biblioteca-jogos-session-v1'}))");
+  await wait(240);
+  assert.equal(await inspect('document.querySelector("#ug-search").open'),false);
+  assert.equal(await inspect('document.querySelector(".ug-results").textContent'),'');
 }

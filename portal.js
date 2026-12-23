@@ -5,13 +5,13 @@ import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios131';
 import {rearrange} from './leituras.js?v=ios115';
-import {choices,selectionRoute} from './selecao.js?v=ios135';
+import {choices,selectionRoute} from './selecao.js?v=ios136';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios88';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios135';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios136';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -878,12 +878,12 @@ export function startPortal(refresh,libraryRoute){
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
   const titles={...sections,inicio:'Início',noticias:'Últimas notícias',games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
-    livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',
+    livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',extras:'Grifo Extra',
     indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central de divulgação',contraponto:'Contraponto'};
   function updateTitle(){
     const title=$('#info[open] #info-title')?.textContent ||
       ($('#ug-modal').open && $('#ug-body').dataset.work && $('#ug-title').textContent) ||
-      $('#universe:not([hidden]) .cp-reader h1')?.textContent ||
+      $('#universe:not([hidden]) :is(.cp-reader,.extra-reader) h1')?.textContent ||
       titles[document.documentElement.dataset.section] || 'Início';
     const next=title.trim()+' · Universo Gryphon';
     if(document.title!==next)document.title=next;

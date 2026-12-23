@@ -33,3 +33,4 @@ alter table picks add foreign key (work_id) references works;
 alter table ug_story_captions add foreign key (post) references ug_divulgacao;
 alter table ug_envios add foreign key (post) references ug_divulgacao;
 alter table private.ug_letter_history add foreign key (week) references private.ug_letter_issues;
+create table public.ug_extra(id uuid primary key,title text,body text,alt text,jpeg text,revision int,published_at timestamptz,updated_at timestamptz,featured boolean);

@@ -683,7 +683,7 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 /* A lupa fica no cabeçalho. Preferências também está no menu Mais. */
 @media(max-width:440px){.topbar #appearance{display:none}}
 @media(min-width:1101px) and (max-width:1310px){.topbar #account-label{display:none}.topbar #account-button{width:44px;padding:0}}
-#ug-search{width:min(640px,94vw);max-height:85dvh;padding:20px}
+#ug-search{width:min(640px,94vw);max-height:85dvh;height:min(640px,85dvh);padding:20px}
 #ug-search[open]{display:flex;flex-direction:column;gap:12px}
 #ug-search input{width:100%;flex:none;font-size:16px;padding:12px 16px;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:25px}
 #ug-search small{font-size:14px;color:var(--muted)}
@@ -691,3 +691,18 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-results summary{padding:14px 0;cursor:pointer;color:var(--sky);font-weight:750;border-top:1px solid var(--edge)}
 .ug-results :is(button,a){display:grid;text-align:left;width:100%;min-height:44px;border:0;background:none;text-decoration:none;gap:4px;color:var(--text);font:inherit;overflow-wrap:anywhere;padding:10px;border-radius:12px}
 .ug-results :is(button,a):is(:hover,:focus-visible){background:var(--selected);color:var(--sky)}
+
+.extra-call,.extra-row,.extra-reader,.extra-form{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;color:var(--text);text-decoration:none}
+.extra-call{grid-template-columns:32% minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,42px);padding-block:18px;border-block:1px solid var(--edge);margin-bottom:22px}
+.extra-call strong,.extra-row:is(a):hover{color:var(--sky)}
+.extra-call h2,.extra-reader h1{font-size:clamp(24px,3vw,38px);line-height:1.14;letter-spacing:-.035em;margin:.35em 0}
+.extra-call p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.5;color:var(--muted)}
+.extra-call img,.extra-reader img,.extra-form img{display:block;width:100%;border-radius:18px;background:var(--panel);object-fit:contain;max-height:58vh}
+.extra-form img[hidden]{display:none}
+.extra-call img{aspect-ratio:16/10;object-fit:cover}
+.extra-form img{max-height:240px}
+.extra-row{border-top:1px solid var(--edge);padding:20px 0;gap:8px}
+.extra-row small,.extra-reader p{color:var(--muted);font-size:14px}
+.extra-reader{max-width:720px;margin:auto}
+.extra-reader>div{white-space:pre-wrap;line-height:1.72;font-size:clamp(17px,1.8vw,20px);margin:18px 0}
+@media(max-width:620px){.extra-call{grid-template-columns:1fr}.extra-call img{aspect-ratio:2/1}}

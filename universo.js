@@ -1,13 +1,14 @@
+import {setupExtra} from './extra.js?v=ios136';
 import {setupSearch} from './busca.js?v=ios136';
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios135';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
 import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios135';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios136';
 import {setupGroups} from './grupos.js?v=ios128';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios131';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios135';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios136';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -17,10 +18,10 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios135';
-import {mountStudio} from './divulgacao.js?v=ios135';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios136';
+import {mountStudio} from './divulgacao.js?v=ios136';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios135';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios136';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios131';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -40,7 +41,7 @@ const album={id:'lp-10315855',kind:'LP',genres:['Metal progressivo'],creator:'To
 const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cover:'covers/no-dawn.webp',link:'https://store.steampowered.com/app/5745740/No_Dawn/',published:true};
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
-let refreshSearch,app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
+let extra,refreshSearch,app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
 let sharedIds=null,genresIn=[],genresOut=[],typesIn=[],typesOut=[];
 const selectedTags=()=>[...typesIn,...typesOut,...genresIn,...genresOut].length;
 function clearTags(){sharedIds=null;genresIn=[];genresOut=[];typesIn=[];typesOut=[]}
@@ -113,6 +114,7 @@ function referenceScore(w,detail=false){
 export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
+  extra.load();
   loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   const owner=isAdmin();
   refreshBadge(app);
@@ -539,6 +541,7 @@ function refreshFront(){
   prepareDrag($('#ug-front'));
 }
 export function homeChoice(){
+  extra?.front();
   refreshFront();
   columnCall(screen==='inicio');
   const box=$('#choice');
@@ -612,9 +615,10 @@ export function routeUniverse(hash,selection){
     queueMicrotask(openLinkedWork);
   }
   const portal=['inicio','noticias','analises','favoritos','lancamentos','ofertas'];
-  const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
+  const pages=['extras','games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
   if(['painel','divulgacao'].includes(screen))$('#universe').replaceChildren();
+  if(hash.startsWith('extras/'))hash='extras';
   if(hash.startsWith('escolhas/'))hash='escolhas';
   if(hash.startsWith('painel/'))hash='painel';
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
@@ -1008,6 +1012,7 @@ function paint(){
     if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames});
     return;
   }
+  if(screen==='extras')return extra.archive();
   if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}
   let html='';
@@ -1068,7 +1073,7 @@ function paint(){
     });
   }
   if($('#curadoria')&&isAdmin()){
-    bindPanel(app);
+    bindPanel(app);extra.panel();
     if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
     else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices);
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
@@ -1687,7 +1692,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios135';
+import {signup} from './carta.js?v=ios136';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();
@@ -1696,11 +1701,12 @@ export function setupUniverse(context){
     return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
   })});
   app=context;
+  extra=setupExtra({app,isAdmin,esc,modal,close,refresh:()=>refreshSearch?.()});
   refreshSearch=setupSearch(()=>({
-    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),connections,
+    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
-  }),openWork,isAdmin);
+  }),openWork,isAdmin,app);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);

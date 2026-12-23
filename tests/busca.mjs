@@ -21,3 +21,6 @@ assert.equal(count('FABIO manga')[0],1);
 assert.equal(count('memoria')[2],1);
 assert.equal(count('PS5')[0],1);
 assert.doesNotMatch(JSON.stringify(index),/oculta|secreto|para mim/i);
+
+const extra=buildSearch({...data,owner:true,extras:[{id:'1',title:'Extra de teste',published_at:null},{id:'2',title:'Outro extra',published_at:'2026-12-01'}]});
+assert.deepEqual(matches(extra,'extra')[2].items.map(r=>r.extra),['2']);

@@ -4,6 +4,7 @@ export const columns={
   "cp_desk": "id,revision,base,content,status,changed_at,synced_at,synced_revision,substack_id,conflict,resolved",
   "cp_history": "id,revision,content,status,changed_at",
   "cp_images": "article,position,jpeg",
+  "ug_extra":"id,title,body,alt,jpeg,revision,published_at,updated_at,featured",
   "ug_letter_issues":"week,version,subject,body,layout,approved,sent_count",
   "ug_letter_history":"week,version,saved,subject,body,layout",
   "ug_rank_versions":"post,revision,content,saved_at",

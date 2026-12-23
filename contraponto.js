@@ -1,4 +1,4 @@
-import {protect,localCopy} from './edicao.js?v=ios135';
+import {protect,localCopy} from './edicao.js?v=ios136';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios132';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';

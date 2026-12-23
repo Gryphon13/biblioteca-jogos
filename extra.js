@@ -1,0 +1,186 @@
+import {localCopy,protect} from './edicao.js?v=ios136';
+import {prepareCover} from './capas.js?v=ios120';
+
+const $=s=>document.querySelector(s);
+const link=id=>'#extras/'+encodeURIComponent(id);
+const date=row=>new Date(row.published_at).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+const image=jpeg=>'data:image/jpeg;base64,'+jpeg;
+
+export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
+  let articles=[],loaded=false,failed=false,generation=0;
+  const published=()=>articles.filter(r=>r.published_at);
+  const featured=()=>published().find(r=>r.featured);
+  const fieldList='id,title,body,alt,revision,published_at,featured';
+  async function read(query,owner=false){
+    const result=await app.api('/rest/v1/ug_extra?select='+query,{access:owner,cache:'no-store'});
+    if(!Array.isArray(result))throw Error();
+    return result;
+  }
+  async function photo(row,owner=false){
+    const [r]=await read('jpeg&id=eq.'+encodeURIComponent(row.id)+'&revision=eq.'+row.revision,owner);
+    if(!r)throw Error();
+    return r.jpeg;
+  }
+  async function load(){
+    const seq=++generation,owner=isAdmin(),rows=[];
+    if(!owner)articles=published();
+    try{
+      for(;;){
+        const page=await read(fieldList+'&order=published_at.desc.nullslast,updated_at.desc,id&limit=100&offset='+rows.length,owner);
+        rows.push(...page);
+        if(page.length<100)break;
+      }
+      if(seq!==generation||isAdmin()!==owner)return;
+      articles=rows.filter(r=>owner||r.published_at);
+      failed=false;
+    }catch{
+      if(seq!==generation)return;
+      failed=true;
+    }
+    loaded=true;draw();refresh();
+  }
+  async function save(row,action,fields={}){
+    if(!isAdmin()||!await app.ensureSession()||!isAdmin())throw Error();
+    const id=await app.api('/rest/v1/rpc/ug_extra_edit',{method:'POST',cache:'no-store',
+      body:JSON.stringify({action,item:row?.id??null,expected:row?.revision??null,fields})});
+    if(!id||!isAdmin())throw Error();
+  }
+  function illustrate(box,row){
+    const img=box.querySelector('img');
+    if(!img)return;
+    photo(row).then(jpeg=>{if(img.isConnected&&jpeg)img.src=image(jpeg)}).catch(()=>{img.hidden=true});
+  }
+  function front(){
+    const box=$('#extra-front'),row=featured();
+    if(!box)return;
+    const show=location.hash==='#inicio'||!location.hash;
+    box.hidden=!show||!row;
+    if(box.hidden){box.replaceChildren();delete box.dataset.key;return}
+    const key=row.id+'-'+row.revision;
+    if(box.dataset.key===key)return;
+    box.dataset.key=key;
+    box.innerHTML=`<a class="extra-call" href="${link(row.id)}"><img alt="${esc(row.alt)}">
+      <div><span class="ug-overline">Grifo Extra</span><h2>${esc(row.title)}</h2>
+      <p>${esc(row.body)}</p><strong>Ler o texto →</strong></div></a>`;
+    illustrate(box,row);
+  }
+  function archive(){
+    const root=$('#universe');
+    const id=location.hash.split('/')[1];
+    const row=published().find(r=>r.id===id);
+    const top='<h1>Grifo Extra</h1>';
+    if(!loaded){root.innerHTML=top+'<p role="status">Carregando…</p>';return}
+    if(row){
+      root.innerHTML=`<article class="extra-reader"><a class="ug-link" href="#extras">‹ Grifo Extra</a>
+        <h1>${esc(row.title)}</h1><p>Fábio Souza · ${date(row)}</p><img alt="${esc(row.alt)}">
+        <div>${esc(row.body)}</div></article>`;
+      illustrate(root,row);
+      return;
+    }
+    root.innerHTML=top+(failed?'<p role="status">Não foi possível atualizar o arquivo.</p>':id?'<p>Texto indisponível.</p>':'')+
+      (published().map(r=>`<a class="extra-row" href="${link(r.id)}"><strong>${esc(r.title)}</strong><small>${date(r)}</small></a>`).join('')||
+      (failed?'':'<p>Ainda não há textos publicados.</p>'));
+  }
+  async function edit(row){
+    const account=app.user();
+    let jpeg=row?await photo(row,true):null;
+    if(!isAdmin()||account.id!==app.user()?.id||!$('#cr-extra'))return;
+    const live=!!row?.published_at;
+    const copy=localCopy(account,'extra:'+(row?.id||'novo'),app.toast);
+    modal(live?'Editar Grifo Extra':'Grifo Extra · Rascunho privado',`
+      <form class="ug-form extra-form">
+        <label>Título<input name="title" maxlength="180" required></label>
+        <label>Texto<textarea name="body" rows="10" maxlength="50000" lang="pt-BR" spellcheck="true"></textarea></label>
+        <label>Imagem<input type="file" name="photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif"></label>
+        <img hidden alt="Imagem escolhida">
+        <label>Descrição da imagem<input name="alt" maxlength="300"></label>
+        <p role="status"></p><button class="primary-button" type="submit">${live?'Atualizar texto publicado':'Salvar rascunho'}</button>
+      </form>`);
+    const form=$('.extra-form'),f=form.elements,preview=form.querySelector('img'),status=form.querySelector('[role=status]');
+    const button=form.querySelector('button[type=submit]');
+    const show=()=>{preview.hidden=!jpeg;if(jpeg)preview.src=image(jpeg);else preview.removeAttribute('src')};
+    const fields=['title','body','alt'];
+    for(const k of fields)f.namedItem(k).value=row?.[k]||'';
+    function values(){return {title:f.namedItem('title').value,body:f.body.value,alt:f.alt.value,jpeg}}
+    const initial=values();
+    let processing=false;
+    const dirty=()=>processing||jpeg!==initial.jpeg||fields.some(k=>f.namedItem(k).value!==initial[k]);
+    const stop=protect(form,dirty);
+    const stash=()=>{if(dirty())copy.write(values());else copy.clear()};
+    const recovered=copy.recover();
+    if(recovered){
+      for(const k of fields)f.namedItem(k).value=recovered[k]||'';
+      jpeg=recovered.jpeg;
+    }
+    show();
+    form.oninput=e=>{if(e.target!==f.photo)stash()};
+    f.photo.onchange=async()=>{
+      const file=f.photo.files[0];
+      if(!file)return;
+      f.photo.disabled=button.disabled=processing=true;
+      status.textContent='Ajustando a imagem…';
+      try{
+        const {blob}=await prepareCover(file,false);
+        if(blob.size>900000)throw Error();
+        const value=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();
+          reader.onload=()=>resolve(reader.result.split(',')[1]);reader.onerror=reject;reader.readAsDataURL(blob);
+        });
+        if(!form.isConnected||!$('#ug-modal').open)return;
+        jpeg=value;show();stash();status.textContent='';
+      }catch{status.textContent='Não consegui preparar a foto. Tente uma imagem menor em JPG ou PNG.'}
+      finally{f.photo.disabled=button.disabled=processing=false}
+    };
+    $('#ug-modal').addEventListener('close',()=>{stop();form.remove()},{once:true});
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(button.disabled)return;
+      const data=values();
+      if(!data.title.trim()){status.textContent='Dê um título ao texto.';return}
+      if(live&&(!data.body.trim()||!jpeg)){status.textContent='Inclua o texto e uma imagem.';return}
+      if(live&&!confirm('Atualizar o texto que está publicado?'))return;
+      button.disabled=true;status.textContent='Salvando…';
+      try{
+        await save(row,live?'edit':'draft',data);
+        if(JSON.stringify(data)!==JSON.stringify(values())){status.textContent='Salvei a versão anterior. Reabra para recuperar suas alterações locais.';return}
+        stop();copy.clear();close();app.toast(live?'Texto atualizado':'Rascunho privado salvo');await load();
+      }catch{button.disabled=false;status.textContent='Não consegui salvar. Confira a conexão e reabra a versão mais recente.'}
+    };
+  }
+  function panel(){
+    const box=$('#cr-extra');
+    if(!box||!isAdmin())return;
+    const button=(action,title)=>`<button class="tool" type="button" data-action="${action}">${title}</button>`;
+    box.innerHTML=`<div class="ug-actions">${button('new','+ Novo texto')}<a class="ug-link" href="#extras">Ver arquivo →</a></div>
+      <p>Os rascunhos ficam só para você. Publicar inclui o texto no arquivo. Depois você pode destacá-lo na capa.</p>
+      <p role="status">${failed?'Não foi possível atualizar os textos.':loaded?'':'Carregando…'}</p>`+
+      [...articles].sort((a,b)=>Number(!!a.published_at)-Number(!!b.published_at)).map(r=>
+      `<article class="extra-row" data-id="${esc(r.id)}"><strong>${esc(r.title)}</strong>
+        <small>${r.published_at?(r.featured?'Na capa · ':'Publicado · ')+date(r):'Rascunho privado'}</small>
+        <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar'):
+          button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')}</div></article>`).join('');
+    box.onclick=async e=>{
+      const b=e.target.closest('button[data-action]');
+      if(!b||!isAdmin())return;
+      const action=b.dataset.action,r=articles.find(a=>a.id===b.closest('article')?.dataset.id);
+      const status=box.querySelector('[role=status]');
+      b.disabled=true;
+      try{
+        if(action==='new'||action==='edit')return await edit(r);
+        if(action==='publish'){
+          if(!r.body.trim()||!await photo(r,true)){status.textContent='Inclua o texto e uma imagem antes de publicar.';return}
+          if(!confirm('Publicar “'+r.title+'” no arquivo e na busca do site?'))return;
+        }
+        if(action==='feature'&&featured()&&!confirm('Substituir “'+featured().title+'” na capa? O texto continuará no arquivo.'))return;
+        await save(r,action);await load();
+        app.toast(({publish:'Texto publicado',feature:'Destaque na capa',remove:'Texto mantido no arquivo'})[action]);
+      }catch{status.textContent='Não foi possível concluir. Atualize a página e tente novamente.'}
+      finally{b.disabled=false}
+    };
+  }
+  function draw(){
+    front();panel();
+    if(/^#extras(?:\/|$)/.test(location.hash))archive();
+  }
+  return {load,front,panel,archive,published};
+}

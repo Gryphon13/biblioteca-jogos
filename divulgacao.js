@@ -1,5 +1,5 @@
 import {publicEdition} from './edicoes.js?v=ios135';
-import {protect,discard} from './edicao.js?v=ios135';
+import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios131';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios132';
