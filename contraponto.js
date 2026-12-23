@@ -230,6 +230,7 @@ export async function loadColumn(){
   loaded=true;
   if(!$('#portal').hidden&&['','#inicio'].includes(location.hash))columnCall(true);
   if(active()&&!editor)renderColumn(true);
+  return !failed;
 }
 function tabs(view){
   const nav={ensaios:'Ensaios',trilhas:'Trilhas',salvos:'Salvos',autor:'Sobre o autor'};
@@ -656,7 +657,14 @@ async function action(button){
     for(const el of button.parentElement.children)el.setAttribute('aria-pressed',String(el===button));
     $('#cp-active-player').replaceChildren($('#cp-'+key).content.cloneNode(true));return;
   }
-  if(key==='retry')return loadColumn();
+  if(key==='retry'){
+    const deskRefresh=button.closest('.cp-desk');
+    button.disabled=true;
+    try{
+      if(await loadColumn()&&deskRefresh&&active()&&$('.cp-desk'))app.toast('Atualizado agora');
+    }finally{button.disabled=false}
+    return;
+  }
   if(key==='copy'&&isOwner())return copyPost(formData());
   if(key==='batch'&&isOwner()){
     const selected=[...root().querySelectorAll('[data-batch]:checked')].map(b=>draftFor(b.dataset.batch));
