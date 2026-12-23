@@ -291,8 +291,8 @@ async function action(req){
   check(!withMusic(row.content),'Para incluir música, finalize a publicação no aplicativo.');
   const invite=row.content.inviteProfessional===true;
   check(invite===(data.inviteProfessional===true),'Confira a colaboração e aprove a versão atual.');
-  const at=data.due?Date.parse(data.due):Date.now();
-  check(at>=Date.now()-60000&&at<Date.now()+31*86400000,'Escolha uma data dentro dos próximos 30 dias.');
+  check(data.due==null,'A data agora é só um lembrete. Atualize a Central e confirme Publicar agora.');
+  const at=Date.now();
   const n=1+row.content.items.filter(i=>i.scene).length;
   check(validPages(data.pages,n),'Confira todas as páginas antes de enviar.');
   await account();await validate(row.content,at);

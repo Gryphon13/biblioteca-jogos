@@ -36,7 +36,10 @@
 #studio-editor fieldset>*{min-width:0}
 
 #ig-form{display:grid;gap:12px;min-width:0;background:var(--control-bg);padding:16px;border:1px solid var(--ug-rule);border-radius:20px}
-#ig-form #ig-mode{font-weight:500}
+#ig-reminder{display:grid;gap:8px;min-width:0}
+#ig-reminder .ug-actions{display:flex;flex-wrap:wrap;gap:8px}
+#ug-studio #ig-date{max-width:100%;box-sizing:border-box}
+#studio-reminders{overflow-wrap:anywhere}
 #ig-form #ig-send{background:#2457aa;color:white;justify-content:center;font-weight:650}
 #ig-message:not(:empty),#ig-receipt:not(:empty){padding:12px;border-left:3px solid var(--accent);line-height:1.55}
 #ig-message:empty,#ig-receipt:empty,#ig-history:empty,#ig-slot:empty{display:none}

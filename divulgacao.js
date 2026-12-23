@@ -105,11 +105,11 @@ export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<section id="ug-studio"><a class="ug-link" href="#painel">‹ Curadoria</a> · <a class="ug-link" href="#painel/links">Central de links ↗</a>
     <div class="ug-head"><span>Área privada</span><h1>Central de divulgação</h1></div><section id="studio-cards" class="cr-box"></section>
-    <p>Revise as artes e a legenda. Você pode aprovar o envio direto para @universo.gryphon ou finalizar o post com música pelo iPhone.</p>
+    <p>Revise as artes e a legenda. A data é só um lembrete. Para publicar, confirme o envio agora para @universo.gryphon ou finalize o post pelo iPhone.</p>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
     <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
     <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
-    <div class="studio-layout"><aside><label for="studio-essay">Tema da semana</label>
+    <p id="studio-reminders" hidden></p><div class="studio-layout"><aside><label for="studio-essay">Tema da semana</label>
     <select id="studio-essay" disabled><option>Buscando ensaios publicados…</option></select>
     <button class="tool" type="button" id="studio-compose" disabled>Preparar para revisão</button>
     <button type="button" id="new-rank" class="tool">Criar ranking</button><label for="studio-list">Sua pauta</label>
@@ -204,10 +204,10 @@ export async function mountStudio(root,ctx){
     for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
     if($('#ranking-panel'))$('#ranking-panel').disabled=block||busy||current.status==='archived';
     for(const v of box.querySelectorAll('#rank-score,#rank-award'))v.disabled=block||busy||current.status==='archived';
-    const mode=$('#ig-mode').value;
-    $('#ig-date').hidden=mode!=='manual';
-    $('#ig-slot').textContent=mode==='smart'?'Sugestão · '+dateTime(schedule())+' (Brasília)':'';
-    $('#ig-send').textContent=(current.status==='approved'?'':'Aprovar e ')+(mode==='now'?'publicar agora':'agendar');
+    $('#ig-reminder').hidden=block||story||current.status==='archived';
+    $('#ig-slot').textContent=c.reminderAt?'Lembrete para '+dateTime(c.reminderAt)+' (Brasília). Não publica sozinho.':'Só aparece na Central. Salve a pauta para guardar o lembrete.';
+    $('#ig-clear-date').hidden=!c.reminderAt;
+    $('#ig-send').textContent=current.status==='approved'?'Publicar agora':'Aprovar e publicar agora';
   }
   async function history(){
     jobs=await request('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration&order=updated.desc');
@@ -296,15 +296,12 @@ export async function mountStudio(root,ctx){
     if(!active()||busy||dirty)return;
     const {id,content}=current;
     let revision=current.revision;
-    const mode=$('#ig-mode').value;
-    const time=mode==='smart'?schedule():mode==='manual'?Date.parse($('#ig-date').value+'-03:00'):0;
     if(!cancel){
       if(locked(id)||story||$('#ig-form').hidden)return;
-      if(mode!=='now'&&(!time||time<=Date.now()))return app.toast('Escolha uma data e hora futuras em Brasília.');
-      if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=(time||Date.now())))return app.toast('A promoção termina antes deste horário.');
+      if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=Date.now()))return app.toast('A promoção termina antes deste horário.');
     }
     if(!cancel&&content.delivery==='manual')return;
-    if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon ${time?'em '+dateTime(time)+' (Brasília)':'agora'}${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
+    if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon agora${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
     try{
@@ -317,7 +314,7 @@ export async function mountStudio(root,ctx){
           if(!rows?.length)throw Error('A versão mudou. Recarregue para revisar.');
           revision=rows[0].revision;current=structuredClone(rows[0]);saved=saved.map(s=>s.id===id?rows[0]:s);preview();
         }
-        await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images,due:time?new Date(time).toISOString():null});
+        await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images});
       }
       msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.';
     }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
@@ -328,6 +325,11 @@ export async function mountStudio(root,ctx){
   }
   function list(){
     const rows=[...saved,...pending()];
+    const reminders=saved.filter(r=>r.content.reminderAt&&r.status!=='archived'&&!locked(r.id))
+      .sort((a,b)=>Date.parse(a.content.reminderAt)-Date.parse(b.content.reminderAt));
+    const note=$('#studio-reminders');
+    note.hidden=!reminders.length;
+    note.textContent='Lembretes em Brasília · '+reminders.map(r=>dateTime(r.content.reminderAt)+' · '+r.content.headline).join(' / ');
     const groupOf=row=>jobFor(row.id)?.state==='sent'?'sent':row.status;
     select.innerHTML=['draft','idea','approved','sent','archived'].map((state,i)=>{
       const group=rows.filter(r=>groupOf(r)===state);
@@ -572,7 +574,7 @@ export async function mountStudio(root,ctx){
       ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
       <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
       <div id="ig-delivery-box">
-        <label>Como publicar<select id="ig-delivery"><option value="manual">Manual · iPhone</option><option value="automatic">Automática após aprovação</option><option value="music">Com trilha sonora · iPhone</option></select></label>
+        <label>Como publicar<select id="ig-delivery"><option value="manual">Manual · iPhone</option><option value="automatic">Pelo site · confirmar na hora</option><option value="music">Com trilha sonora · iPhone</option></select></label>
         <label>Colaboração no feed<select id="ig-invite" aria-describedby="ig-invite-hint">
           <option value="solo">Só @universo.gryphon</option>
           <option value="invite">Convidar @fabiosouza.psi</option>
@@ -615,11 +617,14 @@ export async function mountStudio(root,ctx){
         <button type="button" class="tool" id="ig-update" disabled>Atualizar colaboração no histórico</button>
       </div>
       <button class="tool" id="ig-cancel" hidden>Cancelar agendamento</button>
-      <div id="ig-form" hidden>
-        <label>Feed · @universo.gryphon<select id="ig-mode"><option value="now">Publicar agora</option><option value="manual">Escolher horário de Brasília</option><option value="smart">Sugerir melhor horário</option></select></label>
-        <input type="datetime-local" id="ig-date" aria-label="Data e horário de Brasília" hidden>
+      <div id="ig-reminder">
+        <label>Lembrete na Central · horário de Brasília<input type="datetime-local" id="ig-date"></label>
+        <div class="ug-actions"><button type="button" class="tool" id="ig-suggest">Sugerir horário</button>
+        <button type="button" class="tool" id="ig-clear-date">Retirar lembrete</button></div>
         <small id="ig-slot"></small>
-        <button class="tool" id="ig-send">Aprovar e publicar</button>
+      </div>
+      <div id="ig-form" hidden>
+        <button type="button" class="tool" id="ig-send">Aprovar e publicar</button>
       </div>
       <div id="ig-phone" hidden>
         <button class="tool" id="ig-email">Enviar artes e legenda por e-mail</button>
@@ -790,7 +795,16 @@ export async function mountStudio(root,ctx){
       pictures=[];page=0;change();preview();loadPictures();
     };
     $('#ig-retry').onclick=()=>{loadPictures();controls()};
-    $('#ig-mode').onchange=refreshPublish;
+    const reminder=$('#ig-date');
+    const localDate=t=>new Date(t-10800000).toISOString().slice(0,16);
+    if(c.reminderAt)reminder.value=localDate(Date.parse(c.reminderAt));
+    reminder.onchange=()=>{
+      if(reminder.value)c.reminderAt=new Date(reminder.value+'-03:00').toISOString();
+      else delete c.reminderAt;
+      change();
+    };
+    $('#ig-suggest').onclick=()=>{reminder.value=localDate(schedule());reminder.onchange()};
+    $('#ig-clear-date').onclick=()=>{reminder.value='';reminder.onchange()};
     $('#ig-send').onclick=()=>enqueue();
     $('#ig-cancel').onclick=()=>enqueue(true);
     $('#studio-head').oninput=()=>{change();preview()};

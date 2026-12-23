@@ -229,6 +229,8 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   await click('#ug-search .icon-button');await wait(200);
   await click('#cr-extra [data-action=publish]');await click('#cr-extra [data-action=feature]');await go('inicio');
   assert.ok(await inspect('!!document.querySelector(".extra-call")'));
+  await until("document.querySelector('.extra-call img')?.naturalWidth>0");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
   await click(".extra-call");await until("!!document.querySelector('.extra-reader')");
   assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
   await go('painel/extra');await click('#cr-extra [data-action=remove]');await go('inicio');

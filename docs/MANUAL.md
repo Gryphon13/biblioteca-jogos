@@ -209,9 +209,13 @@ Em **Curadoria → Na mira do Grifo** busque um título, acrescente até cinco f
 
 Para reprodução, aplicar mira.sql e audiencia-leitura.sql após audiencia-idiomas.sql. Com a nova versão no ar, aplicar noticias.sql para direcionar o atalho noticias à lista completa. Reservar os 30 dias seguintes à publicação da capa para correções, sem incluir novas funcionalidades.
 
+## Lembretes de divulgação
+
+Em **Central de divulgação**, escolha a data e a hora de Brasília e salve a pauta. O lembrete aparece na Central e pode ser retirado ou alterado. Ele não dispara mensagens, não bloqueia a edição e não gera uma ordem de envio. Para antecipar, escolha **Pelo site · confirmar na hora** e confirme **Publicar agora**. O modo manual continua disponível no iPhone. Uma data de envio de uma versão antiga do site é recusada pelo servidor.
+
 ## Colaborações no Instagram
 
-Na **Central de divulgação**, cada pauta de feed começa com **Só @universo.gryphon**. Para incluir o perfil profissional, escolha **Convidar @fabiosouza.psi** e salve o rascunho. Na publicação direta ou agendada, o convite acompanha o post quando ele vai ao ar. Aceite pelo perfil profissional no Instagram. A escolha vale para a publicação inteira e não se aplica aos Stories.
+Na **Central de divulgação**, cada pauta de feed começa com **Só @universo.gryphon**. Para incluir o perfil profissional, escolha **Convidar @fabiosouza.psi** e salve o rascunho. Na publicação direta, o convite acompanha o post quando ele vai ao ar. Aceite pelo perfil profissional no Instagram. A escolha vale para a publicação inteira e não se aplica aos Stories.
 
 Para usar música, escolha **Com trilha sonora · iPhone**. No Instagram, adicione a faixa e, se quiser, convide o colaborador antes de compartilhar. Depois, na mesma pauta, indique como publicou e toque em **Já publiquei no Instagram**. Isso registra o post e bloqueia um novo envio. Se o convite ainda estiver em aberto, marque **Convite pendente**.
 

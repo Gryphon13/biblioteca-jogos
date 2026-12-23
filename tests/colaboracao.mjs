@@ -4,7 +4,8 @@ import {kit} from '../supabase/functions/ug-instagram/kit.js';
 
 const endpoint='../supabase/functions/ug-instagram/index.js';
 const owner=readFileSync(new URL(endpoint,import.meta.url),'utf8').match(/const ownerId='([^']+)'/)[1];
-let handler,content,job,media,posts,manual;
+let handler,content,job,media,posts,manual,publishing;
+globalThis.EdgeRuntime={waitUntil:task=>{publishing=task}};
 globalThis.Deno={env:{get:k=>({SUPABASE_URL:'https://mock.invalid',UG_INSTAGRAM_ID:'123',UG_INSTAGRAM_TOKEN:'demo'})[k]},serve:h=>handler=h};
 globalThis.fetch=async (url,options={})=>{
   const json=Response.json.bind(Response);
@@ -50,9 +51,14 @@ for(const inviteProfessional of [false,true]){
     const due=new Date(Date.now()+120000).toISOString();
     assert.equal((await send('queue',{pages,due,inviteProfessional:!inviteProfessional})).status,400);
     assert.equal(job,null);
-    assert.equal((await send('queue',{pages,due,inviteProfessional})).status,200);
+    assert.equal((await send('queue',{pages,due,inviteProfessional})).status,400);
+    assert.equal(job,null);
+    content.reminderAt=due;
+    assert.equal((await send('queue',{pages,inviteProfessional})).status,200);
+    await publishing;
+    assert.ok(Date.parse(job.due)<Date.parse(due));
     assert.equal(job.collaboration,inviteProfessional?'pending':'solo');
-    assert.equal((await send('run')).status,200);
+
     assert.equal(job.state,'sent');
     assert.equal(posts,1);
     assert.equal(media.length,count===1?1:count+1);
