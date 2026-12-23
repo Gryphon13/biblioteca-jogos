@@ -541,7 +541,7 @@ export function homeChoice(){
   const w=byId(pick.work_id)||album;
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
     ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os jogos do post <b aria-hidden="true">→</b></span></a>':'';
-  box.innerHTML=`${shortcut}<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
+  box.innerHTML=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p><section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
     ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
     <div class="ug-copy">
       <div class="ug-overline"><i></i> Grifo nosso</div>
