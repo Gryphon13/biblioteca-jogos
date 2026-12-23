@@ -112,7 +112,7 @@ function referenceScore(w,detail=false){
 export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
-  loadColumn();
+  loadColumn().finally(()=>{columnReady=true;updateLetter()});
   const owner=isAdmin();
   refreshBadge(app);
   if(!owner){
@@ -525,7 +525,12 @@ function publicCounts(){
     ['colecoes','LPs',owned.filter(w=>w.kind==='LP').length],['mesa','Jogos de mesa',owned.filter(w=>w.kind==='Board game').length]];
   return lastCounts=`<section class="ug-counts" aria-label="Acervo público">${groups.map(([hash,title,total])=>`<a href="#${hash}"><strong>${total.toLocaleString('pt-BR')}</strong>${title}</a>`).join('')}</section>`;
 }
+let columnReady=false;
+function updateLetter(){
+  $('#carta-grifo').hidden=screen!=='inicio'||!worksLoaded||!gamesLoaded||!columnReady;
+}
 function refreshFront(){
+  updateLetter();
   const failure=offline||gamesUnavailable||worksLoaded&&(!curationReady||!linksReady);
   const notice=failure?`<div class="ug-actions" role="status"><span>Não foi possível atualizar toda a capa.</span>
     <button class="tool" data-retry-home ${retrying?'disabled':''}>${retrying?'Atualizando…':'Tentar de novo'}</button></div>`:'';

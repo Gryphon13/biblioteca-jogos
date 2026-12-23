@@ -898,7 +898,9 @@ export function startPortal(refresh,libraryRoute){
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
     const current=routeUniverse(hash==='inicio'&&read?'noticias':hash,selection);
     front=current.section==='inicio';
-    $('#carta-grifo').hidden=!front;
+    const media=['noticias','analises'].includes(current.section);
+    if(media&&!edition&&!editionDone)portal.setAttribute('aria-busy','true');
+    else portal.removeAttribute('aria-busy');
     $('#news-tools').hidden=front;
     tab=current.section==='biblioteca'?'biblioteca':Object.hasOwn(sections,hash)||hash==='biblioteca'?hash:'inicio';
     document.documentElement.dataset.section=current.section;
@@ -944,7 +946,10 @@ export function startPortal(refresh,libraryRoute){
     if(!image.matches('img')||image.closest('.cp-call,.ug-art'))return;
     image.hidden=true;
     const frame=image.parentElement;
-    if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])'))frame.hidden=true;
+    if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])')){
+      if(frame.matches('.news-feature-art'))frame.classList.add('sem-imagem');
+      else frame.hidden=true;
+    }
   },true);
   portal.onclick=e=>{
     const button=e.target.closest('button');
@@ -1037,7 +1042,7 @@ export function startPortal(refresh,libraryRoute){
       $('#lead').querySelector(d.step?'[data-step="'+d.step+'"]':'#featured-article')?.focus({preventScroll:true});
     }
   };
-  let edition,channels,newsRules;
+  let edition,channels,newsRules,editionDone=false;
   async function reloadPress(){
     try{
       const conf=window.APP_CONFIG;
@@ -1064,6 +1069,7 @@ export function startPortal(refresh,libraryRoute){
     if(!force&&updated&&(data.updated<=updated||!data.items.some(x=>x.area)))return;
 
     edition=data;
+    portal.removeAttribute('aria-busy');
     const settings=channels||data.channels;
     updateVideoConfig(settings);
     const oldSummaries=new Map(items.filter(item=>item.summary).map(item=>[item.url,item.summary]));
@@ -1137,6 +1143,9 @@ export function startPortal(refresh,libraryRoute){
   }
   route();
   read('catalog').then(data=>{catalog=data;refresh()}).catch(console.warn);
-  load(false).then(()=>load(true));
+  load(false).then(()=>load(true)).finally(()=>{
+    editionDone=true;
+    portal.removeAttribute('aria-busy');
+  });
   setInterval(()=>{if(!document.hidden){load(true);reloadChannels();reloadPress()}},1800000);
 }

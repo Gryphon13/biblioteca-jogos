@@ -216,6 +216,7 @@ function bannerImage(url,thumbnail=false){
 function spotlight(active){
   clearInterval(timer);
   if($('#library').hidden)return;
+  if($('#library').getAttribute('aria-busy')==='true')return;
   const picks=rankedGames(active);
   if(fixed)selected=Math.max(0,picks.findIndex(g=>g.id===fixed));
   const control=$('#rotation');
@@ -1029,6 +1030,7 @@ async function boot(){
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
   $('#account-button').onclick=()=>{$('#export-status').textContent='';$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{if(!mayLeave())return;const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
+  $('#library').removeAttribute('aria-busy');
   render();if(configured){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
   startVisits({api,owner:()=>ownerAccess});
   render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});

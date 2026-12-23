@@ -353,3 +353,5 @@ span.char-count[data-state="near"]{color:var(--label-amber);font-weight:700}
 span.char-count:is([data-state="limit"],[data-state="over"]){color:var(--label-red);font-weight:700}
 span.char-count[data-state="over"]{white-space:normal;overflow-wrap:anywhere}
 .ug-send>.char-count{flex-basis:100%;order:1}
+
+#site-main{min-height:100vh}
