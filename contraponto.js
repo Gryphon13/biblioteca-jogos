@@ -1,3 +1,4 @@
+import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
 import {protect,localCopy} from './edicao.js?v=ios136';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios137';
@@ -137,7 +138,7 @@ async function approve(items){
   if(n!==items.length)throw Error();
 }
 async function savePrivate(row,content,status='draft',resolve=false){
-  const payload={status,content};
+  const payload={status,content:{...content,source:editorSource(content.source,row.id&&row.content?.source)}};
   if(row.conflict&&!resolve)throw Error('Conflito');
   if(resolve){payload.conflict=null;payload.resolved=row.conflict.stamp}
   const result=await app.api('/rest/v1/'+(row.id?'cp_desk?id=eq.'+row.id+'&revision=eq.'+row.revision:'cp_articles'),{
@@ -285,7 +286,8 @@ function archive(view){
       if(!file)return;
       const imported=fromMarkdown(await file.text(),file.name);
       if(!active()||!isOwner()||!e.target.isConnected)return;
-      const prior=desk.find(a=>imported.source&&a.content.source===imported.source);
+      const slug=instagramPost(imported.source)?.slug;
+      const prior=desk.find(a=>imported.source&&(slug?instagramPost(a.content.source)?.slug===slug:a.content.source===imported.source));
       if(prior&&!confirm('Abrir o arquivo como revisão de “'+prior.content.title+'”? Confira o resultado antes de salvar.'))return;
       let content={...prior?.content,...imported};
       if(prior&&instagram(prior.content)){
@@ -296,6 +298,7 @@ function archive(view){
           content.expanded=imported.original;
         }
         content.original=prior.content.original;
+        content.source=prior.content.source;
       }
       history.pushState(null,'',prior?'#contraponto/editar/'+prior.id:'#contraponto/editar/novo');
       currentView=location.hash;
@@ -602,6 +605,7 @@ function editArticle(row,resume=false){
 }
 function formData(){
   const data={...editor.content,...Object.fromEntries(new FormData($('#cp-form')))};
+  data.source=editorSource(data.source,editor.id&&editor.content.source);
   data.substack_url=publicPost(data.substack_url)||data.substack_url;
   return data;
 }

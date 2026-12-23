@@ -1,3 +1,4 @@
+import {instagramPost,knownPosts} from './source.js';
 import {current} from '../ug-instagram/access.js';
 // Supabase Edge Function. Authenticated once per job via cp_claim. Never return captions, URLs or credentials.
 const userId = "17841480498928198";
@@ -46,12 +47,18 @@ Deno.serve(async req=>{
     if(profile.id!==userId||profile.username!==handle)throw Error("account");
     const items=await graph(token,"/media?limit=50&fields=id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}");
     if(!Array.isArray(items.data))throw Error("media");
-    const known=new Set((await db("cp_articles?select=id")).map(p=>p.id));
+    const known=new Set();
+    for(let offset=0;;){
+      const rows=await db("cp_articles?select=id,source:content->>source&order=id&limit=500&offset="+offset);
+      if(!rows.length)break;
+      for(const code of knownPosts(rows))known.add(code);
+      offset+=rows.length;
+    }
     const stats={seen:items.data.length,existing:0,added:0,errors:[]};
     for(const item of items.data){
-      const id=item.permalink?.match(/^https:\/\/www\.instagram\.com\/(?:fabiosouza\.psi\/)?(p|reel|tv)\/([\w-]+)\/?(?:\?.*)?$/);
-      if(!id){stats.errors.push("format");continue}
-      const slug=id[2];
+      const post=instagramPost(item.permalink);
+      if(!post){stats.errors.push("format");continue}
+      const {slug}=post;
       if(known.has(slug)){stats.existing++;continue}
       if(stats.added>=4)break;
       try{
@@ -67,10 +74,10 @@ Deno.serve(async req=>{
         const original=item.caption||"";
         const tags=Array.from(original.matchAll(/#([\p{L}\p{N}_]+)/gu),m=>m[1]).slice(0,6);
         const fields={title:original.split("\n").map(s=>s.trim()).find(s=>s&&!s.startsWith("#"))?.slice(0,110)||"Novo ensaio · "+item.timestamp.slice(0,10),
-          original,source:"https://www.instagram.com/"+id[1]+"/"+slug+"/",
+          original,source:post.url,
           date:new Date(item.timestamp).toLocaleDateString("sv-SE",{timeZone:"America/Sao_Paulo"}),
           tags:tags.join(", ")||"A classificar"};
-        if(await db("rpc/cp_append_draft",{slug,fields,photos}))stats.added++;
+        if(await db("rpc/cp_append_draft",{slug,fields,photos})){known.add(slug);stats.added++}
       }catch(err){stats.errors.push(failure(err))}
     }
     return Response.json(stats);
