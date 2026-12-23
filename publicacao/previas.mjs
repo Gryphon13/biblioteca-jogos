@@ -1,5 +1,5 @@
 import {publicPost} from './substack.js';
-import {articleBody,prose,plainProse} from './texto.js';
+import {articleBody,prose,plainProse,extraPhotoName} from './texto.js';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -43,7 +43,7 @@ export function extraPages(rows){
     const version=Date.parse(r.updated_at);
     const path='extra/'+r.id+'/';
     return {route:'extras/'+r.id,path,title:r.title,summary:plainProse(r.body).replace(/\s+/g,' ').slice(0,220),
-      cover:host+path+'capa.jpg?v='+version,extra:r,version};
+      cover:host+path+extraPhotoName(r),extra:r,version};
   });
 }
 export async function extraPhoto(jpeg){
@@ -58,7 +58,7 @@ export function html(p){
   const policy=p.extra?"style-src 'self'; img-src 'self'; ":essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
   const open=`<a href="/#${escape(p.route)}">Abrir no Universo Gryphon</a>`;
   const body=p.extra?`<main class="cp-reader"><header>Grifo Extra · Fábio Souza</header><h1>${title}</h1>
-    ${open}<img src="capa.jpg" width="100%" alt="${escape(p.extra.alt||'')}"><article class="cp-page">${prose(p.extra.body)}</article></main>`:essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
+    ${open}<img src="${extraPhotoName(p.extra)}" width="100%" alt="${escape(p.extra.alt||'')}"><article class="cp-page">${prose(p.extra.body)}</article></main>`:essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
     <header>Contraponto · Fábio Souza</header><h1>${title}</h1>
     ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
     ${open}<article class="cp-page">${prose(essay.body)}</article>
@@ -101,7 +101,7 @@ async function build(out){
   for(const p of pages){
     const dir=resolve(out,p.path);
     await mkdir(dir,{recursive:true});
-    if(p.extra)await writeFile(resolve(dir,'capa.jpg'),await extraPhoto(p.extra.jpeg));
+    if(p.extra)await writeFile(resolve(dir,extraPhotoName(p.extra)),await extraPhoto(p.extra.jpeg));
     // O robô do WhatsApp pode usar a capa mesmo sem acesso à loja.
     if(p.essay&&p.cover.startsWith('https://store-images.s-microsoft.com/image/')){
       const res=await fetch(p.cover,{redirect:'error',signal:AbortSignal.timeout(12000)}).catch(()=>null);

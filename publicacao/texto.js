@@ -21,3 +21,6 @@ export function prose(text=''){
 export function plainProse(text=''){
   return text.replace(/^(?:#{1,5}|>) +/gm,'').replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1').trim();
 }
+
+export const extraSubtitle=body=>plainProse(body).split(/\r?\n/,1)[0].trim();
+export const extraPhotoName=row=>'capa-'+Date.parse(row.updated_at)+'.jpg';

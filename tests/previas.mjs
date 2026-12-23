@@ -29,7 +29,7 @@ const card=html(entries([],[],[{id:'publico',status:'published',content:{title:'
 assert.ok(card.includes('property="og:image" content="'+cover.replace('&','&amp;')+'"'));
 assert.doesNotMatch(card,/icon-512/);
 
-import {plainProse,prose} from '../publicacao/texto.js';
+import {plainProse,prose,extraSubtitle,extraPhotoName} from '../publicacao/texto.js';
 assert.equal(plainProse('### Título\n*Filme* e **livro**'),'Título\nFilme e livro');
 assert.equal(prose('### Título\n*Filme* e **livro**'),'<h3>Título</h3><p><em>Filme</em> e <strong>livro</strong></p>');
 
@@ -39,6 +39,8 @@ assert.deepEqual(extraPages([extra]),[]);
 assert.deepEqual(extraPages([]),[]);
 const [live]=extraPages([{...extra,published_at:'2026-12-22'}]);
 assert.equal(live.path,'extra/'+extra.id+'/');
-assert.match(html(live),/capa.jpg\?v=/);
+assert.ok(html(live).includes(extraPhotoName(extra)));
+assert.notEqual(extraPhotoName(extra),extraPhotoName({...extra,updated_at:'2026-12-23'}));
+assert.equal(extraSubtitle('\n*Só o subtítulo*\r\n\r\nPrimeiro parágrafo.'),'Só o subtítulo');
 assert.match(html(live),/<h3>Filme/);
 assert.doesNotMatch(live.summary,/[*#]/);

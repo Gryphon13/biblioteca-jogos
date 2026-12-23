@@ -1,6 +1,6 @@
 import {extraPost,openPost} from './extra-post.js?v=ios137';
 import {shareButton,sharePublic} from './compartilhar.js?v=ios137';
-import {plainProse,prose} from './publicacao/texto.js?v=ios137';
+import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios137';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
 
@@ -129,8 +129,13 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     box.dataset.key=key;
     box.innerHTML=`<a class="extra-call" href="${link(row.id)}"><img alt="${esc(row.alt)}">
       <div><span class="ug-overline">Grifo Extra</span><h2>${esc(row.title)}</h2>
-      <p>${esc(plainProse(row.body))}</p><strong>Ler o texto →</strong></div></a>`;
-    illustrate(box,row);
+      <p>${esc(extraSubtitle(row.body))}</p><strong>Ler o texto →</strong></div></a>`;
+    const img=box.querySelector('img');
+    // Enquanto a prévia é gerada, a foto original continua disponível.
+    img.addEventListener('error',()=>{
+      if(img.isConnected)illustrate(box,row);
+    },{once:true});
+    img.src='/extra/'+encodeURIComponent(row.id)+'/'+extraPhotoName(row);
   }
   function archive(){
     const root=$('#universe');
