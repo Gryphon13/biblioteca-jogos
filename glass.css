@@ -37,7 +37,7 @@ dialog[open]{background-color:color-mix(in srgb,var(--panel) 82%,transparent);bo
 .pages button:after{content:'';display:block;background:#fffa;width:7px;height:7px;border-radius:10px}
 .pages [aria-pressed=true]:after{width:30px;background:white}
 .toolrow{margin:36px 0 18px}
-.toolrow h2{margin:0 auto 0 0;letter-spacing:-.04em;font-size:clamp(26px,2.3vw,40px)}
+.toolrow :is(h1,h2){margin:0 auto 0 0;letter-spacing:-.04em;font-size:clamp(26px,2.3vw,40px)}
 .toolrow label{position:relative;display:block}
 .toolrow svg{position:absolute;z-index:1;left:14px;top:12px}
 .toolrow input,.toolrow select{border-radius:32px;font:inherit;font-size:14px;color:var(--text);height:42px;padding:0 16px;width:auto}
@@ -89,7 +89,7 @@ summary{cursor:pointer}
 .stories{grid-template-columns:repeat(2,minmax(0,1fr))}
 .lead-text{max-width:86%}
 .toolrow{flex-wrap:wrap;gap:8px}
-.toolrow h2{width:100%;margin-bottom:6px}
+.toolrow :is(h1,h2){width:100%;margin-bottom:6px}
 }
 @media(max-width:760px){
 :root{--gutter:4vw}
@@ -538,5 +538,8 @@ summary{cursor:pointer}
 #library[aria-busy=true] .controls{min-height:100px}
 #portal[aria-busy=true] #news-tools{min-height:160px}
 #portal[aria-busy=true] #feed{min-height:55vh}
-.news-feature-art.sem-imagem{display:grid;place-items:center}
-.news-feature-art.sem-imagem::before{content:"";width:64px;height:64px;background:url(icon-192.png) center/contain no-repeat;border-radius:14px;opacity:.6}
+:is(.news-feature-art,.news-choice-thumb,.news-thumb).sem-imagem{display:grid;place-items:center}
+:is(.news-feature-art,.news-choice-thumb,.news-thumb).sem-imagem::before{content:"";position:absolute;inset:0;margin:auto;width:min(64px,36%);aspect-ratio:1;background:url(icon-192.png) center/contain no-repeat;border-radius:14px;opacity:.6}
+
+#portal[data-agenda-loading] :is(#lead,#news-tools,#feed){visibility:hidden}
+#portal[data-agenda-loading]::before{content:"Carregando lançamentos…";color:var(--muted)}

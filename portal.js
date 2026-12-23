@@ -5,13 +5,13 @@ import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios131';
 import {rearrange} from './leituras.js?v=ios115';
-import {choices,selectionRoute} from './selecao.js?v=ios131';
+import {choices,selectionRoute} from './selecao.js?v=ios135';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js?v=ios88';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios134';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios135';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -620,7 +620,10 @@ function tools(){
   const topicsMarkup=offers
     ? Object.entries(offerOrders).map(([order,label])=>`<button data-offer-order="${order}" aria-pressed="${offerOrder===order}">${label}</button>`).join('')
     : tags.map(t=>`<button data-topic="${t}" aria-pressed="${filter===t}">${symbol(t)}${media&&t!=='Tudo'?label(t):t}</button>`).join('');
-  $('#news-tools').innerHTML=`<div class="toolrow"><h2>${sections[tab]}${shareButton(sectionLink(),sections[tab])}</h2>
+  const archiveTitle=video&&videoMode==='acervo';
+  const title=archiveTitle?'Acervo de vídeos':sections[tab];
+  const heading=offers||tab==='favoritos'||archiveTitle?'h1':'h2';
+  $('#news-tools').innerHTML=`<div class="toolrow"><${heading}>${title}${shareButton(sectionLink(),title)}</${heading}>
     <label>${svg('search')}<input id="find-news" type="search" placeholder="Buscar" aria-label="Buscar em ${sections[tab]}"></label>
     ${selectors?`<div class="ug-filters">${selectors}</div><button id="news-filter" class="tool" aria-haspopup="dialog" aria-expanded="false">Filtros</button>`:''}</div>
     ${video?`<nav class="ug-video-tabs" aria-label="Seção de vídeos">${[['','Novidades'],['acervo','Acervo de vídeos'],...(ownerOrder()?[['manuais','Adicionados por mim']]:[])].map(([id,name])=>`<button class="tool" data-video-mode="${id}" aria-pressed="${id===videoMode}">${name}</button>`).join('')}</nav>`:''}
@@ -949,7 +952,7 @@ export function startPortal(refresh,libraryRoute){
     image.hidden=true;
     const frame=image.parentElement;
     if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])')){
-      if(frame.matches('.news-feature-art'))frame.classList.add('sem-imagem');
+      if(frame.matches('.news-feature-art,.news-choice-thumb,.news-thumb'))frame.classList.add('sem-imagem');
       else frame.hidden=true;
     }
   },true);
@@ -1147,10 +1150,15 @@ export function startPortal(refresh,libraryRoute){
     }));
   }
   function loadSection(){
-    const names=['portal'];
+    const agenda=tab==='lancamentos'&&filter!=='No radar';
+    portal.toggleAttribute('data-agenda-loading',agenda&&(!applied.has('store')||!applied.has('releases')));
+    const names=[];
     if(['biblioteca','lancamentos','favoritos','ofertas'].includes(tab)||location.hash==='#painel/de-olho')names.push('store');
     if(['biblioteca','lancamentos','favoritos'].includes(tab))names.push('releases');
     load(names).finally(()=>{
+      if(agenda)portal.removeAttribute('data-agenda-loading');
+    });
+    load(['portal']).finally(()=>{
       editionDone=true;
       portal.removeAttribute('aria-busy');
     });

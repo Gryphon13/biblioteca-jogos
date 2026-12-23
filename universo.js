@@ -1,12 +1,12 @@
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios134';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios135';
 import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios134';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios135';
 import {setupGroups} from './grupos.js?v=ios128';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios131';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios131';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios135';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -16,10 +16,10 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios134';
-import {mountStudio} from './divulgacao.js?v=ios134';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios135';
+import {mountStudio} from './divulgacao.js?v=ios135';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios134';
+import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios135';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios131';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -1686,7 +1686,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios134';
+import {signup} from './carta.js?v=ios135';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();

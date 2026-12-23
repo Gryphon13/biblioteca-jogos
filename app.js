@@ -1,12 +1,12 @@
-import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ios134';
+import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ios135';
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios131';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios131';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios135';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
 import {startVisits,trackOpen} from './audiencia.js?v=ios131';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios134';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios134';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios135';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios135';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -1087,7 +1087,7 @@ function openSheet(mode){
     const count=countTitles(visibleGroups);
     $('#sheet-done').textContent='Ver '+count+(count===1?' jogo':' jogos');
   }else{
-    $('#sheet-title').textContent='Filtrar '+$('#news-tools h2').textContent.toLowerCase();
+    $('#sheet-title').textContent='Filtrar '+$('#news-tools .toolrow :is(h1,h2)').textContent.toLowerCase();
     for(const original of document.querySelectorAll('.ug-filters select')){
       const copy=original.cloneNode(true),label=document.createElement('label');
       copy.id='mobile-'+original.id;

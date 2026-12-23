@@ -1,4 +1,4 @@
-import {trackDialog} from './edicao.js?v=ios134';
+import {trackDialog} from './edicao.js?v=ios135';
 import {listCovers,cardTools} from './cartoes.js?v=ios128';
 import {groupLink,groupPicker} from './grupos.js?v=ios128';
 import {taggedLink} from './audiencia.js?v=ios131';

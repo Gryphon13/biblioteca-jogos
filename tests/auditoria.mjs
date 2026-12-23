@@ -83,16 +83,40 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("document.querySelector('#info').open"));await back();
   assert.ok(await inspect("!document.querySelector('#info').open&&location.hash==='#games-biblioteca'"));
   console.log('Voltar, ficha protegida, #obra e posição da lista OK');
+  await inspect('window.writes=[];allow=true');
+  await click('.game-card [data-details]');await click('#info [data-edit]');await click('#delete-button');
+  await until('window.writes.some(row=>row.data.deletedAt)');
+  assert.ok(await inspect("(()=>{const b=document.querySelector('#toast button'),r=b.getBoundingClientRect();return b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))})()"));
+  await click('#toast button');
+  await until("window.writes.at(-1)?.data.deletedAt===''");
+  assert.ok(await inspect("writes[0].data.id===writes.at(-1).data.id&&writes.at(-1).data.notes==='anotação'"));
+  console.log('Desfazer após sincronização simulada OK');
 }
 
 export async function surfaces({inspect,until,go,click,wait},owner){
   const width=await inspect('innerWidth');
+  for(const [page,title] of [['favoritos','Favoritos'],['ofertas','Ofertas'],['analises?arquivo=acervo','Acervo de vídeos']]){
+    await go(page);
+    assert.deepEqual(await inspect("[...document.querySelectorAll('h1')].filter(el=>el.offsetWidth).map(el=>el.textContent.trim())"),[title]);
+  }
+  if(width<=760){
+    for(const [page,selector] of [['noticias','#news-filter'],['analises','#news-filter'],['ofertas','#news-filter'],['games-biblioteca','#filters-toggle'],['livros','#ug-combine'],['indica','#mira-filter']]){
+      await go(page);await click(selector);
+      const open="!!document.querySelector('dialog[open],#mira-filter[aria-expanded=true]')";
+      assert.ok(await inspect(open),page);
+      await inspect('history.back()');await wait(260);
+      assert.equal(await inspect('location.hash'),'#'+page);
+      assert.ok(!await inspect(open),page);
+    }
+  }
   const heights=[];
   for(const route of ['inicio','noticias','analises','games-biblioteca','ofertas']){
     await go(route);
     if(owner&&route==='ofertas')await until("!!document.querySelector('.offer-versions a.tool')");
     const issues=await inspect(`(()=>{
       const errors=[];
+      const intro=document.querySelector('.ug-intro');
+      if((location.hash==='#inicio')!==!!intro||intro&&intro.offsetHeight>2*parseFloat(getComputedStyle(intro).lineHeight)+1)errors.push('apresentação');
       if(document.documentElement.scrollWidth>innerWidth)errors.push('largura');
       if(document.querySelector('.ug-video-tabs') && getComputedStyle(document.querySelector('.ug-video-tabs')).position==='fixed')errors.push('abas fixas');
       for(const el of document.querySelectorAll('.topbar nav a,.topbar button,.ug-feed-actions button,.ug-video-tabs button,.offer-versions a.tool,.ug-library-tools button,.views button')){
