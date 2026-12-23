@@ -73,3 +73,76 @@ begin
 end $$;
 revoke all on function private.cp_check_comment() from public,anon,authenticated;
 create trigger cp_check_comment before insert on public.cp_comments for each row execute function private.cp_check_comment();
+
+-- Private working copies and version-bound approval. Device and mail settings are provisioned separately.
+create table public.cp_desk(
+ id text primary key references public.cp_articles on delete cascade,
+ revision int not null default 1, base int not null, content jsonb not null,
+ status text not null check(status in ('draft','review','published','archived')),
+ changed_at timestamptz not null default now(), synced_at timestamptz, synced_revision int,
+ substack_id bigint, conflict jsonb, resolved text,
+ check(jsonb_typeof(content)='object' and length(trim(coalesce(content->>'title',''))) between 1 and 300)
+);
+create table public.cp_history(
+ id text not null, revision int not null, content jsonb not null, status text not null,
+ changed_at timestamptz not null, primary key(id,revision)
+);
+alter table public.cp_desk enable row level security;
+alter table public.cp_history enable row level security;
+revoke all on public.cp_desk,public.cp_history from public,anon,authenticated;
+grant select,insert,update on public.cp_desk to authenticated;
+grant select,insert on public.cp_history to authenticated;
+grant select,insert,update on public.cp_desk,public.cp_history to service_role;
+create policy desk_owner on public.cp_desk to authenticated using ((select private.is_library_owner(auth.uid()))) with check ((select private.is_library_owner(auth.uid())));
+create policy history_owner on public.cp_history to authenticated using ((select private.is_library_owner(auth.uid()))) with check ((select private.is_library_owner(auth.uid())));
+insert into public.cp_desk(id,base,content,status,changed_at)
+select id,revision,content,status,updated_at
+from public.cp_articles;
+create function private.desk_new() returns trigger language plpgsql set search_path='' as $$
+begin
+ insert into public.cp_desk(id,base,content,status) values(new.id,new.revision,new.content,new.status);
+ return new;
+end $$;
+create trigger desk_new after insert on public.cp_articles for each row execute function private.desk_new();
+create function private.desk_change() returns trigger language plpgsql set search_path='' as $$
+begin
+ if old.content->>'source' like 'https://www.instagram.com/%' and
+ ((new.content->>'source') is distinct from (old.content->>'source') or (new.content->>'original') is distinct from (old.content->>'original'))
+ then raise exception 'Preserve a legenda e a fonte originais.'; end if;
+ if (old.content,old.status,old.conflict,old.base) is distinct from (new.content,new.status,new.conflict,new.base) then
+  insert into public.cp_history values(old.id,old.revision,old.content,old.status,old.changed_at);
+  new.changed_at=now(); new.revision=old.revision+1;
+ end if;
+ return new;
+end $$;
+create trigger desk_change before update on public.cp_desk for each row execute function private.desk_change();
+create function public.cp_approve(items jsonb) returns int language plpgsql security invoker set search_path='' as $$
+declare it jsonb; w public.cp_desk; next_rev int; n int:=0;
+begin
+ if private.is_library_owner(auth.uid()) is not true then raise exception 'Restrito';end if;
+ for it in select value from jsonb_array_elements(items) order by value->>'id' loop
+  select * into strict w from public.cp_desk where id=it->>'id' and revision=(it->>'revision')::int for update;
+  if w.conflict is not null or w.status not in ('review','draft') or nullif(trim(w.content->>'original'),'') is null or
+    ((w.content->>'source' like '%instagram.com/%' or coalesce(w.content->>'track','')<>'') and
+       (coalesce(trim(w.content->>'track'),'')='' or coalesce(w.content->>'youtube','') !~ '^https://((www\.|m\.|music\.)?youtube\.com/|youtu\.be/)'))
+    then raise exception 'Revise o texto, a trilha e os conflitos antes de publicar.';end if;
+  update public.cp_articles set status='published',content=w.content where id=w.id and revision=w.base returning revision into strict next_rev;
+  update public.cp_desk set base=next_rev,status='published',resolved=null where id=w.id;
+  n=n+1;
+ end loop;
+ return n;
+end $$;
+revoke all on function public.cp_approve(jsonb) from public,anon;
+grant execute on function public.cp_approve(jsonb) to authenticated;
+create function public.cp_shelve(item text,version int) returns int language plpgsql security invoker set search_path='' as $$
+declare w public.cp_desk; rev int;
+begin
+ if private.is_library_owner(auth.uid()) is not true then raise exception 'Restrito';end if;
+ select * into strict w from public.cp_desk where id=item and revision=version and conflict is null for update;
+ update public.cp_articles set status='archived' where id=item and revision=w.base returning revision into strict rev;
+ update public.cp_desk set status='archived',base=rev where id=item;
+ return rev;
+end $$;
+revoke all on function public.cp_shelve(text,int) from public,anon;
+grant execute on function public.cp_shelve(text,int) to authenticated;
+revoke all on function private.desk_new(), private.desk_change() from public,anon,authenticated;

@@ -103,6 +103,18 @@ O ZIP é privado e não tem senha. Não o publique no GitHub. Não contém crede
 
 O [instalador](../mac/instalar.py) pressupõe a chave local em `~/Library/Application Support/Universo Gryphon/backup.key`. A [rotina](../mac/acervo.py) verifica a integridade do ZIP, a presença das tabelas e as contagens das planilhas antes de salvar. Consulte `resultado.json` e `erros.log` na mesma pasta local. Em caso de falha, confira a conexão, o espaço do iCloud e a permissão de escrita. Para restaurar, trabalhe com uma cópia do JSON em ambiente isolado, preserve as relações de IDs e revise as filas antes de qualquer envio. Não restaure estados de publicação como ordens de envio.
 
+## Reinstalação da estrutura em projeto vazio
+
+A fotografia de 23/12/2026 em [banco](../banco/) reúne os objetos da aplicação, sem linhas de tabelas, perfis, tokens ou valores de sequências. Use PostgreSQL 17 em um projeto Supabase novo e isolado. Não execute esta sequência sobre o banco em uso. Os arquivos SQL na raiz registram etapas históricas e não devem ser reaplicados sobre esta estrutura.
+
+1. Use a função administrativa `postgres` do novo projeto. Mantenha a API e os envios desligados durante a instalação. Confirme os papéis `anon`, `authenticated` e `service_role`, Auth e Storage do provedor. Habilite Vault, pg_net, pg_cron e a extensão http no esquema `ug_dispatch` (crie esse esquema antes da extensão). Não copie dados ou chaves da instalação anterior.
+2. Execute [01-estrutura.sql](../banco/01-estrutura.sql) para criar os esquemas, tabelas, sequências de identidade, restrições, índices, a visão pública e as permissões por tabela e coluna. A instalação explicita as permissões dos objetos existentes. As concessões padrão do provedor para objetos futuros devem ser revistas separadamente.
+3. Em uma cópia privada de [02-funcoes.sql](../banco/02-funcoes.sql), substitua `projeto.invalid` pelo domínio do destino e confira os endereços dos workflows antes de instalar. A preferência de desempate de uma única obra em conexões foi parametrizada como `ug.obra_preferida` para não publicar seu identificador. Deixe a preferência ausente em ensaios. Aplique as funções e suas permissões, depois [03-regras.sql](../banco/03-regras.sql) para instalar gatilhos e políticas, inclusive as de Storage.
+4. Recrie o bucket público `covers`, confirme os limites e formatos permitidos e vincule a conta verificada do proprietário em `library_owner`. Reconfigure as funções de servidor e o Vault no destino. Confira os registros de configuração das integrações antes de habilitá-las. A recuperação dos dados a partir da cópia privada é uma etapa separada.
+5. Por último, [04-agenda.sql](../banco/04-agenda.sql) registra os 15 horários UTC com as tarefas **desativadas**, na mesma transação. Todas estavam ativas na origem. Só depois da conferência de permissões, filas, conteúdo, endereços, segredos e destinatários, ative individualmente os agendamentos necessários em Cron. Nunca ative disparos durante um teste.
+
+Para ensaiar sem acesso à rede, execute `node tests/esquema.mjs /caminho/do/pglite/dist/index.js` com PGlite 0.3.14. O teste parte de um PostgreSQL em memória vazio, simula os contratos do provedor, instala os quatro arquivos e recompila as funções com validação habilitada. Não testa os serviços remotos, o relógio do pg_cron nem envios. O teste de dados em `mac/recuperacao.sql` é independente.
+
 ## Recuperação e limites
 
 1. Guarde uma cópia do que ainda existe antes de restaurar. Se houver risco de republicação, suspenda os envios e anote quais estavam ativos.

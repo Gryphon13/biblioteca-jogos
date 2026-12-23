@@ -42,6 +42,15 @@ create table public.works (
   editions text[] not null default '{}', rating smallint check(rating between 1 and 5),
   genres text[] not null default '{}', reference_cover text not null default '',
   description text not null default '', published boolean not null default false,
+  recommended boolean not null default false, watched boolean not null default false,
+  watch_status text check (watch_status in ('Já assisti','Assistindo','Quero assistir','Interrompi')),
+  personal_note text not null default '' check (length(personal_note)<=400),
+  external_score numeric(4,2) check (external_score>0 and external_score<=10),
+  score_url text check (score_url ~ '^https://(www[.]imdb[.]com/title/tt[0-9]+|myanimelist[.]net/anime/[0-9]+|www[.]crunchyroll[.]com/series/[a-zA-Z0-9]+)/?$'),
+  score_date date,
+  services text[] not null default '{}',
+  watch_url text,
+  services_date date,
   collected boolean not null default true
 );
 create unique index works_distinct on public.works(kind,lower(trim(title)),lower(trim(creator)));

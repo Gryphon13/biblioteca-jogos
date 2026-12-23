@@ -1,0 +1,47 @@
+// Banco PostgreSQL local e descartável. As interfaces do provedor não saem do processo.
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pathToFileURL} from 'node:url';
+if(process.argv[2]?.endsWith('index.js')){
+ const {PGlite}=await import(pathToFileURL(process.argv[2]));
+ const db=new PGlite();
+ const run=async(s,label)=>{
+   try{await db.exec(s)}catch(e){
+     const pos=Number(e.position||0);
+     console.error(label,e.message,e.detail,e.where,s.slice(Math.max(0,pos-95),pos+110));throw Error('Falha na instalação');
+   }
+ };
+ const sql=file=>readFileSync(new URL('../banco/'+file+'.sql',import.meta.url),'utf8');
+ const one=async query=>(await db.query(query)).rows[0];
+ try{
+  await run(`
+    create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz);
+    create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;
+    grant usage on schema auth to anon, authenticated;
+    create schema storage; create table storage.objects(bucket_id text,name text);
+    create function storage.foldername(text) returns text[] language sql as $$select string_to_array($1,'/')$$;
+    create schema vault;create view vault.decrypted_secrets as select null::text name,null::text decrypted_secret where false;
+    create schema net;create table net._http_response(id bigint,status_code int,content text,timed_out boolean,error_msg text);
+    create function net.http_post(url text,body jsonb default null,params jsonb default null,headers jsonb default null,timeout_milliseconds int default 0) returns bigint language plpgsql as $$begin raise exception 'HTTP indisponível';end$$;
+    create schema cron;
+    create table cron.job(id bigint generated always as identity, jobname text unique,schedule text,command text,active boolean default true);
+    create function cron.schedule(text,text,text) returns bigint language sql as $$insert into cron.job(jobname,schedule,command) values($1,$2,$3) returning id$$;
+    create function cron.alter_job(bigint,active boolean) returns void language sql as $$update cron.job set active=$2 where id=$1$$;
+  `,'provedor local');
+  for(const f of ['01-estrutura','02-funcoes','03-regras','04-agenda'])await run(sql(f),f);
+  await run(sql('02-funcoes').replace('check_function_bodies = off','check_function_bodies = on'),'revalidação das funções');
+  const app="('private','public','ug_dispatch')";
+  const count=async (from,n)=>assert.equal((await one('select count(*)::int as n from '+from)).n,n,from);
+  await count('pg_tables where schemaname in '+app,59);
+  await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
+  await count('pg_views where schemaname in '+app,1);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,106);
+  await count('pg_policies',71);
+  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',24);
+  await count('cron.job where not active',15);
+  await count('public.ug_linkable',0);
+  await run("set role anon;select * from public.game_cards; select * from public.ug_extra;reset role",'leitura pública');
+  console.log('PostgreSQL vazio OK · 59 tabelas, 1 view, 106 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
+ }finally{await db.close()}
+}
