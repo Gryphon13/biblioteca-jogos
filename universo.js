@@ -1396,6 +1396,7 @@ export function discussion(parent,id,title,kind){
   };
   const extra=document.createElement('section');
   extra.className='ug-explore';
+  document.dispatchEvent(new CustomEvent('ug-detail-prices',{detail:kind}));
   extra.refresh=()=>extra.innerHTML=explore(id,title);
   extra.refresh();
   section.prepend(extra);

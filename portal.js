@@ -1,3 +1,4 @@
+import {publicEdition} from './edicoes.js?v=ios135';
 import {fromMedia} from './cartoes.js?v=ios128';
 import {prepareDrag} from './ordem.js?v=ios112';
 import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
@@ -935,7 +936,8 @@ export function startPortal(refresh,libraryRoute){
     if(filter==='No radar')loadRadar();
     limit=pageSize();
     if(shop)source=shop==='psn'?'PS Store':shops.find(s=>s.toLowerCase()===shop)||'';
-    if(['ofertas','favoritos','biblioteca'].includes(tab)||countHits()||location.hash==='#painel/de-olho')loadCatalog(tab==='ofertas');
+    loadSection();
+    if(['ofertas','favoritos','biblioteca'].includes(tab)||location.hash==='#painel/de-olho')loadCatalog(tab==='ofertas');
     if(!portal.hidden){tools();results();if(!['inicio','analises'].includes(tab))highlights()}
     if(read&&tab==='inicio')$('#news-tools').scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
@@ -1114,9 +1116,12 @@ export function startPortal(refresh,libraryRoute){
       if(!portal.hidden){tools();highlights();results()}
     }
   });
-  async function load(remote){
-    await Promise.allSettled(['portal','releases','store'].map(async name=>{
-      const data=await read(name,remote);
+  const applied=new Map();
+  async function load(names){
+    await Promise.allSettled(names.map(async name=>{
+      const data=await publicEdition(name);
+      if(!data||applied.get(name)===data)return;
+      applied.set(name,data);
       if(name==='portal')return update(data);
       if(name==='store'){
         if((baseStore.catalog||0)>(data.catalog||0)||!data.checked&&baseStore.checked||data.updated<baseStore.updated)return;
@@ -1141,11 +1146,17 @@ export function startPortal(refresh,libraryRoute){
       if(['ofertas','lancamentos','favoritos'].includes(tab))results();
     }));
   }
+  function loadSection(){
+    const names=['portal'];
+    if(['biblioteca','lancamentos','favoritos','ofertas'].includes(tab)||location.hash==='#painel/de-olho')names.push('store');
+    if(['biblioteca','lancamentos','favoritos'].includes(tab))names.push('releases');
+    load(names).finally(()=>{
+      editionDone=true;
+      portal.removeAttribute('aria-busy');
+    });
+  }
+  document.addEventListener('ug-detail-prices',event=>load(event.detail==='Game'?['store','releases']:['store']));
   route();
   read('catalog').then(data=>{catalog=data;refresh()}).catch(console.warn);
-  load(false).then(()=>load(true)).finally(()=>{
-    editionDone=true;
-    portal.removeAttribute('aria-busy');
-  });
-  setInterval(()=>{if(!document.hidden){load(true);reloadChannels();reloadPress()}},1800000);
+  setInterval(()=>{if(!document.hidden){loadSection();reloadChannels();reloadPress()}},1800000);
 }

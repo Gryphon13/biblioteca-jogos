@@ -1,3 +1,4 @@
+import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios134';
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios131';
@@ -13,6 +14,7 @@ const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(
 const statusNames={draft:'Rascunho',approved:'Aprovado',archived:'Arquivado',idea:'Sugestão'};
 const external=url=>/^https:\/\/[^\s]+$/i.test(url||'');
 async function edition(name){
+  if(['portal','releases','store'].includes(name))return publicEdition(name);
   for(const base of ['https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/','']){
     try{
       const res=await fetch(base+'data/'+name+'.json',{cache:'no-cache',credentials:'omit',signal:AbortSignal.timeout(11000)});
