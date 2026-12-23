@@ -78,18 +78,31 @@ def run(now, force=False):
     cutoff=now.replace(hour=22,minute=0,second=0,microsecond=0)
     if now.hour<22:
         cutoff-=timedelta(days=1)
-    if last.get('ok') and TABLES.issubset(last.get('tables',{})) and (last['day']==str(now.date()) or
-            (not force and datetime.fromisoformat(last['saved'])>=cutoff)):
+    # Uma execução matinal só cobre a janela da noite anterior.
+    if (not force and last.get('ok') and TABLES.issubset(last.get('tables',{}))
+            and datetime.fromisoformat(last['saved'])>=cutoff):
         return
     if not CLOUD.is_dir():
         raise OSError('iCloud Drive indisponível')
     TARGET.mkdir(parents=True,exist_ok=True,mode=0o700)
     dest=TARGET/('Universo Gryphon '+str(now.date())+'.zip')
-    if dest.exists() and not TABLES.issubset(last.get('tables',{})):
-        dest=dest.with_name(dest.stem+' completo.zip')
+    receipt=None
     if dest.exists():
-        receipt=validate(dest)
-    else:
+        if not force:
+            try:
+                found=validate(dest)
+                if datetime.fromisoformat(found['exportedAt'].replace('Z','+00:00'))>=cutoff:
+                    receipt=found
+            except (ValueError, KeyError, zipfile.BadZipFile):
+                pass  # Preservar o ZIP antigo e gerar outra cópia.
+        if not receipt:
+            suffix=now.strftime('%Hh%M%S') if force or now.hour<22 else '22h'
+            dest=dest.with_name(dest.stem+' '+suffix+'.zip')
+            if dest.exists() and not force:
+                receipt=validate(dest)
+                if datetime.fromisoformat(receipt['exportedAt'].replace('Z','+00:00'))<cutoff:
+                    raise ValueError('Horário inesperado no ZIP da noite')
+    if receipt is None:
         key=(LOCAL/'backup.key').read_text().strip()
         request=urllib.request.Request(ENDPOINT,method='POST',data=b'{}',
             headers={'x-ug-backup':key,'Content-Type':'application/json'})
@@ -110,7 +123,7 @@ def run(now, force=False):
             tmp.rename(dest)
         finally:
             tmp.unlink(missing_ok=True)
-    receipt.update(ok=True,day=str(now.date()),saved=now.isoformat())
+    receipt.update(ok=True,day=str(now.date()),saved=now.isoformat(),file=dest.name)
     status.write_text(json.dumps(receipt,ensure_ascii=False))
     print(json.dumps(receipt,ensure_ascii=False))
 
