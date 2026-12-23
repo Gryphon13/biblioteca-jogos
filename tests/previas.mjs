@@ -51,7 +51,7 @@ const paragraph='frase '.repeat(36)+'comprida para a prévia';
 const expected='frase '.repeat(36).trim()+'…';
 assert.equal(describe(paragraph+'\n\nSegundo parágrafo.'),expected);
 const descriptions=entries([{id:'livro',title:'Livro',description:paragraph,published:true}],[],
-  [{id:'ensaio',status:'published',content:{title:'Ensaio',subtitle:paragraph}}]);
+  [{id:'ensaio',status:'published',content:{title:'Ensaio',subtitle:paragraph.replace(' ','\n\n')}}]);
 assert.deepEqual(descriptions.map(p=>p.summary),[expected,expected]);
 
 assert.equal(shortExcerpt('palavra seguinte',11),'palavra…');

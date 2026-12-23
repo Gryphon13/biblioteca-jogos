@@ -7,6 +7,7 @@ import {readingCovers} from '../capas.js';
 const host='https://www.universogryphon.com.br/';
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const description=text=>shortExcerpt(text.replace(/\s+/g,' '),220);
 export function entries(works,games,texts,seed=[]){
   const pages=new Map();
   function add(id,title,summary,image,essay=null){
@@ -16,7 +17,7 @@ export function entries(works,games,texts,seed=[]){
     const path=(essay?'ensaio/':'obra/')+slug+'-'+Buffer.from(id).toString('base64url').slice(-12)+'/';
     if(pages.has(route))return;
     const cover=/^https:\/\/[^\s]+$/.test(image)?image:/^covers\/[\w.-]+$/.test(image)?host+image:host+'icon-512.png';
-    pages.set(route,{route,path,title,summary:shortExcerpt(summary,220)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle,post:publicPost(essay.substack_url)}});
+    pages.set(route,{route,path,title,summary:description(summary)||title,cover,essay:essay&&{id,body:articleBody(essay),subtitle:essay.subtitle,post:publicPost(essay.substack_url)}});
   }
   for(const w of works)if(w.published)add(w.id,w.title,[w.kind,w.creator,w.description].filter(Boolean).join(' · '),readingCovers(w)[0]);
   // A Biblioteca recupera a arte local por id quando a ficha não tem capa própria.
@@ -42,7 +43,7 @@ export function extraPages(rows){
     if(!/^[a-f0-9-]{36}$/.test(r.id)||!r.jpeg?.startsWith('/9j/'))throw Error('Extra inválido');
     const version=Date.parse(r.updated_at);
     const path='extra/'+r.id+'/';
-    return {route:'extras/'+r.id,path,title:r.title,summary:shortExcerpt(extraSubtitle(r.body)||plainProse(r.body),220)||r.title,
+    return {route:'extras/'+r.id,path,title:r.title,summary:description(extraSubtitle(r.body)||plainProse(r.body))||r.title,
       cover:host+path+extraPhotoName(r),extra:r,version};
   });
 }
