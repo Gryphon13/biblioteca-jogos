@@ -190,12 +190,19 @@ export async function surfaces({inspect,until,go,click,wait},owner){
 async function extraAndSearch({send,inspect,until,go,click,wait}){
   await inspect(`window.asked=[];window.answer=false;window.confirm=m=>{window.asked.push(m);return answer};
   window.entries=[];const baseFetch=window.fetch;window.fetch=async (path,opts)=>{
+    if(path==='/extra/local/')return new Response('',{status:404});
     if(path.includes('ug_extra_edit')){
       const {action,item,fields}=JSON.parse(opts.body);let r=entries[0];
       if(action==='draft')entries.push({...fields,id:'local',published_at:null,revision:1});
-      if(action==='publish')r.published_at=new Date().toISOString();
+      if(action==='unpublish'){r.published_at=null;r.featured=false}
+      if(action==='delete')entries.length=0;
+      if(action==='publish')r.updated_at=r.published_at=new Date().toISOString();
       if(action==='feature'||action==='remove')r.featured=action==='feature';
       return Response.json('local');
+    }
+    if(path.includes('ug_divulgacao')){
+      if(opts?.method==='POST')window.post={...JSON.parse(opts.body),revision:1,status:'draft'};
+      if(window.post)return Response.json([window.post]);
     }
     if(path.includes('ug_extra?'))return Response.json(entries);
     return baseFetch(path,opts)
@@ -228,6 +235,28 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   assert.ok(await inspect('!document.querySelector(".extra-call")'));
   await click('#ug-search-open');assert.match(await find(),/Éxtraordinário/);
   await click('.ug-results button');await until("!!document.querySelector('.extra-reader')");
+  await click('.extra-reader [data-extra-share] button');
+  await until("!!document.querySelector('.ug-send-public [data-copy-wa]')");
+  assert.match(await inspect("document.querySelector('.ug-send-public p').innerText"),/prévia em preparação/);
+  await inspect("(()=>{const s=document.querySelector('.ug-send-public select[aria-label]');s.selectedIndex=1;s.dispatchEvent(new Event('change'))})()");
+  assert.match(await inspect("document.querySelector('.ug-send-public textarea').value"),/Éxtraordinário[\s\S]*Texto pessoal\.[\s\S]*#extras\/local/);
+  await click('.ug-send-public header button');
+  await click('[data-prepare-extra]');
+  await inspect("document.querySelector('.extra-parts textarea').select()");
+  await click('.extra-parts .tool');await click('.extra-parts [type=submit]');
+  await until("document.querySelector('#studio-head')?.value==='Éxtraordinário'");
+  assert.equal(await inspect("post.content.items[0].line"),'Texto pessoal.');
+  await until("document.querySelector('#studio-approve')?.disabled===false");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+  await click('[data-format=story]');
+  assert.equal(await inspect("document.querySelector('#studio-editor canvas').height"),1920);
+  assert.ok(await inspect("document.querySelector('#story-email').disabled"));
+  await go('painel/extra');await click('#cr-extra [data-action=unpublish]');
+  await until("!!document.querySelector('#cr-extra [data-action=delete]')");
+  await go('divulgacao');await until("!!document.querySelector('#studio-alert')?.textContent.includes('bloqueada')");
+  assert.ok(await inspect("document.querySelector('#studio-approve').disabled"));
+  await go('painel/extra');await click('#cr-extra [data-action=delete]');
+  assert.equal(await inspect("entries.length"),0);
   console.log('Grifo Extra OK');
   await click('#ug-search-open');
   await inspect("window.dispatchEvent(new StorageEvent('storage',{key:'biblioteca-jogos-session-v1'}))");

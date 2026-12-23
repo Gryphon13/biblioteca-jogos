@@ -133,7 +133,7 @@ export function draw(canvas,data,story=false,page=0,image=null){
 function editorial(c,data,h,page,image){
   const colors={vinho:['#23121d','#652338','#ffc7af'],bosque:['#0a2221','#155048','#baf1c8'],azul:['#0a172c','#154877','#94daff'],ocre:['#301c15','#784225','#ffda94']};
   const [bg,tone,accent]=colors[data.palette]||colors.azul;
-  const ink='#fffbf5',serif=data.kind==='Contraponto';
+  const ink='#fffbf5',serif=data.kind==='Contraponto'||!!data.extraId;
   const item=data.items[page?page-1:0],story=h>1400,offset=story?218:0;
   const g=c.createLinearGradient(0,0,850,h);
   g.addColorStop(0,tone);g.addColorStop(.78,bg);
@@ -149,12 +149,23 @@ function editorial(c,data,h,page,image){
     let lines;
     do{
       font(size,bold,classic);lines=[''];
-      for(const word of t.trim().split(/\s+/)){
+      for(const word of t.trim().split(data.extraId?/([^\S\n]+|\n)/:/\s+/)){
+        if(data.extraId&&word==='\n'){lines.push('');continue}
+        if(!word.trim())continue;
         const i=lines.length-1,next=(lines[i]+' '+word).trim();
         if(lines[i]&&c.measureText(next).width>932)lines.push(word);
         else lines[i]=next;
       }
-      if(lines.length*size*1.17<=maxHeight||size<=22)break;
+      if(lines.length*size*1.17<=maxHeight||size<=22){
+        if(data.extraId&&lines.length>1&&lines.at(-1).length<10){
+          const previous=lines.at(-2).split(' ');
+          const joined=previous.slice(-2).join(' ')+' '+lines.at(-1);
+          if(previous.length>=4&&c.measureText(joined).width<=932){
+            lines[lines.length-2]=previous.slice(0,-2).join(' ');lines[lines.length-1]=joined;
+          }
+        }
+        break;
+      }
       size-=2;
     }while(true);
     c.fillStyle=color;c.textAlign='left';
@@ -165,6 +176,29 @@ function editorial(c,data,h,page,image){
   c.fill(new Path2D('M1 5l22 8 8-5 13 5 3 8-9-3-8 6 8 1-5 12-11 7-9-10 10 3 5-7-12 2-9-8 16 2-18-9 16 2L1 5Z M5 4h25l-8 5z'));c.restore();
   label('Universo Gryphon',155,100,450,36);
   label(data.kind.toLocaleUpperCase('pt-BR'),1008,99,435,30,accent,'right');
+  if(data.extraId){
+    // Mantém as margens da Central e reserva mais altura para a leitura dos trechos.
+    const last=page===data.items.length,wide=page&&!last;
+    if(image){
+      const height=wide?265:last?345:615,width=936;
+      const ratio=Math.max(width/image.naturalWidth,height/image.naturalHeight);
+      const w=ratio*image.naturalWidth,b=ratio*image.naturalHeight;
+      c.save();c.beginPath();c.roundRect(72,154,width,height,16);c.clip();
+      c.drawImage(image,540-w/2,154+(height-b)*(wide?(item.focusY??.55):.5),w,b);c.restore();
+    }
+    const start=!image?250:wide?488:last?566:845;
+    label(page?item.tag:data.subtitle,72,start,765,34,accent);
+    if(page)label(String(page+1).padStart(2,'0')+' / '+String(data.items.length+1).padStart(2,'0'),1008,start,156,32,accent,'right');
+    const y=paragraph(page?item.title:data.headline,start+24,page?152:298,page?65:94,true,true);
+    if(page){
+      c.fillStyle=accent;c.fillRect(72,y+26,90,5);
+      paragraph(item.line,y+55,1188-y-55,54,false,true);
+    }
+    c.fillStyle=accent;c.globalAlpha=.5;c.fillRect(72,1210,936,2);c.globalAlpha=1;
+    label('@universo.gryphon',72,1280,420,32);
+    label(story||last?'universogryphon.com.br':page?'Continue lendo   →':'Deslize para ler   →',1008,1280,492,32,accent,'right');
+    c.restore();return;
+  }
   // Retrospectiva. Cada barra é proporcional à nota daquele jogo, na ordem do carrossel.
   if(data.ranking&&!image){
     const scores=data.items.map(i=>i.score);

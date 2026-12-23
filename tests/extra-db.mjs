@@ -47,6 +47,29 @@ if(process.argv[2]?.endsWith('index.js')){
     }
     await role(1);await assert.rejects(()=>change('delete',a,5));
     await change('delete',a,6);assert.deepEqual((await list()).map(r=>r.id),[b]);
+    await db.exec(`reset role;
+      create function private.ng_auto() returns trigger language plpgsql as $$begin raise exception 'Atalho indevido';end$$;
+      create table ug_divulgacao(id text primary key,content jsonb,status text default 'draft',revision int default 1);
+      create table ug_kit_email(post text,revision int,requested timestamptz);
+      create table ug_story_email(like ug_kit_email);
+      create table ug_envios(post text,revision int,state text,updated timestamptz,result text);`);
+    await db.exec(readFileSync(new URL('../extra-divulgacao.sql',import.meta.url),'utf8'));
+    await db.query("insert into ug_divulgacao(id,content) select 'post',jsonb_build_object('extraId',id,'extraStamp',updated_at) from ug_extra where id=$1",[b]);
+    const story="insert into ug_story_email values('post',1,now())";
+    await assert.rejects(()=>db.exec(story),/Aprove/);
+    await db.exec("update ug_divulgacao set status='approved'");
+    await db.exec(story);
+    await db.exec("insert into ug_envios values('post',1,'queued',now(),null)");
+    await role(1);await change('edit',b,4);await db.exec('reset role');
+    const state=async()=>(await db.query("select status,state,content->>'extraStale' as stale from ug_divulgacao,ug_envios")).rows[0];
+    assert.deepEqual(await state(),{status:'draft',state:'canceled',stale:'true'});
+    await assert.rejects(()=>db.exec(story),/Aprove/);
+    await assert.rejects(()=>db.exec("update ug_divulgacao set status='approved'"),/Revise/);
+    await db.exec("update ug_divulgacao set content=content-'extraStale'||jsonb_build_object('extraStamp',(select updated_at from ug_extra))");
+    await db.exec("update ug_divulgacao set status='approved'");
+    await role(1);await change('unpublish',b,5);await db.exec('reset role');
+    await assert.rejects(()=>db.exec("insert into ug_kit_email values('post',1,now())"),/Aprove/);
+    assert.equal((await state()).stale,'true');
     console.log('Privacidade, publicação, conflito e destaque OK');
   }finally{await db.close()}
 }

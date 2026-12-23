@@ -1,3 +1,4 @@
+import {extraPost,openPost} from './extra-post.js?v=ios137';
 import {shareButton,sharePublic} from './compartilhar.js?v=ios137';
 import {plainProse,prose} from './publicacao/texto.js?v=ios137';
 import {localCopy,protect} from './edicao.js?v=ios136';
@@ -14,7 +15,50 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
   const featured=()=>published().find(r=>r.featured);
   const fieldList='id,title,body,alt,revision,published_at,updated_at,featured';
   const fallback=r=>'https://www.universogryphon.com.br/'+link(r.id);
-  const sharing=r=>`<span data-extra-share="${esc(r.id)}">${shareButton(fallback(r),r.title,'Compartilhar','','extra')} <small role="status"></small></span>`;
+  const sharing=r=>`<span data-extra-share="${esc(r.id)}">${shareButton(fallback(r),r.title,'Compartilhar','','extra')} <small role="status"></small></span>${isAdmin()?'<button type="button" class="tool" data-prepare-extra="'+esc(r.id)+'">Preparar divulgação</button>':''}`;
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-prepare-extra]');
+    if(!button||!isAdmin())return;
+    const row=published().find(r=>r.id===button.dataset.prepareExtra);
+    if(!row)return;
+    const body=plainProse(row.body),parts=[],selected=window.getSelection()?.toString().trim();
+    if(selected&&body.includes(selected)&&selected.length<=550)parts.push(selected);
+    modal('Preparar divulgação',`<form class="ug-form extra-parts">
+      <label>${esc(row.title)}<textarea readonly rows="10"></textarea></label>
+      <small>Selecione de um a três trechos de até 550 caracteres cada.</small>
+      <button type="button" class="tool">Usar trecho selecionado</button><ol></ol>
+      <p role="status"></p><button type="submit" class="primary-button">Criar rascunho na Central</button></form>`);
+    const form=$('.extra-parts'),field=form.querySelector('textarea'),list=form.querySelector('ol');
+    const status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');
+    field.value=body;
+    const stop=protect(form,()=>parts.length>0);
+    $('#ug-modal').addEventListener('close',()=>{stop();form.remove()},{once:true});
+    function render(){
+      status.textContent='';submit.disabled=!parts.length;
+      list.innerHTML=parts.map((p,i)=>`<li>${esc(p)} <button type="button" class="ug-link" data-remove="${i}">Retirar</button></li>`).join('');
+    }
+    render();
+    list.onclick=e=>{if(e.target.hasAttribute('data-remove')){parts.splice(+e.target.dataset.remove,1);render()}};
+    form.querySelector('.tool').onclick=()=>{
+      const text=body.slice(field.selectionStart,field.selectionEnd).trim();
+      if(parts.length>=3||!text||text.length>550||parts.includes(text)){
+        status.textContent=parts.length>=3?'Retire um trecho para incluir outro.':'Escolha um trecho diferente de até 550 caracteres.';return;
+      }
+      parts.push(text);render();
+    };
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(submit.disabled||!isAdmin())return;
+      submit.disabled=true;
+      try{
+        const content=extraPost(row,body,parts),id='extra-'+crypto.randomUUID();
+        if(!await app.ensureSession()||!isAdmin()||!form.isConnected)return;
+        await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content})});
+        if(!form.isConnected||!isAdmin())return;
+        stop();close();openPost(id);
+      }catch{submit.disabled=false;status.textContent='Não consegui criar o rascunho. Confira a versão publicada e tente novamente.'}
+    };
+  });
   async function checkPreview(row,box){
     const path='/extra/'+encodeURIComponent(row.id)+'/';
     const ready=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(3000)}).then(async r=>r.ok&&(await r.text()).includes('<meta name="ug-version" content="'+Date.parse(row.updated_at)+'">')).catch(()=>false);

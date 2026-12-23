@@ -134,7 +134,7 @@ function tile(im,best,pos,podium){
 }
 export function paint(canvas,c,story,n,pics,custom){
  const img=pics[n-1];
- if(!c.rankingVersion)return draw(canvas,c,story,n,pics[Math.max(0,n-1)]);
+ if(!c.rankingVersion)return draw(canvas,c,story,n,c.extraId&&!n?pics.extraCover:pics[Math.max(0,n-1)]);
  if(!n)return opening(canvas,c,pics,story,custom);
  const item=c.items[n-1],data={...c,ranking:null};
  if(item.question||!img)return draw(canvas,data,false,n);

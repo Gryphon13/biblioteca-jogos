@@ -193,7 +193,7 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
         message.value=title+'\n\n'+paragraphs[Number(pick.value)]+'\n\n'+wa;
         updateWhatsApp();
       };
-      if(paragraphs.length)box.querySelector('[data-picker]').append(pick);
+      if(paragraphs.length)label.append(pick);
       message.oninput=updateWhatsApp;label.append(message);box.querySelector('[data-picker]').after(label);updateWhatsApp();
     }
     groupPicker(box.querySelector('[data-picker]'),code=>{

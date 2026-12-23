@@ -37,6 +37,7 @@ export function fullSentence(value,max=180){
   return result;
 }
 export function storyCaption(c){
+  if(c.extraId)return c.headline.length<=90?c.headline:c.kind;
   if(c.section==='#lancamentos')return 'Qual desses vocês estão esperando?';
   if(c.section?.startsWith('#ofertas'))return 'Qual desses vale colocar na biblioteca?';
   if(c.kind==='Contraponto')return c.music?.title?'Já experimentou ler um texto com a trilha que escolhi?':'Um texto meu pra ler com calma.';

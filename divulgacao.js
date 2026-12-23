@@ -1,3 +1,4 @@
+import {takePost,extraWarning} from './extra-post.js?v=ios137';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios128';
@@ -151,7 +152,7 @@ export async function mountStudio(root,ctx){
     const c=current.content,music=musicMode(c),track=c.music||{};
     const savedPost=!dirty&&['draft','approved'].includes(current.status);
     const unavailable=block||story||!historyReady||!savedPost;
-    const problem=!!$('#studio-alert').textContent;
+    const problem=!!$('#studio-alert').textContent||!!c.extraId&&current.status!=='approved';
     $('#ig-delivery-box').hidden=story||j?.state==='sent';
     $('#ig-delivery').disabled=block||busy||!historyReady||current.status==='archived';
     $('#ig-invite').disabled=$('#ig-delivery').disabled;
@@ -190,7 +191,7 @@ export async function mountStudio(root,ctx){
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
     $('#ig-record').hidden=story||block||!['draft','approved'].includes(current.status);
-    $('#ig-manual').disabled=!savedPost||!historyReady||busy||block;
+    $('#ig-manual').disabled=!savedPost||!historyReady||busy||block||!!c.extraId&&problem;
     $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':'Só atualiza o histórico do feed. A postagem não será repetida.';
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
@@ -337,7 +338,7 @@ export async function mountStudio(root,ctx){
     else if(select.value&&(loaded||rows.some(r=>groupOf(r)==='draft')))edit(select.value);
     else if(loaded)editor.textContent='Sem ideias disponíveis agora. Recarregue para tentar novamente.';
   }
-  let customImage,rankingTools,autosave,writing=Promise.resolve();
+  let extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
   let page=0,pages=[],pictures=[],batch=null;
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
@@ -368,7 +369,8 @@ export async function mountStudio(root,ctx){
       $('#studio-tag-name').textContent=n?'Referência da página':'Subtítulo da capa';
       const tag=(n?item.tag:content.subtitle)||'';
       if($('#studio-tag').value!==tag)$('#studio-tag').value=tag;
-      $('#studio-picture').textContent=content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
+      if(content.extraId)$('#studio-tools details').hidden=!n;
+      $('#studio-picture').textContent=content.extraId?'Imagem deste cartão':content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
     }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
@@ -411,7 +413,14 @@ export async function mountStudio(root,ctx){
     const target=current,seq=++loading;
     loadingPhotos=!!slides.length;
     if(!slides.length)return;
+    const c=target.content;
+    const original=c.extraId?request('ug_extra?select=title,body,published_at,updated_at,jpeg&id=eq.'+encodeURIComponent(c.extraId)).then(async ([row])=>{
+      if(!row?.jpeg)return null;
+      const img=new Image();img.src='data:image/jpeg;base64,'+row.jpeg;await img.decode();
+      return {row,img};
+    }):null;
     const loadImage=async item=>{
+      if(c.extraId&&item.scene==='extra:'+c.extraId)return (await original)?.img;
       if(item.scene.startsWith('tipo:'))return null;
       if(/^cp:[\w-]+$/.test(item.scene)){
         const [data]=await request('cp_images?select=jpeg&position=eq.0&article=eq.'+item.scene.slice(3));
@@ -438,7 +447,11 @@ export async function mountStudio(root,ctx){
       const img=new Image();img.src=item.scene;
       await img.decode();return img;
     };
-    Promise.allSettled(slides.map(loadImage)).then(async images=>{
+    Promise.allSettled([...slides.map(loadImage),original]).then(async images=>{
+      const sourceImage=images.pop();
+      if(seq!==loading||target!==current||!active())return;
+      extraSource=sourceImage.value?.row;
+      if(c.extraId&&sourceImage.status==='rejected')throw Error();
       const valid=()=>seq===loading&&target===current&&active()&&!busy&&!dirty&&source()?.status==='idea';
       const replacement=await replaceMissingPhotos(target,images,loadImage,valid);
       if(replacement&&valid()){
@@ -453,17 +466,19 @@ export async function mountStudio(root,ctx){
       const failed=images.flatMap((v,i)=>v.status==='rejected'?[i+1]:[]);
       pictureError=failed.length?failed.join(', '):false;
       if(custom)customImage=images.pop().value||null;
-      pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);rankingTools?.framing();preview();controls();
+      pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);
+      if(c.extraId)pictures.extraCover=sourceImage.value?.img;
+      rankingTools?.framing();preview();controls();
     }).catch(()=>{if(seq===loading&&target===current&&active()){loadingPhotos=false;pictureError=true;if(target.content.editorial){pictures=Array(slides.length).fill(null);preview()}controls()}});
   }
   // O carrossel reutiliza os campos. Confira também as páginas fora da tela.
   function excess(c){
     if(c.rankingVersion&&new Blob([JSON.stringify(c)]).size>2195000)return 'As fotos ultrapassam o espaço disponível. Use imagens menores.';
     if(c.caption.length>2200)return 'Encurte a legenda do feed.';
-    if(c.headline.length>64)return 'Encurte o título da arte.';
+    if(c.headline.length>(c.extraId?180:64))return 'Encurte o título da arte.';
     if(c.whatsapp?.length>2000)return 'Encurte a mensagem para WhatsApp.';
     if(c.editorial&&c.subtitle?.length>72)return 'Encurte o subtítulo da capa.';
-    const index=c.items.findIndex(i=>i.line?.length>(c.editorial?180:148)||
+    const index=c.items.findIndex(i=>i.line?.length>(c.extraId?550:c.editorial?180:148)||
       c.editorial&&(i.title?.length>104||i.tag?.length>72));
     if(index>=0)return 'Confira o limite de texto na página '+(index+1)+' do carrossel.';
     for(const input of box.querySelectorAll('[data-music]')){
@@ -474,7 +489,12 @@ export async function mountStudio(root,ctx){
   function controls(){
     if(!current||!active())return;
     const c=current.content;
-    const note=pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':c.items.some(i=>i.scene)&&(loadingPhotos||pictures.length!==c.items.length)?'Carregando cenas…':warning(c,prices);
+    const note=pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':c.items.some(i=>i.scene)&&(loadingPhotos||pictures.length!==c.items.length)?'Carregando cenas…':c.extraId?extraWarning(c,extraSource):warning(c,prices);
+    if(c.extraId){
+      const boxReview=$('#extra-review');
+      boxReview.hidden=loadingPhotos||!extraSource?.published_at||!extraWarning(c,extraSource)||locked(current.id)||current.status==='archived';
+      if(!boxReview.hidden&&!boxReview.querySelector('pre').textContent)boxReview.querySelector('pre').textContent=extraSource.title+'\n\n'+extraSource.body;
+    }
     $('#ig-retry').hidden=!pictureError;
     const approved=current.status==='approved'&&!dirty;
     const archived=current.status==='archived';
@@ -492,10 +512,11 @@ export async function mountStudio(root,ctx){
     $('#studio-approve').disabled=!valid||!!note||tags>5;
     if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=(!approved&&!(c.rankingVersion&&!dirty&&current.status==='draft'))||busy;
     $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
-    $('#studio-zip').hidden=!pages.length;
-    $('#studio-all').hidden=!pages.length||!navigator.canShare?.({files:pages});
+    const blocked=!!c.extraId&&(!approved||!!note||!!overflow);
+    $('#studio-zip').hidden=blocked||!pages.length;
+    $('#studio-all').hidden=blocked||!pages.length||!navigator.canShare?.({files:pages});
     $('#studio-download').textContent=pictures.length&&!story?'Salvar página '+(page+1):'Salvar arte';
-    $('#studio-share').hidden=!file||!navigator.canShare?.({files:[file]});
+    $('#studio-share').hidden=blocked||!file||!navigator.canShare?.({files:[file]});
     $('#studio-reset').hidden=dirty||!(approved||archived);
     $('#studio-archive').hidden=archived||dirty;
     refreshPublish();
@@ -504,7 +525,7 @@ export async function mountStudio(root,ctx){
   function edit(id,working=null,start=0){
     current=structuredClone([...saved,...ideas].find(r=>r.id===id));
     if(working)current.content=working;
-    rankingTools=null;customImage=null;
+    extraSource=null;rankingTools=null;customImage=null;
     const c=current.content;
     dirty=!!working;page=start;pictures=[];pages=[];story=false;pictureError=false;
     select.value=id;
@@ -541,9 +562,9 @@ export async function mountStudio(root,ctx){
           <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Escolher foto" id="studio-photo">
           <button type="button" id="studio-type" class="tool">Usar só texto</button> <button type="button" id="studio-restore" class="tool">Restaurar imagem</button></details>
         </div>
-        <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="${c.editorial?180:148}" ${readonly}></textarea></label>
+        <label id="studio-phrase" hidden>Frase · <b></b><textarea id="studio-line" rows="3" maxlength="${c.extraId?550:c.editorial?180:148}" ${readonly}></textarea></label>
       <div id="ig-receipt"></div><div id="ng-story">Salve a pauta para gerar um atalho.</div>
-      <label>Título da arte<input maxlength="64" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
+      <label>Título da arte<input maxlength="${c.extraId?180:64}" id="studio-head" value="${esc(c.headline)}" ${readonly}></label>
       ${c.rankingVersion?'<fieldset id="ranking-panel"></fieldset>':''}
       <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" data-counter="studio-length" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
@@ -573,6 +594,7 @@ export async function mountStudio(root,ctx){
       ${i.audience?`<br>Metacritic · ${esc(i.platform)} · ${i.score}/100 · Público geral ${i.audience}/10 · base histórica<br><a href="${esc(i.source)}" target="_blank" rel="noopener">Fonte da cena e do resumo ↗</a>`:''}
       ${external(i.meta)?`<br><a href="${esc(i.meta)}" target="_blank" rel="noopener noreferrer">Metacritic · ${esc(i.platform)} · ${esc(i.score)}/100 ↗</a>`:''}</p>`).join('')}
       <a class="ug-link" href="${esc(c.section)}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
+      ${c.extraId?'<details hidden id="extra-review"><summary>Revisar com o texto publicado</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit"></pre><button type="button" class="tool">Conferi o texto e as artes</button></details>':''}
       <p id="studio-alert" role="status"></p><button id="ig-retry" class="tool" hidden>Recarregar cenas</button>
       <div class="ug-actions">
         <button id="studio-save" class="tool">Salvar rascunho</button>
@@ -610,6 +632,11 @@ export async function mountStudio(root,ctx){
       <button class="tool" id="studio-copy">Copiar legenda do feed</button>
       <button class="tool" id="studio-link">Copiar link do Story</button></div></div>
       </fieldset>`;
+    if(c.extraId)$('#extra-review button').onclick=()=>{
+      if(!extraSource?.published_at||busy||locked(id))return;
+      c.extraStamp=extraSource.updated_at;delete c.extraStale;
+      change();preview();
+    };
     $('#story-email').onclick=sendStory;
     const field=$('#story-text'),feedback=$('#story-status');
     field.value=storyEdits.get(id)??storyTexts.get(id)??storyCaption(c);
@@ -810,7 +837,8 @@ export async function mountStudio(root,ctx){
       $('#studio-copy-wa').onclick=()=>copy(c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
-    if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
+    if(c.extraId)$('#ng-story').hidden=true;
+    else if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
       try{await navigator.clipboard.writeText(url);app.toast('Link copiado.')}catch{prompt('Copie o link',url)}
     });
     $('#studio-link').onclick=()=>copy($('#ng-story').dataset.share||campaign('ig-gryphon',c.section));
@@ -882,7 +910,10 @@ export async function mountStudio(root,ctx){
     [kits,storyKits]=await Promise.all(['ug_kit_email','ug_story_email'].map(table=>request(table+'?select=post,revision,accepted').catch(()=>[])));
     if(!active())return;
     await history();
+    if(!active())return;
+    const requested=takePost();
     list();
+    if(requested&&current?.id!==requested&&saved.some(x=>x.id===requested))edit(requested);
     const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([
       ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
       request('cp_articles?select=id,content,status&status=eq.published&order=published_at.desc').catch(()=>[]),

@@ -1,0 +1,20 @@
+// O texto não passa por resumos automáticos. Só os trechos marcados entram na pauta.
+let next;
+export function openPost(id){next=id;location.hash='divulgacao'}
+export function takePost(){const id=next;next=null;return id}
+export function extraPost(row,body,parts){
+  if(!row.published_at||!parts.length||parts.length>3||
+    parts.some(t=>!t.trim()||t.length>550||!body.includes(t)))throw Error('Seleção inválida');
+  const scene='extra:'+row.id,section='#extras/'+row.id;
+  return {kind:'Grifo Extra',extraId:row.id,extraStamp:row.updated_at,section,
+    editorial:true,palette:'ocre',headline:row.title,subtitle:'Fábio Souza',delivery:'manual',
+    date:new Date().toISOString().slice(0,10),
+    items:[...parts.map((line,i)=>({title:'Trecho '+(i+1),tag:'Fábio Souza',line,scene})),
+      {title:'Grifo Extra',line:row.title,tag:'Leia no Universo Gryphon',scene}],
+    caption:[row.title,...parts,'https://www.universogryphon.com.br/'+section].join('\n\n')};
+}
+export function extraWarning(c,row){
+  if(!row?.published_at)return 'Divulgação bloqueada até publicar o Grifo Extra e revisar o material.';
+  if(c.extraStale||Date.parse(c.extraStamp)!==Date.parse(row.updated_at))return 'Material desatualizado. Confira o texto e revise as artes antes de aprovar novamente.';
+  return '';
+}
