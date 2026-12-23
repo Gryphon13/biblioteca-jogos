@@ -260,7 +260,7 @@ export const manualLinks=()=>links;
 export const pinnedVideos=()=>videoOrder(links);
 export function addLinkButton(video,order=true){
   if(!isAdmin())return '';
-  return `<button class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${order?orderButton(video?'video':'news'):''}`;
+  return `<div class="ug-actions ug-feed-actions"><button type="button" class="ug-pin" data-add-link="${video?'video':'news'}" ${linksReady?'':'disabled'}>＋ Adicionar por link</button> ${order?orderButton(video?'video':'news'):''}</div>`;
 }
 function existingLinkFinder(){
   let currentFeed,currentLinks,index;
