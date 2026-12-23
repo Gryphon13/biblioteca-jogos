@@ -1,3 +1,4 @@
+import {protect,discard} from './edicao.js?v=ios134';
 import {libraryTools} from './cartoes.js?v=ios128';
 import {pageURL} from './compartilhar.js?v=ios131';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios132';
@@ -119,6 +120,7 @@ export async function mountStudio(root,ctx){
   const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
   const storyTexts=new Map(),storyEdits=new Map();
+  protect(box,()=>dirty||storyEdits.size>0);
   let jobs=[],peak=19,reserves=[],kits=[],storyKits=[],historyReady=false;
   const jobFor=id=>jobs.find(j=>j.post===id);
   const locked=id=>['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
@@ -209,7 +211,7 @@ export async function mountStudio(root,ctx){
     if(!active())return;
     historyReady=true;
     $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
-    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm('Descartar alterações?'))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
+    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm(discard))&&saved.some(s=>s.id===b.dataset.history))edit(b.dataset.history)});
     if(current)list();
     controls();
     if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
@@ -616,7 +618,7 @@ export async function mountStudio(root,ctx){
     }
     field.oninput=()=>{
       field.value=field.value.replace(/[\r\n]+/g,' ');
-      storyEdits.set(id,field.value);storyCount();refreshPublish();
+      if(field.value===(storyTexts.get(id)??storyCaption(c)))storyEdits.delete(id);else storyEdits.set(id,field.value);storyCount();refreshPublish();
       feedback.textContent=current.status==='idea'?'Salve a pauta primeiro para guardar esta legenda.':'Alteração só no Story. Salve para usar em outro aparelho.';
     };
     storyCount();
@@ -853,7 +855,7 @@ export async function mountStudio(root,ctx){
     throw Error();
   }
   async function newRanking(content,model=false){
-    if(!active()||busy||dirty&&content!==current?.content&&!model&&!confirm('Abrir outro rascunho? Salve o atual para confirmar as alterações.'))return;
+    if(!active()||busy||dirty&&content!==current?.content&&!model&&!confirm(discard))return;
     const id='ranking-'+crypto.randomUUID(),copy=structuredClone(content);
     copy.date=today();copy.delivery='manual';
     if(model)copy.headline='Modelo · '+copy.kind;
@@ -868,7 +870,7 @@ export async function mountStudio(root,ctx){
   }
   $('#new-rank').onclick=()=>newRanking(freshRanking(today()));
   select.onchange=()=>{
-    if(dirty&&!confirm('Descartar as alterações ainda não salvas?'))select.value=current.id;
+    if(dirty&&!confirm(discard))select.value=current.id;
     else edit(select.value);
   };
   try{
@@ -895,7 +897,7 @@ export async function mountStudio(root,ctx){
     essay.disabled=compose.disabled=!articles.length;
     if(!articles.length)essay.add(new Option('Sem ensaios disponíveis',''));
     compose.onclick=()=>{
-      if(!active()||busy||!essay.value||dirty&&!confirm('Descartar as alterações ainda não salvas?'))return;
+      if(!active()||busy||!essay.value||dirty&&!confirm(discard))return;
       const row=articles.find(a=>a.id===essay.value);
       const url=taggedLink(pageURL('contraponto/ler/'+row.id),'wa');
       const draft=themeDraft(row,ctx.related('cp:'+row.id),today(),week(),url);
@@ -907,7 +909,7 @@ export async function mountStudio(root,ctx){
   }catch{
     if(!active())return;
     $('#studio-info').innerHTML='Não foi possível carregar toda a pauta. <button class="ug-link">Tentar de novo</button>';
-    $('#studio-info button').onclick=()=>{if(!dirty||confirm('Recarregar sem salvar alterações?'))mountStudio(root,ctx)};
+    $('#studio-info button').onclick=()=>{if(!dirty||confirm(discard))mountStudio(root,ctx)};
   }
 }
 

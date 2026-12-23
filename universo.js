@@ -1,3 +1,4 @@
+import {protectForm,hasChanges,mayLeave} from './edicao.js?v=ios134';
 import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
@@ -211,6 +212,7 @@ function setupBack(){
 }
 const close=()=>$('#ug-modal').close();
 function formAction(fn,form=$('#ug-body form')){
+  form.resetProtection=protectForm(form);
   form.onsubmit=async e=>{
     e.preventDefault();
     const button=form.querySelector('[type=submit]');
@@ -229,6 +231,7 @@ function errorText(err){
 async function saved(message,stay=false){
   const dialog=$('#ug-modal'),body=$('#ug-body');
   if(stay&&dialog.open){
+    body.querySelector('.ug-viewing')?.resetProtection?.();
     if(!body.dataset.work&&trail.length)returnToWork();
     if(body.dataset.work){
       const id=body.dataset.work,top=dialog.scrollTop;
@@ -605,6 +608,7 @@ export function routeUniverse(hash,selection){
   const portal=['inicio','noticias','analises','favoritos','lancamentos','ofertas'];
   const pages=['games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
+  if(['painel','divulgacao'].includes(screen))$('#universe').replaceChildren();
   if(hash.startsWith('escolhas/'))hash='escolhas';
   if(hash.startsWith('painel/'))hash='painel';
   screen=/^contraponto(?:\/|$)/.test(hash)?'contraponto':[...pages,...portal].includes(hash)?hash:'inicio';
@@ -784,6 +788,7 @@ function openChoice(button){
       if(next?.rating!==undefined)viewing.elements.rating.value=String(next.rating??'');
       viewing.note={};
       bindPhrase(comment,viewing.note,work,comment.querySelector('[role=status]'));
+      viewing.resetProtection?.();
     }
     if(screen==='indica'){
       if(next?.rating!==undefined||replaceId||!next&&!work.recommended)paint();
@@ -990,6 +995,7 @@ function renderContact(root){
 function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
+  if(screen==='painel'&&isAdmin()&&location.hash==='#painel/mira'&&root.querySelector('#cr-mira')&&hasChanges(root))return;
   if(screen==='painel'&&isAdmin()&&location.hash==='#painel/carta'&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
@@ -1366,7 +1372,7 @@ export function discussion(parent,id,title,kind){
   section.innerHTML=`${kind==='Game'?groupComment(id):''}<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
     ${isAdmin()&&kind==='Game'?`<button class="tool" data-game-pick>Grifo nosso</button>${detailMira(id)}`:''}
     ${reviews(id).map(r=>`<article><strong>${esc(r.alias)} · ★ ${r.score}/5</strong><small>${date(r.approved_at)}</small><p>${esc(r.message)}</p></article>`).join('')}`;
-  section.querySelector('[data-review]').onclick=()=>contribute({id,title,kind});
+  section.querySelector('[data-review]').onclick=()=>{if(mayLeave(parent))contribute({id,title,kind})};
   const pickGame=section.querySelector('[data-game-pick]');
   if(pickGame)pickGame.onclick=()=>{
     const g=allGames().find(g=>g.id===id);
@@ -1599,6 +1605,7 @@ function choose(id){
   formAction(async data=>{await request('picks','POST',data);await saved('Novo grifo publicado.');location.hash='inicio'});
 }
 async function click(button){
+  if(button.closest('#ug-body')&&button.matches('[data-edit-work],[data-pick],[data-rating],[data-mira-pin],[data-work],[data-propose]')&&!mayLeave($('#ug-modal')))return;
   const d=button.dataset;
   if(d.retryHome!=null){
     if(retrying)return;

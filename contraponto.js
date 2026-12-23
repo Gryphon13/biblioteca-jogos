@@ -1,3 +1,4 @@
+import {protect,localCopy} from './edicao.js?v=ios134';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios132';
 import {articleBody,prose} from './publicacao/texto.js?v=ios107';
@@ -456,7 +457,7 @@ function exportMarkdown(data){
   download.click();
   setTimeout(()=>URL.revokeObjectURL(download.href),10000);
 }
-function editArticle(row){
+function editArticle(row,resume=false){
   editor=row;
   const data=row.content;
   const field=key=>{
@@ -496,6 +497,19 @@ function editArticle(row){
     <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
     ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
+  const copy=localCopy(app.user(),'ensaio:'+(row.id||'novo'),app.toast);
+  const snapshot=()=>JSON.stringify(Object.fromEntries(new FormData(form)));
+  const base=resume?row.editBase:snapshot();
+  editor={...row,editBase:base};
+  const dirty=()=>!row.conflict&&snapshot()!==base;
+  const stop=protect(form,dirty);
+  const savedText=()=>{stop();copy.clear()};
+  if(!resume&&!row.conflict){
+    const backup=copy.recover();
+    if(backup)for(const f of form.elements){
+      if(f.name&&typeof backup[f.name]==='string'&&!f.readOnly&&f.tagName!=='BUTTON')f.value=backup[f.name];
+    }
+  }
   const postField=form.elements.substack_url;
   const cleanPost=()=>{
     const canonical=publicPost(postField.value);
@@ -516,7 +530,10 @@ function editArticle(row){
     }
   };
   update();
-  form.oninput=update;
+  form.oninput=form.onchange=()=>{
+    if(dirty())copy.write(JSON.parse(snapshot()));else copy.clear();
+    update();
+  };
   form.onsubmit=async e=>{
     e.preventDefault();
     if(form.dataset.busy)return;
@@ -539,7 +556,7 @@ function editArticle(row){
         const id=row.id||crypto.randomUUID();
         return prepareManual(app,{id,revision:row.revision??null,content},async()=>{
           if(!form.isConnected)return;
-          editor=null;
+          savedText();editor=null;
           await loadColumn();
           if(active())location.hash='contraponto/ler/'+id;
         });
@@ -561,7 +578,7 @@ function editArticle(row){
           await approve([saved]);
         }
       }
-      editor=null;
+      savedText();editor=null;
       await loadColumn();
       location.hash=status==='published'?'contraponto/ler/'+id:'contraponto/curadoria';
       app.toast('Ensaio salvo.');
@@ -645,10 +662,12 @@ async function action(button){
     $('#account-button').click();return;
   }
   if(key==='preview'){
+    const changed=JSON.stringify(Object.fromEntries(new FormData($('#cp-form'))))!==editor.editBase;
     editor={...editor,content:formData()};
-    readArticle(editor,true);window.scrollTo(0,0);return;
+    readArticle(editor,true);
+    if(changed)protect(root().firstElementChild,()=>true);window.scrollTo(0,0);return;
   }
-  if(key==='back'){stopReading?.();document.body.classList.remove('cp-focus');editArticle(editor);return}
+  if(key==='back'){stopReading?.();document.body.classList.remove('cp-focus');editArticle(editor,true);return}
   if(key==='export')return exportMarkdown(formData());
   if(key==='focus'){document.body.classList.toggle('cp-focus');$('.cp-settings').open=false;return}
   if(key==='listen')return $('#cp-music').scrollIntoView({block:'center'});

@@ -1,3 +1,4 @@
+import {protect} from './edicao.js?v=ios134';
 import {handle,orderButton,shrink,appear} from './ordem.js?v=ios112';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function selection(pool,saved,dismissed=[]){
@@ -130,7 +131,9 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
   showOptions(replacements);
   const highlight=setupHighlight?.(dialog,item);
   let busy=false;
-  const canLeave=()=>!busy&&(!highlight?.dirty()||window.confirm('Descartar as alterações deste destaque?'));
+  const original=JSON.stringify(item);
+  protect(dialog,()=>!!highlight?.dirty()||selected!=null||JSON.stringify(item)!==original);
+  const canLeave=()=>!busy;
   dialog.querySelector('.icon-button').onclick=dialog.querySelector('[data-cancel]').onclick=()=>{
     if(canLeave())dialog.close();
   };
@@ -202,14 +205,17 @@ export function editor(root,pool,saved,save){
       get('[data-list]').append(el);
     });
   }
+  let baseline;
+  protect(root,()=>JSON.stringify(list)!==baseline);
   input.oninput=search;
   get('[data-add]').onclick=()=>{list.push({id:select.value});input.value='';render()};
   get('[data-save]').onclick=async e=>{
     for(const field of root.querySelectorAll('textarea'))if(!field.reportValidity())return;
     const b=e.currentTarget;b.disabled=true;
-    try{await save(structuredClone(list));status.textContent='Seleção salva.'}
+    try{const value=structuredClone(list);await save(value);baseline=JSON.stringify(value);status.textContent='Seleção salva.'}
     catch{status.textContent='Não foi possível salvar. Confira a conexão e a sessão.'}
     finally{b.disabled=false}
   };
   render();
+  baseline=JSON.stringify(list);
 }

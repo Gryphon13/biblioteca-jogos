@@ -1,3 +1,4 @@
+import {guardEditors,protectForm,mayLeave} from './edicao.js?v=ios134';
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios131';
 import {rearrange} from './leituras.js?v=ios115';
 import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios131';
@@ -775,6 +776,7 @@ function openEditor(id=null) {
   $('#cover-position-x').value=coverPosition(g?.coverPositionX);
   $('#cover-position-y').value=coverPosition(g?.coverPositionY);
   updateCoverPreview();
+  protectForm(f,()=>[rating,editorDevices,currentId]);
   $('#editor-dialog').showModal();
 }
 function duplicateCurrent() {
@@ -1013,7 +1015,7 @@ async function boot(){
   $('#otp-form').onsubmit=confirmCode;
   $('#change-email').onclick=()=>{showCodeForm(false);$('#account-message').textContent='';$('#login-email').focus()};
   $('#account-button').onclick=()=>{$('#export-status').textContent='';$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
-  $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
+  $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{if(!mayLeave())return;const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
   render();if(configured){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
   startVisits({api,owner:()=>ownerAccess});
   render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
@@ -1100,4 +1102,5 @@ swipe($('#sheet .dialog-head'),()=>$('#sheet').close(),true);
 swipe($('#feature'),dir=>$(dir>0?'#next':'#previous').click());
 swipe($('#lead'),dir=>$('#lead [data-step="'+dir+'"]')?.click());
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn);
+guardEditors();
 boot();

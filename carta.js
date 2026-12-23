@@ -1,3 +1,4 @@
+import {discard,protect,localCopy} from './edicao.js?v=ios134';
 import {plain,valid,markup,safe,visible} from './carta-layout.js?v=ios131';
 const site='https://www.universogryphon.com.br/';
 export function signup(app){
@@ -128,7 +129,10 @@ export async function review(root,app){
   const form=$('form'),subject=form.elements.subject,send=$('[data-send]'),status=$('[role=status]'),proof=$('[data-proof]');
   const snapshot=()=>JSON.stringify([subject.value.trim(),layout]);
   const dirty=()=>baseline!==snapshot();
-  const changeOK=()=>!dirty()||confirm('Descartar as alterações ainda não salvas?');
+  let original,copy;
+  const changed=()=>!!copy&&original!==snapshot();
+  protect(form,changed);
+  const changeOK=()=>!changed()||confirm(discard);
   const select=$('[data-issue]');
   function action(label,fn){
     const b=document.createElement('button');b.className='tool';b.type='button';b.textContent=label;b.onclick=fn;return b;
@@ -180,6 +184,11 @@ export async function review(root,app){
     });
   }
   function refresh(){
+    if(copy&&!busy){
+      if(changed())copy.write({subject:subject.value,layout});
+      else if(copy.edited)copy.clear();
+      copy.edited=changed();
+    }
     const {week,issue,count,available,accepted,stats}=state;
     const locked=!!issue?.approved,seen=new Set(),warnings=[];
     const entries=visible(layout),invalid=!valid(layout)||!plain(layout).trim()||!subject.value.trim()||plain(layout).length>16000;
@@ -218,8 +227,12 @@ export async function review(root,app){
     const history=$('[data-history]');history.replaceChildren(new Option('Histórico de rascunhos…',''));
     (state.history||[]).forEach((v,i)=>history.add(new Option(new Date(v.saved).toLocaleString('pt-BR')+' · '+v.subject,i)));
     history.onchange=()=>{if(history.value!==''&&changeOK())edit(state.history[+history.value]);history.value=''};
-    baseline=null;edit(state.issue?.version?state.issue:null);
+    copy=null;baseline=null;edit(state.issue?.version?state.issue:null);
+    original=snapshot();
+    if(!state.issue?.approved)copy=localCopy(app.user(),'carta:'+state.week,app.toast);
     if(state.issue?.version)baseline=snapshot();
+    const backup=copy?.recover();
+    if(backup&&Array.isArray(backup.layout?.blocks))edit(backup);
     $('[data-download]').hidden=true;
     $('[data-public] a').href=site+'carta/arquivo.html?edicao='+state.week;
     refresh();
@@ -232,6 +245,7 @@ export async function review(root,app){
       state=await call(action,{week,version:issue?.version??null,...(action==='save'?
         {subject:subject.value.trim(),body:plain(layout).trim(),layout}:action==='resume'?{count:state.reserved,approval:'RETOMAR'}:
         action==='send'?{count,approval:'ENVIAR'}:action==='proof'?{approval:'PROVA'}:{})});
+      if(action==='save')copy?.clear();
       busy=false;load();
       if(action==='proof')status.textContent='A Brevo aceitou a prévia para '+email+'.';
     }catch(e){busy=false;refresh();select.value=state.week;status.textContent=e.message||'Não foi possível atualizar a edição.'}

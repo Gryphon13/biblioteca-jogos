@@ -276,6 +276,9 @@ window.fetch=async (input,opts)=>{
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock#painel/catalogar'});
 
 await until("!!document.querySelector('[data-queue=every]')");
+if(process.argv[4]==='auditoria'){
+  await (await import('./auditoria.mjs')).audit({send,inspect,until,go,click,wait});
+}else{
 await go('painel/carta');
 await until("document.querySelector('#cr-carta textarea')?.value.includes('Carta do Grifo')");
 assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disabled"));
@@ -325,6 +328,7 @@ await inspect("document.querySelector('#editor-form').requestSubmit()");
 assert.ok(await inspect("document.querySelector('#editor-dialog').open && document.querySelector('#editor-form [name=title]').value.length===161"));
 assert.ok(await inspect("document.querySelector('#editor-form .char-count').textContent.includes('Remova 1 caractere para salvar.')"));
 assert.ok(await inspect("document.querySelector('#editor-dialog').scrollWidth<=document.querySelector('#editor-dialog').clientWidth"));
+await inspect("window.confirm=()=>true");
 await click('#editor-dialog [data-back]');
 assert.ok(await inspect("document.querySelector('#info').open && !document.querySelector('#editor-dialog').open"));
 await click('#info [data-edit]');
@@ -1120,6 +1124,7 @@ await go('noticias');
 await until("!!document.querySelector('.news-side .news-choice')");
 await noControls();
 console.log('Conta comum sem controles de curadoria OK');
+}
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});
