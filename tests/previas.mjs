@@ -29,7 +29,7 @@ const card=html(entries([],[],[{id:'publico',status:'published',content:{title:'
 assert.ok(card.includes('property="og:image" content="'+cover.replace('&','&amp;')+'"'));
 assert.doesNotMatch(card,/icon-512/);
 
-import {plainProse,prose,extraSubtitle,extraPhotoName} from '../publicacao/texto.js';
+import {plainProse,prose,extraSubtitle,extraPhotoName,shortExcerpt} from '../publicacao/texto.js';
 assert.equal(plainProse('### Título\n*Filme* e **livro**'),'Título\nFilme e livro');
 assert.equal(prose('### Título\n*Filme* e **livro**'),'<h3>Título</h3><p><em>Filme</em> e <strong>livro</strong></p>');
 
@@ -44,3 +44,8 @@ assert.notEqual(extraPhotoName(extra),extraPhotoName({...extra,updated_at:'2026-
 assert.equal(extraSubtitle('\n*Só o subtítulo*\r\n\r\nPrimeiro parágrafo.'),'Só o subtítulo');
 assert.match(html(live),/<h3>Filme/);
 assert.doesNotMatch(live.summary,/[*#]/);
+
+assert.equal(shortExcerpt('palavra seguinte',11),'palavra…');
+assert.equal(shortExcerpt('uma frase',9),'uma frase');
+assert.equal(shortExcerpt('uma frase mais',10),'uma frase…');
+assert.equal(shortExcerpt(undefined),'');

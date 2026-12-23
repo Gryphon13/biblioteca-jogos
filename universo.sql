@@ -31,7 +31,7 @@ create trigger refresh_game_card after insert or update or delete on public.game
   for each row execute function private.publish_game();
 insert into public.game_cards select id,private.game_card(data),updated_at from public.games
 where private.is_library_owner(owner_id);
-drop policy "Leitura pública da biblioteca do dono" on public.games;
+drop policy if exists "Leitura pública da biblioteca do dono" on public.games;
 revoke select on public.games from anon;
 
 create table public.works (

@@ -42,6 +42,23 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
   await run("set role anon;select * from public.game_cards; select * from public.ug_extra;reset role",'leitura pública');
+  await run(`insert into auth.users(id) values('00000000-0000-0000-0000-000000000001');
+    insert into library_owner(owner_id) select id from auth.users;
+    set test.uid='00000000-0000-0000-0000-000000000001';
+    set role authenticated;
+    insert into games(owner_id,id,data) values(auth.uid(),'00000000-0000-0000-0000-000000000002',
+      '{"id":"00000000-0000-0000-0000-000000000002","title":"Teste","notes":"privado"}');
+    reset role;`,'cartão local');
+  await count('public.games',1);
+  for(const table of ['games','library_owner']){
+    assert.equal((await one("select has_table_privilege('anon','public."+table+"','select,insert,update,delete,truncate,references,trigger,maintain') as ok")).ok,false);
+  }
+  await run("grant all on games,library_owner to anon;"+sql('revogar-anon')+"set test.uid='';set role anon;",'migração');
+  for(const table of ['games','library_owner']){
+    await assert.rejects(()=>db.query('select * from public.'+table),e=>e.code==='42501');
+  }
+  assert.deepEqual((await one('select data from game_cards')).data,{title:'Teste',id:'00000000-0000-0000-0000-000000000002'});
+  await count('public.ug_linkable',1);
   console.log('PostgreSQL vazio OK · 59 tabelas, 1 view, 106 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

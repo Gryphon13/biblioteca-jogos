@@ -24,3 +24,11 @@ export function plainProse(text=''){
 
 export const extraSubtitle=body=>plainProse(body).split(/\r?\n/,1)[0].trim();
 export const extraPhotoName=row=>'capa-'+Date.parse(row.updated_at)+'.jpg';
+
+export function shortExcerpt(text='',limit=200){
+  const clean=String(text??'').trim();
+  if(clean.length<=limit)return clean;
+  const start=clean.slice(0,limit);
+  const end=start.search(/\s+\S*$/);
+  return (end>0?start.slice(0,end):'')+'…';
+}

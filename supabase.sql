@@ -56,9 +56,8 @@ returns boolean language sql stable security definer set search_path = '' as $$
 $$;
 grant execute on function private.is_library_owner(uuid) to anon, authenticated;
 
-grant select on public.games to anon;
-create policy "Leitura pública da biblioteca do dono" on public.games
-  for select to anon, authenticated using (private.is_library_owner(owner_id));
+-- Visitantes consultam somente os cartões públicos, sem acesso às tabelas de origem.
+revoke all on public.games,public.library_owner from anon;
 create policy "Somente o dono insere" on public.games as restrictive
   for insert to authenticated with check (private.is_library_owner((select auth.uid())));
 create policy "Somente o dono edita" on public.games as restrictive

@@ -923,11 +923,9 @@ grant insert, select, update, delete, truncate, references, trigger, maintain on
 grant select on table public.game_cards to anon;
 grant select on table public.game_cards to authenticated;
 revoke all on table public.games from public, anon, authenticated, service_role;
-grant insert, update, delete, truncate, references, trigger, maintain on table public.games to anon;
 grant insert, select, update, delete, truncate, references, trigger, maintain on table public.games to authenticated;
 grant insert, select, update, delete, truncate, references, trigger, maintain on table public.games to service_role;
 revoke all on table public.library_owner from public, anon, authenticated, service_role;
-grant insert, select, update, delete, truncate, references, trigger, maintain on table public.library_owner to anon;
 grant insert, select, update, delete, truncate, references, trigger, maintain on table public.library_owner to authenticated;
 grant insert, select, update, delete, truncate, references, trigger, maintain on table public.library_owner to service_role;
 revoke all on table public.picks from public, anon, authenticated, service_role;
