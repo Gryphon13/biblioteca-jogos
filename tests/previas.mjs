@@ -43,7 +43,16 @@ assert.ok(html(live).includes(extraPhotoName(extra)));
 assert.notEqual(extraPhotoName(extra),extraPhotoName({...extra,updated_at:'2026-12-23'}));
 assert.equal(extraSubtitle('\n*Só o subtítulo*\r\n\r\nPrimeiro parágrafo.'),'Só o subtítulo');
 assert.match(html(live),/<h3>Filme/);
-assert.doesNotMatch(live.summary,/[*#]/);
+assert.equal(live.summary,'Filme');
+const describe=body=>extraPages([{...extra,body,published_at:'2026-12-22'}])[0].summary;
+assert.equal(describe('*O subtítulo*\n\nNão incluir o corpo.'),'O subtítulo');
+assert.equal(describe('  '),extra.title);
+const paragraph='frase '.repeat(36)+'comprida para a prévia';
+const expected='frase '.repeat(36).trim()+'…';
+assert.equal(describe(paragraph+'\n\nSegundo parágrafo.'),expected);
+const descriptions=entries([{id:'livro',title:'Livro',description:paragraph,published:true}],[],
+  [{id:'ensaio',status:'published',content:{title:'Ensaio',subtitle:paragraph}}]);
+assert.deepEqual(descriptions.map(p=>p.summary),[expected,expected]);
 
 assert.equal(shortExcerpt('palavra seguinte',11),'palavra…');
 assert.equal(shortExcerpt('uma frase',9),'uma frase');

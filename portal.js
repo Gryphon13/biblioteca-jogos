@@ -11,7 +11,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios138';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios139';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -948,7 +948,7 @@ export function startPortal(refresh,libraryRoute){
   window.addEventListener('hashchange',route);
   portal.addEventListener('error', event=>{
     const image=event.target;
-    if(!image.matches('img')||image.closest('.cp-call,.ug-art'))return;
+    if(!image.matches('img')||image.closest('.cp-call,.ug-art,.extra-call'))return;
     image.hidden=true;
     const frame=image.parentElement;
     if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])')){

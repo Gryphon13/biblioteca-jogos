@@ -67,7 +67,11 @@ await send('Network.setBlockedURLs',{urls:['https://*']});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 localStorage.setItem('ug-sem-metricas','1');
 const nativeFetch=window.fetch;
-window.fetch=(url,options)=>String(url).includes('/rest/v1/works?')?
+const visitorExtra={id:'visita',title:'Extra da visita',body:'Subtítulo',alt:'Foto',featured:true,
+  updated_at:'2026-12-22',published_at:'2026-12-22',revision:1};
+window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/ug_extra?')?
+  Promise.resolve(Response.json(String(url).includes('select=jpeg')?[{jpeg:'${(await fs.readFile('covers/007-first-light-psn.jpg')).toString('base64')}'}]:[visitorExtra])):
+  String(url).includes('/rest/v1/works?')?
   new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true}]))}):String(url).startsWith('https://')?
   Promise.resolve(Response.json(String(url).includes('/rest/v1/ug_mira?')?[{escolhas:[{id:'visita'}]}]:[])):nativeFetch(url,options);
 `});

@@ -16,14 +16,31 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
   const fieldList='id,title,body,alt,revision,published_at,updated_at,featured';
   const fallback=r=>'https://www.universogryphon.com.br/'+link(r.id);
   const sharing=r=>`<span data-extra-share="${esc(r.id)}">${shareButton(fallback(r),r.title,'Compartilhar','','extra')} <small role="status"></small></span>${isAdmin()?'<button type="button" class="tool" data-prepare-extra="'+esc(r.id)+'">Preparar divulgação</button>':''}`;
-  document.addEventListener('click',e=>{
+  async function latestPost(row){
+    if(!await app.ensureSession()||!isAdmin())throw Error();
+    const rows=await app.api('/rest/v1/ug_divulgacao?select=id&content->>extraId=eq.'+encodeURIComponent(row.id)+
+      '&status=neq.archived&order=updated_at.desc,id.desc&limit=1',{cache:'no-store'});
+    if(!Array.isArray(rows)||!isAdmin())throw Error();
+    return rows[0]?.id;
+  }
+  document.addEventListener('click',async e=>{
     const button=e.target.closest('[data-prepare-extra]');
     if(!button||!isAdmin())return;
     const row=published().find(r=>r.id===button.dataset.prepareExtra);
     if(!row)return;
     const body=plainProse(row.body),parts=[],selected=window.getSelection()?.toString().trim();
     if(selected&&body.includes(selected)&&selected.length<=550)parts.push(selected);
-    modal('Preparar divulgação',`<form class="ug-form extra-parts">
+    let existing;
+    button.disabled=true;
+    try{existing=await latestPost(row)}
+    catch{app.toast('Não consegui conferir as divulgações. Tente novamente.');return}
+    finally{button.disabled=false}
+    if(!button.isConnected||!isAdmin()||!published().includes(row))return;
+    modal('Preparar divulgação',`<div data-extra-choice hidden>
+      <p>Já existe uma divulgação para “${esc(row.title)}”. Você pode abrir a mais recente ou criar outra.</p>
+      <div class="ug-actions"><button type="button" class="primary-button" data-extra-open>Abrir a existente</button>
+        <button type="button" class="tool" data-extra-new>Criar outra</button></div></div>
+      <form class="ug-form extra-parts">
       <label>${esc(row.title)}<textarea readonly rows="10"></textarea></label>
       <small>Selecione de um a três trechos de até 550 caracteres cada.</small>
       <button type="button" class="tool">Usar trecho selecionado</button><ol></ol>
@@ -31,7 +48,20 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     const form=$('.extra-parts'),field=form.querySelector('textarea'),list=form.querySelector('ol');
     const status=form.querySelector('[role=status]'),submit=form.querySelector('[type=submit]');
     field.value=body;
-    const stop=protect(form,()=>parts.length>0);
+    const choice=$('[data-extra-choice]');
+    const stop=protect(form,()=>choice.hidden&&parts.length>0);
+    function choose(id){
+      existing=id;choice.hidden=false;form.hidden=true;
+      choice.querySelector('[data-extra-open]').focus();
+    }
+    choice.querySelector('[data-extra-open]').onclick=()=>{
+      if(!isAdmin())return;
+      stop();close();openPost(existing);
+    };
+    choice.querySelector('[data-extra-new]').onclick=()=>{
+      choice.hidden=true;form.hidden=false;render();field.focus();
+    };
+    if(existing)choose(existing);
     $('#ug-modal').addEventListener('close',()=>{stop();form.remove()},{once:true});
     function render(){
       status.textContent='';submit.disabled=!parts.length;
@@ -48,11 +78,14 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     };
     form.onsubmit=async event=>{
       event.preventDefault();
-      if(submit.disabled||!isAdmin())return;
+      if(submit.disabled||form.hidden||!isAdmin())return;
       submit.disabled=true;
       try{
         const content=extraPost(row,body,parts),id='extra-'+crypto.randomUUID();
-        if(!await app.ensureSession()||!isAdmin()||!form.isConnected)return;
+        // Outra aba pode ter criado uma divulgação durante a seleção dos trechos.
+        const latest=await latestPost(row);
+        if(!form.isConnected||!isAdmin())return;
+        if(latest&&latest!==existing){choose(latest);return}
         await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content})});
         if(!form.isConnected||!isAdmin())return;
         stop();close();openPost(id);
