@@ -954,7 +954,14 @@ function setQuickStatus(id,status){if(!ownerAccess)return;const g=games.find(x=>
 
 function apiHeaders(access=true){const h={'apikey':config.publishableKey,'Content-Type':'application/json'};if(access&&session?.access_token)h.Authorization=`Bearer ${session.access_token}`;return h;}
 async function api(path,options={}){const response=await fetch(config.supabaseUrl+path,{...options,headers:{...apiHeaders(options.access!==false),...(options.headers||{})}});const text=await response.text();let data;try{data=text?JSON.parse(text):null}catch{data=text}if(!response.ok)throw new Error(data?.msg||data?.error_description||data?.message||`Erro ${response.status}`);return data;}
-function saveSession(value){session=value;ownerAccess=false;document.documentElement.dataset.access='visitor';if(value)localStorage.setItem(SESSION_KEY,JSON.stringify(value));else localStorage.removeItem(SESSION_KEY);render();}
+window.addEventListener('storage',e=>{
+  if((e.key===SESSION_KEY||e.key===null)&&!e.newValue&&session){
+    session=null;ownerAccess=false;document.documentElement.dataset.access='visitor';
+    document.querySelector('#info').close();document.querySelector('#ug-modal').close();
+    render();updateUniverse();loadPublic();
+  }
+});
+function saveSession(value){document.dispatchEvent(new Event('ug-session'));session=value;ownerAccess=false;document.documentElement.dataset.access='visitor';if(value)localStorage.setItem(SESSION_KEY,JSON.stringify(value));else localStorage.removeItem(SESSION_KEY);render();}
 async function ensureSession(){if(!session)return false;if(Date.now() < (session.expires_at||0)*1000-60000)return true;try{const data=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token}),access:false});saveSession({...data,expires_at:Math.floor(Date.now()/1000)+data.expires_in});await verifyOwner();return !!session}catch{saveSession(null);return false}}
 function showCodeForm(on){
   $('#login-form').hidden=on||!!session||!configured;

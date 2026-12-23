@@ -30,6 +30,7 @@ const services = {
 };
 let app, desk=[], articles=[], comments=[], loaded=false, failed=false, generation=0;
 let currentView='', editor, observer, stopReading, pendingReturn;
+export const searchArticles=()=>({articles:published(),drafts:isOwner()?desk:[]});
 const isOwner = () => app.isAdmin();
 const published = () => articles.filter(a=>a.status==='published');
 const get = id => articles.find(a=>a.id===id);

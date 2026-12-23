@@ -679,3 +679,15 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
   #portal :is(.mira-list q,.ug-pinned q.editor-quote):not(.quote-full){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
   #portal .quote-more{position:relative;z-index:2;grid-column:1;justify-self:start;color:var(--accent);min-height:44px;padding:0 6px;background:none;border:0;font-weight:600;font-size:14px}
 }
+
+/* A lupa fica no cabeçalho. Preferências também está no menu Mais. */
+@media(max-width:440px){.topbar #appearance{display:none}}
+@media(min-width:1101px) and (max-width:1310px){.topbar #account-label{display:none}.topbar #account-button{width:44px;padding:0}}
+#ug-search{width:min(640px,94vw);max-height:85dvh;padding:20px}
+#ug-search[open]{display:flex;flex-direction:column;gap:12px}
+#ug-search input{width:100%;flex:none;font-size:16px;padding:12px 16px;color:var(--text);background:var(--bg);border:1px solid var(--edge);border-radius:25px}
+#ug-search small{font-size:14px;color:var(--muted)}
+.ug-results{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.ug-results summary{padding:14px 0;cursor:pointer;color:var(--sky);font-weight:750;border-top:1px solid var(--edge)}
+.ug-results :is(button,a){display:grid;text-align:left;width:100%;min-height:44px;border:0;background:none;text-decoration:none;gap:4px;color:var(--text);font:inherit;overflow-wrap:anywhere;padding:10px;border-radius:12px}
+.ug-results :is(button,a):is(:hover,:focus-visible){background:var(--selected);color:var(--sky)}

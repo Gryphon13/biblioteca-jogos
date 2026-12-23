@@ -96,7 +96,7 @@ export function guardEditors(){
     }
     layer=null;
     for(const d of document.querySelectorAll('dialog[open]')){
-      if(d.matches('#ug-modal,#info,#editor-dialog,.mira-edit,.cp-kit,.ug-selection'))d.close();
+      if(d.matches('#ug-search,#ug-modal,#info,#editor-dialog,.mira-edit,.cp-kit,.ug-selection'))d.close();
     }
   },true);
   // Sem ativação recente, o navegador pode emitir um cancel não cancelável para Esc.

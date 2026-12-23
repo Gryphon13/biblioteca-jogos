@@ -280,3 +280,9 @@ Os campos de escrita usam a verificação ortográfica do navegador em portuguê
 - Em **Central de divulgação → Criar ranking**, a capa e o Story usam as mesmas imagens embaralhadas. Ajuste a ordem dos itens pelas setas ou arrastando e use a página de cada item para trocar foto e nota. Até 19 itens, ou 18 com pergunta final. A cópia automática fica em **Retomar versão**. Salve para confirmar a edição, baixe o ZIP e publique manualmente. Em seguida registre o link do Instagram na Central. Duplicar um modelo cria um rascunho privado.
 - Para instalar em base nova, aplique também nota-serie.sql, rankings.sql, carta-retencao.sql e cartoes-fila.sql. O acesso às versões exige a conta proprietária. A fila de cartões usa apenas o segredo ug_nogrifo_actions, restrito a Actions no repositório nogrifo. Ao expirar, substitua o valor no Vault. A agenda do GitHub permanece como reserva.
 - A Carta fica pausada até confirmar o domínio e o remetente carta@universogryphon.com.br na Brevo. As respostas vão para universogryphon@gmail.com. Só depois da verificação habilite authenticated na linha de private.ug_letter_sender. Em caso de interrupção, **Retomar pendentes** na edição semanal exige confirmação e aceita apenas os envios ainda reservados. Os que já começaram ou têm resultado incerto ficam fora da retomada.
+
+## Busca única
+
+Abra a lupa do cabeçalho. A busca ignora acentos e maiúsculas e combina termos. O acervo agrupa os jogos por título. Depois vêm indicações, ensaios e conexões aprovadas entre itens disponíveis. Notícias e vídeos ficam recolhidos. Nos celulares mais estreitos, use **Mais → Preferências** para mudar o tema.
+
+A busca usa em memória os dados da página. Só a sessão verificada do proprietário inclui anotações dos jogos, fichas privadas e rascunhos do Contraponto. Fechar a janela limpa o índice e a consulta. Nenhum índice é publicado.

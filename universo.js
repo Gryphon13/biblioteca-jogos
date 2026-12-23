@@ -1,3 +1,4 @@
+import {setupSearch} from './busca.js?v=ios136';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios135';
 import {setupCards} from './cartoes.js?v=ios128';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -19,7 +20,7 @@ import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios135';
 import {mountStudio} from './divulgacao.js?v=ios135';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios135';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios135';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios131';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -39,7 +40,7 @@ const album={id:'lp-10315855',kind:'LP',genres:['Metal progressivo'],creator:'To
 const indie={id:'no-dawn',kind:'Indie',title:'No Dawn',creator:'PixelLocus',cover:'covers/no-dawn.webp',link:'https://store.steampowered.com/app/5745740/No_Dawn/',published:true};
 const initial={work_id:album.id,quote:'Tool é daquelas bandas em que você descobre algo novo a cada vez que escuta.'};
 const fields='id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at';
-let app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
+let refreshSearch,app,refreshNews,screen,works=[album,indie],picks=[initial],pins=[],posts=[],offline=false;
 let sharedIds=null,genresIn=[],genresOut=[],typesIn=[],typesOut=[];
 const selectedTags=()=>[...typesIn,...typesOut,...genresIn,...genresOut].length;
 function clearTags(){sharedIds=null;genresIn=[];genresOut=[];typesIn=[];typesOut=[]}
@@ -112,7 +113,7 @@ function referenceScore(w,detail=false){
 export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
-  loadColumn().finally(()=>{columnReady=true;updateLetter()});
+  loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   const owner=isAdmin();
   refreshBadge(app);
   if(!owner){
@@ -143,7 +144,7 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
-  worksLoaded=true;
+  worksLoaded=true;refreshSearch?.();
   loadMarket({...app,openWork},works,request);
   app.refreshCounts();
   syncMiraButtons();
@@ -562,7 +563,7 @@ function tabs(items){
 }
 let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
 export function finishGameLoad(success){
-  gamesLoaded=true;
+  gamesLoaded=true;refreshSearch?.();
   gamesUnavailable=!success;
   if(screen==='indica'&&curated.some(v=>v.id.startsWith('game:')))paint();
   else refreshChoices();
@@ -1225,7 +1226,7 @@ function listen(w){
 let feed=[],offers=[];
 export function connectFeed(items,store){
   marketFeed(items,store);
-  feed=items;
+  feed=items;refreshSearch?.();
   offers=(store.games||[]).filter(x=>x.discount>0);
   document.querySelectorAll('dialog[open] .ug-explore,dialog[open] .vg-links').forEach(el=>el.refresh());
 }
@@ -1695,6 +1696,11 @@ export function setupUniverse(context){
     return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
   })});
   app=context;
+  refreshSearch=setupSearch(()=>({
+    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),connections,
+    games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
+    choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
+  }),openWork,isAdmin);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);

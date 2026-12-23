@@ -52,6 +52,7 @@
 <a href="#indica" class="cp-wide"><span data-icon="chat"></span><span>Indicações</span></a><button type="button" id="cp-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button></nav>
       <div class="header-actions">
         <span id="sync-status" class="sync-status"></span>
+        <button class="glass" id="ug-search-open" data-icon="search" aria-label="Buscar no site" title="Buscar no site" aria-haspopup="dialog"></button>
         <a class="glass" href="#favoritos" data-icon="bookmark" aria-label="Favoritos" title="Favoritos"></a>
         <button id="appearance" class="glass" aria-label="Aparência e interesses" title="Aparência e interesses" data-icon="sun"></button>
         <button id="account-button" class="glass"><span data-icon="person"></span><span id="account-label">Entrar</span></button>
@@ -118,6 +119,11 @@
       <div id="empty-state" class="empty-state" hidden><h3>Nenhum jogo encontrado</h3><button class="reset ghost-button">Limpar busca e filtros</button></div>
       </div>
     </main>
+    <dialog id="ug-search" class="account-dialog" aria-labelledby="ug-search-title">
+      <div class="dialog-head"><h2 id="ug-search-title">Buscar no site</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
+      <input type="search" aria-label="Buscar no site" placeholder="Título, autor, assunto…" autocomplete="off" spellcheck="false" autofocus>
+      <small role="status"></small><div class="ug-results"></div>
+    </dialog>
     <dialog id="cp-menu" class="account-dialog" aria-label="Mais seções">
       <div class="dialog-head"><h2>Mais</h2><form method="dialog"><button class="icon-button" aria-label="Fechar">×</button></form></div>
       <div class="cp-menu-grid"><a href="#noticias">Notícias</a><a href="#analises">Vídeos</a><a href="#indica">Indicações</a><a href="#comunidade">Comunidade</a><a href="#favoritos">Favoritos</a><a href="#escolhas">Arquivo de grifos</a><a href="#sobre">Sobre o projeto</a><a href="#contato">Contato</a><a class="ug-instagram" href="https://www.instagram.com/universo.gryphon/" target="_blank" rel="noopener noreferrer">Instagram</a><a class="ug-channel" href="https://www.youtube.com/@clasouzagames" target="_blank" rel="noopener noreferrer">YouTube</a><button data-open="appearance">Preferências</button><button data-open="account-button">Minha conta</button></div>
