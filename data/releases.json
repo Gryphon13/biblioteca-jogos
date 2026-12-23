@@ -1,48 +1,5 @@
 [
  {
-  "title": "Coral Island",
-  "date": "2026-12-07",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Coral_Island_(video_game)",
-  "context": "Simulação · Stairway Games",
-  "image": "https://upload.wikimedia.org/wikipedia/en/c/c8/Coral_Island_video_game_poster.png",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Coral_Island_%28video_game%29",
-  "summary": "Coral Island is a 2023 farming simulation game developed by Stairway Games and published by Humble Games. Coral Island entered early access…",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/coral-island-switch-2/"
-  },
-  "linksChecked": "2026-12-22"
- },
- {
-  "title": "Mouse Work",
-  "date": "2026-12-07",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Jogo de festa · Nitrome",
-  "artChecked": "2026-12-18",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/mouse-work-switch-2/"
-  },
-  "linksChecked": "2026-12-22"
- },
- {
-  "title": "Muri: WildWoods",
-  "date": "2026-12-07",
-  "platform": "PC, LIN",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Aventura, Cozy · Speldosa Interactive",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3284200/0e6265778c384c35c29de2f4464e4b114e9afc78/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3284200/8a168e295aff9b8aa149fe968a0be09268b5f1a1/ss_8a168e295aff9b8aa149fe968a0be09268b5f1a1.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/3284200/",
-  "artChecked": "2026-12-18",
-  "summary": "Jogue como Pelle, uma criatura Muri curiosa e faxineira com a tarefa de restaurar a vida à uma ilha!",
-  "studio": "Speldosa Interactive",
-  "steamBR": "2026-12-07",
-  "earlyAccess": false
- },
- {
   "title": "Ancestors: The Humankind Odyssey",
   "date": "2026-12-08",
   "platform": "Switch 2, PS5, Xbox Series",
@@ -2255,7 +2212,8 @@
    "XBO": "https://www.xbox.com/pt-BR/games/store/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/9MWW1BPDKKGX",
    "Switch": "https://www.nintendo.com/pt-br/store/products/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Metro 2039",
@@ -2272,7 +2230,11 @@
   "studio": "4A Games",
   "steamBR": "2027-02-04",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EP8459-PPSA18995_00-GOZO0000000PS5WW"
+  },
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Muramasa: Revenant Blades",
@@ -2288,7 +2250,8 @@
   "studio": "Vanillaware",
   "steamBR": "2027-02-04",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Romancing SaGa 3: Destinies United",
@@ -2306,9 +2269,11 @@
   "earlyAccess": false,
   "stores": {
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/romancing-saga-3-destinies-united-switch-2/",
-   "Switch": "https://www.nintendo.com/pt-br/store/products/romancing-saga-3-destinies-united-switch/"
+   "Switch": "https://www.nintendo.com/pt-br/store/products/romancing-saga-3-destinies-united-switch/",
+   "PS5": "https://store.playstation.com/pt-br/product/JP0082-PPSA34811_00-ROMANCINGSAGA3RW"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "They Are Here: Alien Abduction Horror",
@@ -2327,7 +2292,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/they-are-here-alien-abduction-horror/9P9DH0C0X294"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Sagas of Lumin",
@@ -2394,7 +2360,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/rideshare-stimulator/9NGH7K546BZW"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Rizz Dungeon: Skeleton Key to My Heart",
@@ -2444,7 +2411,8 @@
   "stores": {
    "Switch": "https://www.nintendo.com/pt-br/store/products/astonishia-story-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Company of Heroes : Definitive Edition",
@@ -2472,7 +2440,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/demi-and-the-fractured-dream/9P7VKK2708Q6"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Gunny Ascend",
@@ -2509,7 +2478,8 @@
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/spyder-agent-8-switch-2/",
    "Switch": "https://www.nintendo.com/pt-br/store/products/spyder-agent-8-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-23"
  },
  {
   "title": "Tomb Raider: Legacy of Atlantis",
