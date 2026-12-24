@@ -3662,7 +3662,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/design-and-conjure/9P1GTBC38NGV"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Mega Man: Dual Override",
@@ -3683,7 +3684,8 @@
    "Switch": "https://www.nintendo.com/pt-br/store/products/mega-man-dual-override-switch/",
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/mega-man-dual-override-switch-2/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Injustice 3",
@@ -3693,9 +3695,11 @@
   "context": "Luta · NetherRealm Studios",
   "artChecked": "2026-12-19",
   "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/injustice-3-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/injustice-3-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UP1018-PPSA27684_00-INJUSTICE3000000"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Magical Girl Taboo Village",
@@ -3723,7 +3727,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mariachi-legends/9PHD73MH05F4"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Pony Island 2: Panda Circus",
@@ -3755,7 +3760,8 @@
   "studio": "CI Games",
   "steamBR": "2027-04-29",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "The Eminence in Shadow : Phantom Echoes",
@@ -3765,9 +3771,11 @@
   "context": "Ação, Roguelite · Aiming, Team Caravan",
   "artChecked": "2026-12-19",
   "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/the-eminence-in-shadow-phantom-echoes-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/the-eminence-in-shadow-phantom-echoes-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UP1063-PPSA39203_00-SDWCS00000000000"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "The Grimm Reapress and the Drearytale Monster (WW)",
@@ -3786,7 +3794,8 @@
   "stores": {
    "Switch": "https://www.nintendo.com/pt-br/store/products/the-grimm-reapress-and-the-drearytale-monster-switch/"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "God of War Laufey",
@@ -3798,7 +3807,11 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/God_of_War_Laufey",
   "artChecked": "2026-12-19",
-  "summary": "God of War Laufey is an upcoming action-adventure game in development by Santa Monica Studio and to be published by Sony Interactive…"
+  "summary": "God of War Laufey is an upcoming action-adventure game in development by Santa Monica Studio and to be published by Sony Interactive…",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/UP9000-PPSA19249_00-LAUFEY0000000000"
+  },
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Persona 4 Revival",
@@ -3833,7 +3846,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/back-4-blood-2/9NFW3719R8R8"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Sword & Fairy: The Twin Blades",
