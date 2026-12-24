@@ -33,10 +33,10 @@ if(process.argv[2]?.endsWith('index.js')){
   await run(sql('02-funcoes').replace('check_function_bodies = off','check_function_bodies = on'),'revalidação das funções');
   const app="('private','public','ug_dispatch')";
   const count=async (from,n)=>assert.equal((await one('select count(*)::int as n from '+from)).n,n,from);
-  await count('pg_tables where schemaname in '+app,59);
+  await count('pg_tables where schemaname in '+app,60);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,106);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,108);
   await count('pg_policies',71);
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',24);
   await count('cron.job where not active',15);
@@ -59,6 +59,30 @@ if(process.argv[2]?.endsWith('index.js')){
   }
   assert.deepEqual((await one('select data from game_cards')).data,{title:'Teste',id:'00000000-0000-0000-0000-000000000002'});
   await count('public.ug_linkable',1);
-  console.log('PostgreSQL vazio OK · 59 tabelas, 1 view, 106 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
+  await assert.rejects(()=>db.query('select * from private.ug_extra_counts'),e=>e.code==='42501');
+  const extra='00000000-0000-0000-0000-000000000003';
+  await run(`reset role;
+    set request.headers='{"origin":"https://www.universogryphon.com.br","user-agent":"Navegador"}';
+    insert into public.ug_extra(id,title,body,jpeg,published_at) values('${extra}','Extra teste','Teste','/9j/',now());
+    insert into public.ug_extra(id,title) values('00000000-0000-0000-0000-000000000004','Rascunho');
+    insert into private.ug_wa_groups(code,name) values('abcdef123456','Grupo local');
+    set role anon;
+    select public.ug_extra_count('${extra}','whatsapp','owner','abcdef123456','arrival');
+    select public.ug_extra_count('${extra}','whatsapp','owner','abcdef123456','reading');
+    select public.ug_extra_count('${extra}','instagram','reader',null,'arrival');
+    select public.ug_extra_count('${extra}','invalida','reader',null,'arrival');
+    select public.ug_extra_count('00000000-0000-0000-0000-000000000004','direto','unmarked',null,'view');
+    select public.ug_count('extras','qr','pt');
+    set test.uid='00000000-0000-0000-0000-000000000001';
+    set role authenticated;
+    select public.ug_extra_count('${extra}','direto','unmarked',null,'view');`,'audiência do Extra');
+  const report=(await one('select public.ug_dashboard(7) as r')).r;
+  assert.equal(report.extras.length,2);
+  assert.deepEqual(report.extras.find(r=>r.channel==='owner'),{id:extra,title:'Extra teste',views:1,readings:1,arrivals:1,source:'whatsapp',channel:'owner',group_name:'Grupo local'});
+  assert.ok(report.totals.some(r=>r.bucket==='extras'));
+  await run('reset role','fim');
+  await count("private.ug_share_counts where category='extra'",2);
+  await count('private.ug_wa_counts',1);
+  console.log('PostgreSQL vazio OK · 60 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

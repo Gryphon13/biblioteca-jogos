@@ -3,13 +3,14 @@ import {validGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
 import {substackTarget} from './publicacao/substack.js?v=ios128';
 // Aggregate public actions without sending search terms, destinations or visitor IDs.
 const pages={
-  contato:'Contato',inicio:'Início e notícias',analises:'Vídeos',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
+  contato:'Contato',inicio:'Início',noticias:'Notícias',extras:'Grifo Extra',carta:'Carta do Grifo',fontes:'Fontes e créditos',
+  analises:'Vídeos', 'acervo-videos':'Acervo de vídeos',radar:'No radar',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
   games:'Jogos independentes',biblioteca:'Biblioteca de jogos',colecoes:'LPs',livros:'Leituras',mesa:'Jogos de mesa',
   sobre:'Sobre',escolhas:'Grifo nosso',indica:'Na mira do Grifo',comunidade:'Comunidade',contraponto:'Contraponto'
 };
 const sources={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook',youtube:'YouTube',
   substack:'Substack',google:'Google',busca:'Outras buscas','no-dawn':'Divulgação de No Dawn',
-  direto:'Direto ou sem origem',outros:'Outros sites',app:'Tela de início'};
+  qr:'QR Code',direto:'Direto ou sem origem',outros:'Outros sites',app:'Tela de início'};
 const placements={'ig-bio':'Bio do Universo Gryphon','ig-pessoal':'Story pessoal','ig-profissional':'Story profissional','ig-gryphon':'Story do Universo Gryphon'};
 const key='ug-ultima-visita',optout='ug-sem-metricas';
 const protectedBrowser=()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
@@ -47,14 +48,16 @@ export function sourceOf(search,referrer,standalone){
 export function pageOf(hash){
   if(hash===''||hash==='#')return 'inicio';
   const id=hash.slice(1).replace(/^(colecoes|livros|mesa|indica|games-biblioteca|inicio|analises|lancamentos|ofertas)\?.*$/,'$1');
-  if(id==='noticias')return 'inicio';
-  if(id==='lancamentos/radar')return 'lancamentos';
+  if(hash.startsWith('#inicio?'))return 'noticias';
+  if(id==='analises'&&new URLSearchParams(hash.split('?')[1]).get('arquivo')==='acervo')return 'acervo-videos';
+  if(id==='lancamentos/radar')return 'radar';
+  if(/^extras\/[\w-]+$/.test(id))return 'extras';
   if(id.startsWith('ofertas/'))return 'ofertas';
   if(id.startsWith('escolhas/'))return 'escolhas';
   if(id.startsWith('obra/'))return /^obra\/game(:|%3A)/i.test(id)?'biblioteca':'colecoes';
   if(id==='games-biblioteca')return 'biblioteca';
   if(/^contraponto\/(ensaios|trilhas|salvos|autor|ler\/[\w-]+)$/.test(id))return 'contraponto';
-  return Object.hasOwn(pages,id)?id:null;
+  return Object.hasOwn(pages,id)&&!['acervo-videos','radar','carta','fontes'].includes(id)?id:null;
 }
 let sendOpen,sendShare,articleHash='';
 let shareTag=()=>'';
@@ -108,8 +111,10 @@ export function siteRoot({origin,pathname}){
 export function startVisits({api,owner,essay}){
   const standalone=essay&&/^\/ensaio\/[\w-]+\/(?:index\.html)?$/.test(location.pathname)
     &&siteRoot({origin:location.origin,pathname:'/'});
-  const live=siteRoot(location)||standalone;
-  const route=()=>standalone?'#contraponto/ler/'+essay:location.hash;
+  const secondary=siteRoot({origin:location.origin,pathname:'/'})&&
+    ({'/carta/arquivo.html':'carta','/fontes.html':'fontes'})[location.pathname];
+  const live=siteRoot(location)||standalone||secondary;
+  const route=()=>secondary?'#'+secondary:standalone?'#contraponto/ler/'+essay:location.hash;
   shareTag=()=>owner()?'grifo':live&&!disabled()?'leitor':'';
   if(!live)return;
   const entry=new URL(location.href);
@@ -157,22 +162,23 @@ export function startVisits({api,owner,essay}){
       else clicked=true;
     }
     if(reading||kind_key==='post')pathEvent(kind_key,item_key);
-    send('ug_substack',{kind_key,item_key,placement_key,first_source:visitSource,paired_read});
+    send('ug_substack',{kind_key,item_key,placement_key,first_source:visitSource==='qr'?'outros':visitSource,paired_read});
   }
-  function measureReading(id,hash){
+  function measureReading(id,hash,extra){
     clearInterval(readingTimer);
     let seconds=0;
     readingTimer=setInterval(()=>{
       if(route()!==hash||owner()||disabled()){clearInterval(readingTimer);return}
       if(document.visibilityState!=='visible')return;
-      const page=document.querySelector('.cp-reader .cp-page');
+      const page=document.querySelector(extra?'.extra-reader .extra-prose':'.cp-reader .cp-page');
       if(!page)return;
       const rect=page.getBoundingClientRect();
       if(rect.top>=innerHeight||rect.bottom<=0||!rect.height)return;
       seconds++;
       if(seconds>=30&&(innerHeight-rect.top)/rect.height>=.75){
         clearInterval(readingTimer);
-        substackEvent('reading',id,'ensaio');
+        if(extra)send('ug_extra_count',{...extra,event_kind:'reading'});
+        else substackEvent('reading',id,'ensaio');
       }
     },1000);
   }
@@ -217,7 +223,14 @@ export function startVisits({api,owner,essay}){
   document.addEventListener('auxclick',outbound,true);
   function count(){
     if(document.visibilityState!=='visible'||disabled()||owner())return;
-    const hash=route(),section_key=pageOf(hash);
+    const hash=route(),extraId=hash.match(/^#extras\/([\w-]+)$/)?.[1];
+    let section_key=secondary||pageOf(hash);
+    if(extraId&&document.querySelector('.extra-reader')?.dataset.publicExtra!==extraId)return;
+    if(hash.startsWith('#obra/')){
+      const sheet=document.querySelector('#ug-body');
+      if(!sheet?.dataset.linkedSection||sheet.dataset.linkedRoute!==hash)return;
+      section_key=sheet.dataset.linkedSection;
+    }
     if(hash!==articleHash)articleHash='';
     article();
     if(hash===lastHash)return;
@@ -226,8 +239,10 @@ export function startVisits({api,owner,essay}){
     const now=Date.now();
     try{lastTime=Number(sessionStorage.getItem(key))||lastTime}catch{}
     const first=!lastTime||now-lastTime>=1800000||now<lastTime;
-    const first_source=first?(arrival&&tag==='wa'?'whatsapp':sourceOf(arrival?location.search:'',arrival?document.referrer:'',
-      navigator.standalone||matchMedia('(display-mode: standalone)').matches)):null;
+    const incoming=arrival&&(standalone||secondary||entry.hash===hash);
+    const origin=incoming&&tag==='wa'?'whatsapp':sourceOf(incoming?location.search:'',incoming?document.referrer:'',
+      navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+    const first_source=first?origin:null;
     if(first){
       visitSource=Object.hasOwn(placements,first_source)?'instagram':first_source;
       try{sessionStorage.setItem(originKey,visitSource)}catch{}
@@ -237,20 +252,31 @@ export function startVisits({api,owner,essay}){
         if(Object.hasOwn(sources,stored))visitSource=stored;
       }catch{}
     }
-    const fromShare=arrival&&first&&shared&&(standalone||entry.hash===hash);
+    const fromShare=incoming&&first&&shared;
     lastTime=now;arrival=false;
     try{sessionStorage.setItem(key,String(now))}catch{}
     const page={section_key,first_source};
     if(first)page.lang_key=languageKey(navigator.language||navigator.languages?.[0]);
     send('ug_count',page);
-    if(fromShare){
+    if(extraId){
+      const source=incoming?(Object.hasOwn(placements,origin)?'instagram':origin):'interno';
+      const linkKind=!incoming||!shared?'unmarked':tag==='leitor'?'reader':'owner';
+      const extra={item_id:extraId,source_key:source,link_kind:linkKind,
+        group_code:linkKind==='owner'&&source==='whatsapp'&&validGroup(group)?group:null};
+      send('ug_extra_count',{...extra,event_kind:first&&incoming?'arrival':'view'});
+      measureReading(extraId,hash,extra);
+    }else if(fromShare){
       const wa=validGroup(group)?'owner_wa:'+group:'owner_wa';
       const channel=tag==='leitor'?'visit':first_source==='whatsapp'?wa:'owner';
       if(standalone)sendShare(channel,'article',document.querySelector('h1').textContent);
       else landing(hash,section_key,channel);
     }
   }
-  window.addEventListener('hashchange',count);
+  window.addEventListener('hashchange',()=>{
+    if(lastHash!==route()){lastHash=undefined;clearInterval(readingTimer);articleHash=''}
+    count();
+  });
+  document.addEventListener('ug-public-page',count);
   document.addEventListener('visibilitychange',count);
   count();
 }
@@ -314,7 +340,7 @@ function groupReport(groups,wa,rank){
 }
 function sharePanel(shares,allVisits){
   if(!shares)return '<section><h3>Compartilhamentos</h3><small>Não foi possível consultar os compartilhamentos. Tente atualizar.</small></section>';
-  const types={page:'Página',work:'Ficha',article:'Contraponto',pick:'Grifo nosso',news:'Notícia',video:'Vídeo',release:'Agenda',offer:'Oferta'};
+  const types={extra:'Grifo Extra',page:'Página',work:'Ficha',article:'Contraponto',pick:'Grifo nosso',news:'Notícia',video:'Vídeo',release:'Agenda',offer:'Oferta'};
   const methods={native:'Menu do aparelho',copy:'Link copiado',whatsapp:'WhatsApp aberto'};
   const channels=Object.entries(methods).map(([key,label])=>({label,hits:Number(shares.methods?.[key]||0)}));
   const total=sum(channels);
@@ -393,7 +419,33 @@ function substackPanel(data,periodEnd){
     <small>As aberturas e leituras incluem o histórico do período. O percentual usa apenas leituras com a nova medição.</small>
   </section>`;
 }
-export function renderAudience({totals,daily,items,since,details_since,shares,posts,substack,paths}){
+function extraPanel(rows){
+  if(!Array.isArray(rows))return '';
+  const labels={owner:'Meus links',reader:'Links de leitores',unmarked:'Sem marca de compartilhamento'};
+  const names={...sources,interno:'Navegação no site'};
+  const byText=new Map();
+  for(const row of rows){
+    if(!byText.has(row.id))byText.set(row.id,{title:row.title,items:[]});
+    byText.get(row.id).items.push(row);
+  }
+  const ranked=[...byText.values()].map(({title,items})=>({title,items,views:sum(items,'views')}))
+    .sort((a,b)=>b.views-a.views||a.title.localeCompare(b.title,'pt-BR'));
+  const amount=(n,one,many)=>fmt(n)+' '+(n===1?one:many);
+  const counts=items=>[amount(sum(items,'views'),'abertura','aberturas'),amount(sum(items,'readings'),'leitura estimada','leituras estimadas'),amount(sum(items,'arrivals'),'visita iniciada','visitas iniciadas')].join(' · ');
+  const byLink=(items,key)=>sum(items.filter(r=>r.channel===key),'arrivals');
+  return `<section class="wa-report"><h3>Grifo Extra</h3>
+    <p>${counts(rows)}</p>
+    <small>Uma abertura conta quando o texto aparece. Estimamos a leitura após 30 segundos com o texto visível e 75% alcançados. O arquivo não conta como texto aberto.</small>
+    <h4>Visitas que começaram em um texto</h4>
+    <div class="aud-columns">${Object.entries(labels).map(([key,label])=>`<p>${label} <strong>${fmt(byLink(rows,key))}</strong></p>`).join('')}</div>
+    <h4>Textos publicados por aberturas</h4>
+    ${ranked.map(({title,items},i)=>`<details><summary><span>${i+1}. ${esc(title)}</span><b>${fmt(sum(items,'views'))}</b></summary>
+      <p>${counts(items)}</p>
+      ${items.slice().sort((a,b)=>b.views-a.views).map(r=>`<p><strong>${esc(names[r.source]||'Outros')}${r.group_name?' · '+esc(r.group_name):''}</strong>${r.source==='interno'?'':' · '+esc(labels[r.channel])}<br><small>${counts([r])}</small></p>`).join('')}
+    </details>`).join('')||'<p>Sem aberturas de textos publicados no período.</p>'}
+    <small>Abra um título para ver as origens. A marca identifica quem gerou o link, inclusive se ele foi encaminhado. O aplicativo nem sempre informa a origem.</small></section>`;
+}
+export function renderAudience({extras,totals,daily,items,since,details_since,shares,posts,substack,paths}){
   const detail=metric=>(items||[]).filter(r=>r.metric===metric);
   const grouped=(metric,labels)=>(totals||[]).filter(r=>r.metric===metric).map(r=>({
     hits:r.hits,label:metric==='country'?country(r.bucket):labels[r.bucket]||'Outros'}));
@@ -425,6 +477,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
       <small>Estimamos uma leitura após 30 segundos com o texto visível e ao alcançar 75% dele. O clique abre o Substack e não confirma uma assinatura.</small>
       ${detail('reading').length?bars('Ensaios mais lidos',detail('reading'),sum(detail('reading'))):''}
     </section>
+    ${extraPanel(extras)}
     ${substackPanel(substack,current.at(-1).day)}
     ${Array.isArray(paths)?`<section class="wa-report"><h3>Divulgação por ensaio</h3>
       <small>Aberturas por link, leituras estimadas e cliques para ler no Substack. Reabrir o link pode contar outra vez.</small>
@@ -437,6 +490,7 @@ export function renderAudience({totals,daily,items,since,details_since,shares,po
       const h=String(i).padStart(2,'0');return {name:h+'h',value:hours.get(h)||0};
     }),true):'<p>O gráfico por horário aparecerá na próxima visita registrada.</p>'}
     <small>Deslize os gráficos para ver mais. ${timed?fmt(timed)+' de '+fmt(sum(current,'visits'))+' visitas com horário. ':''}${n>1?'O traço indica dias sem histórico. ':''}O dia de hoje ainda está em andamento.</small>
+    <small>Antes da separação, as visualizações de Notícias estavam somadas ao Início. As novas seções só têm dados desde a atualização.</small>
     <div class="aud-columns">${bars('Seções por visualizações',grouped('page',pages))}
     ${bars('Origem das visitas',grouped('origin',sources))}${bars('País das visitas',grouped('country'))}
     ${languagePanel(detail('language'),sum(current,'visits'))}

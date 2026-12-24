@@ -25,7 +25,7 @@ for(const section of ['inicio','analises']){
   const address=feedURL(section,{tema:topic,fonte:source,busca:'privada'});
   assert.ok(!address.includes('privada'));
   const hash=new URL(address).hash;
-  assert.equal(pageOf(hash),section);
+  assert.equal(pageOf(hash),section==='inicio'?'noticias':section);
   const {read}=feedRoute(hash.slice(1));
   assert.equal(read('tema',[topic]),topic);
   assert.equal(read('tema',['Games']),'');

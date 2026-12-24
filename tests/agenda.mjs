@@ -21,7 +21,7 @@ assert.equal(armatus.links.length,5);
 assert(!armatus.links.some(l=>l.search));
 const test=destinations({title:'Uma & Outra (JP)',stores:{PS5:'https://store.playstation.com.example.com/pt-br/product/TEST'}},['PS5','Switch','Xbox One']);
 assert(test.search&&test.links.every(l=>l.search&&l.url.includes('Uma%20%26%20Outra')));
-assert.equal(pageOf('#lancamentos/radar'),'lancamentos');
+assert.equal(pageOf('#lancamentos/radar'),'radar');
 assert(fromInstagram('?utm_source=instagram','',''));
 assert(fromInstagram('','https://l.instagram.com/',''));
 assert(fromInstagram('','','iPhone Instagram 345'));

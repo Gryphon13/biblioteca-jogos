@@ -548,8 +548,8 @@ begin
   if coalesce(hdr->>'origin','') not in ('https://gryphon13.github.io','https://www.universogryphon.com.br','https://universogryphon.com.br')
      or coalesce(hdr->>'user-agent','') ~* 'bot|crawler|spider|preview|headless'
      or section_key is null or section_key not in
-      ('inicio','analises','favoritos','lancamentos','ofertas','games','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','contraponto','contato')
-     or first_source not in ('instagram','whatsapp','facebook','youtube','substack','google','busca','no-dawn','direto','outros','app')
+      ('inicio','analises','favoritos','lancamentos','ofertas','games','biblioteca','colecoes','livros','mesa','sobre','escolhas','indica','comunidade','contraponto','contato','extras','noticias','acervo-videos','carta','fontes','radar')
+     or first_source not in ('instagram','whatsapp','facebook','youtube','substack','google','busca','no-dawn','direto','outros','app','qr')
      or (auth.uid() is not null and private.is_library_owner(auth.uid())) then return;
   end if;
   if country is null or country !~ '^[A-Z]{2}$' or country in ('XX','ZZ') then country:='??'; end if;
@@ -589,6 +589,14 @@ begin
   if days is null or days not in (1,7,21,30,90) then raise exception 'Período inválido'; end if;
   return jsonb_build_object(
     'totals',(select jsonb_agg(t) from private.ug_report(days) t),
+    'extras',coalesce((select jsonb_agg(r order by r.title,r.id) from (
+      select e.id,e.title,d.source,d.channel,g.name as group_name,
+        sum(d.views) as views,sum(d.readings) as readings,sum(d.arrivals) as arrivals
+      from private.ug_extra_counts d join public.ug_extra e on e.id=d.item and e.published_at is not null
+      left join private.ug_wa_groups g on g.code=d.campaign
+      where d.day between first_day and today
+      group by e.id,e.title,d.source,d.channel,g.name
+    ) r),'[]'::jsonb),
     'since',(select min(day) from private.ug_traffic),
     'details_since',(select min(day) from private.ug_detail),
     'daily',(select jsonb_agg(d order by d.day) from (
@@ -1058,8 +1066,8 @@ begin
     or hdr->>'dnt'='1' or hdr->>'sec-gpc'='1'
     or (auth.uid() is not null and private.is_library_owner(auth.uid()))
     or coalesce(channel,'') not in ('native','copy','whatsapp','visit','owner','owner_wa')
-    or (channel in ('visit','owner','owner_wa') and kind_key not in ('page','work','article','pick'))
-    or coalesce(kind_key,'') not in ('page','work','article','pick','news','video','release','offer')
+    or (channel in ('visit','owner','owner_wa') and kind_key not in ('page','work','article','extra','pick'))
+    or coalesce(kind_key,'') not in ('page','work','article','extra','pick','news','video','release','offer')
     or length(btrim(coalesce(item_label,''))) not between 1 and 150
     or item_label ~* '(@|://|www\.|[[:cntrl:]]|[<>]|[0-9]{11,})' then return; end if;
  insert into private.ug_share_counts(day,method,category,label)
@@ -1076,6 +1084,45 @@ end $function$;
 revoke all on function private.ug_share(channel text, kind_key text, item_label text) from public, anon, authenticated, service_role;
 grant execute on function private.ug_share(channel text, kind_key text, item_label text) to anon;
 grant execute on function private.ug_share(channel text, kind_key text, item_label text) to authenticated;
+
+CREATE OR REPLACE FUNCTION private.ug_extra_count(item_id uuid, source_key text, link_kind text, group_code text, event_kind text)
+ RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $function$
+declare
+  hdr jsonb:=coalesce(nullif(current_setting('request.headers',true),''),'{}')::jsonb;
+  campaign_code text:='';
+  headline text;
+begin
+  if coalesce(hdr->>'origin','') not in ('https://gryphon13.github.io','https://www.universogryphon.com.br','https://universogryphon.com.br')
+    or coalesce(hdr->>'user-agent','') ~* 'bot|crawler|spider|preview|headless'
+    or hdr->>'dnt'='1' or hdr->>'sec-gpc'='1'
+    or (auth.uid() is not null and private.is_library_owner(auth.uid()))
+    or coalesce(source_key,'') not in ('instagram','whatsapp','facebook','youtube','substack','google','busca','no-dawn','direto','outros','app','qr','interno')
+    or coalesce(link_kind,'') not in ('owner','reader','unmarked')
+    or coalesce(event_kind,'') not in ('view','arrival','reading') then return; end if;
+  select title into headline from public.ug_extra where id=item_id and published_at is not null;
+  if not found then return; end if;
+  if link_kind='owner' and source_key='whatsapp' and group_code ~ '^[0-9a-f]{12}$'
+    and exists(select from private.ug_wa_groups where code=group_code)
+    then campaign_code:=group_code; end if;
+  insert into private.ug_extra_counts as d(day,item,source,channel,campaign,views,readings,arrivals)
+  values ((now() at time zone 'America/Sao_Paulo')::date,item_id,source_key,link_kind,campaign_code,
+    (event_kind<>'reading')::int,(event_kind='reading')::int,(event_kind='arrival')::int)
+  on conflict on constraint ug_extra_counts_pkey do update set
+    views=d.views+excluded.views,readings=d.readings+excluded.readings,arrivals=d.arrivals+excluded.arrivals;
+  if event_kind='arrival' and link_kind<>'unmarked' then
+    perform private.ug_share(case when link_kind='reader' then 'visit' when source_key<>'whatsapp' then 'owner'
+      when campaign_code='' then 'owner_wa' else 'owner_wa:'||campaign_code end,'extra',left(regexp_replace(headline,'[[:space:]]+',' ','g'),150));
+  end if;
+end $function$;
+revoke all on function private.ug_extra_count(uuid,text,text,text,text) from public, anon, authenticated, service_role;
+grant execute on function private.ug_extra_count(uuid,text,text,text,text) to anon, authenticated;
+
+CREATE OR REPLACE FUNCTION public.ug_extra_count(item_id uuid, source_key text, link_kind text, group_code text, event_kind text)
+ RETURNS void LANGUAGE sql SECURITY INVOKER SET search_path TO ''
+AS $function$ select private.ug_extra_count(item_id,source_key,link_kind,group_code,event_kind) $function$;
+revoke all on function public.ug_extra_count(uuid,text,text,text,text) from public, anon, authenticated, service_role;
+grant execute on function public.ug_extra_count(uuid,text,text,text,text) to anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION private.ug_shares(days integer)
  RETURNS jsonb

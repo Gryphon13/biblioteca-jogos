@@ -105,6 +105,20 @@ create table private.ug_letter_usage (
   quantity integer not null
 );
 
+create table private.ug_extra_counts (
+  day date not null,
+  item uuid not null,
+  source text not null,
+  channel text not null,
+  campaign text not null,
+  views bigint not null default 0,
+  readings bigint not null default 0,
+  arrivals bigint not null default 0,
+  primary key(day,item,source,channel,campaign)
+);
+alter table private.ug_extra_counts enable row level security;
+revoke all on table private.ug_extra_counts from public, anon, authenticated, service_role;
+
 create table private.ug_paths (
   day date not null,
   essay text not null,
@@ -576,7 +590,7 @@ alter table private.ug_letter_sender add constraint ug_letter_sender_singleton_c
 alter table private.ug_letter_usage add constraint ug_letter_usage_quantity_check CHECK (((quantity >= 1) AND (quantity <= 240)));
 alter table private.ug_paths add constraint ug_paths_pkey PRIMARY KEY (day, essay, channel);
 alter table private.ug_scan_batch add constraint ug_scan_batch_pkey PRIMARY KEY (id);
-alter table private.ug_share_counts add constraint ug_share_counts_category_check CHECK ((category = ANY (ARRAY['page'::text, 'work'::text, 'article'::text, 'pick'::text, 'news'::text, 'video'::text, 'release'::text, 'offer'::text])));
+alter table private.ug_share_counts add constraint ug_share_counts_category_check CHECK ((category = ANY (ARRAY['page'::text, 'work'::text, 'article'::text, 'extra'::text, 'pick'::text, 'news'::text, 'video'::text, 'release'::text, 'offer'::text])));
 alter table private.ug_share_counts add constraint ug_share_counts_label_check CHECK (((length(label) >= 1) AND (length(label) <= 150)));
 alter table private.ug_share_counts add constraint ug_share_counts_method_check CHECK ((method = ANY (ARRAY['native'::text, 'copy'::text, 'whatsapp'::text, 'visit'::text, 'owner'::text, 'owner_wa'::text])));
 alter table private.ug_share_counts add constraint ug_share_counts_pkey PRIMARY KEY (day, method, category, label);

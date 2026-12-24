@@ -1,5 +1,5 @@
 import {extraPost,openPost} from './extra-post.js?v=ios137';
-import {shareButton,sharePublic} from './compartilhar.js?v=ios137';
+import {shareButton,sharePublic} from './compartilhar.js?v=ios141';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
@@ -177,9 +177,10 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     const top='<h1>Grifo Extra</h1>';
     if(!loaded){root.innerHTML=top+'<p role="status">Carregando…</p>';return}
     if(row){
-      root.innerHTML=`<article class="extra-reader"><a class="ug-link" href="#extras">‹ Grifo Extra</a>
+      root.innerHTML=`<article class="extra-reader" data-public-extra="${esc(row.id)}"><a class="ug-link" href="#extras">‹ Grifo Extra</a>
         <h1>${esc(row.title)}</h1><p>Fábio Souza · ${date(row)}</p>${sharing(row)}<img alt="${esc(row.alt)}">
         <div class="extra-prose">${prose(row.body)}</div></article>`;
+      document.dispatchEvent(new Event('ug-public-page'));
       illustrate(root,row);checkPreview(row,root.querySelector('[data-extra-share]'));
       return;
     }

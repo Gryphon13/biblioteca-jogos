@@ -1,6 +1,6 @@
 import {smartLink,cardTools} from './cartoes.js?v=ios137';
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
-import {trackShare,taggedLink} from './audiencia.js?v=ios137';
+import {trackShare,taggedLink} from './audiencia.js?v=ios141';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -126,6 +126,9 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
   const section={news:'inicio',video:'analises',offer:'ofertas',release:'lancamentos'}[kind]||'inicio';
   url=marked;
   let wa=personal?taggedLink(url,'wa'):url,copyUrl=url;
+  if(kind==='extra'&&!personal&&new URL(wa).searchParams.get('via')==='leitor'){
+    const target=new URL(wa);target.searchParams.set('utm_source','whatsapp');wa=target.href;
+  }
   const record=channel=>trackShare(channel,kind,title);
   if(navigator.share&&!personal&&!media){
     // Only the URL belongs on the native clipboard. Keep the invitation for WhatsApp.

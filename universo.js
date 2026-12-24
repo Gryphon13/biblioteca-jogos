@@ -1,4 +1,4 @@
-import {setupExtra} from './extra.js?v=ios139';
+import {setupExtra} from './extra.js?v=ios141';
 import {setupSearch} from './busca.js?v=ios136';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
 import {setupCards} from './cartoes.js?v=ios137';
@@ -7,8 +7,8 @@ import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios136';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios137';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios137';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios141';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios141';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -19,10 +19,10 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios137';
-import {mountStudio} from './divulgacao.js?v=ios138';
+import {mountStudio} from './divulgacao.js?v=ios141';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios138';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios137';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios141';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios141';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -606,6 +606,10 @@ export function openLinkedWork(){
     $('#library').hidden=current.section!=='biblioteca';
   }
   openWork(w.id);
+  const sheet=$('#ug-body');
+  sheet.dataset.linkedSection=background==='games-biblioteca'?'biblioteca':background;
+  sheet.dataset.linkedRoute=location.hash;
+  document.dispatchEvent(new Event('ug-public-page'));
 }
 export function routeUniverse(hash,selection){
   requestedWork='';
@@ -1032,7 +1036,7 @@ function paint(){
         <p>O Universo Gryphon usa a Brevo para enviar a confirmação e a Carta semanal gratuita. A lista é independente do Substack. O endereço da inscrição fica na Brevo, que processa os envios. No banco da Carta guardamos identificadores de controle, as datas do pedido e da confirmação e os códigos de confirmação e cancelamento. O link de confirmação contém o endereço cifrado. Não incluímos a lista no backup do acervo. O pedido expira em 48 horas e a limpeza é diária. A inscrição confirmada dura até você clicar em “Cancelar inscrição” no rodapé de qualquer edição. O clique retira você da lista da Carta na Brevo e remove o registro da inscrição no site. O cancelamento não apaga registros de entrega da Brevo nem afeta outras listas.</p>
         <p>Para limitar abusos, guardamos um identificador da rede por 24 horas, com limpeza diária. Por até 90 dias após a semana da edição, mantemos o identificador interno da inscrição e o estado do envio para evitar repetições. O histórico editorial e as contagens gerais não incluem o endereço.</p>
         <h3>Acessos</h3>
-        <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço no ensaio, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
+        <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço nos ensaios e no Grifo Extra, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. No Grifo Extra, contamos também a origem das aberturas e das leituras por texto. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
         <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
         <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;

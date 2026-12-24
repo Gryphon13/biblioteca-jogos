@@ -940,6 +940,14 @@ await inspect("document.querySelector('.rank-sequence [data-go]').textContent='T
 const rankSize=await inspect('[document.documentElement.scrollWidth,innerWidth]');
 console.log('Ranking aberto · página e tela',rankSize);
 assert.equal(rankSize[0],rankSize[1]);
+const rankOptions=await inspect(`Array.from(document.querySelectorAll('#ranking-panel .rank-fields input[type=checkbox]'),box=>{
+  const label=box.closest('label'),r=document.createRange();
+  r.selectNodeContents(label.lastChild);
+  const text=r.getBoundingClientRect(),b=box.getBoundingClientRect(),row=label.getBoundingClientRect();
+  return b.left===row.left&&text.left>=b.right&&text.left-b.right<16&&row.height>=44&&
+    Math.abs((b.top+b.bottom-text.top-text.bottom)/2)<3;
+})`);
+assert.deepEqual(rankOptions,[true,true,true],'Ranking · cada caixa deve ficar à esquerda e alinhada ao seu texto');
 await click('#ranking-panel [data-end]');
 await until("document.querySelectorAll('#studio-pager button').length===5");
 assert.ok(await inspect("document.querySelector('#ig-form').hidden && document.documentElement.scrollWidth<=innerWidth"));

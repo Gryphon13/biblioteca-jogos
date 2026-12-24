@@ -1,6 +1,6 @@
-import {startVisits} from '../audiencia.js?v=ios128';
+import {startVisits} from '../audiencia.js?v=ios141';
 const essay=document.querySelector('main').dataset.publicArticle;
-for(const link of document.querySelectorAll('main > a')){
+if(essay)for(const link of document.querySelectorAll('main > a')){
   const target=new URL(link.href);
   if(target.origin!==location.origin)continue;
   for(const [key,value] of new URLSearchParams(location.search)){

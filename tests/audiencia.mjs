@@ -142,7 +142,7 @@ owner=false;
 localStorage.getItem=()=> '1';
 arrive('?via=grifo#games');
 assert.deepEqual(visits.slice(2).map(r=>[r.channel,r.item_label]),[
-  ['owner','No Dawn'],['owner_wa','LPs'],['owner_wa','Livros'],['visit','Livros'],['owner','Início e notícias']
+  ['owner','No Dawn'],['owner_wa','LPs'],['owner_wa','Livros'],['visit','Livros'],['owner','Início']
 ]);
 const attributed=renderAudience({...data,shares:{visits:1,owner_visits:3,owner_whatsapp:2,
  owner_landings:[{category:'work',label:'Lateralus',hits:2}],whatsapp_landings:[{category:'article',label:'<Kafka>',hits:1}]}});

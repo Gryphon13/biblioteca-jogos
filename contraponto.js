@@ -3,7 +3,7 @@ import {protect,localCopy} from './edicao.js?v=ios136';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios137';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
-import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios137';
+import {pageURL,shareButton,sharePublic,legacyItem} from './compartilhar.js?v=ios141';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
