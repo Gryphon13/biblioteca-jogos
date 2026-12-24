@@ -1,3 +1,4 @@
+import {publishedLink,needsPostLink} from './story-link.js';
 import {picture} from './pictures.js';
 import {withMusic,postLink,kit,validPages} from './kit.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
@@ -96,7 +97,7 @@ async function notice(subject,content,route='divulgacao',attachment){
   check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
     sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
-    attachment,textContent:content+'\n\nhttps://www.universogryphon.com.br/#'+route
+    attachment,textContent:route?content+'\n\nhttps://www.universogryphon.com.br/#'+route:content
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
 }
@@ -267,6 +268,10 @@ async function action(req){
     if(!story)checkCaption(row.content);
     let shortcut=null;
     if(story){
+      const [sent]=await db('ug_envios?select=post,revision,state,link&post=eq.'+enc(data.id)+'&revision=eq.'+data.revision+'&state=eq.sent').catch(()=>[]);
+      shortcut=publishedLink(sent,data.id,data.revision);
+    }
+    if(story&&!shortcut&&!needsPostLink(row.content)){
       const [link]=await db('ug_links?select=slug&origin=eq.'+enc('post:'+data.id)).catch(()=>[]);
       if(link){
         const [state]=await db('ug_link_service?select=ready').catch(()=>[]);
@@ -279,10 +284,10 @@ async function action(req){
     check(pack,'Confira a música e as imagens antes de enviar.');
     check(await db(story?'rpc/ug_reservar_story':'rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');
     const subject=story?' · Story para o Instagram':' · Artes e legenda para o Instagram';
-    await notice(row.content.headline.replace(/[\r\n]+/g,' ')+subject,pack.body,'divulgacao',pack.attachment);
+    await notice(row.content.headline.replace(/[\r\n]+/g,' ')+subject,pack.body,story?null:'divulgacao',pack.attachment);
     const accepted=new Date().toISOString();
     await db((story?'ug_story_email':'ug_kit_email')+filter,'PATCH',{accepted}).catch(()=>{});
-    return reply({accepted});
+    return reply({accepted,postLinked:story&&!!postLink(shortcut)});
   }
   check(data.action==='queue','Comando inválido.');
   const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved');

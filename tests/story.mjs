@@ -14,12 +14,13 @@ assert(!kit(content,pages));
 assert(!kit(content,[...pages,...pages],true));
 assert(!kit(content,['bad'],true));
 const emails=[];
-let handler,recorded=false;
+let handler,recorded=false,feedPost;
 globalThis.Deno={env:{get:key=>({SUPABASE_URL:'https://example.invalid',CP_BREVO_KEY:'test'})[key]},serve:f=>{handler=f}};
 const owner=(await import('node:fs')).readFileSync(new URL('../supabase/functions/ug-instagram/index.js',import.meta.url),'utf8').match(/const ownerId='([^']+)'/)[1];
 globalThis.fetch=async(url,opt)=>{
   if(url.endsWith('/auth/v1/user'))return Response.json({id:opt.headers.Authorization==='Bearer owner'?owner:'other'});
   if(url.includes('/ug_divulgacao?')&&opt.method==='GET')return Response.json([{content,approved_at:'2026-01-01'}]);
+  if(url.includes('/ug_envios?'))return Response.json(feedPost?[feedPost]:[]);
   if(url.endsWith('/rpc/ug_feed_manual'))return Response.json(3);
   if(url.endsWith('/rpc/ug_reservar_story'))return Response.json(!recorded);
   if(url.includes('/auth/v1/admin/users/'))return Response.json({email:'owner@example.invalid'});
@@ -50,3 +51,22 @@ assert.match(one.body,/Qual desses vocês estão esperando\?/);
 assert.match(one.body,/Ver agenda/);
 assert(!one.body.includes(content.caption));
 assert(!kit(content,pages,true,null,'x'.repeat(91)));
+
+const ranking={rankingVersion:1,section:'#biblioteca',kind:'Jogos',headline:'Retrospectiva',items:[]};
+const wrong='https://nogrifo.com.br/post-c080f9c4?via=ig';
+assert.doesNotMatch(kit(ranking,pages,true,wrong,'Veja no feed','Ver no site').body,/nogrifo|universogryphon|adesivo|Figurinhas|Ver no site/);
+Object.assign(content,ranking,{music:null,delivery:'manual'});
+const post={post:'pauta-1',revision:2,state:'sent',link:'https://www.instagram.com/p/Abcd_123/?igsh=exemplo'};
+for(const job of [null,{...post,state:'queued'},{...post,revision:1},{...post,post:'outra'},{...post,link:wrong},{...post,link:null},post]){
+  feedPost=job;recorded=false;
+  const response=await send('owner');
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).postLinked,job===post);
+  const body=emails.at(-1).textContent;
+  assert.doesNotMatch(body,/nogrifo|universogryphon|igsh=/);
+  if(job===post){
+    assert.ok(body.includes('https://www.instagram.com/p/Abcd_123/'));
+    assert.match(body,/Ver publicação/);
+  }else assert.doesNotMatch(body,/instagram\.com|adesivo|Figurinhas/);
+}
+console.log('Ranking sem link genérico e com post confirmado da mesma revisão OK');

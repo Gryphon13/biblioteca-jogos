@@ -260,7 +260,7 @@ window.fetch=async (input,opts)=>{
     }
     if(data.action==='scene')return Response.json({});
     (window.igActions??=[]).push(data.action);
-    if(data.action==='manual')window.sent={post:data.id,revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',result:'Manual',manual:true,collaboration:data.collaboration};
+    if(data.action==='manual')window.sent={post:data.id,revision:2,link:data.link,state:'sent',updated:'2026-12-21',due:'2026-12-21',result:'Manual',manual:true,collaboration:data.collaboration};
     if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
     return Response.json({revision:2,collaboration:window.sent?.collaboration});
   }
@@ -952,6 +952,8 @@ const priorRank=await inspect("document.querySelector('#studio-pager [aria-press
 await click('[data-format=story]');
 assert.ok(await inspect(`['#ranking-panel','.rank-sequence','[data-sources]','#studio-head','#studio-tools','#studio-wa','#studio-save','#studio-archive','#ig-history','#studio-pager','#feed-caption','#ig-form'].every(q=>!document.querySelector(q)?.getClientRects().length)`));
 assert.ok(await inspect("document.querySelector('#story-text').offsetWidth>0 && document.querySelector('#story-email').offsetWidth>0 && document.documentElement.scrollWidth===innerWidth"));
+assert.ok(await inspect("['#story-sticker','#studio-link','#ng-story'].every(q=>document.querySelector(q).hidden) && !document.querySelector('#story-sticker-name').offsetWidth"));
+assert.equal(await inspect("document.querySelector('#story-text').value"),'Veja a lista completa no feed.');
 await fillText('#story-text','Legenda exclusiva');
 await click('[data-format=feed]');
 assert.equal(await inspect("document.querySelector('#studio-pager [aria-pressed=true]').dataset.page"),priorRank);
@@ -989,12 +991,17 @@ assert.equal(await inspect("document.querySelector('#ig-date').value"),'2027-01-
 assert.deepEqual(await inspect("window.igActions||[]"),[]);
 await until("!document.querySelector('#ig-manual').disabled");
 assert.equal(await inspect("document.querySelector('#ig-invite').value"),'invite');
+await fillText('#ig-permalink','https://www.instagram.com/p/Abcd1234/?igsh=teste');
 await click('#ig-manual');
 await until("!document.querySelector('#ig-collab-record').hidden && document.querySelector('#ig-outcome').value==='pending'");
 await inspect("document.querySelector('#ig-outcome').value='confirmed';document.querySelector('#ig-outcome').dispatchEvent(new Event('change'))");
 await click('#ig-update');
 await until("document.querySelector('#ig-history').textContent.includes('Colaboração confirmada')");
 assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);
+await click('[data-format=story]');
+assert.equal(await inspect("document.querySelector('#story-sticker-name').textContent"),'Ver publicação');
+assert.equal(await inspect("document.querySelector('#studio-link').textContent"),'Copiar link da publicação');
+await click('[data-format=feed]');
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
 console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
 // A preparação não grava nem envia. A confirmação libera só os dois e-mails.

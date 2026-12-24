@@ -1,9 +1,10 @@
+import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning} from './extra-post.js?v=ios142';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios142';
 import {pageURL,preferredLink} from './compartilhar.js?v=ios142';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios137';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios143';
 import {studioLink} from './links.js?v=ios142';
 import {campaign,taggedLink} from './audiencia.js?v=ios141';
 import {rankEditor,freshRanking} from './ranking.js?v=ios137';
@@ -180,6 +181,14 @@ export async function mountStudio(root,ctx){
     $('#ig-history').hidden=story;
     $('#story-save').hidden=!storyEdits.has(current.id)||current.status==='idea';
     $('#studio-copy').hidden=story;
+    const post=publishedLink(j,current.id,current.revision);
+    const showLink=!!post||!needsPostLink(c);
+    $('#studio-link').hidden=!showLink;
+    $('#studio-link').textContent=post?'Copiar link da publicação':'Copiar link do Story';
+    $('#story-sticker-name').parentElement.hidden=!showLink;
+    $('#story-sticker-name').textContent=post?'Ver publicação':$('#story-sticker-name').dataset.label;
+    $('#story-sticker').hidden=!showLink;
+    $('#studio-files p').hidden=story||!showLink;
     const longStory=$('#story-text').value.length>90;
     $('#story-save').disabled=busy||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
     $('#story-text').readOnly=busy;
@@ -187,7 +196,9 @@ export async function mountStudio(root,ctx){
     const storySent=storyKits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#story-hint').textContent=!savedPost?'Volte ao Feed e salve o rascunho para enviar o Story.':
       problem?($('#studio-alert').textContent?'':'Conclua a revisão no Feed para enviar a arte.'):storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
-      'Você recebe a arte, a legenda curta e o endereço para a figurinha de link. A publicação fica com você.';
+      post?'O e-mail inclui o link da publicação no Instagram.':
+      showLink?'Você recebe a arte, a legenda curta e o endereço para a figurinha de link. A publicação fica com você.':
+      'Você recebe a arte e a legenda do Story.';
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
     $('#ig-record').hidden=story||block||!['draft','approved'].includes(current.status);
@@ -238,9 +249,9 @@ export async function mountStudio(root,ctx){
       const canvas=$('canvas');
       if(canvas.width!==1080||canvas.height!==1920)throw Error('Aguarde a prévia vertical.');
       const pages=[canvas.toDataURL('image/jpeg',.92).split(',')[1]];
-      const {accepted}=await instagram({action:'story',id,revision,pages,storyCaption:oneLine($('#story-text').value),sticker:$('#story-sticker-name').textContent});
+      const {accepted,postLinked}=await instagram({action:'story',id,revision,pages,storyCaption:oneLine($('#story-text').value),sticker:$('#story-sticker-name').textContent});
       storyKits.unshift({post:id,revision,accepted});
-      msg.textContent='Envio aceito pela Brevo. Confira a arte e o link no seu e-mail. Nada foi publicado no Instagram.';
+      msg.textContent=postLinked?'Envio aceito pela Brevo com a arte e o link da publicação no Instagram.':'Envio aceito pela Brevo. Confira a arte no seu e-mail.';
     }catch(e){msg.textContent=e.message||'Não foi possível enviar. Confira seu e-mail antes de repetir.'}
     finally{
       busy=false;
@@ -282,7 +293,7 @@ export async function mountStudio(root,ctx){
         const result=await instagram({action,id,revision,link,collaboration});
         current.status='approved';current.revision=result.revision;
         saved=saved.map(row=>row.id===id?structuredClone(current):row);
-        jobs.unshift({post:id,revision:result.revision,manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
+        jobs.unshift({post:id,revision:result.revision,link:postLink(link),manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
         msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.';
         await history().catch(()=>{});
       }
@@ -549,7 +560,7 @@ export async function mountStudio(root,ctx){
           <button type="button" class="tool" id="story-save">Salvar legenda</button>
           <small id="story-status" role="status"></small>
           <button type="button" class="tool" id="story-email" disabled>Enviar Story por e-mail</button>
-          <small>Adesivo de link · <strong id="story-sticker-name">${sticker}</strong></small>
+          <small>Adesivo de link · <strong id="story-sticker-name" data-label="${sticker}">${sticker}</strong></small>
           <button type="button" class="tool" id="story-sticker">Copiar texto do adesivo</button>
           <small id="story-hint"></small>
           <small id="story-message" role="status"></small>
@@ -610,9 +621,9 @@ export async function mountStudio(root,ctx){
       <div id="ig-record" hidden>
         <label>Como publicou no Instagram?<select id="ig-actual">${collabOptions}</select></label>
         <small>Confirme só quando @universo.gryphon e @fabiosouza.psi aparecerem juntos no post.</small>
+        <label>Link do post para o Story (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
         <button type="button" class="tool" id="ig-manual" aria-describedby="ig-record-hint">Já publiquei no Instagram</button>
         <small id="ig-record-hint"></small>
-        <label>Link da publicação (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
       </div>
       <div id="ig-collab-record" hidden>
         <label>Colaboração com @fabiosouza.psi<select id="ig-outcome">${collabOptions}</select></label>
@@ -684,7 +695,7 @@ export async function mountStudio(root,ctx){
       }
     }
     $('#story-copy').onclick=()=>storyCopy(oneLine(field.value),true);
-    $('#story-sticker').onclick=()=>storyCopy(sticker);
+    $('#story-sticker').onclick=()=>storyCopy($('#story-sticker-name').textContent);
     box.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>{
       if(busy)return;
       story=b.dataset.format==='story';
@@ -855,7 +866,8 @@ export async function mountStudio(root,ctx){
       $('#studio-copy-wa').onclick=()=>copy(c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
-    if(c.extraId){
+    if(needsPostLink(c))$('#ng-story').hidden=true;
+    else if(c.extraId){
       const storyLink=$('#ng-story');
       storyLink.hidden=true;
       const direct='https://www.universogryphon.com.br/#extras/'+c.extraId;
@@ -866,7 +878,11 @@ export async function mountStudio(root,ctx){
     else if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
       try{await navigator.clipboard.writeText(url);app.toast('Link copiado.')}catch{prompt('Copie o link',url)}
     });
-    $('#studio-link').onclick=()=>copy($('#ng-story').dataset.share||campaign('ig-gryphon',c.section));
+    $('#studio-link').onclick=()=>{
+      const post=publishedLink(jobFor(id),id,current.revision);
+      if(post)return copy(post);
+      if(!needsPostLink(c))return copy($('#ng-story').dataset.share||campaign('ig-gryphon',c.section));
+    };
     preview();controls();loadPictures();
   }
   function ready(){

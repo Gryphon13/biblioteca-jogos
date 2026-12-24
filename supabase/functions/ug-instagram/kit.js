@@ -1,11 +1,7 @@
 // A confirmação de publicação manual nunca chama a Meta.
 export const withMusic=c=>c.delivery?c.delivery==='music':['Contraponto','Na vitrola'].includes(c.kind);
-export function postLink(input){
-  const raw=String(input||'').trim();
-  if(!raw)return null;
-  const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reel)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
-  return path?'https://www.instagram.com/'+path[1]+'/':false;
-}
+import {postLink,needsPostLink} from './story-link.js';
+export {postLink};
 export const MAX_PAGES=20;
 export function validPages(pages,n){
   return Number.isInteger(n)&&n>=1&&n<=MAX_PAGES&&Array.isArray(pages)&&pages.length===n&&
@@ -24,15 +20,16 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
   if(story){
     const phrase=String(caption??'').replace(/\s+/gu,' ').trim();
     if(phrase.length>90)return null;
-    const label=['Ler com música','Ler o ensaio','Ver ofertas','Conhecer No Dawn','Ver agenda','Abrir ficha','Ver no site'].includes(sticker)?sticker:'';
+    const post=postLink(shortcut);
+    const label=post?'Ver publicação':['Ler com música','Ler o ensaio','Ver ofertas','Conhecer No Dawn','Ver agenda','Abrir ficha','Ver no site'].includes(sticker)?sticker:'';
     const section=/^#[a-zA-Z0-9_/-]+$/.test(content.section)?content.section:'#inicio';
-    const link=shortcut||'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section;
+    const link=post||(needsPostLink(content)?null:shortcut||'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section);
     const body=[
       content.kind+' · '+content.headline,
       'Salve a imagem vertical no Fotos. No Instagram, confira se está em @universo.gryphon e toque em + e em Story. Selecione a imagem sem recortar.',
-      'Em Figurinhas, escolha Link e cole este endereço:',
+      link?'Em Figurinhas, escolha Link e cole este endereço.':'',
       link,
-      label?'Texto do adesivo · '+label:'',
+      link&&label?'Texto do adesivo · '+label:'',
       phrase?'Legenda do Story':'',
       phrase,
       music?'Se a gravação estiver disponível, use a figurinha Música e procure por “'+search+'”.\n'+song+'\n'+listen:'',
