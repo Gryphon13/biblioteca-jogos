@@ -2,7 +2,7 @@
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate} from './arte.js?v=ios137';
+import {shortDate} from './arte.js?v=ios145';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -126,7 +126,8 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
   ];
   for(const [key,kind,section,kinds,first,why,ask,palette] of sets){
     const library=key==='game'?games:works.filter(x=>kinds.includes(x.kind)&&(key==='tela'?x.recommended:x.collected));
-    const candidates=library.filter(w=>!recent.has(w.title)&&source(w)!=='tipo:obra'&&!/^data:/.test(source(w))&&w.title.length<=64&&w.title!=='Untitled'&&
+    const candidates=library.filter(w=>(key!=='album'||!(w.genres||[]).some(g=>/^infantil$/i.test(g.trim())))&&
+      !recent.has(w.title)&&source(w)!=='tipo:obra'&&!/^data:/.test(source(w))&&w.title.length<=64&&w.title!=='Untitled'&&
       (key!=='game'||w.line&&pt(w.line)));
     const w=pick(key,candidates);
     if(!w)continue;

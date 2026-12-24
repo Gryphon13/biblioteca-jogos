@@ -4,12 +4,12 @@ import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios142';
 import {pageURL,preferredLink} from './compartilhar.js?v=ios144';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios143';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios145';
 import {studioLink} from './links.js?v=ios142';
 import {campaign,taggedLink} from './audiencia.js?v=ios144';
-import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ios144';
-import {paint,checkRank} from './ranking-art.js?v=ios137';
-import {money,shortDate,deadline} from './arte.js?v=ios137';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ios145';
+import {paint,checkRank} from './ranking-art.js?v=ios145';
+import {money,shortDate,deadline} from './arte.js?v=ios145';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -377,7 +377,7 @@ export async function mountStudio(root,ctx){
     $('#studio-phrase').hidden=!n;
     $('#studio-tools').hidden=story||!content.editorial;
     $('#studio-slide-field').hidden=!n;
-    const item=content.items[n?n-1:0];
+    const item=!n&&content.albumCover?content.albumCover:content.items[n?n-1:0];
     if(content.rankingVersion){
       $('#studio-tools details').hidden=!n||!!item.question;
       $('#studio-type').hidden=true;
@@ -392,7 +392,7 @@ export async function mountStudio(root,ctx){
       const tag=(n?item.tag:content.subtitle)||'';
       if($('#studio-tag').value!==tag)$('#studio-tag').value=tag;
       if(content.extraId)$('#studio-tools details').hidden=!n;
-      $('#studio-picture').textContent=content.extraId?'Imagem deste cartão':content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
+      $('#studio-picture').textContent=content.albumCover?(n?'Foto da página '+n:'Foto da capa'):content.extraId?'Imagem deste cartão':content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
     }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
@@ -429,7 +429,7 @@ export async function mountStudio(root,ctx){
   function loadPictures(){
     pictureError=false;
     const slides=current.content.items.filter(i=>i.scene);
-    const custom=current.content.rankingVersion&&current.content.layout==='custom'&&current.content.coverPhoto;
+    const custom=current.content.albumCover?.scene||(current.content.rankingVersion&&current.content.layout==='custom'&&current.content.coverPhoto);
     if(custom)slides.push({scene:custom});
     customImage=null;
     const target=current,seq=++loading;
@@ -774,16 +774,17 @@ export async function mountStudio(root,ctx){
     $('#studio-slide').oninput=e=>{if(page){c.items[page-1].title=e.target.value;rankingTools?.sequence();change();preview()}};
     $('#studio-tag').oninput=e=>{if(page)c.items[page-1].tag=e.target.value;else c.subtitle=e.target.value;change();preview()};
     const reloadScene=()=>{pictures=Array(c.items.length).fill(null);change();loadPictures();preview();controls()};
+    const photoItem=()=>!page&&c.albumCover?c.albumCover:c.items[Math.max(page-1,0)];
     $('#studio-type').onclick=()=>{
-      const item=c.items[Math.max(page-1,0)];
+      const item=photoItem();
       item.originalScene??=item.scene;item.scene='tipo:frase';reloadScene();
     };
     $('#studio-restore').onclick=()=>{
-      const item=c.items[Math.max(page-1,0)];
+      const item=photoItem();
       if(item.originalScene){item.scene=item.originalScene;delete item.originalScene;reloadScene()}
     };
     $('#studio-photo').onchange=async e=>{
-      const photo=e.target.files[0],item=c.items[Math.max(page-1,0)];
+      const photo=e.target.files[0],item=photoItem();
       if(!photo||busy||locked(id)||current.status==='archived')return;
       e.target.value='';
       try{

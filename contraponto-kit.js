@@ -1,5 +1,5 @@
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ios143';
-import {draw} from './arte.js?v=ios137';
+import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ios145';
+import {draw} from './arte.js?v=ios145';
 
 // No public lookup of an unpublished article. Build the two formats locally.
 export function manualMaterials(row,related,date){

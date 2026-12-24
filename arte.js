@@ -265,6 +265,6 @@ function editorial(c,data,h,page,image){
   }
   c.fillStyle=accent;c.globalAlpha=.48;c.fillRect(72,1210,936,2);c.globalAlpha=1;
   label('@universo.gryphon',72,1281,400,32);
-  label(story||page===data.items.length?'Encontra lá no Grifo':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
+  label(story||page===data.items.length?data.signoff||'Encontra lá no Grifo':page?(page+1)+' / '+(data.items.length+1)+'    →':'Deslize para ler   →',1008,1281,490,31,accent,'right');
   c.restore();
 }

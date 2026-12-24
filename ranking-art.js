@@ -1,4 +1,4 @@
-import {draw} from './arte.js?v=ios137';
+import {draw} from './arte.js?v=ios145';
 export const entries=c=>c.items.filter(x=>!x.question);
 export function orderFor(n,best,seed=0){
   if(n===10&&!seed)return best?[3,6,0,7,2,8,1,9,4,5]:[6,9,4,5,1,2,7,0,3,8];
@@ -134,6 +134,7 @@ function tile(im,best,pos,podium){
 }
 export function paint(canvas,c,story,n,pics,custom){
  const img=pics[n-1];
+ if(!n&&c.albumCover)return draw(canvas,c,story,0,custom);
  if(!c.rankingVersion)return draw(canvas,c,story,n,c.extraId&&!n?pics.extraCover:pics[Math.max(0,n-1)]);
  if(!n)return opening(canvas,c,pics,story,custom);
  const item=c.items[n-1],data={...c,ranking:null};
