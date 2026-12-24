@@ -1,4 +1,4 @@
-import {cardTools,libraryTools} from './cartoes.js?v=ios137';
+import {cardTools,libraryTools} from './cartoes.js?v=ios142';
 import {groupLink,groupPicker,manageGroups} from './grupos.js?v=ios137';
 // No Grifo. A zona pública só resolve um endereço por vez.
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

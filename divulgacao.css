@@ -67,7 +67,10 @@
 #ig-record,#ig-collab-record{display:grid;gap:8px;grid-template-columns:minmax(0,1fr);padding:14px;border:1px solid var(--ug-rule);background:var(--control-bg);border-radius:20px}
 #ig-record #ig-manual{justify-content:center;white-space:normal;background:#126954;color:#fff;font-weight:650}
 #ig-record label{margin-top:4px}
-#studio-story-tools{display:grid;gap:8px;width:min(100%,335px);text-align:center}
+#studio-editor .studio-feed{display:contents}
+#studio-story-tools{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;text-align:left}
+#studio-story-tools #story-sticker{justify-self:start}
+#studio-story-tools #story-hint:not(:empty){margin-top:4px}
 #studio-story-tools #story-email{background:#2457aa;color:#fff;justify-content:center;white-space:normal}
 #story-message:empty,#ig-tags:empty{display:none}
 #ug-studio #ig-tags{color:var(--accent);font-weight:650}

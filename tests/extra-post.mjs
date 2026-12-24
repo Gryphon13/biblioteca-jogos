@@ -12,3 +12,6 @@ assert.equal(extraWarning(post,row),'');
 assert.match(extraWarning(post,{...row,published_at:null}),/bloqueada/);
 assert.match(extraWarning(post,{...row,updated_at:'2026-12-24'}),/desatualizado/);
 assert.match(extraWarning({...post,extraStale:true},row),/desatualizado/);
+const short='https://nogrifo.com.br/um-texto';
+assert.ok(extraPost(row,body,['Primeiro.'],short).caption.endsWith(short));
+assert.ok(post.caption.endsWith('/#extras/local'));

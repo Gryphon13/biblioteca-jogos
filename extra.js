@@ -1,5 +1,5 @@
-import {extraPost,openPost} from './extra-post.js?v=ios137';
-import {shareButton,sharePublic} from './compartilhar.js?v=ios141';
+import {extraPost,openPost} from './extra-post.js?v=ios142';
+import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ios142';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ios136';
 import {prepareCover} from './capas.js?v=ios120';
@@ -81,7 +81,8 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       if(submit.disabled||form.hidden||!isAdmin())return;
       submit.disabled=true;
       try{
-        const content=extraPost(row,body,parts),id='extra-'+crypto.randomUUID();
+        const address=await preferredLink(fallback(row),'extra',Date.parse(row.updated_at));
+        const content=extraPost(row,body,parts,address),id='extra-'+crypto.randomUUID();
         // Outra aba pode ter criado uma divulgação durante a seleção dos trechos.
         const latest=await latestPost(row);
         if(!form.isConnected||!isAdmin())return;
@@ -109,7 +110,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       const url=await checkPreview(r,box);
       if(!box.isConnected||!published().includes(r))return;
       const text=plainProse(r.body);
-      await sharePublic(url,r.title,isAdmin()&&text.includes(selection)?selection:'','extra',isAdmin()?text.split(/\n+/).filter(Boolean):[]);
+      await sharePublic(url,r.title,isAdmin()&&text.includes(selection)?selection:'','extra',isAdmin()?text.split(/\n+/).filter(Boolean):[],url===fallback(r)?undefined:Date.parse(r.updated_at));
     }finally{button.disabled=false}
   });
   async function read(query,owner=false){

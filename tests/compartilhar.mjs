@@ -66,3 +66,24 @@ await sharePublic(stale,'Um jogo de carteiro','','article');
 assert.equal(captured.url,'https://www.universogryphon.com.br/ensaio/um-jogo-de-carteiro-ABC/');
 const {groupLink}=await import('../grupos.js');
 assert.equal(groupLink(captured.url,'123456abcdef'),captured.url+'?via=wa&g=123456abcdef');
+
+// O mesmo botão do Extra recebe a URL estática e a versão do texto publicado.
+const full='https://www.universogryphon.com.br/extra/local/';
+const index={routes:{'#extras/local':'um-extra','#contraponto/ler/carteiro':'carteiro'},extraVersions:{'um-extra':'12345'}};
+globalThis.location=new URL(site);
+globalThis.fetch=async()=>Response.json(index);
+const timer=globalThis.setTimeout;
+globalThis.setTimeout=(fn,ms)=>timer(fn,ms).unref();
+await sharePublic(full,'Texto','','extra',[],12345);
+assert.equal(captured.url,short+'um-extra');
+assert.equal(groupLink(captured.url,'123456abcdef'),short+'um-extra?via=wa&g=123456abcdef');
+await sharePublic(full,'Texto','','extra',[],12346);
+assert.equal(captured.url,full);
+await sharePublic(site+'extras/local','Texto','','extra');
+assert.equal(captured.url,site+'extras/local');
+await sharePublic(site+'contraponto/ler/carteiro','Ensaio','','article');
+assert.equal(captured.url,short+'carteiro');
+await sharePublic(site+'livros?tipo=Livro&outro=abc','Filtro');
+assert.equal(captured.url,site+'livros?tipo=Livro&outro=abc');
+globalThis.setTimeout=timer;
+console.log('Atalhos, prévia desatualizada, filtros e grupo OK');

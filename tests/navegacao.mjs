@@ -948,6 +948,17 @@ const rankOptions=await inspect(`Array.from(document.querySelectorAll('#ranking-
     Math.abs((b.top+b.bottom-text.top-text.bottom)/2)<3;
 })`);
 assert.deepEqual(rankOptions,[true,true,true],'Ranking · cada caixa deve ficar à esquerda e alinhada ao seu texto');
+const priorRank=await inspect("document.querySelector('#studio-pager [aria-pressed=true]').dataset.page");
+await click('[data-format=story]');
+assert.ok(await inspect(`['#ranking-panel','.rank-sequence','[data-sources]','#studio-head','#studio-tools','#studio-wa','#studio-save','#studio-archive','#ig-history','#studio-pager','#feed-caption','#ig-form'].every(q=>!document.querySelector(q)?.getClientRects().length)`));
+assert.ok(await inspect("document.querySelector('#story-text').offsetWidth>0 && document.querySelector('#story-email').offsetWidth>0 && document.documentElement.scrollWidth===innerWidth"));
+await fillText('#story-text','Legenda exclusiva');
+await click('[data-format=feed]');
+assert.equal(await inspect("document.querySelector('#studio-pager [aria-pressed=true]').dataset.page"),priorRank);
+assert.ok(await inspect(`document.querySelector('#ranking-panel').offsetWidth>0 && document.querySelector('.rank-fields details').open && document.querySelector('[data-row=\"1\"] [data-go]').textContent.includes('Título de teste')`));
+await click('[data-format=story]');
+assert.equal(await inspect("document.querySelector('#story-text').value"),'Legenda exclusiva');
+await click('[data-format=feed]');
 await click('#ranking-panel [data-end]');
 await until("document.querySelectorAll('#studio-pager button').length===5");
 assert.ok(await inspect("document.querySelector('#ig-form').hidden && document.documentElement.scrollWidth<=innerWidth"));

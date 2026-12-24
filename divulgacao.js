@@ -1,10 +1,10 @@
-import {takePost,extraWarning} from './extra-post.js?v=ios137';
+import {takePost,extraWarning} from './extra-post.js?v=ios142';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
-import {libraryTools} from './cartoes.js?v=ios137';
-import {pageURL} from './compartilhar.js?v=ios141';
+import {libraryTools} from './cartoes.js?v=ios142';
+import {pageURL,preferredLink} from './compartilhar.js?v=ios142';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios137';
-import {studioLink} from './links.js?v=ios137';
+import {studioLink} from './links.js?v=ios142';
 import {campaign,taggedLink} from './audiencia.js?v=ios141';
 import {rankEditor,freshRanking} from './ranking.js?v=ios137';
 import {paint,checkRank} from './ranking-art.js?v=ios137';
@@ -176,17 +176,17 @@ export async function mountStudio(root,ctx){
     $('#ig-form').hidden=c.delivery==='manual'||music||unavailable||problem||excessTags;
     $('#ig-phone').hidden=block||story||current.status==='archived';
     $('#studio-story-tools').hidden=!story||current.status==='archived';
-    $('#feed-caption').hidden=story;
-    $('#studio-count').hidden=story;
-    $('#ig-tags').hidden=story;
+    for(const group of editor.querySelectorAll('[data-feed-only]'))group.hidden=story;
+    $('#ig-history').hidden=story;
+    $('#story-save').hidden=!storyEdits.has(current.id)||current.status==='idea';
     $('#studio-copy').hidden=story;
     const longStory=$('#story-text').value.length>90;
     $('#story-save').disabled=busy||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
     $('#story-text').readOnly=busy;
     $('#story-email').disabled=!story||!savedPost||busy||problem||longStory||!file;
     const storySent=storyKits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
-    $('#story-hint').textContent=!savedPost?'Salve o rascunho para enviar o Story.':
-      problem?$('#studio-alert').textContent:storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
+    $('#story-hint').textContent=!savedPost?'Volte ao Feed e salve o rascunho para enviar o Story.':
+      problem?($('#studio-alert').textContent?'':'Conclua a revisão no Feed para enviar a arte.'):storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
       'Você recebe a arte, a legenda curta e o endereço para a figurinha de link. A publicação fica com você.';
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=unavailable||busy||problem||excessTags||music&&!track.title?.trim();
@@ -355,7 +355,7 @@ export async function mountStudio(root,ctx){
     for(const b of box.querySelectorAll('[data-format]'))b.setAttribute('aria-pressed',String(b.dataset.format===(story?'story':'feed')));
     $('#studio-size').textContent=story?'1080 × 1920 · Story':pictures.length?'1080 × 1350 · '+(n+1)+' de '+(pictures.length+1):'1080 × 1350 · Feed';
     $('#studio-phrase').hidden=!n;
-    $('#studio-tools').hidden=!content.editorial;
+    $('#studio-tools').hidden=story||!content.editorial;
     $('#studio-slide-field').hidden=!n;
     const item=content.items[n?n-1:0];
     if(content.rankingVersion){
@@ -517,7 +517,7 @@ export async function mountStudio(root,ctx){
     const blocked=!!c.extraId&&(!approved||!!note||!!overflow);
     $('#studio-zip').hidden=blocked||!pages.length;
     $('#studio-all').hidden=blocked||!pages.length||!navigator.canShare?.({files:pages});
-    $('#studio-download').textContent=pictures.length&&!story?'Salvar página '+(page+1):'Salvar arte';
+    $('#studio-download').textContent=story?'Salvar Story':pictures.length?'Salvar página '+(page+1):'Salvar arte';
     $('#studio-share').hidden=blocked||!file||!navigator.canShare?.({files:[file]});
     $('#studio-reset').hidden=dirty||!(approved||archived);
     $('#studio-archive').hidden=archived||dirty;
@@ -545,15 +545,16 @@ export async function mountStudio(root,ctx){
         <div id="studio-story-tools" hidden>
           <label>Legenda do Story<textarea id="story-text" rows="2" maxlength="90" data-counter="story-length" aria-describedby="story-count" placeholder="Uma frase curta"></textarea></label>
           <small id="story-count"><span class="char-count" id="story-length"></span>Uma linha, sem parágrafos</small>
-          <button type="button" class="tool" id="story-copy">Copiar legenda do Story</button>
-          <button type="button" class="tool" id="story-save">Salvar só a legenda do Story</button>
+          <button type="button" class="tool" id="story-copy">Copiar legenda</button>
+          <button type="button" class="tool" id="story-save">Salvar legenda</button>
           <small id="story-status" role="status"></small>
-          <button type="button" class="tool" id="story-email" disabled>Enviar arte do Story por e-mail</button>
-          <small>Texto sugerido para o adesivo de link · <strong id="story-sticker-name">${sticker}</strong></small>
+          <button type="button" class="tool" id="story-email" disabled>Enviar Story por e-mail</button>
+          <small>Adesivo de link · <strong id="story-sticker-name">${sticker}</strong></small>
           <button type="button" class="tool" id="story-sticker">Copiar texto do adesivo</button>
           <small id="story-hint"></small>
           <small id="story-message" role="status"></small>
         </div>
+        <div class="studio-feed" data-feed-only>
         <button class="tool" id="ig-swap" hidden>Trocar este jogo</button>
         <div id="studio-tools" hidden>
           ${c.rankingVersion?'<div id="rank-score-wrap"><label>Nota<input type="number" id="rank-score" min="0" step="any"></label><label>Prêmio ou destaque<input id="rank-award" maxlength="40"></label></div>':''}
@@ -597,7 +598,9 @@ export async function mountStudio(root,ctx){
       ${external(i.meta)?`<br><a href="${esc(i.meta)}" target="_blank" rel="noopener noreferrer">Metacritic · ${esc(i.platform)} · ${esc(i.score)}/100 ↗</a>`:''}</p>`).join('')}
       <a class="ug-link" href="${esc(c.section)}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
       ${c.extraId?'<details hidden id="extra-review"><summary>Revisar com o texto publicado</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit"></pre><button type="button" class="tool">Conferi o texto e as artes</button></details>':''}
+      </div>
       <p id="studio-alert" role="status"></p><button id="ig-retry" class="tool" hidden>Recarregar cenas</button>
+      <div class="studio-feed" data-feed-only>
       <div class="ug-actions">
         <button id="studio-save" class="tool">Salvar rascunho</button>
         <button id="studio-approve" class="tool">Aprovar só para exportar</button>
@@ -630,8 +633,9 @@ export async function mountStudio(root,ctx){
         <button class="tool" id="ig-email">Enviar artes e legenda por e-mail</button>
         <small id="ig-hint"></small>
       </div>
+      </div>
       <small role="status" id="ig-message"></small>
-      <div id="studio-files"  hidden><p>Para publicar manualmente, salve os arquivos. No Story, cole o endereço no adesivo de link.</p>
+      <div id="studio-files" hidden><p data-feed-only>Para publicar manualmente, salve os arquivos. No Story, cole o endereço no adesivo de link.</p>
       <div class="ug-actions"><button class="tool" id="studio-download">Salvar arte</button>
       <button class="tool" id="studio-zip">Baixar carrossel (.zip)</button><button class="tool" id="studio-all">Compartilhar carrossel</button><button class="tool" id="studio-share">Compartilhar arte</button>
       <button class="tool" id="studio-copy">Copiar legenda do feed</button>
@@ -851,7 +855,14 @@ export async function mountStudio(root,ctx){
       $('#studio-copy-wa').onclick=()=>copy(c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
-    if(c.extraId)$('#ng-story').hidden=true;
+    if(c.extraId){
+      const storyLink=$('#ng-story');
+      storyLink.hidden=true;
+      const direct='https://www.universogryphon.com.br/#extras/'+c.extraId;
+      preferredLink(direct,'extra',Date.parse(c.extraStamp)).then(address=>{
+        if(storyLink.isConnected&&address!==direct)storyLink.dataset.share=address+'?via=ig';
+      });
+    }
     else if(current.status!=='idea')studioLink($('#ng-story'),app,current.id,async url=>{
       try{await navigator.clipboard.writeText(url);app.toast('Link copiado.')}catch{prompt('Copie o link',url)}
     });
@@ -943,10 +954,11 @@ export async function mountStudio(root,ctx){
     essay.replaceChildren(...articles.map(a=>new Option(a.content.title,a.id)));
     essay.disabled=compose.disabled=!articles.length;
     if(!articles.length)essay.add(new Option('Sem ensaios disponíveis',''));
-    compose.onclick=()=>{
+    compose.onclick=async()=>{
       if(!active()||busy||!essay.value||dirty&&!confirm(discard))return;
       const row=articles.find(a=>a.id===essay.value);
-      const url=taggedLink(pageURL('contraponto/ler/'+row.id),'wa');
+      const url=taggedLink(await preferredLink(pageURL('contraponto/ler/'+row.id),'article'),'wa');
+      if(!active()||busy||essay.value!==row.id)return;
       const draft=themeDraft(row,ctx.related('cp:'+row.id),today(),week(),url);
       if(!saved.some(r=>r.id===draft.id))ideas=[draft,...ideas.filter(i=>i.id!==draft.id)];
       list();edit(draft.id);

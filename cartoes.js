@@ -26,8 +26,8 @@ export async function fromMedia(key){
   return {url,title,source,image,video,date};
 }
 const valid=code=>/^[a-z0-9]+(-[a-z0-9]+)*$/.test(code||'')&&code.length<=60;
-export async function smartLink(address,route,kind){
-  if(typeof location==='undefined'||!location.hostname.endsWith('universogryphon.com.br'))return address;
+export async function smartLink(address,route,kind,version){
+  if(typeof location==='undefined'||!['www.universogryphon.com.br','universogryphon.com.br'].includes(location.hostname))return address;
   const u=new URL(address);
   if(u.origin==='https://nogrifo.com.br')return address;
   const media=['video','news'].includes(kind);
@@ -36,6 +36,8 @@ export async function smartLink(address,route,kind){
   if(!index?.routes)return address;
   if(media)route=await mediaRoute(address,kind);
   const code=index.routes[route];
+  // O catálogo só confirma as versões cujo cartão reproduz título, resumo e foto.
+  if(route.startsWith('#extras/')&&(!version||index.extraVersions?.[code]!==String(version)))return address;
   return valid(code)?'https://nogrifo.com.br/'+code:address;
 }
 export async function saveCard(code,changes){
@@ -58,7 +60,7 @@ export function cardTools(root,url){
   root.innerHTML='<div class="ug-send"><button type="button" class="tool" data-preview-edit>Ver e editar prévia</button><button type="button" class="tool" data-get-qr>QR Code</button></div><div class="ug-qr"></div>';
   root.querySelector('[data-preview-edit]').onclick=()=>editCard(slug).catch(()=>app.toast('Não foi possível abrir a prévia.'));
   root.querySelector('[data-get-qr]').onclick=async()=>{
-    const {showQR}=await import('./links.js?v=ios137');
+    const {showQR}=await import('./links.js?v=ios142');
     showQR(root.querySelector('.ug-qr'),slug);
   };
 }

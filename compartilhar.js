@@ -1,4 +1,4 @@
-import {smartLink,cardTools} from './cartoes.js?v=ios137';
+import {smartLink,cardTools} from './cartoes.js?v=ios142';
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
 import {trackShare,taggedLink} from './audiencia.js?v=ios141';
 // Derive links from public routes only. Never copy the browser URL or session.
@@ -108,7 +108,13 @@ export function shareButton(url,title,label='',text='',kind='page'){
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
 }
 
-export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
+export function preferredLink(url,kind,version){
+  const u=new URL(url);
+  const extra=u.origin==='https://www.universogryphon.com.br'&&u.pathname.match(/^\/extra\/([\w-]+)\/$/);
+  const route=extra?'#extras/'+extra[1]:originalRoute.get(url)||(url.startsWith(site)?u.hash:'');
+  return smartLink(url,route,kind,version).catch(()=>url);
+}
+export async function sharePublic(url,title,text='',kind='page',paragraphs=[],version){
   if(!safe(url))return;
   // A aba pode estar aberta desde antes da geração da página do novo ensaio.
   if(kind==='article'&&url.startsWith(site+'contraponto/ler/')&&typeof document!=='undefined'){
@@ -117,9 +123,9 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
     url=pageURL(route)||url;
   }
   const direct=url;
-  const route=originalRoute.get(url)||(url.startsWith(site)?url.slice(site.length-1):'');
-  if(kind!=='extra')url=await smartLink(url,route,kind).catch(()=>direct);
-  const media=direct!==url&&['news','video'].includes(kind);
+  url=await preferredLink(url,kind,version);
+  const shortened=direct!==url;
+  const media=shortened&&['news','video'].includes(kind);
   const marked=taggedLink(url);
   const personal=canGroup();
   const outside=personal&&marked===url;
@@ -153,7 +159,7 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[]){
   if(personal&&url.startsWith('https://nogrifo.com.br/')){
     const tools=document.createElement('div');input.after(tools);cardTools(tools,url);
   }
-  if(media||direct!==url){
+  if(shortened){
     const original=document.createElement('button');original.className='ug-pin';original.type='button';
     original.textContent=media?'Copiar link da fonte original':'Copiar endereço completo';
     original.onclick=()=>copy(media?direct:taggedLink(direct));
