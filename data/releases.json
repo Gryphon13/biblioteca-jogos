@@ -3446,7 +3446,8 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/toxic-crusaders/9N9T20K4QXXH",
    "XBO": "https://www.xbox.com/pt-BR/games/store/toxic-crusaders/9N9T20K4QXXH"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Erosion",
@@ -3462,7 +3463,8 @@
   "studio": "Plot Twist",
   "steamBR": "2027-04-02",
   "earlyAccess": false,
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Spyro: A Realm Beyond",
@@ -3477,9 +3479,11 @@
   "summary": "Spyro: A Realm Beyond is an upcoming platform video game developed by Toys for Bob and published by Activision. The ninth mainline…",
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/spyro-a-realm-beyond/9PHJCLJPZWX4",
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/spyro-a-realm-beyond-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/spyro-a-realm-beyond-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UP0002-PPSA26526_00-SARBGAME00000001"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Exodus",
@@ -3497,9 +3501,11 @@
   "steamBR": "2027-04-07",
   "earlyAccess": false,
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/exodus/9NZRHCH0PL9B"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/exodus/9NZRHCH0PL9B",
+   "PS5": "https://store.playstation.com/pt-br/product/UP2037-PPSA27834_00-0502247007927604"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Final Fantasy VII Revelation",
@@ -3517,9 +3523,11 @@
   "steamBR": "2027-04-08",
   "earlyAccess": false,
   "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/final-fantasy-vii-revelation-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/final-fantasy-vii-revelation-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UP0082-PPSA37338_00-0230363907481835"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Xelan Force AE (JP)",
@@ -3543,7 +3551,8 @@
   "summary": "A third-person survival horror game that you play as a girl with psychic power who tries to escape from a secret lab and is pursued by deadly stalkers.",
   "studio": "MOON CATALYST CO., LTD.",
   "steamBR": "2027-04-15",
-  "earlyAccess": false
+  "earlyAccess": false,
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Stronghold 4",
@@ -3588,7 +3597,8 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/kitaria-fables-2/9P35XSFCDFXB"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Lufia I & II: The Sinistrals Saga",
@@ -3603,7 +3613,8 @@
   "artChecked": "2026-12-19",
   "summary": "Duas aventuras emocionantes da era de ouro dos RPGs de 16-bits.",
   "studio": "TAITO",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Melty Blood: Twi-Lumina",
@@ -3622,7 +3633,8 @@
   "stores": {
    "XBO": "https://www.xbox.com/pt-BR/games/store/melty-blood-twi-lumina/9MVP487KVWWH"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-24"
  },
  {
   "title": "Rabi x Laby: The Forgotten Story (JP)",
