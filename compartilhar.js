@@ -1,6 +1,6 @@
 import {smartLink,cardTools} from './cartoes.js?v=ios142';
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
-import {trackShare,taggedLink} from './audiencia.js?v=ios141';
+import {trackShare,taggedLink} from './audiencia.js?v=ios144';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({

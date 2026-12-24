@@ -74,9 +74,9 @@ export function html(p){
 <meta property="og:title" content="${title}"><meta property="og:url" content="${url}">
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 ${essay?`<meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${escape(p.cover)}">`:''}<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
-<meta name="twitter:card" content="summary_large_image">${p.extra?`<meta name="ug-version" content="${p.version}"><link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/publicacao/abrir.js?v=ios141"></script>`:essay?
-  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios141"></script>':
-  '<script defer src="/publicacao/abrir.js"></script>'}
+<meta name="twitter:card" content="summary_large_image">${p.extra?`<meta name="ug-version" content="${p.version}"><link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/publicacao/abrir.js?v=ios144"></script>`:essay?
+  '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios144"></script>':
+  '<script defer src="/publicacao/abrir.js?v=ios144"></script>'}
 </head><body>${body}</body></html>`;
 }
 async function build(out){

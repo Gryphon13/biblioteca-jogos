@@ -3,11 +3,11 @@ import {takePost,extraWarning} from './extra-post.js?v=ios142';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios142';
-import {pageURL,preferredLink} from './compartilhar.js?v=ios142';
+import {pageURL,preferredLink} from './compartilhar.js?v=ios144';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios143';
 import {studioLink} from './links.js?v=ios142';
-import {campaign,taggedLink} from './audiencia.js?v=ios141';
-import {rankEditor,freshRanking} from './ranking.js?v=ios137';
+import {campaign,taggedLink} from './audiencia.js?v=ios144';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ios144';
 import {paint,checkRank} from './ranking-art.js?v=ios137';
 import {money,shortDate,deadline} from './arte.js?v=ios137';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -182,6 +182,15 @@ export async function mountStudio(root,ctx){
     $('#story-save').hidden=!storyEdits.has(current.id)||current.status==='idea';
     $('#studio-copy').hidden=story;
     const post=publishedLink(j,current.id,current.revision);
+    if(c.rankingVersion&&needsPostLink(c)){
+      const field=$('#studio-wa');
+      if(field.dataset.post!==(post||'')){
+        field.value=rankingMessage(c.whatsapp,post);
+        field.dataset.post=post||'';
+      }
+      $('#studio-wa-hint').hidden=!!post;
+      if(!field.value.trim())$('#studio-copy-wa').disabled=true;
+    }
     const showLink=!!post||!needsPostLink(c);
     $('#studio-link').hidden=!showLink;
     $('#studio-link').textContent=post?'Copiar link da publicação':'Copiar link do Story';
@@ -584,6 +593,7 @@ export async function mountStudio(root,ctx){
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
       <small id="ig-tags" role="status"></small>
       ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
+      ${c.rankingVersion?'<small id="studio-wa-hint">O link entra depois da publicação, quando você registrar o endereço do post no Instagram.</small>':''}
       <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
       <div id="ig-delivery-box">
         <label>Como publicar<select id="ig-delivery"><option value="manual">Manual · iPhone</option><option value="automatic">Pelo site · confirmar na hora</option><option value="music">Com trilha sonora · iPhone</option></select></label>
@@ -863,7 +873,8 @@ export async function mountStudio(root,ctx){
     }
     if($('#studio-wa')){
       $('#studio-wa').oninput=e=>{c.whatsapp=e.target.value;change()};
-      $('#studio-copy-wa').onclick=()=>copy(c.whatsapp);
+      $('#studio-copy-wa').onclick=()=>copy(c.rankingVersion&&needsPostLink(c)?
+        rankingMessage(c.whatsapp,publishedLink(jobFor(id),id,current.revision)):c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
     if(needsPostLink(c))$('#ng-story').hidden=true;
@@ -930,7 +941,7 @@ export async function mountStudio(root,ctx){
     const id='ranking-'+crypto.randomUUID(),copy=structuredClone(content);
     copy.date=today();copy.delivery='manual';
     if(model)copy.headline='Modelo · '+copy.kind;
-    if(copy.whatsapp?.includes('nogrifo.com.br'))copy.whatsapp='Encontra lá no Grifo.';
+    copy.whatsapp=withoutRankShortcut(copy.whatsapp);
     try{
       if(!await app.ensureSession())throw Error();
       const [row]=await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content:copy})});

@@ -264,7 +264,11 @@ window.fetch=async (input,opts)=>{
     if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
     return Response.json({revision:2,collaboration:window.sent?.collaboration});
   }
-  if(url.endsWith('/rpc/ug_curador'))return Response.json(!location.search.includes('member'));
+  if(url.endsWith('/rpc/ug_curador')){
+    if(location.search.includes('failed=1'))return Response.json({}, {status:403});
+    if(location.search.includes('slow=1'))await new Promise(resolve=>{window.finishCheck=resolve});
+    return Response.json(!location.search.includes('member'));
+  }
   if(url.includes('/auth/v1/user'))return Response.json({id:location.search.includes('member')?'member':'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
     if(opts?.method==='POST'){
@@ -285,7 +289,12 @@ window.fetch=async (input,opts)=>{
   return Response.json([]);
 };
 `});
-await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock#painel/catalogar'});
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?failed=1#painel/catalogar'});
+await until("location.search.includes('failed=1')&&document.documentElement.dataset.access==='visitor'&&document.body.innerText.includes('Entrar para acessar a curadoria')");
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&slow=1#painel/catalogar'});
+await until("typeof window.finishCheck==='function'");
+assert.ok(await inspect("document.body.innerText.includes('Conferindo sua sessão…')&&!document.body.innerText.includes('Entrar para acessar a curadoria')"));
+await inspect("history.replaceState(history.state,'','?owner=mock#painel/catalogar');window.finishCheck();true");
 
 await until("!!document.querySelector('[data-queue=every]')");
 if(process.argv[4]==='auditoria'){
@@ -931,6 +940,8 @@ await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#new-rank');
 await until("!!document.querySelector('#ranking-panel [data-add]')");
+assert.ok(await inspect("!document.querySelector('#studio-wa-hint').hidden&&!document.querySelector('#studio-wa').value.includes('https://')"));
+await fillText('#studio-wa','Minha seleção de jogos');
 await click('#ranking-panel [data-add]');
 await until("document.querySelectorAll('[data-row]').length===3 && document.querySelectorAll('[data-page]')[3].getAttribute('aria-pressed')==='true'");
 await fillText('#studio-slide','Título de teste');
@@ -961,6 +972,7 @@ assert.ok(await inspect(`document.querySelector('#ranking-panel').offsetWidth>0 
 await click('[data-format=story]');
 assert.equal(await inspect("document.querySelector('#story-text').value"),'Legenda exclusiva');
 await click('[data-format=feed]');
+assert.equal(await inspect("document.querySelector('#studio-wa').value"),'Minha seleção de jogos');
 await click('#ranking-panel [data-end]');
 await until("document.querySelectorAll('#studio-pager button').length===5");
 assert.ok(await inspect("document.querySelector('#ig-form').hidden && document.documentElement.scrollWidth<=innerWidth"));

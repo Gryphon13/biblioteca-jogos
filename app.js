@@ -1,12 +1,12 @@
 import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ios136';
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios142';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios144';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios142';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios144';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios88';
-import {startVisits,trackOpen} from './audiencia.js?v=ios141';
+import {startVisits,trackOpen} from './audiencia.js?v=ios144';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios143';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios143';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios144';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios144';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -1006,7 +1006,10 @@ async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=
 async function uploadCover(file,id,main){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=main?session.user.id+'/'+main.split('/').pop().replace(/\.webp$/,'-mini.webp'):`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
 async function boot(){
   const returning=location.hash.includes('access_token=');
-  setupUniverse({api,sessionUntil:()=>1000*(session?.expires_at||0),retryGames:()=>ownerAccess?sync():loadPublic(),uploadCover,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
+  const savedSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}};
+  const hadSession=configured&&!!savedSession();
+  let checkingSession=hadSession||(configured&&returning);
+  setupUniverse({api,checkingSession:()=>checkingSession,sessionUntil:()=>1000*(session?.expires_at||0),retryGames:()=>ownerAccess?sync():loadPublic(),uploadCover,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
     games:activeGames,scores,consoleFor,devicesOf,openEditor,openTriage,triageQueue,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
   document.addEventListener('ug-market',()=>{if(!$('#library').hidden)render()});
   for(const [value,label] of Object.entries(STATUS)){$('#status-filter').add(new Option(label,value));}
@@ -1072,9 +1075,10 @@ async function boot(){
   $('#account-button').onclick=()=>{$('#export-status').textContent='';$('#manage').hidden=$('#backup-actions').hidden=!ownerAccess;const text=ownerAccess?`Conectado como ${session.user?.email||'Gryphon'}`:session?'E-mail confirmado. Você pode avaliar obras e enviar indicações.':!config.communityEmail?'O acesso por e-mail está em prévia e disponível apenas para a equipe. As fichas, notícias e coleções estão abertas para leitura.':'Receba um link por e-mail para avaliar obras e fazer indicações. Você escolhe se quer exibir um apelido ou aparecer como anônimo.';$('#account-explanation').textContent=text;showCodeForm(false);$('#logout-button').hidden=!session;$('#account-message').textContent='';$('#account-dialog').showModal()};
   $('#close-account').onclick=()=>$('#account-dialog').close();$('#login-form').onsubmit=sendMagicLink;$('#logout-button').onclick=async()=>{if(!mayLeave())return;const token=session?.access_token;if(token)fetch(config.supabaseUrl+'/auth/v1/logout?scope=global',{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${token}`}}).catch(()=>{});saveSession(null);updateUniverse();loadPublic();$('#account-dialog').close();showToast('Você saiu da conta')};
   $('#library').removeAttribute('aria-busy');
-  render();if(configured){try{session=JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{session=null}await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
+  render();if(configured){session=savedSession();await handleAuthRedirect();if(session){if(await ensureSession()){session.user=await api('/auth/v1/user').catch(()=>null);await verifyOwner();if(ownerAccess)sync()}else await verifyOwner();}else await verifyOwner();
+  checkingSession=false;
   startVisits({api,owner:()=>ownerAccess});
-  render();if(session||returning)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
+  render();if(session||returning||hadSession)await updateUniverse();if(returning)resumeParticipation();if(!ownerAccess)await loadPublic();}window.addEventListener('online',()=>{if(session)sync()});window.addEventListener('focus',()=>{if(session&&Date.now()-lastSyncAt>60000)sync()});
 }
 applyTheme(document.documentElement.dataset.theme, false);
 document.querySelector('.theme-options').addEventListener('click', event => {

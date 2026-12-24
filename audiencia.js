@@ -20,6 +20,16 @@ export function languageKey(tag){
   const code=String(tag||'').toLowerCase().match(/^([a-z]{2,3})(?:-|$)/)?.[1];
   return code && !['mul','zxx','mis'].includes(code)?code:'und';
 }
+function androidSource(ref){
+  const apps={
+    'com.whatsapp':'whatsapp','com.whatsapp.w4b':'whatsapp',
+    'com.instagram.android':'instagram','com.instagram.lite':'instagram',
+    'com.facebook.katana':'facebook','com.facebook.lite':'facebook',
+    'com.google.android.youtube':'youtube','com.google.android.googlequicksearchbox':'google'
+  };
+  const id=ref.hostname.toLowerCase();
+  return !ref.username&&!ref.password&&!ref.port&&Object.hasOwn(apps,id)?apps[id]:'outros';
+}
 export function sourceOf(search,referrer,standalone){
   const params=new URLSearchParams(search);
   const src=params.get('utm_source')?.toLowerCase();
@@ -31,8 +41,10 @@ export function sourceOf(search,referrer,standalone){
   if(Object.hasOwn(sources,src))return src;
   if(standalone)return 'app';
   if(!referrer)return 'direto';
-  let host;
-  try{host=new URL(referrer).hostname}catch{return 'direto'}
+  let ref;
+  try{ref=new URL(referrer)}catch{return 'direto'}
+  if(ref.protocol==='android-app:')return androidSource(ref);
+  const host=ref.hostname;
   const match=domain=>host===domain||host.endsWith('.'+domain);
   if(!host||host===location.hostname)return 'direto';
   if(match('instagram.com'))return 'instagram';

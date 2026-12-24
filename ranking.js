@@ -1,4 +1,15 @@
 import {entries,rank} from './ranking-art.js?v=ios137';
+// Só retiramos o rodapé automático antigo. O texto salvo continua intacto.
+export function withoutRankShortcut(message){
+ return String(message??'').replace(/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/post-[a-f0-9]{8}(?:-\d+)?\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i,'');
+}
+export function rankingMessage(message,post){
+ const text=withoutRankShortcut(message);
+ const call='Veja a lista completa no Instagram.';
+ const base=text.replace(/(^| · |\r?\n)Encontra lá no Grifo\.?[ \t]*$/i,(_,sep)=>post?sep+call:'');
+ if(!post||base.includes(post))return base;
+ return base?base+'\n'+post:call+'\n'+post;
+}
 export const blank=()=>({title:'',line:'',tag:'',scene:'tipo:foto'});
 export function freshRanking(date,model={}){
  const {kind='Jogos',palette='azul',ranking='best',layout='mosaic',scale=100,scoreKind='',ascending=false,podium=true,ties=false,section='#biblioteca'}=model;

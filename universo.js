@@ -1,4 +1,4 @@
-import {setupExtra} from './extra.js?v=ios142';
+import {setupExtra} from './extra.js?v=ios144';
 import {setupSearch} from './busca.js?v=ios136';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
 import {setupCards} from './cartoes.js?v=ios142';
@@ -7,8 +7,8 @@ import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios136';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios142';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios142';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios144';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios144';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -19,10 +19,10 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios142';
-import {mountStudio} from './divulgacao.js?v=ios143';
+import {mountStudio} from './divulgacao.js?v=ios144';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios143';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios141';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios144';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1053,7 +1053,8 @@ function paint(){
       ${isAdmin()?'<button class="tool" data-edit-work="">Adicionar indicação</button> '+orderButton('mira'):''}
       ${collectionFilters()}</div><div class="ug-rows ug-recs">${entries()}</div>`);
   }
-  else if(['painel','divulgacao'].includes(screen))html=isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
+  else if(['painel','divulgacao'].includes(screen))html=app.checkingSession()?
+    '<p role="status">Conferindo sua sessão…</p>':isAdmin()?panel():'<button class="tool" data-login>Entrar para acessar a curadoria</button>';
   else{
     html=`<div class="ug-between">${heading('Coleções',collectionTabs[screen])}
       <input class="ug-search" aria-label="Buscar na coleção" placeholder="Buscar na coleção" type="search" value="${esc(query)}"></div>
