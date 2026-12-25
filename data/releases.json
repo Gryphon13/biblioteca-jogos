@@ -2338,6 +2338,22 @@
   "psChecked": "2026-12-23"
  },
  {
+  "title": "Zeverland",
+  "date": "2027-02-17",
+  "platform": "PC",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Sandbox, Survival · Quantum Quirks",
+  "summary": "Não deixe a fofura te enganar.",
+  "studio": "Quantum Quirks",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3371050/7ffaeb76a70a95024d9fd1172c878b49cde712fd/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3371050/6ed7d0d620047bbb76a16da2e212a02eb8ac642a/ss_6ed7d0d620047bbb76a16da2e212a02eb8ac642a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3371050/",
+  "artChecked": "2026-12-25",
+  "steamBR": "2027-02-17",
+  "earlyAccess": true
+ },
+ {
   "title": "Monster Jam Mania",
   "date": "2027-02-18",
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
@@ -2491,6 +2507,23 @@
   "earlyAccess": false,
   "linksChecked": "2026-12-22",
   "psChecked": "2026-12-23"
+ },
+ {
+  "title": "ARIA BLUE I. Natsuoto (JP)",
+  "date": "2027-02-25",
+  "platform": "PC, Switch, PS5",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Visual novel · Entergram",
+  "summary": "ARIA BLUE is a summer youth fantasy adventure game about nine boys and girls.",
+  "studio": "RICOL, INC., ENTERGRAM, INC.",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5206840/2608513b01c86bf9eeac4671f1bb505fcb63753b/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5206840/8b9718b3b77570c189bede612793d48b05eb13ae/ss_8b9718b3b77570c189bede612793d48b05eb13ae.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/5206840/",
+  "artChecked": "2026-12-25",
+  "steamBR": "2027-02-24",
+  "earlyAccess": false,
+  "linksChecked": "2026-12-25"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
@@ -3308,6 +3341,23 @@
   "studio": "Brimstone",
   "linksChecked": "2026-12-22",
   "psChecked": "2026-12-24"
+ },
+ {
+  "title": "White Album 2 Visual Enhanced",
+  "date": "2027-03-25",
+  "platform": "PC (WW), Switch (JP)",
+  "url": "https://en.wikipedia.org/wiki/White_Album_2",
+  "context": "Visual novel · AQUAPLUS",
+  "summary": "Relive that winter in vivid new detail.",
+  "studio": " AQUAPLUS",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4803230/f282ab59c47f85429bac8e3b30aa9a4f9b873fd1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4803230/f30bddf7d19cbabe1699bea3aa8ee70a5a2ef35a/ss_f30bddf7d19cbabe1699bea3aa8ee70a5a2ef35a.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4803230/",
+  "artChecked": "2026-12-25",
+  "steamBR": "2027-03-24",
+  "earlyAccess": false,
+  "linksChecked": "2026-12-25"
  },
  {
   "title": "Toxic Crusaders",
