@@ -317,10 +317,10 @@
   "context": "RPG de ação · Silver Studio",
   "artChecked": "2026-12-18",
   "summary": "Silver Palace is an open-world, steampunk detective game developed by Silver Studio and published by Elementa, released on December 14, 2026.",
+  "psChecked": "2026-12-25",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/UB1822-PPSA33325_00-0451717124780584"
-  },
-  "psChecked": "2026-12-25"
+  }
  },
  {
   "title": "Stardust: Wish of Witch",
@@ -399,10 +399,10 @@
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Hubert_%28video_game%29",
   "summary": "Hubert is an adventure video game developed by Brocap Studio.",
+  "psChecked": "2026-12-25",
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/UB1712-PPSA31925_00-0575852919002799"
-  },
-  "psChecked": "2026-12-25"
+  }
  },
  {
   "title": "Sanitarium Enhanced",
@@ -463,11 +463,11 @@
   "artChecked": "2026-12-18",
   "summary": "BOKURA is a two-player puzzle adventure game.",
   "studio": "tokoronyori",
+  "psChecked": "2026-12-25",
   "stores": {
    "PS4": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709",
    "PS5": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709"
-  },
-  "psChecked": "2026-12-25"
+  }
  },
  {
   "title": "The First Zombie",
