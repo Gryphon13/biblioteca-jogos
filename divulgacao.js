@@ -4,12 +4,12 @@ import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ios136';
 import {libraryTools} from './cartoes.js?v=ios142';
 import {pageURL,preferredLink} from './compartilhar.js?v=ios144';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios145';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios146';
 import {studioLink} from './links.js?v=ios142';
 import {campaign,taggedLink} from './audiencia.js?v=ios144';
-import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ios145';
-import {paint,checkRank} from './ranking-art.js?v=ios145';
-import {money,shortDate,deadline} from './arte.js?v=ios145';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ios146';
+import {paint,checkRank} from './ranking-art.js?v=ios146';
+import {money,shortDate,deadline} from './arte.js?v=ios146';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -40,16 +40,19 @@ function catalog(base,psn,xbox){
   }
   return result;
 }
+function offerCaption(item){
+  return item.title+' — '+money(item)+' · '+[item.shop,item.platform,item.discount&&item.discount+'% de desconto'].filter(Boolean).join(' · ');
+}
 function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules){
   const ideas=[],date=today(),w=week();
   function add(key,kind,headline,subtitle,section,items,copy,until=''){
     if(!items.length)return;
-    const body=copy+'\n\n'+items.map(item=>item.title+(item.price!=null?' — '+money(item)+' · '+item.shop:item.tag?' · '+item.tag:'')).join('\n')+
+    const body=copy+'\n\n'+items.map(offerCaption).join('\n')+
       (until?'\n\nAté '+deadline(until)+' (Brasília).' :'');
     const caption=suggestedCaption(body,'\n\nLink na bio. #UniversoGryphon'+(key.startsWith('garimpo')?' #GarimpoDoGryphon':''));
-    ideas.push({id:key+'-'+(key==='noticias'||key==='agenda'||key.startsWith('garimpo-')?date:w),status:'idea',content:{kind,headline,subtitle,section,date,items,caption,until}});
+    ideas.push({id:key+'-'+(key==='noticias'||key==='agenda'||key.startsWith('garimpo-')?date:w),status:'idea',content:{kind,headline,subtitle,section,date,items,caption,until,montage:true}});
   }
-  const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>Date.now()-28*86400000)).flatMap(x=>x.content.items.map(i=>i.title)));
+  const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>Date.now()-28*86400000)).flatMap(x=>[x.content.headline,x.content.workId,...x.content.items.map(i=>i.title)].filter(Boolean)));
   const pool=(assets?.entries||[]).map(x=>({...prices.get(x.id),...x,line:fullSentence(x.line,148)})).filter(x=>x.line&&x.shop&&!recent.has(x.title));
   const half=new Date(date+'T12:00Z').getUTCDay();
   const slot=w*2+Number(half===0||half>=4);
@@ -70,11 +73,11 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
   if(special.length)editionOf('garimpo-extra','Especial',[...special,...offers],'Garimpo extra','Um dos menores preços que já apareceram por aqui me fez voltar às ofertas. Olha o que mais encontrei.');
   const mix=offers.slice().sort((a,b)=>Number(b.low)-Number(a.low)||b.score+b.discount*.45+b.audience*2-a.score-a.discount*.45-a.audience*2);
   const rotated=mix.slice(slot%5).concat(mix.slice(0,slot%5));
-  editionOf('garimpo-semana','Várias lojas',rotated,'5 achados da semana',slot%2?'Sexta chegando e eu ainda olhando promoção. Qual desses vocês jogariam primeiro?':'Abri as lojas pra ver o que valia a pena esta semana. Separei cinco jogos.');
+  editionOf('garimpo-semana','Várias lojas',rotated,'5 achados da semana','Cinco jogos em promoção. Qual deles você começaria hoje?');
   for(const [key,shop] of Object.entries({psn:'PS Store',steam:'Steam',xbox:'Xbox',nintendo:'Nintendo',humble:'Humble'})){
     const rows=pool.filter(x=>x.shop===shop);
     const offset=(slot%2)*Math.max(0,rows.length-5);
-    editionOf('garimpo-'+key,shop,rows.slice(offset).concat(rows.slice(0,offset)),shop+' em oferta','Fui dar uma olhada nas promoções da '+shop+'. Qual desses vale começar no fim de semana?');
+    editionOf('garimpo-'+key,shop,rows.slice(offset).concat(rows.slice(0,offset)),shop+' em oferta','Cinco ofertas da '+shop+'. Qual delas vale o fim de semana?');
   }
   function pick(metric,rows){
     const top=(stats?.items||[]).filter(s=>s.metric===metric).sort((a,b)=>b.hits-a.hits).map(s=>rows.find(r=>s.label===r.title)).find(Boolean);
@@ -83,9 +86,9 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
   const keyOf=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
   const games=ctx.games().map(w=>{
     const shot=pool.find(i=>keyOf(i.title)===keyOf(w.title));
-    return {...w,line:shot?.line,cover:shot?.scene||w.cover};
+    return {...w,line:shot?.line,shot,cover:shot?.scene||w.cover};
   });
-  ideas.push(...pauta({works:ctx.works(),games,articles,news:news?.items||[],releases:releases||[],
+  ideas.push(...pauta({reference:ctx.reference,works:ctx.works(),games,articles,news:news?.items||[],releases:releases||[],
     rules:Object.fromEntries(rules.map(r=>[r.name,r])),date,week:w,pick,recent,saved}));
   return ideas;
 }
@@ -391,8 +394,8 @@ export async function mountStudio(root,ctx){
       $('#studio-tag-name').textContent=n?'Referência da página':'Subtítulo da capa';
       const tag=(n?item.tag:content.subtitle)||'';
       if($('#studio-tag').value!==tag)$('#studio-tag').value=tag;
-      if(content.extraId)$('#studio-tools details').hidden=!n;
-      $('#studio-picture').textContent=content.albumCover?(n?'Foto da página '+n:'Foto da capa'):content.extraId?'Imagem deste cartão':content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
+      if(content.extraId||content.montage)$('#studio-tools details').hidden=!n;
+      $('#studio-picture').textContent=content.montage&&!n?'Montagem com as fotos das páginas':content.albumCover?(n?'Foto da página '+n:'Foto da capa'):content.extraId?'Imagem deste cartão':content.rankingVersion?'Imagem deste item':n<=1?'A capa e a página 1 usam a mesma foto.':'Foto da página '+n;
     }
     $('#ig-swap').hidden=!n||!replacement()||locked(current.id)||current.status==='archived'||busy;
     if(n){
@@ -444,8 +447,9 @@ export async function mountStudio(root,ctx){
     const loadImage=async item=>{
       if(c.extraId&&item.scene==='extra:'+c.extraId)return (await original)?.img;
       if(item.scene.startsWith('tipo:'))return null;
-      if(/^cp:[\w-]+$/.test(item.scene)){
-        const [data]=await request('cp_images?select=jpeg&position=eq.0&article=eq.'+item.scene.slice(3));
+      const photo=item.scene.match(/^cp:([\w-]+)(?::(\d+))?$/);
+      if(photo){
+        const [data]=await request('cp_images?select=jpeg&position=eq.'+(photo[2]||0)+'&article=eq.'+photo[1]);
         const img=new Image();img.src='data:image/jpeg;base64,'+data.jpeg;await img.decode();return img;
       }
       if(item.scene.startsWith('data:image/jpeg;base64,')){
@@ -815,7 +819,8 @@ export async function mountStudio(root,ctx){
       c.items[page-1]=next;
       const until=c.items.every(i=>i.until)?c.items.map(i=>i.until).sort()[0]:'';
       const text=$('#studio-text');
-      text.value=text.value.replace(old.title+' — '+money(old),next.title+' — '+money(next));
+      if(c.montage)text.value=text.value.replace(offerCaption(old),()=>offerCaption(next));
+      else text.value=text.value.replace(old.title+' — '+money(old),()=>next.title+' — '+money(next));
       if(c.until)text.value=text.value.replace('Até '+deadline(c.until)+' (Brasília).',until?'Até '+deadline(until)+' (Brasília).':'');
       c.until=until;
       pictures=[];page=0;change();preview();loadPictures();

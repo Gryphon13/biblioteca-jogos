@@ -1,4 +1,4 @@
-import {entries,rank} from './ranking-art.js?v=ios145';
+import {entries,rank} from './ranking-art.js?v=ios146';
 // Só retiramos o rodapé automático antigo. O texto salvo continua intacto.
 export function withoutRankShortcut(message){
  return String(message??'').replace(/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/post-[a-f0-9]{8}(?:-\d+)?\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i,'');

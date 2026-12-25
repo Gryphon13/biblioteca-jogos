@@ -1,5 +1,5 @@
 import {review} from './carta.js?v=ios142';
-import {privateMarket} from './acervo.js?v=ios88';
+import {privateMarket} from './acervo.js?v=ios146';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
 import {manageLinks,loadLinks,linkState} from './links.js?v=ios142';

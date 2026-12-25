@@ -45,15 +45,24 @@ function landscape(c,h){
   mist.addColorStop(0,'#08152f00');mist.addColorStop(1,'#08152f');
   c.fillStyle=mist;c.fillRect(0,h*.74,1080,h*.26+2);
 }
-export function draw(canvas,data,story=false,page=0,image=null){
+export function draw(canvas,data,story=false,page=0,image=null,backdrop=null){
   const h=story?1920:1350,top=story?205:0;
   canvas.width=1080;canvas.height=h;
   const c=canvas.getContext('2d');
-  if(data.editorial)return editorial(c,data,h,page,image);
+  if(data.editorial)return editorial(c,data,h,page,image,backdrop);
   c.fillStyle='#08152f';c.fillRect(0,0,1080,h);
   if(!page){
     c.save();
-    if(data.theme&&'filter' in c){
+    if(data.montage&&image){
+      c.drawImage(image,465,top+34,688,448);
+      const shadow=c.createLinearGradient(460,0,1040,0);
+      shadow.addColorStop(0,'#08152f');shadow.addColorStop(.61,'rgba(8,21,47,.35)');
+      c.fillStyle=shadow;c.fillRect(460,top,620,500);
+      const edge=c.createLinearGradient(0,top+34,0,top+482);
+      edge.addColorStop(0,'#08152f');edge.addColorStop(.32,'transparent');
+      edge.addColorStop(.68,'transparent');edge.addColorStop(1,'#08152f');
+      c.fillStyle=edge;c.fillRect(460,top+34,620,448);
+    }else if(data.theme&&'filter' in c){
       const sky=document.createElement('canvas');
       sky.width=1080;sky.height=top+592;
       landscape(sky.getContext('2d'),top+590);
@@ -130,7 +139,7 @@ export function draw(canvas,data,story=false,page=0,image=null){
 }
 
 // As páginas editoriais usam a mesma composição na prévia, na exportação e no envio.
-function editorial(c,data,h,page,image){
+function editorial(c,data,h,page,image,backdrop){
   const colors={vinho:['#23121d','#652338','#ffc7af'],bosque:['#0a2221','#155048','#baf1c8'],azul:['#0a172c','#154877','#94daff'],ocre:['#301c15','#784225','#ffda94']};
   const [bg,tone,accent]=colors[data.palette]||colors.azul;
   const ink='#fffbf5',serif=data.kind==='Contraponto'||!!data.extraId;
@@ -237,9 +246,17 @@ function editorial(c,data,h,page,image){
   }
   if(image){
     const w=936,box=page?530:610,iw=image.naturalWidth||image.width,ih=image.naturalHeight||image.height;
-    const scale=iw/ih<1.26?Math.min(w/iw,box/ih):Math.max(w/iw,box/ih);
+    const scale=iw/ih<1.26||(!page&&data.fitCover)?Math.min(w/iw,box/ih):Math.max(w/iw,box/ih);
     c.save();c.beginPath();c.roundRect(72,154,w,box,26);c.clip();c.fillStyle=bg;c.fillRect(72,154,w,box);
     c.drawImage(image,540-scale*iw/2,154+(box-scale*ih)/2,scale*iw,scale*ih);c.restore();
+  }else if(data.photoEssay){
+    if(backdrop){
+      const w=backdrop.naturalWidth||backdrop.width,b=backdrop.naturalHeight||backdrop.height;
+      const scale=Math.max(1080/w,345/b);
+      c.save();c.beginPath();c.rect(0,152,1080,345);c.clip();
+      c.globalAlpha=.68;c.drawImage(backdrop,540-w*scale/2,325-b*scale/2,w*scale,b*scale);c.restore();
+    }
+    c.fillStyle=accent;c.fillRect(72,497,110,6);
   }else{
     c.save();c.translate(75,180);c.strokeStyle=accent;c.lineWidth=4;
     if(item.scene==='tipo:musica'){
@@ -254,7 +271,7 @@ function editorial(c,data,h,page,image){
     }
     c.restore();
   }
-  const start=image?(page?744:832):505;
+  const start=image?(page?744:832):data.photoEssay?580:505;
   label(page?item.tag||data.kind:(story&&data.storySubtitle)||data.subtitle,72,start,930,32,accent);
   const y=paragraph(page?item.title:(story&&data.storyHeadline)||data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
   const signature=data.kind==='Contraponto'&&!story&&page>0&&page===data.items.length;

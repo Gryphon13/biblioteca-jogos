@@ -12,16 +12,16 @@ import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clear
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios88';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios146';
 import {fromInstagram} from './agenda.js?v=ios59';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios142';
-import {mountStudio} from './divulgacao.js?v=ios145';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios146';
+import {mountStudio} from './divulgacao.js?v=ios146';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios145';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios146';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -91,14 +91,14 @@ async function getAll(path){
 }
 const snapshot=fetch('referencias.json?v=ios129',{signal:AbortSignal.timeout(4500)}).then(r=>r.ok?r.json():{}).catch(()=>({}));
 let references={};
-function referenceScore(w,detail=false){
+function referenceScore(w,detail=false,raw=false){
   const music=w.kind==='LP',board=w.kind==='Board game';
   if(!music&&!board&&!reading.includes(w.kind))return '';
   const keys=board?[w.id]:music?[w.creator+' | '+w.title]:(w.editions||[]).flatMap(ed=>
     Array.from(ed.matchAll(/\bISBN(?:-1[03])?[: ]+(\d{13}|\d{9}[\dX])\b/gi),m=>m[1]));
   const hit=keys.map(k=>references[k]).find(Boolean);
   if(!Array.isArray(hit)){
-    if(!detail||music)return '';
+    if(raw||!detail||music)return '';
     const lookup=board?'https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=':'https://openlibrary.org/search?q=';
     return '<small>Sem média verificada. '+link(lookup+encodeURIComponent(keys[0]&&!board?keys[0]:w.title),board?'Buscar no BoardGameGeek':'Buscar na Open Library')+'</small>';
   }
@@ -107,6 +107,7 @@ function referenceScore(w,detail=false){
   const name=board?'BoardGameGeek':music?'MusicBrainz':'Open Library';
   const href=(board?'https://boardgamegeek.com/boardgame/':music?'https://musicbrainz.org/release-group/':'https://openlibrary.org/works/')+encodeURIComponent(id);
   const value=Number(score).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:2});
+  if(raw)return {name,href,value,scale:board?10:5,day,votes};
   const count=votes?' · '+votes.toLocaleString('pt-BR')+(votes===1?' voto':' votos'):'';
   return `<a class="ug-reference-score" href="${href}" target="_blank" rel="noopener noreferrer">${name} · ${value}/${board?10:5}${count} ↗</a>`+
     (detail?`<small>Média dos usuários ${music?'para o álbum':board?'para o jogo':'para a obra'} · ${date(day+'T12:00:00')}</small>`:'');
@@ -1013,7 +1014,7 @@ function paint(){
   if(screen==='painel'&&isAdmin()&&location.hash==='#painel/carta'&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
   if(screen==='extras')return extra.archive();

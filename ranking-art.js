@@ -1,4 +1,4 @@
-import {draw} from './arte.js?v=ios145';
+import {draw} from './arte.js?v=ios146';
 export const entries=c=>c.items.filter(x=>!x.question);
 export function orderFor(n,best,seed=0){
   if(n===10&&!seed)return best?[3,6,0,7,2,8,1,9,4,5]:[6,9,4,5,1,2,7,0,3,8];
@@ -132,9 +132,33 @@ function tile(im,best,pos,podium){
   g.fillStyle=accent;g.fillRect(center-48,484,96,5);
   return t;
 }
+// A primeira foto ganha a coluna da esquerda. As demais ocupam o espaço restante.
+function mosaic(pics){
+ const photos=[...new Set(pics.filter(Boolean))].slice(0,5);
+ if(photos.length<2)return photos[0];
+ const grid=document.createElement('canvas');
+ grid.width=936;grid.height=610;
+ const ctx=grid.getContext('2d');
+ ctx.fillStyle='#091620';ctx.fillRect(0,0,936,610);
+ const columns=photos.length>3?2:1,rows=Math.ceil((photos.length-1)/columns);
+ const left=photos.length===2?468:414;
+ photos.forEach((img,i)=>{
+   const row=Math.floor((i-1)/columns);
+   const count=Math.min(columns,photos.length-1-row*columns);
+   const width=i?(936-left)/count:left,height=i?610/rows:610;
+   const x=i?left+((i-1)%columns)*width:0,y=i?row*height:0;
+   const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+   const scale=(w<h?Math.min:Math.max)((width-6)/w,(height-6)/h);
+   ctx.save();ctx.beginPath();ctx.rect(x+3,y+3,width-6,height-6);ctx.clip();
+   ctx.drawImage(img,x+(width-w*scale)/2,y+(height-h*scale)/2,w*scale,h*scale);ctx.restore();
+ });
+ return grid;
+}
 export function paint(canvas,c,story,n,pics,custom){
  const img=pics[n-1];
  if(!n&&c.albumCover)return draw(canvas,c,story,0,custom);
+ if(!n&&c.montage)return draw(canvas,c,story,0,mosaic(pics));
+ if(c.photoEssay&&!c.rankingVersion&&!img&&n)return draw(canvas,c,story,n,null,pics.find(Boolean));
  if(!c.rankingVersion)return draw(canvas,c,story,n,c.extraId&&!n?pics.extraCover:pics[Math.max(0,n-1)]);
  if(!n)return opening(canvas,c,pics,story,custom);
  const item=c.items[n-1],data={...c,ranking:null};

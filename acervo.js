@@ -117,14 +117,20 @@ export function meets(w,f){
   }
 }
 const boardInfo={
- 'carcassonne':['2 a 5','30 a 45','Leve',822],'catan o jogo':['3 a 4','60 a 120','Média',13],
- 'everdell':['1 a 4','40 a 80','Média',199792],'ticket to ride':['2 a 5','30 a 60','Leve',9209],
- 'wingspan':['1 a 5','40 a 70','Média',266192],'gloomhaven':['1 a 4','60 a 120','Alta',174430],
- 'exploding kittens':['2 a 5','15','Leve',172225],'dixit 2 edicao':['3 a 8','30','Leve',39856],
- 'slay the spire o jogo de tabuleiro':['1 a 4','60 a 120','Alta',338960],
- 'duna imperium uprising':['1 a 6','60 a 120','Alta',397598],
- 'a guerra dos tronos board game':['3 a 6','120 a 240','Alta',103343]
+ 'carcassonne':['2 a 5','30 a 45','Leve',822,7],'catan o jogo':['3 a 4','60 a 120','Média',13,10],
+ 'everdell':['1 a 4','40 a 80','Média',199792,14],'ticket to ride':['2 a 5','30 a 60','Leve',9209,8],
+ 'wingspan':['1 a 5','40 a 70','Média',266192,10],'gloomhaven':['1 a 4','60 a 120','Alta',174430,12],
+ 'exploding kittens':['2 a 5','15','Leve',172225,7],'dixit 2 edicao':['3 a 8','30','Leve',39856,8],
+ 'slay the spire o jogo de tabuleiro':['1 a 4','60 a 120','Alta',338960,12],
+ 'duna imperium uprising':['1 a 6','60 a 120','Alta',397598,13],
+ 'a guerra dos tronos board game':['3 a 6','120 a 240','Alta',103343,14]
 };
+export function tableFacts(title){
+  const entry=boardInfo[norm(title)];
+  if(!entry)return null;
+  const [players,minutes,weight,bgg,age]=entry;
+  return {players,minutes,weight,bgg,age};
+}
 function discovery(w,rows){
   const t=w.title,name=[t,w.creator].filter(Boolean).join(' '),k=ref(w),isbn=isbnOf(w);
   const lp=w.kind==='LP',board=w.kind==='Board game',game=k.startsWith('game:');

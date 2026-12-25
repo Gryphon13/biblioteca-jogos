@@ -45,3 +45,28 @@ const topics=['Chevrolet quer picape com tecnologia nova','As dezenas da Mega Se
 const sampleNews=topics.map((title,i)=>({...news[1],title,source:'Fonte '+i,image:'https://example.org/'+i+'.jpg'}));
 const newsRow=pauta({...essayInput,articles:[],news:sampleNews,rules:Object.fromEntries(sampleNews.map(n=>[n.source,{language:'pt'}]))})[0];
 assert.deepEqual(newsRow.content.items.map(n=>n.title),topics.slice(3));
+
+// Dados essenciais aparecem na capa e na legenda, sem atribuir notas ou opiniões ausentes.
+const draft=(work,opts={})=>pauta({...essayInput,articles:[],works:[{collected:true,cover:'covers/test.jpg',...work}],...opts})[0]?.content;
+const wings={kind:'Board game',id:'mesa-20418',title:'Wingspan',description:'Você atrai aves para a reserva. Cada ave muda uma ação.'};
+const mesa=draft(wings,{reference:()=>({name:'BoardGameGeek',value:'8,01',scale:10,day:'2025-09-15'})});
+for(const text of [mesa.subtitle,mesa.caption])for(const fact of ['1 a 5 jogadores','10 anos','40 a 70 min'])assert.ok(text.includes(fact));
+assert.match(mesa.caption,/BoardGameGeek · 8,01\/10 em 15\/09\/2025/);
+assert.match(mesa.caption,/dois ovos/);
+assert.ok(!mesa.caption.includes('Gryphon ·'));
+assert.equal(draft(wings,{recent:new Set([wings.id])}),undefined);
+assert.equal(draft({...wings,title:'Outro jogo'}).subtitle,'Board game');
+for(const title of ['A Guerra dos Tronos: Board Game','Carcassonne','Catan: O Jogo','Dixit 2º Edição','Duna: Imperium - Uprising','Everdell','Exploding Kittens','Gloomhaven','Slay the Spire: O Jogo de Tabuleiro','Ticket to Ride']){
+ const c=draft({...wings,title});
+ assert.match(c.subtitle,/jogadores .*anos .*min$/,title);
+ assert.ok(c.items.every(x=>x.line.length<=180));
+}
+const film=draft({kind:'Filme',title:'Exemplo',recommended:true,rating:4,external_score:7.8,score_url:'https://www.imdb.com/title/tt1/',services:['TV'],services_date:'2026-12-19'});
+assert.match(film.caption,/Gryphon · 4\/5.*IMDb · 7,8\/10/);
+assert.match(film.items[0].tag,/19\/12\/2026/);
+const game=draft(null,{works:[],games:[{title:'A',line:'Um jogo de cartas.',cover:'covers/game.jpg',game:{console:'PS5',notes:'segredo'},shot:{platform:'Switch',score:93}}]});
+assert.match(game.caption,/Metacritic \(Switch\) · 93/);
+assert.ok(!JSON.stringify(game).includes('segredo'));
+const pictures=pauta({...essayInput,articles:[{id:'e',content:{title:'Título',original:'Um parágrafo.\nOutro parágrafo.',images:2}}]})[0].content;
+assert.deepEqual(pictures.items.map(i=>i.scene),['cp:e','cp:e:1']);
+assert.equal(pictures.montage,true);

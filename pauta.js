@@ -1,8 +1,9 @@
+import {tableFacts} from './acervo.js?v=ios146';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate} from './arte.js?v=ios145';
+import {shortDate} from './arte.js?v=ios146';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -83,12 +84,65 @@ export async function replaceMissingPhotos(row,images,load,valid){
   if(!changed||!valid())return null;
   return {...row.content,items,caption:suggestedCaption(newsText(items),footer('Notícias'))};
 }
-export function pauta({works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
+// Dados da edição e exemplos de decisões para os jogos do acervo.
+const tableMoves={
+  822:['Duas cidades viram uma','Você pode começar uma cidade vizinha e depois unir as duas. Quem tiver mais cavaleiros leva os pontos. Se empatar, ambos recebem a pontuação inteira.'],
+  13:['Onde pôr a aldeia?','Uma aldeia ao lado de um 6 tem mais chances de produzir que uma ao lado de um 2. Mas, se faltar tijolo para a estrada, quem vai aceitar sua troca?'],
+  39856:['Uma pista boa demais','Se todos descobrirem a sua carta ou se ninguém acertar, você não pontua como narrador. Pense numa pista que alguém na mesa entenda, mas que deixe os outros na dúvida.'],
+  9209:['O custo do desvio','Um bilhete de 8 pontos completo soma 8. Se ficar incompleto, desconta 8. Vale a pena dar a volta antes que alguém feche o caminho?'],
+  199792:['Casa ou morador?','Uma construção pode receber de graça o animal correspondente uma vez. Guarde espaço na cidade para aproveitar a dupla.'],
+  266192:['Onde gastar os ovos?','Uma ave na quarta coluna custa dois ovos além da comida. Cada ovo guardado vale um ponto. Ainda dá tempo de ativar essa ave antes do fim?'],
+  174430:['Qual carta vai primeiro?','Escolha duas cartas. Use a ação de cima de uma e a de baixo da outra. A iniciativa que você escolher pode mudar o lugar dos monstros antes de seu turno.'],
+  172225:['O gato volta ao baralho','Com uma carta de desarme, você sobrevive e devolve o gato explosivo à pilha, na posição que escolher. O próximo jogador vai comprar ou pular a vez?'],
+  338960:['Descansar ou melhorar?','Na fogueira, recuperar vida ajuda no próximo combate. Melhorar uma carta pode ajudar em todos os seguintes. Quanto risco o grupo aguenta agora?'],
+  397598:['Agir ou revelar?','A carta usada para enviar um agente sai da sua mão. Se você esperar para revelá-la, pode ganhar a força que faltava no conflito. Vale ceder o espaço?'],
+  103343:['Quem apoia a marcha?','Um exército vizinho pode apoiar a batalha. O problema é que uma ordem de incursão pode tirar esse apoio antes da sua marcha. Em quem dá para confiar?']
+};
+const when=day=>/^\d{4}-\d\d-\d\d$/.test(day)?day.split('-').reverse().join('/'):'';
+const parts=text=>clean(text).split(/(?<=[.!?])\s+/).filter(s=>s&&s.length<=180&&!/…|\.\.\./.test(s));
+function collectionCards(w,key,reference){
+  const info=key==='board'&&tableFacts(w.title),shot=key==='game'&&w.shot;
+  const tag=clip([w.creator||w.game?.console||w.kind,...(w.genres||[]).slice(0,2)].filter(Boolean).join(' · '),60);
+  const subtitle=info?info.players+' jogadores  ·  A partir de '+info.age+' anos  ·  '+info.minutes+' min':tag;
+  const cards=[];
+  function page(title,line,label=tag,url=w.link,photo){
+    if(!line||cards.some(i=>i.line===line))return;
+    const item=card(title,line,photo||(!cards.length?source(w):'tipo:frase'),label,url);
+    if(clean(line).length<=180)item.line=clean(line);
+    if(item.line)cards.push(item);
+  }
+  const desc=clean(w.description||w.line),details=pt(desc)?parts(desc):[];
+  const intro={board:'Como se joga?',album:'O disco',book:'Por dentro da obra',tela:'O ponto de partida',game:'O desafio'};
+  const move=info&&tableMoves[info.bgg];
+  if(details.length)page(intro[key],details.shift(),info?'Complexidade '+info.weight.toLowerCase():tag,shot?.source||w.link);
+  if(move)page(...move,w.title);
+  if(w.title==='Lateralus'&&key==='album')page('Parabol e Parabola','Ouça Parabol e deixe entrar Parabola sem pausa. A passagem de uma faixa para a outra muda o peso da guitarra.');
+  if(details.length)page(({board:'O turno',album:'Na gravação',book:'Uma pista',tela:'A trama',game:'Na partida'})[key],fullSentence(details.join(' '))||details[0],w.title);
+  if(key==='album'||key==='book'){
+    const edition=w.editions?.find(x=>typeof x==='string'&&x.trim()&&x.length<=180);
+    if(edition)page('A edição do acervo',edition,w.title);
+  }
+  if(key==='tela'&&w.services?.length&&when(w.services_date))
+    page('Onde assistir',w.services.join(' · '),'Consulta em '+when(w.services_date));
+  if(key!=='game'&&w.personal_note?.trim()&&w.personal_note.length<=180)
+    page('Comentário do Gryphon',w.personal_note,w.title);
+  const ref=reference?.(w),scores=[];
+  if(+w.rating>0&&+w.rating<=5)scores.push('Gryphon · '+w.rating+'/5');
+  if(ref)scores.push(ref.name+' · '+ref.value+'/'+ref.scale+(when(ref.day)?' em '+when(ref.day):''));
+  if(key==='tela'&&+w.external_score>0&&+w.external_score<=10){
+    const label=/^https:\/\/(?:www\.)?imdb\.com\//.test(w.score_url)?'IMDb':/^https:\/\/myanimelist\.net\//.test(w.score_url)?'MyAnimeList':'';
+    if(label)scores.push(label+' · '+Number(w.external_score).toLocaleString('pt-BR')+'/10');
+  }
+  if(shot?.platform&&shot.score>0&&shot.score<=100)scores.push('Metacritic ('+shot.platform+') · '+shot.score+'/100');
+  if(scores.length)page('Avaliações',scores.join('   /   '),w.title,ref?.href||w.score_url||w.link);
+  return {cards,subtitle};
+}
+export function pauta({reference,works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
   const rows=[];
   function add(key,kind,headline,subtitle,section,items,caption,palette='azul'){
     if(!items.length||items.some(i=>!i.line))return;
     const id=key+'-'+(['agenda','noticias'].includes(key)?date:week);
-    rows.push({id,status:'idea',content:{editorial:true,kind,headline:clip(headline,64),subtitle,section,items,date,palette,
+    rows.push({id,status:'idea',content:{editorial:true,photoEssay:true,kind,headline:clip(headline,64),subtitle,section,items,date,palette,
       caption:suggestedCaption(caption,footer(kind))}});
   }
   const unique=(values,key)=>{const seen=new Set();return values.filter(v=>!seen.has(v[key])&&seen.add(v[key]))};
@@ -96,70 +150,61 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
   const headlines=unique(news.map(n=>({...n,summary:fullSentence(n.summary)})).filter(n=>!n.video&&onTopic(n)&&/^https:\/\/[^\s#]{1,1792}$/i.test(n.image)&&Date.parse(n.date)>today-86400000&&n.title.length<105)
     .map(n=>({...n,...(rules[n.source]||sourceRule(n.source))})).filter(n=>n.language==='pt'&&pt(n.title+' '+(n.summary||''))&&pt(n.summary))
     .sort(newsOrder),'source').slice(0,12).map(n=>card(n.title,n.summary,n.image,n.source,n.url));
-  const selected=headlines.slice(0,4);
+  const selected=unique(unique(headlines,'title'),'scene').slice(0,4);
   add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#noticias',selected,newsText(selected));
-  if(selected.length)rows.at(-1).alternates=headlines.slice(4);
-  const planned=releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,5);
+  if(selected.length)rows.at(-1).alternates=headlines.filter(h=>!selected.includes(h));
+  const planned=unique(unique(releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)),'title'),'image').slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
-    planned.map(x=>card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,destinations(x,platformNames(x.platform)).primary)),
+    planned.map(x=>({...card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,destinations(x,platformNames(x.platform)).primary),date:x.date})),
     'Qual desses vocês estão esperando?\n\n'+planned.map(x=>shortDate(x.date)+' · '+x.title+' · '+x.platform).join('\n')+'\n\nAs datas ainda podem mudar.');
   // Um mesmo ensaio pode ter outro título na arte e outro número de semana.
   const used=new Set(saved.filter(r=>r.status!=='archived').map(r=>r.content.section));
   const essays=articles.filter(r=>!used.has('#contraponto/ler/'+r.id));
   const essay=essays.length?pick('article',essays.map(r=>({...r.content,id:r.id}))):null;
   if(essay){
-    const first=essay.original?.split(/\n|#/).filter(s=>s.trim()).slice(0,2)||[];
+    const first=(essay.expanded||essay.transcript||essay.original||'').split(/\n/).filter(s=>s.trim()&&!/^\s*(?:#|\(\d+\)|https?:)/.test(s))
+      .flatMap(parts).filter(s=>s.length>6&&s!==essay.title).slice(0,2);
     const music=[essay.track,essay.composer,essay.artist].filter(Boolean).join(' · ');
-    const cards=first.map((s,i)=>card(i?'Um trecho do ensaio':essay.title,s,i||!essay.images?'tipo:frase':'cp:'+essay.id,'Fábio Souza',essay.substack_url));
+    const cards=first.map((s,i)=>card(!i&&essay.subtitle?.length<=104?essay.subtitle:'Trecho '+(i+1),s,
+      i<Number(essay.images)?'cp:'+essay.id+(i?':'+i:''):!i&&essay.cover||'tipo:frase','Fábio Souza',essay.substack_url));
     if(music)cards.push(card('Pra ouvir enquanto lê',music,'tipo:musica','Trilha de leitura',essay.youtube));
     add('coluna','Contraponto',essay.title,'Fábio Souza   ·   Psicanálise e cultura','#contraponto/ler/'+essay.id,cards,
-      (fullSentence(first[0],320)||essay.title)+'\n\nO texto completo está no Contraponto.'+(music?'\n\nMinha escolha pra leitura foi '+music+'.':''),'vinho');
+      (fullSentence(first[0],320)||essay.title)+'\n\nO texto completo está no Contraponto.'+(music?'\n\nTrilha de leitura · '+music+'.':''),'vinho');
     if(rows.at(-1)?.id==='coluna-'+week)rows.at(-1).content.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
   }
   const screen=['Anime','Filme','Série'];
   const sets=[
-    ['board','Jogos à mesa','mesa',['Board game'],'Como se joga?','Por que levar pra mesa?','Você prefere uma partida a dois ou com a turma toda?','bosque'],
-    ['album','Na vitrola','colecoes',['LP'],'O disco','Pra ouvir com calma','Qual faixa você colocaria pra alguém que nunca ouviu esse disco?','vinho'],
-    ['book','Da minha estante','livros',['Livro','HQ','Mangá'],'A obra','Por onde começar?','Se você já leu, que passagem ainda lembra? Sem entregar o final, hein.','ocre'],
-    ['tela','Vale o play?','indica',screen,'A história','Por que assistir?','Você indicaria pra quem?','vinho'],
-    ['game','Fim de semana','games-biblioteca',['Game'],'O jogo','Por que jogar?','Você jogaria de novo ou uma vez já foi suficiente?','azul']
+    ['board','Jogos à mesa','mesa',['Board game'],'bosque'],
+    ['album','Na vitrola','colecoes',['LP'],'vinho'],
+    ['book','Da minha estante','livros',['Livro','HQ','Mangá'],'ocre'],
+    ['tela','Vale o play?','indica',screen,'vinho'],
+    ['game','Fim de semana','games-biblioteca',['Game'],'azul']
   ];
-  for(const [key,kind,section,kinds,first,why,ask,palette] of sets){
+  for(const [key,kind,section,kinds,palette] of sets){
     const library=key==='game'?games:works.filter(x=>kinds.includes(x.kind)&&(key==='tela'?x.recommended:x.collected));
     const candidates=library.filter(w=>(key!=='album'||!(w.genres||[]).some(g=>/^infantil$/i.test(g.trim())))&&
-      !recent.has(w.title)&&source(w)!=='tipo:obra'&&!/^data:/.test(source(w))&&w.title.length<=64&&w.title!=='Untitled'&&
+      !recent.has(w.title)&&!recent.has(w.id)&&source(w)!=='tipo:obra'&&!/^data:/.test(source(w))&&w.title.length<=64&&w.title!=='Untitled'&&
       (key!=='game'||w.line&&pt(w.line)));
-    const w=pick(key,candidates);
+    const options=unique(candidates,'title').map(w=>({...w,...collectionCards(w,key,reference)})).filter(w=>w.cards.length);
+    const rich=options.filter(w=>w.cards.length>=2);
+    const w=pick(key,rich.length?rich:options);
     if(!w)continue;
-    const tag=clip([w.creator||w.game?.console||w.kind,...(w.genres||[]).slice(0,2)].filter(Boolean).join(' · '),58);
-    const note=clean(w.personal_note);
-    const desc=clean(w.description||w.line);
-    const lead=pt(desc)?desc:pt(note)?note:tag;
-    const genres=w.genres||[];
-    const angle=({board:'O que muda a partida é a escolha de quando agir. Experimente observar o que os outros estão preparando antes de decidir sua jogada.',
-      album:'Escolha uma faixa e depois ouça o disco desde o começo. O que mudou quando você ouviu a mesma música depois da anterior?',
-      book:'Antes de avançar, volte ao começo e veja o que o título já entrega. A leitura muda quando a gente sabe o que procurar.',
-      tela:'Repare no que a primeira cena conta antes mesmo de alguém falar. O que ela deixa de fora?',
-      game:'Experimente uma abordagem diferente na próxima partida. Que escolha você faria de outro jeito?'})[key];
-    const details=desc.split(/(?<=[.!?])\s+/).filter(Boolean);
-    const hooks={
-      'Carcassonne':'Você pode começar uma cidade vizinha e ligá-la à cidade de outro jogador. Quem tiver mais cavaleiros fica com os pontos. Em caso de empate, os dois pontuam.',
-      'Dixit 2º Edição':'Se todo mundo adivinhar sua carta, você não pontua. Se ninguém acertar, também não. A graça é descobrir quem vai entender sua referência.',
-      'Lateralus':'Comece por Parabol e deixe entrar Parabola, sem colocar no aleatório. Depois me diga se dá pra ouvir uma sem a outra.'
-    };
-    const hook=hooks[w.title]||(pt(note)&&note!==lead?note:details.length>1&&pt(details.at(-1))?details.at(-1):angle);
-    const introduction=lead===desc&&details.length>1&&hook===details.at(-1)?details.slice(0,-1).join(' '):lead;
-    const cards=[card(first,introduction,source(w),tag,w.link),card(why,hook,'tipo:frase',w.title,w.link),card('E você?',ask,'tipo:pergunta',w.title,w.link)];
-    add(key,kind,w.title,tag,'#'+section,cards,w.title+'\n\n'+(fullSentence(lead,270)||cards[0].line)+'\n\n'+ask,palette);
-    if(w.id&&rows.at(-1)?.id===key+'-'+week)rows.at(-1).content.workId=w.id;
-    if(key==='album'&&rows.at(-1)?.id===key+'-'+week)rows.at(-1).content.music={artist:w.creator||''};
+    const caption=[w.title,w.subtitle,...w.cards.map(i=>i.line)].join('\n\n');
+    add(key,kind,w.title,w.subtitle,'#'+section,w.cards,caption,palette);
+    const c=rows.at(-1).content;
+    if(w.id)c.workId=w.id;
+    if(key==='album')c.music={artist:w.creator||''};
   }
   const indie=works.find(w=>w.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus   ·   Jogo de cartas','#games',[
-    card('Uma partida no escuro','Um amigo meu está fazendo um jogo de cartas. São seis linhagens de vampiros, cada uma com seu próprio jeito de jogar.','covers/no-dawn.webp','No Dawn',indie.link),
+    card('Uma partida no escuro','Em No Dawn, seis linhagens de vampiros disputam a partida. Duas cartas mostram como dá para ameaçar a reserva de Vitae do adversário de jeitos diferentes.','covers/no-dawn.webp','No Dawn',indie.link),
     card('Nobres','Aurelio compra uma carta e faz o adversário perder dois pontos de Vitae. A mesma jogada mexe nas duas reservas.','https://nodawntcg.com/assets/launch/card-aurelio-torretti.0ab7e42aa94d.webp','Aurelio Torretti',indie.link),
     card('Sombras','Lucretia consegue passar pela defesa sem ser bloqueada. Qual das duas linhagens combina mais com você?','https://nodawntcg.com/assets/launch/card-lucretia-voss.5de764cf961c.webp','Lucretia Voss',indie.link)
-  ],'Quem gosta de Magic e de Vampiro vai entender por que estou de olho no jogo que meu amigo está fazendo. Já coloquei as seis linhagens e o trailer no site.','vinho');
+  ],'Comprar uma carta e tirar dois pontos de Vitae ou passar pela defesa sem ser bloqueado? Aurelio e Lucretia são duas das cartas de No Dawn, da PixelLocus. As seis linhagens e o trailer estão no site.','vinho');
+  for(const row of rows){
+    const c=row.content;
+    if(new Set(c.items.map(i=>i.scene).filter(s=>!s.startsWith('tipo:'))).size>1)c.montage=true;
+  }
   return rows;
 }
 
@@ -167,7 +212,13 @@ export function pauta({works,games,articles,news,releases,rules,date,week,pick,r
 export function themeDraft(row,links,date,week,url){
   if(row?.status!=='published')throw Error('Escolha um ensaio publicado.');
   const code=Array.from(row.id,c=>c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
-  return {id:'tema-'+week+'-'+code,status:'idea',content:essayMaterials(row,links,date,url)};
+  const content=essayMaterials(row,links,date,url);
+  content.photoEssay=true;
+  if(row.content.images>1&&content.items[1]?.scene==='tipo:frase'&&content.items[1].title==='Um trecho do ensaio'){
+    content.items[1].scene='cp:'+row.id+':1';
+    content.montage=true;
+  }
+  return {id:'tema-'+week+'-'+code,status:'idea',content};
 }
 
 // A prévia privada só monta os textos. A publicação depende de confirmação.
