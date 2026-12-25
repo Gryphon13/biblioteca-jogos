@@ -503,7 +503,8 @@
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Ao_Oni",
   "artChecked": "2026-12-19",
-  "summary": "Ao Oni (青鬼; lit. 'Blue Demon'), occasionally spelt as Aooni is a Japanese freeware horror game developed by noprops. It was first…"
+  "summary": "Ao Oni (青鬼; lit. 'Blue Demon'), occasionally spelt as Aooni is a Japanese freeware horror game developed by noprops. It was first…",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Dice Gambit",
@@ -519,9 +520,12 @@
   "summary": "Molde e lidere sua família completamente personalizável (e atolada em dívidas) de Inquisidores, com a tarefa de caçar monstros cromáticos que infestam a cidade.",
   "studio": "Chromatic Ink",
   "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/dice-gambit-switch/"
+   "Switch": "https://www.nintendo.com/pt-br/store/products/dice-gambit-switch/",
+   "PS4": "https://store.playstation.com/pt-br/product/EP6985-CUSA58932_00-0883254135170063",
+   "PS5": "https://store.playstation.com/pt-br/product/EP6985-PPSA36956_00-0847764337777072"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Sunsoft is Back! Retro Game Selection 2 [ s ]",
@@ -530,7 +534,8 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
   "context": "Sunsoft",
   "artChecked": "2026-12-18",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Uta no Prince-sama : Shining Live (JP)",
@@ -554,7 +559,11 @@
   "imagePage": "https://store.steampowered.com/app/2463800/",
   "artChecked": "2026-12-19",
   "summary": "Take control of an assortment of superb mechs and engage in thrilling combat with other enthusiasts on the same battlefield!",
-  "studio": "Gameduchy"
+  "studio": "Gameduchy",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/EB2054-PPSA34984_00-0017866497467923"
+  },
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Ravenswatch - Nintendo Switch 2 Edition (NA)",
@@ -2523,7 +2532,8 @@
   "studio": "RICOL, INC., ENTERGRAM, INC.",
   "steamBR": "2027-02-24",
   "earlyAccess": false,
-  "linksChecked": "2026-12-25"
+  "linksChecked": "2026-12-25",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
