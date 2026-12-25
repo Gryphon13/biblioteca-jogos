@@ -249,7 +249,8 @@
   "imagePage": "https://en.wikipedia.org/wiki/Hollow_Knight%3A_Silksong_%E2%80%93_Sea_of_Sorrow",
   "artChecked": "2026-12-18",
   "summary": "Hollow Knight: Silksong – Sea of Sorrow is a 2026 free expansion for the 2025 Metroidvania game Hollow Knight: Silksong, developed and…",
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Path of Exile 2",
@@ -267,9 +268,11 @@
   "steamBR": "2026-12-11",
   "earlyAccess": false,
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/path-of-exile-2/9ND8N4RW5GHX"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/path-of-exile-2/9ND8N4RW5GHX",
+   "PS5": "https://store.playstation.com/pt-br/product/UP4781-PPSA22040_00-0829857219534790"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Dome Keeper",
@@ -285,9 +288,11 @@
   "summary": "Defenda-se de hordas de alienígenas neste roguelike de ação e mineração.",
   "studio": "Bippinbits",
   "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/dome-keeper-switch/"
+   "Switch": "https://www.nintendo.com/pt-br/store/products/dome-keeper-switch/",
+   "PS5": "https://store.playstation.com/pt-br/product/EP2187-PPSA34216_00-00000000000001DK"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "The Invincible",
@@ -311,7 +316,11 @@
   "url": "https://en.wikipedia.org/wiki/Silver_Palace",
   "context": "RPG de ação · Silver Studio",
   "artChecked": "2026-12-18",
-  "summary": "Silver Palace is an open-world, steampunk detective game developed by Silver Studio and published by Elementa, released on December 14, 2026."
+  "summary": "Silver Palace is an open-world, steampunk detective game developed by Silver Studio and published by Elementa, released on December 14, 2026.",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/UB1822-PPSA33325_00-0451717124780584"
+  },
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Stardust: Wish of Witch",
@@ -327,9 +336,11 @@
   "summary": "STARDUST: Wish of Witch is a single-player SRPG beautifully crafted in pixel art.",
   "studio": "Kniv Studio Co., Ltd.",
   "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/stardust-wish-of-witch-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/stardust-wish-of-witch-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UB1335-PPSA39857_00-0437194406646365"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Commandos: Origins Deluxe Edition",
@@ -387,7 +398,11 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/d/d7/Hubert_header.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Hubert_%28video_game%29",
-  "summary": "Hubert is an adventure video game developed by Brocap Studio."
+  "summary": "Hubert is an adventure video game developed by Brocap Studio.",
+  "stores": {
+   "PS5": "https://store.playstation.com/pt-br/product/UB1712-PPSA31925_00-0575852919002799"
+  },
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Sanitarium Enhanced",
@@ -405,9 +420,12 @@
   "steamBR": "2026-12-15",
   "earlyAccess": false,
   "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sanitarium-enhanced/9MXK2BDBF8HS"
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sanitarium-enhanced/9MXK2BDBF8HS",
+   "PS4": "https://store.playstation.com/pt-br/product/EP6260-PPSA39407_00-0297941158076023",
+   "PS5": "https://store.playstation.com/pt-br/product/EP6260-PPSA39407_00-0297941158076023"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Star Wars: The Old Republic – Masters of the Force",
@@ -426,9 +444,11 @@
   "artChecked": "2026-12-18",
   "summary": "Yooka-Laylee and the Impossible Lair is a platform game developed by Playtonic Games and published by Team17 in 2019. A spin-off to…",
   "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/yooka-laylee-and-the-impossible-lair-definitive-edition-switch-2/"
+   "Switch 2": "https://www.nintendo.com/pt-br/store/products/yooka-laylee-and-the-impossible-lair-definitive-edition-switch-2/",
+   "PS5": "https://store.playstation.com/pt-br/product/UP1057-PPSA41324_00-0637703464282171"
   },
-  "linksChecked": "2026-12-22"
+  "linksChecked": "2026-12-22",
+  "psChecked": "2026-12-25"
  },
  {
   "title": "Bokura",
@@ -442,7 +462,12 @@
   "imagePage": "https://store.steampowered.com/app/1801110/",
   "artChecked": "2026-12-18",
   "summary": "BOKURA is a two-player puzzle adventure game.",
-  "studio": "tokoronyori"
+  "studio": "tokoronyori",
+  "stores": {
+   "PS4": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709",
+   "PS5": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709"
+  },
+  "psChecked": "2026-12-25"
  },
  {
   "title": "The First Zombie",
