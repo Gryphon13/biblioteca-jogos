@@ -113,6 +113,12 @@ await until("!!document.querySelector('.ug-recs [data-work=visita]')");
 assert.equal(await inspect("!!document.querySelector('[data-mira-pin],[data-mira-edit],[data-grip]')"),false);
 await go('noticias');
 await until("!!document.querySelector('.news-side .news-choice')");
+if(await inspect('innerWidth<=414')){
+  await until("document.querySelector('.topic-strip>button')?.offsetHeight>=44");
+  await click('.topic-strip>button');
+  await until("document.querySelector('#news-tools .topics').scrollLeft>0");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+}
 assert.equal(await inspect("!!document.querySelector('[data-pin],[data-unpin-media],[data-video-pin],[data-grip]')"),false);
 await go('games-biblioteca');
 await until("document.querySelector('#scenery').naturalWidth>0 && [...document.querySelectorAll('#picks img')].some(img=>img.naturalWidth>0)");

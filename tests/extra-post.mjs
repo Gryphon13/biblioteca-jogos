@@ -15,3 +15,9 @@ assert.match(extraWarning({...post,extraStale:true},row),/desatualizado/);
 const short='https://nogrifo.com.br/um-texto';
 assert.ok(extraPost(row,body,['Primeiro.'],short).caption.endsWith(short));
 assert.ok(post.caption.endsWith('/#extras/local'));
+import {restoredContent} from '../extra-post.js';
+const archived={content:post,status:'archived'};
+assert.equal(restoredContent(archived,'draft',row),post);
+for(const source of [null,{...row,published_at:null},{...row,updated_at:'2026-12-28'}])
+  assert.deepEqual(restoredContent(archived,'draft',source),{...post,extraStale:true});
+assert.ok(!post.extraStale);

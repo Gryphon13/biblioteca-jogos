@@ -11,7 +11,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug154';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug155';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -593,6 +593,31 @@ function restoreFilters(read){
     if(subject==='Inteligência artificial')lens=read('foco',radar);
   }
 }
+let topicObserver;
+function hintTopics(){
+  topicObserver?.disconnect();
+  const strip=$('#news-tools .topics');
+  if(!strip)return;
+  const box=document.createElement('div'),arrow=document.createElement('button');
+  box.className='topic-strip';
+  arrow.type='button';arrow.hidden=true;
+  strip.replaceWith(box);box.append(strip,arrow);
+  const end=()=>strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1;
+  function direction(){
+    const back=end();
+    arrow.textContent=back?'‹':'›';
+    arrow.setAttribute('aria-label',back?'Voltar às primeiras categorias':'Mostrar mais categorias');
+  }
+  strip.onscroll=direction;
+  arrow.onclick=()=>strip.scrollTo({left:end()?0:strip.scrollLeft+strip.clientWidth*.8,
+    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  topicObserver=new ResizeObserver(()=>{
+    arrow.hidden=true;
+    arrow.hidden=strip.scrollWidth<=strip.clientWidth+1;
+    direction();
+  });
+  topicObserver.observe(box);
+}
 function tools(){
   const agenda=tab==='lancamentos';
   const offers=tab==='ofertas';
@@ -629,6 +654,7 @@ function tools(){
     ${video?`<nav class="ug-video-tabs" aria-label="Seção de vídeos">${[['','Novidades'],['acervo','Acervo de vídeos'],...(ownerOrder()?[['manuais','Adicionados por mim']]:[])].map(([id,name])=>`<button class="tool" data-video-mode="${id}" aria-pressed="${id===videoMode}">${name}</button>`).join('')}</nav>`:''}
     ${media&&!front?addLinkButton(video):''}
     ${topicsMarkup?`<div class="topics"${offers?' role="group" aria-label="Ordenar ofertas"':agenda?' role="group" aria-label="Período da agenda"':''}>${topicsMarkup}</div>`:''}${platformSelect}`;
+  if(media)hintTopics();else topicObserver?.disconnect();
   for(const b of document.querySelectorAll('[data-video-mode]'))b.onclick=()=>{
     sharedRef='';videoMode=b.dataset.videoMode;query=source=subject=format=lens='';filter='Tudo';videoSlide=0;limit=pageSize();
     history.replaceState(history.state,'',videoMode==='acervo'?'#analises?arquivo=acervo':'#analises');

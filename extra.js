@@ -1,5 +1,5 @@
-import {extraPost,openPost} from './extra-post.js?v=ug150';
-import {updateDrafts} from './edicao-link.js?v=ug154';
+import {extraPost,openPost} from './extra-post.js?v=ug155';
+import {updateDrafts} from './edicao-link.js?v=ug155';
 import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ug154';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ug153';

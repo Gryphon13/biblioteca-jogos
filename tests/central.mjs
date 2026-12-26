@@ -40,3 +40,8 @@ const post=extraPost(draft,'Texto',['Texto'],'https://exemplo.com');
 assert.doesNotMatch(post.caption,/https:/);
 assert.match(extraWarning(post,draft),/bloqueada/);
 assert.match(extraWarning(post,{...draft,published_at:'2026-12-02'}),/desatualizado/);
+const [reminder]=records([{...posts[43],updated_at:'2026-12-18'}],[],[]);
+const period={state:'idea',today:'2026-12-23',start:'2026-12-22',end:'2026-12-22',search:''};
+assert.equal(match(reminder,period),true);
+assert.equal(match(reminder,{...period,state:'draft'}),false);
+assert.equal(match(reminder,{...period,today:'2026-12-21'}),false);

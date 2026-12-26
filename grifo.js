@@ -1,5 +1,5 @@
-import {openPost} from './extra-post.js?v=ug150';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug154';
+import {openPost} from './extra-post.js?v=ug155';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug155';
 import {shareButton,pageURL} from './compartilhar.js?v=ug154';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
@@ -55,7 +55,7 @@ async function prepare(source,app,scale=1,x=50,y=50){
   }finally{if(source instanceof Blob)URL.revokeObjectURL(url)}
 }
 
-function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
+function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,retry}){
 
   let published=[],loaded=false,settled=false,sequence=0;
   const list='id,revision,headline:content->>headline,subtitle:content->>subtitle,works:content->works,updated_at';
@@ -77,12 +77,29 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
     settled=true;
   }
   const all=()=>published;
+  // Busca sob demanda, apenas na versão pública e sem baixar as imagens dos cartões.
+  let searchRequest;
+  const keyOf=r=>r.id+':'+r.revision;
+  const positions=new Map(),texts=new Map();
+  const searchable=()=>published.map(r=>({...r,reader:texts.get(keyOf(r))}));
+  function searchCards(){
+    if(!published.length||published.every(r=>texts.has(keyOf(r))))return;
+    if(searchRequest)return searchRequest;
+    searchRequest=getAll('ug_grifo_reader?select=*&order=id').then(rows=>{
+      for(const c of rows){
+        if(find(c.id)?.revision!==c.revision)continue;
+        texts.set(keyOf(c),c);
+        cache.set(keyOf(c),Promise.resolve([c]));
+      }
+    }).finally(()=>{searchRequest=null});
+    return searchRequest;
+  }
   function hero(r,home=false){
     return `<section class="gn-reader ug-hero" data-gn="${esc(r.id)}" aria-label="Grifo nosso" aria-roledescription="carrossel">
       <div class="gn-page"><h1>${esc(r.headline)}</h1></div>
-      <div class="gn-nav"><a href="#escolhas">Arquivo de grifos</a>${r.published_at?share(r):''}
-      <button type="button" aria-label="Anterior">‹</button><output></output><button type="button" aria-label="Próximo">›</button></div>
-      ${home?`<a class="gn-more" href="#escolhas/${r.id}">Abrir edição ↗</a>`:''}</section>`;
+      <div class="gn-nav"><div class="gn-links">${home?`<a class="gn-more" href="#escolhas/${r.id}">Abrir edição ↗</a>`:''}
+      <a href="#escolhas">Arquivo de grifos</a>${r.published_at?share(r):''}</div>
+      <div class="gn-steps"><button type="button" aria-label="Anterior">‹</button><output></output><button type="button" aria-label="Próximo">›</button></div></div></section>`;
   }
   async function imageFallback(img,r,i){
     img.onerror=null;
@@ -97,7 +114,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
   }
   function reader(box,r,c,startAt=0){
     const cards=[{...c.albumCover,title:c.headline,line:c.subtitle},...c.items],area=box.querySelector('.gn-page');
-    const [prev,next]=box.querySelectorAll('.gn-nav>button:not(.ug-public-share)');
+    const [prev,next]=box.querySelectorAll('.gn-steps button');
     const pool=c.works?.length?works():[];
     const related=(c.works||[]).map(id=>pool.find(x=>x.id===id)).filter(Boolean);
     const link=(url,text)=>external(url)?`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(text)} ↗</a>`:'';
@@ -112,6 +129,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
     function show(n){
       if(n<0||n>=cards.length)return;
       current=n;
+      if(r.published_at)positions.set(keyOf(r),n);
       Array.from(area.children).forEach((node,i)=>{
         node.inert=i!==n;node.setAttribute('aria-hidden',String(i!==n));
         if(i!==n)return;
@@ -141,18 +159,32 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
   const cache=new Map();
   async function hydrate(box,r,onFailure){
     if(!box)return;
-    const key=r.id+':'+r.revision;
+    const key=keyOf(r);
     try{
       if(!cache.has(key))cache.set(key,request('ug_grifo_reader?id=eq.'+r.id+'&revision=eq.'+r.revision+'&select=*'));
       const [c]=await cache.get(key);
       if(!c)throw Error();
-      if(box.isConnected)reader(box,r,c);
+      texts.set(key,c);
+      if(box.isConnected)reader(box,r,c,positions.get(key)||0);
     }catch{
       cache.delete(key);
       if(!box.isConnected)return;
       if(onFailure)return onFailure();
-      box.querySelector('.gn-page').textContent='Não consegui abrir este grifo. Atualize a página.';
+      box.replaceChildren();
+      retryNotice(box,'Não consegui abrir este grifo.');
     }
+  }
+  function retryNotice(root,text){
+    const notice=document.createElement('p');
+    notice.setAttribute('role','status');
+    notice.textContent=text+' ';
+    const button=document.createElement('button');
+    button.type='button';button.className='ug-link';button.textContent='Tentar novamente';
+    button.onclick=async()=>{
+      button.disabled=true;button.textContent='Carregando…';
+      await load();retry();
+    };
+    notice.append(button);root.prepend(notice);
   }
   function archive(root){
     const id=location.hash.slice('#escolhas/'.length),r=find(id);
@@ -161,7 +193,9 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       hydrate(root.firstElementChild,r);
       return;
     }
-    if(/^[a-f0-9-]{36}$/.test(id)&&![...root.querySelectorAll('[data-grifo]')].some(a=>a.dataset.grifo===id)){
+    if(settled&&!loaded){
+      retryNotice(root,'Não consegui carregar o arquivo de grifos.');
+    }else if(/^[a-f0-9-]{36}$/.test(id)&&![...root.querySelectorAll('[data-grifo]')].some(a=>a.dataset.grifo===id)){
       root.insertAdjacentHTML('afterbegin',`<p role="status">${loaded?'Edição indisponível.':'Carregando o arquivo…'}</p>`);
     }
     const rows=published.map(r=>`<article class="ug-archive gn-entry"><a href="#escolhas/${r.id}"><img loading="lazy" alt="">
@@ -386,7 +420,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
     target.innerHTML=hero({id:'preview',headline:content.headline});
     reader(target.firstElementChild,{},content,index);
   }
-  return {open,preview,load,settled:()=>settled,all,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  return {open,preview,load,settled:()=>settled,all,searchCards,searchable,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

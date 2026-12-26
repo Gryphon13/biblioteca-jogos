@@ -33,3 +33,26 @@ assert.equal(essay.caption,'Confira. '+short+'?via=ig');
 for(const whatsapp of ['Texto','Texto\n'+direct,'Texto\n'+base+'?via=wa'+content.section])
   assert.equal(editionMessage({...content,whatsapp},short),'Texto\n'+short+'?via=wa');
 assert.equal(editionMessage({...content,whatsapp:'Texto https://example.org'},short),'Texto https://example.org');
+
+// Extra anterior à inclusão de editionLink, com o endereço automático ao fim.
+import {extraPost} from '../extra-post.js';
+const post=extraPost({id,title:'Texto',published_at:'2026-12-22'},'Trecho',['Trecho']);
+const publicExtra=base+'extra/'+id+'/';
+for(const initial of [post,{...post,editionLink:undefined},{...post,editionLink:undefined,caption:'Texto\n\nTrecho\n\n'+publicExtra}]){
+  const ready=editionText(editionText(initial,publicExtra),short);
+  assert.equal(ready.caption,'Texto\n\nTrecho\n\n'+short+'?via=ig');
+  assert.equal(editionText(ready,null).caption,'Texto\n\nTrecho');
+  assert.equal(editionText(ready,publicExtra).caption,ready.caption);
+  const edited={...ready,caption:'Autor '+short+'?via=ig2'};
+  assert.equal(editionText(edited,null).caption,edited.caption);
+}
+const notes=[],writes=[];
+await updateDrafts({...app,toast:t=>notes.push(t),api:async(path,opts)=>{
+  if(!opts)return [{...draft,content:{...content,caption:'x'.repeat(2200),headline:'Longa'}},{...draft,id:'segunda'}];
+  writes.push(path);return [draft];
+}},'grifoId',{id,revision:4},true);
+assert.deepEqual(writes,['/rest/v1/ug_divulgacao?id=eq.segunda&status=eq.draft&revision=eq.2']);
+assert.match(notes[0],/Longa/);
+const prefix={...post,caption:'Referência '+post.editionLink+'-outra\n\n'+post.editionLink};
+assert.equal(editionText(prefix,short).caption,'Referência '+post.editionLink+'-outra\n\n'+short+'?via=ig');
+assert.equal(editionText(prefix,null).caption,'Referência '+post.editionLink+'-outra');

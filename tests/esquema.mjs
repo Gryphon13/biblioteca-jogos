@@ -1,5 +1,6 @@
 // Banco PostgreSQL local e descartável. As interfaces do provedor não saem do processo.
 import assert from 'node:assert/strict';
+import {restoredContent} from '../extra-post.js';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
 if(process.argv[2]?.endsWith('index.js')){
@@ -126,6 +127,18 @@ if(process.argv[2]?.endsWith('index.js')){
   await saveGrifo('withdraw',g1,2);await saveGrifo('delete',g1,2);
   await count('ug_grifo_history',0);
   await count('ug_grifos',1);
+  // Uma edição feita enquanto a divulgação estava arquivada exige nova revisão.
+  await db.exec(`insert into ug_divulgacao(id,content)
+    select 'teste-extra',jsonb_build_object('extraId',id,'extraStamp',updated_at,'headline',title,'section','#extras/'||id) from ug_extra where id='${extra}';
+    update ug_divulgacao set status='archived' where id='teste-extra';
+    select ug_extra_edit('edit','${extra}',1,'{"title":"Texto novo","body":"Teste","jpeg":"/9j/","alt":""}');`);
+  const archived=await one("select status,content from ug_divulgacao where id='teste-extra'");
+  const source=await one(`select id,updated_at,published_at from ug_extra where id='${extra}'`);
+  await assert.rejects(()=>db.exec("update ug_divulgacao set status='draft' where id='teste-extra'"),/Revise/);
+  await db.query("update ug_divulgacao set status='draft',content=$1 where id='teste-extra'",[JSON.stringify(restoredContent(archived,'draft',source))]);
+  await count("ug_divulgacao where id='teste-extra' and status='draft' and content->>'extraStale'='true'",1);
+  await assert.rejects(()=>db.exec("update ug_divulgacao set status='approved' where id='teste-extra'"),/Revise/);
+  console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
   console.log('PostgreSQL vazio OK · 60 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}

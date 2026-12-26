@@ -1,8 +1,8 @@
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug153';
-import {library,summaries} from './central.js?v=ug151';
+import {library,summaries} from './central.js?v=ug155';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
-import {takePost,extraWarning} from './extra-post.js?v=ug150';
-import {editionText,saveEditionLink,editionMessage,essayCaption} from './edicao-link.js?v=ug154';
+import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
+import {editionText,saveEditionLink,editionMessage,essayCaption} from './edicao-link.js?v=ug155';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
@@ -122,6 +122,7 @@ export async function mountStudio(root,ctx){
       <div id="ce-index"></div>
       <p id="studio-reminders" hidden></p><small id="studio-info" role="status">Conferindo as pautas…</small>
       <details id="ce-agenda"><summary>Agenda e sugestões</summary>
+    <small id="ce-suggestions"></small>
     <details id="ig-week"><summary>Programação editorial sugerida</summary>
     <p>Segunda · No radar e Garimpo<br>Terça · Garimpo por loja<br>Quarta · Da minha estante<br>Quinta · Na vitrola e Garimpo<br>Sexta · Jogos à mesa e o que jogar no fim de semana?<br>Sábado · Vale o play?<br>Domingo · Contraponto</p>
     <small>Independentes e edições extras entram quando houver novidades. A pauta não agenda publicações sozinha.</small></details>
@@ -453,7 +454,8 @@ export async function mountStudio(root,ctx){
     }
   }
   function list(){
-    const rows=[...saved,...pending()];
+    const suggestions=pending(),rows=[...saved,...suggestions];
+    $('#ce-suggestions').textContent=suggestions.length+(suggestions.length===1?' sugestão':' sugestões')+' · Garimpo na segunda e na quinta, com extras para quedas de preço.';
     const reminders=saved.filter(r=>r.content.reminderAt&&r.status!=='archived'&&!locked(r.id))
       .sort((a,b)=>Date.parse(a.content.reminderAt)-Date.parse(b.content.reminderAt));
     const note=$('#studio-reminders');
@@ -546,7 +548,7 @@ export async function mountStudio(root,ctx){
     loadingPhotos=!!slides.length||!!c.extraId;
     if(!loadingPhotos){controls();return}
     if(c.extraId){extraSource=null;sourceError='';controls()}
-    const original=c.extraId?request('ug_extra?select=title,body,published_at,updated_at,jpeg&id=eq.'+encodeURIComponent(c.extraId)).then(async ([row])=>{
+    const original=c.extraId?request('ug_extra?select=id,title,body,published_at,updated_at,jpeg&id=eq.'+encodeURIComponent(c.extraId)).then(async ([row])=>{
       if(!row)return null;
       if(!row.jpeg)return {row,img:null};
       const img=new Image();img.src='data:image/jpeg;base64,'+row.jpeg;await img.decode();
@@ -1440,7 +1442,7 @@ export async function mountStudio(root,ctx){
       async function write(row,next){
         const insert=row.status==='idea';
         const path=insert?'':'?id=eq.'+encodeURIComponent(row.id)+'&revision=eq.'+row.revision;
-        const body=insert?{id:row.id,content:row.content}:{content:row.content,status:next};
+        const body=insert?{id:row.id,content:row.content}:{content:restoredContent(row,next,extraSource),status:next};
         const rows=await app.api('/rest/v1/ug_divulgacao'+path,{method:insert?'POST':'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
         if(!rows?.length)throw Error();
         return rows[0];
@@ -1531,7 +1533,7 @@ export async function mountStudio(root,ctx){
     };
     list();controls();
     if(!current&&routeId()&&!box.hasAttribute('aria-busy'))routeStudio();
-    $('#studio-info').textContent=pending().length+' sugestões · Garimpo na segunda e na quinta, com extras para quedas de preço.';
+    $('#studio-info').textContent='';
   }catch{
     if(!active())return;
     $('#studio-info').innerHTML='Não foi possível carregar toda a pauta. <button class="ug-link">Tentar de novo</button>';

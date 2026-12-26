@@ -219,7 +219,11 @@ Para reprodução, aplicar mira.sql e audiencia-leitura.sql após audiencia-idio
 
 ## Lembretes de divulgação
 
-Em **Central de divulgação**, escolha a data e a hora de Brasília e salve a pauta. O lembrete aparece na Central e pode ser retirado ou alterado. Ele não dispara mensagens, não bloqueia a edição e não gera uma ordem de envio. Para antecipar, escolha **Pelo site · confirmar na hora** e confirme **Publicar agora**. O modo manual continua disponível no iPhone. Uma data de envio de uma versão antiga do site é recusada pelo servidor.
+Em **Central editorial**, escolha a data e a hora de Brasília e salve a pauta. O lembrete aparece na Central e pode ser retirado ou alterado. Ele não dispara mensagens, não bloqueia a edição e não gera uma ordem de envio. Para antecipar, escolha **Pelo site · confirmar na hora** e confirme **Publicar agora**. O modo manual continua disponível no iPhone. Uma data de envio de uma versão antiga do site é recusada pelo servidor.
+
+Em **Para hoje**, os filtros de data usam o dia do lembrete em Brasília. A lista identifica os lembretes atrasados. Veja o total de sugestões em **Agenda e sugestões**. A aba **Arquivados** reúne pautas arquivadas manualmente. Consulte o histórico de publicações em **Publicados**.
+
+Se o original de um Grifo Extra mudar enquanto a pauta estiver arquivada, **Voltar a rascunho** permite recuperá-la. Confira o original e revise o material antes de aprovar. A Central acompanha o link automático da legenda do Extra e preserva edições manuais. Se uma legenda não comportar o link, confira a pauta indicada no aviso. As outras continuam sendo atualizadas.
 
 ## Colaborações no Instagram
 
@@ -312,6 +316,8 @@ Abra a lupa do cabeçalho. A busca ignora acentos e maiúsculas e combina termos
 A busca usa em memória os dados da página. Só a sessão verificada do proprietário inclui anotações dos jogos, fichas privadas e rascunhos do Contraponto. Fechar a janela limpa o índice e a consulta. Nenhum índice é publicado.
 
 ## Grifo nosso
+
+Na mesma aba, o leitor conserva o cartão da edição entre a capa e o arquivo até recarregar a página ou mudar a revisão. Se a consulta falhar, use **Tentar novamente**. A lupa também procura termos nos cartões e na trilha das edições públicas. Quando necessário, a busca consulta os textos sem baixar as fotos.
 
 Em **Curadoria → Grifo nosso**, abra um rascunho ou escolha **+ Novo grifo**. Prepare a capa e de 1 a 19 cartões. Você pode trocar a ordem, ajustar fotos, descrever as imagens, indicar fontes e vincular fichas e uma música. O limite da edição é 2,17 MB. Confira a **Prévia** antes de publicar. O editor oferece recuperação neste aparelho e o botão **Versões** dá acesso às revisões anteriores. O backup privado inclui a mesa, as versões e as publicações.
 

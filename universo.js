@@ -1,7 +1,7 @@
-import {setupGrifo} from './grifo.js?v=ug154';
+import {setupGrifo} from './grifo.js?v=ug155';
 let grifo;
-import {setupExtra} from './extra.js?v=ug154';
-import {setupSearch} from './busca.js?v=ug153';
+import {setupExtra} from './extra.js?v=ug155';
+import {setupSearch} from './busca.js?v=ug155';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug153';
 import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -21,7 +21,7 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug153';
-import {mountStudio} from './divulgacao.js?v=ug154';
+import {mountStudio} from './divulgacao.js?v=ug155';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug154';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
@@ -553,7 +553,7 @@ export function homeChoice(){
   const box=$('#choice');
   if(screen!=='inicio'){box.replaceChildren();return}
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
-    ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os jogos do post <b aria-hidden="true">→</b></span></a>':'';
+    ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os lançamentos do No radar <b aria-hidden="true">→</b></span></a>':'';
   const intro=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p>`;
   if(!grifo?.settled()){
     box.innerHTML=intro+'<div class="ug-hero gn-wait" aria-busy="true" aria-label="Carregando Grifo nosso"></div>';
@@ -1720,13 +1720,13 @@ export function setupUniverse(context){
     return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
   })});
   app=context;
-  grifo=setupGrifo({app,request,isAdmin,esc,modal,close,works:()=>[...works.filter(w=>w.published),...allGames().filter(g=>!g.game.private)],refresh:()=>{refreshSearch?.();homeChoice()}});
+  grifo=setupGrifo({app,request,getAll,retry:()=>{if(screen==='escolhas')paint();refreshSearch?.()},isAdmin,esc,modal,close,works:()=>[...works.filter(w=>w.published),...allGames().filter(g=>!g.game.private)],refresh:()=>{refreshSearch?.();homeChoice()}});
   extra=setupExtra({app,isAdmin,esc,modal,close,refresh:()=>refreshSearch?.()});
   refreshSearch=setupSearch(()=>({
-    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.all(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
+    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
-  }),openWork,isAdmin,app);
+  }),openWork,isAdmin,app,grifo.searchCards);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);

@@ -24,3 +24,9 @@ assert.doesNotMatch(JSON.stringify(index),/oculta|secreto|para mim/i);
 
 const extra=buildSearch({...data,owner:true,extras:[{id:'1',title:'Extra de teste',published_at:null},{id:'2',title:'Outro extra',published_at:'2026-12-01'}]});
 assert.deepEqual(matches(extra,'extra')[2].items.map(r=>r.extra),['2']);
+const cards=buildSearch({...data,grifos:[
+  {id:'1',headline:'Jogo',published_at:'2026-12-25',reader:{items:[{title:'Álbum',line:'Take Five',scene:'proibido'}],music:{artist:'Brubeck'}}},
+  {id:'2',headline:'Outro',reader:{items:[{line:'Take Five'}]}}
+]});
+for(const term of ['TAKE five','album','brubeck'])assert.deepEqual(matches(cards,term)[2].items.map(r=>r.grifo),['1']);
+assert.doesNotMatch(JSON.stringify(cards),/proibido/);

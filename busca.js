@@ -39,7 +39,11 @@ export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],con
     nodes.set(id,c);
     add(2,c.title,c.subtitle,{id},[c.original,c.expanded,c.tags,c.track,c.artist]);
   }
-  for(const g of grifos)add(2,g.headline,'Grifo nosso',{grifo:g.id},[g.subtitle]);
+  for(const g of grifos){
+    const c=g.published_at&&g.reader;
+    const words=(c?.items||[]).flatMap(p=>[p.title,p.tag,p.line,p.alt]);
+    add(2,g.headline,'Grifo nosso',{grifo:g.id},[g.subtitle,c?.music?.title,c?.music?.artist,...words]);
+  }
   for(const a of extras)if(a.published_at)add(2,a.title,'Grifo Extra',{extra:a.id},[a.body]);
   if(owner)for(const a of drafts){
     if(a.status==='published')continue;
@@ -65,7 +69,7 @@ export function matches(groups,query){
   return groups.map(({name,items})=>({name,items:key?items.filter(item=>words.every(word=>item.text.includes(word)))
     .sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'pt-BR')):[]}));
 }
-export function setupSearch(source,openWork,isOwner,app){
+export function setupSearch(source,openWork,isOwner,app,searchCards){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
   let index,owner,expiry;
@@ -117,6 +121,14 @@ export function setupSearch(source,openWork,isOwner,app){
   function refresh(){
     if(!dialog.open)return;
     index=buildSearch(source());draw();
+    const before=index;
+    searchCards()?.then(()=>{
+      if(dialog.open&&before===index&&owner===isOwner()){
+        index=buildSearch(source());draw();
+      }
+    }).catch(()=>{
+      if(dialog.open&&before===index)status.textContent+=' Os textos dos cartões não puderam ser consultados.';
+    });
   }
   document.querySelector('#ug-search-open').onclick=async()=>{
     if(isOwner()&&app.sessionUntil()<=Date.now()&&(!await app.ensureSession()||!isOwner())){
