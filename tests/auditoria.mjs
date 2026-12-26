@@ -279,7 +279,7 @@ async function grifoBar(inspect,root){
   })()`),'Grifo nosso · controle do último cartão em '+root);
 }
 async function editorialLayout({inspect,until,go,click,wait}){
-  const menu="['.cr-side','.cr-title','.cr-scale'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.x,b.y,b.width,b.height]})";
+  const menu="['.cr-side','.cr-title','.cr-scale'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.x,b.y,b.width,b.height]}).concat(document.querySelector('.cr-sub').getBoundingClientRect().top)";
   await go('painel/noticias');
   const metrics=await inspect(menu);
   for(const page of ['noticias','videos']){
@@ -452,7 +452,9 @@ export async function surfaces({inspect,until,go,click,wait},owner){
     await click('.cp-settings summary');
     await inspect("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'}))");
     assert.ok(await inspect("!document.querySelector('.cp-settings').open"));
-    await go('contraponto/curadoria');await click('.cp-desk [data-cp=retry]');
+    await go('contraponto/curadoria');
+    assert.equal(await inspect("document.querySelector('.cp-desk strong').textContent"),'Ensaios do Contraponto');
+    await click('.cp-desk [data-cp=retry]');
     await until("document.querySelector('#toast').textContent==='Atualizado agora'");
   }
   console.log(width,owner?'administrador':'visitante','menu, acesso aos botões e navegação OK');

@@ -1,5 +1,5 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
-import {protect,localCopy} from './edicao.js?v=ug152';
+import {protect,localCopy} from './edicao.js?v=ug153';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios146';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
@@ -117,7 +117,7 @@ const subLink=a=>'https://fabiosouzagyp.substack.com/publish/'+(a.substack_id?'p
 function deskPanel(list){
   const missing=list.filter(a=>!a.content.track||!videoId(a.content.youtube)).length;
   const conflicts=list.filter(a=>a.conflict).length;
-  return `<div class="cp-desk"><div><strong>Central editorial</strong><p>${list.length} ensaios · ${missing} sem trilha completa · ${conflicts} em conflito</p></div>
+  return `<div class="cp-desk"><div><strong>Ensaios do Contraponto</strong><p>${list.length} ensaios · ${missing} sem trilha completa · ${conflicts} em conflito</p></div>
     <button class="tool" data-cp="retry">Atualizar</button>
     <button class="cp-primary" data-cp="batch" disabled>Aprovar selecionados</button></div>`;
 }

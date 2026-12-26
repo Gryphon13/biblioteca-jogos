@@ -1,4 +1,4 @@
-import {trackDialog,protect} from './edicao.js?v=ug152';
+import {trackDialog,protect} from './edicao.js?v=ug153';
 import {handle,orderButton,shrink,appear} from './ordem.js?v=ios112';
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 export function selection(pool,saved,dismissed=[]){

@@ -83,9 +83,18 @@ function backDialog(){
   requestAnimationFrame(()=>{if(!layer&&location.href===url)scrollTo({top:current.top,left:current.left,behavior:'instant'})});
 }
 export function guardEditors(){
+  // A entrada sobrevive à recarga ou ao Avançar, mas a janela pode não existir mais.
+  function clearOrphanDialog(){
+    if(layer||!history.state?.ugDialog)return;
+    const state={...history.state};
+    delete state.ugDialog;
+    history.replaceState(state,'');
+  }
+  clearOrphanDialog();
   // O navegador pode restaurar a rolagem do destino entre popstate e hashchange.
   let previous;
   window.addEventListener('popstate',()=>{
+    clearOrphanDialog();
     previous={top:scrollY,left:scrollX,to:location.href};
     backDialog();
   });

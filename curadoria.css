@@ -132,6 +132,7 @@
  #curadoria .cr-back{display:inline-flex;align-items:center;color:var(--cr-blue);min-height:44px;font-weight:600}
  #curadoria .cr-title{margin-bottom:16px}
  .cr-main,#cr-monitor{gap:15px}
+ #ce-library>.cr-back{margin-bottom:15px}
  .cr-days{grid-template-columns:repeat(6,1fr)}
 }
 @media(max-width:590px){

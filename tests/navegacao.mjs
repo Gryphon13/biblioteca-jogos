@@ -270,6 +270,8 @@ window.fetch=async (input,opts)=>{
     if(opts?.method==='PATCH'){window.slot=JSON.parse(opts.body).escolhas;window.hiddenMira=JSON.parse(opts.body).dismissed}
     return Response.json([{escolhas:window.slot||[],dismissed:window.hiddenMira||[],extras:window.extras||{}}]);
   }
+  if(url.includes('/rest/v1/ug_divulgacao?')&&location.search.includes('reload=1'))
+    return Response.json([{id:'teste-recarga',revision:1,status:'draft',content:{kind:'Na vitrola',headline:'Teste de recarga',caption:'Apenas uma simulação',section:'#colecoes',date:'2026-12-26',items:[{title:'Disco',line:'Exemplo'}]}}]);
   if(url.endsWith('/rest/v1/ug_divulgacao')&&opts?.method==='POST')
     return Response.json([{...JSON.parse(opts.body),revision:1,status:'draft'}]);
   if(url.includes('/rest/v1/ug_envios?'))return Response.json(window.sent?[window.sent]:[]);
@@ -313,6 +315,22 @@ window.fetch=async (input,opts)=>{
   return Response.json([]);
 };
 `});
+if(process.argv[4]==='auditoria'){
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1#divulgacao'});
+  await until("!!document.querySelector('#ce-index [data-entry]')");
+  await inspect("[...document.querySelectorAll('#ce-index [data-entry]')].find(b=>b.textContent.includes('Teste de recarga')).click()");
+  const ready="document.querySelector('#studio-list')?.value==='teste-recarga'&&document.querySelector('#studio-approve')?.disabled===false";
+  await until(ready);
+  await click('#ce-action');
+  await until("history.state?.ugDialog&&!!document.querySelector('#ug-modal[open] .ce-review')");
+  await inspect("window.beforeReload=true;history.replaceState({...history.state,keep:'teste'},'')");
+  await send('Page.reload',{ignoreCache:true});
+  await until("!window.beforeReload&&"+ready);
+  assert.ok(await inspect("history.state?.keep==='teste'&&!history.state.ugDialog&&!document.querySelector('dialog[open]')"));
+  await click('#ce-back');
+  assert.equal(await inspect('location.hash'),'#divulgacao');
+  assert.equal(await inspect("document.querySelector('#ce-library').hidden"),false);
+}
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?failed=1#painel/catalogar'});
 await until("location.search.includes('failed=1')&&document.documentElement.dataset.access==='visitor'&&document.body.innerText.includes('Entrar para acessar a curadoria')");
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&slow=1#painel/catalogar'});

@@ -1,4 +1,4 @@
-import {discard,protect,localCopy} from './edicao.js?v=ug152';
+import {discard,protect,localCopy} from './edicao.js?v=ug153';
 import {plain,valid,markup,safe,visible} from './carta-layout.js?v=ios131';
 const site='https://www.universogryphon.com.br/';
 export function signup(app){
