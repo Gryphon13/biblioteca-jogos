@@ -101,8 +101,9 @@ export async function audit({send,inspect,until,go,click,wait}){
     const row={id:'cccccccc-cccc-cccc-cccc-cccccccccccc',revision:1,...content,content,updated_at:new Date().toISOString()};
     window.fetch=async (url,opts)=>{
       const path=String(url);
-      if(path.includes('/ug_grifo_desk?'))return Response.json([row]);
+      if(path.includes('/ug_grifo_desk?'))return Response.json(window.noOriginal?[]:[row]);
       if(path.includes('/ug_divulgacao?')&&opts?.method==='PATCH'){
+        if(window.delaySave)await new Promise(resolve=>window.resumeSave=resolve);
         window.gnSaved={...gnSaved,...JSON.parse(opts.body),revision:gnSaved.revision+1};
         return Response.json([gnSaved]);
       }
@@ -133,6 +134,8 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("document.querySelector('#studio-link').hidden"));
   await click('[data-format=site]');
   await until("document.querySelector('#ce-source img')?.naturalWidth>0");
+  assert.equal(await inspect("getComputedStyle(document.querySelector('#ce-source .gn-page p')).marginTop"),'12px');
+  assert.equal(await inspect("getComputedStyle(document.querySelector('#ce-source .gn-page :is(h1,h2)')).marginBottom"),'10px');
   assert.ok(await inspect("document.querySelector('#ce-source').offsetWidth>0 && document.documentElement.scrollWidth<=innerWidth"));
   await until("!!document.querySelector('.ce-placement [data-gn-action=publish]')");
   await click('[data-format=content]');
@@ -160,8 +163,53 @@ export async function audit({send,inspect,until,go,click,wait}){
   await click('#ug-modal [aria-label="Fechar"]');
   assert.ok(await inspect("!window.unexpectedDelivery"));
   await click('#ce-back');
+  await until("location.hash==='#divulgacao'&&!document.querySelector('#ce-library').hidden");
+  assert.ok(await inspect(`(()=>{
+    const tab=document.querySelector('.ce-filters button'),q=s=>document.querySelector('.ce-query '+s).getBoundingClientRect();
+    return tab.dataset.filter===''&&tab.getAttribute('aria-pressed')==='true'&&tab.getBoundingClientRect().right<=innerWidth&&
+      Math.abs(q('summary').top-q('[data-kind]').top)<1&&Math.abs(q('summary').bottom-q('[data-kind]').bottom)<1;
+  })()`),'Todas e alinhamento dos filtros');
   await click('[data-filter=draft]');
   assert.ok(await inspect("document.querySelector('.ce-list').innerText.includes('Conexão de teste') && document.documentElement.scrollWidth<=innerWidth"));
+  await inspect(`(()=>{
+    for(const [key,value] of [['[data-kind]','Grifo nosso'],['[data-platform]','Instagram'],['input','conexao']]){
+      const el=document.querySelector('.ce-query '+key);
+      el.value=value;el.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    scrollTo({top:140,behavior:'instant'});window.beforePauta=scrollY;
+  })()`);
+  const pauta="location.hash==='#divulgacao/'+encodeURIComponent(gnSaved.id)&&!!document.querySelector('#studio-text')";
+  const filtered="location.hash==='#divulgacao'&&!document.querySelector('#ce-library').hidden&&document.querySelector('[data-filter=draft]').getAttribute('aria-pressed')==='true'&&document.querySelector('.ce-query input').value==='conexao'&&document.querySelector('[data-kind]').value==='Grifo nosso'&&document.querySelector('[data-platform]').value==='Instagram'&&document.querySelector('.ce-list').innerText.includes('Conexão de teste')";
+  await click('#ce-index [data-entry]');await until(pauta);
+  await back();await until(filtered);
+  assert.ok(await inspect("Math.abs(scrollY-beforePauta)<2"),'Posição ao voltar à lista');
+  await inspect('history.forward()');await until(pauta);
+  await edit('#studio-text');await block(back,'#studio-text');
+  assert.ok(await inspect(pauta));
+  await back();await until(filtered);
+  assert.equal(await inspect('prompts.length'),2);
+  await inspect('window.noOriginal=true;history.forward()');await until(pauta);
+  await until("document.querySelector('#studio-alert')?.textContent.includes('não encontrado')");
+  assert.ok(await inspect("document.querySelector('#ce-action').disabled&&document.querySelector('#story-email').disabled"));
+  await click('[data-format=site]');
+  assert.match(await inspect("document.querySelector('.ce-preview').textContent"),/Divulgação bloqueada/);
+  await inspect('window.noOriginal=false');
+  await go('divulgacao/id-errado');
+  await until("document.querySelector('#ce-notice')?.textContent.includes('Pauta não encontrada')");
+  await go('divulgacao');await until(filtered);
+  await click('#ce-index [data-entry]');await until(pauta);
+  await until("document.querySelector('#studio-alert').textContent===''");
+  await edit('#studio-text');
+  await inspect("window.delaySave=true;document.querySelector('#studio-save').click()");
+  await until("!!window.resumeSave");
+  await back();
+  await inspect("window.delaySave=false;resumeSave()");
+  await until(filtered);
+  assert.equal(await inspect('gnSaved.content.caption'),'Texto de teste');
+  await inspect('history.forward()');await until(pauta);
+  assert.equal(await inspect("document.querySelector('#studio-text').value"),'Texto de teste');
+  await click('#ce-back');await until(filtered);
+  console.log('Central OK · filtros, histórico, descarte, original excluído e endereço inválido');
   await go('painel/grifos');
   await click('[data-gn-action=studio]');
   await until("!!document.querySelector('[data-open-post]')");
@@ -411,6 +459,9 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   await until("document.querySelector('#studio-head')?.value==='Éxtraordinário'");
   assert.equal(await inspect("post.content.items[0].line"),'Texto pessoal.');
   await until("document.querySelector('#studio-approve')?.disabled===false");
+  await click('[data-format=site]');
+  await until("!!document.querySelector('.ce-preview .extra-prose p')");
+  assert.ok(await inspect("parseFloat(getComputedStyle(document.querySelector('.ce-preview .extra-prose p')).marginBottom)>0"));
   assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
   await click('[data-format=story]');
   assert.equal(await inspect("document.querySelector('#studio-editor canvas').height"),1920);

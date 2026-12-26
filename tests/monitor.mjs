@@ -17,7 +17,7 @@ item.detail='Cobertura parcial · 3574 ofertas válidas';
 item.state='warn';item.more=['Produtos únicos encontrados · 3575 de 3737 anunciados pela loja.'];
 assert.match(verificationText(payload,'xbox'),/3575 de 3737/);
 
-const {queueCounts,layout}=await import('../curadoria.js');
+const {queueCounts,layout,secondary}=await import('../curadoria.js');
 const {coverItems,coverIssue}=await import('../capas.js');
 const works=[{published:true,collected:true,kind:'Livro'},{published:true,recommended:true,kind:'Livro',cover:'ok'},{published:false,collected:true}];
 const catalog=coverItems(works,{games:()=>[{}],consoleFor:()=>'',coverOf:()=>null},w=>[w.cover].filter(Boolean));
@@ -33,8 +33,16 @@ assert.equal(queueCounts(null,{catalog:674,covers:0,connections:0}).total,0);
 globalThis.location={hash:'#painel'};
 globalThis.document={documentElement:{dataset:{letters:'1'}}};
 const menu=layout({});
-for(const key of ['covers','connections','catalog','watch','links','channels','press','studio','column','community','works','issues'])
- assert.ok(menu.includes('data-qty="'+key+'"'),key);
+assert.equal(menu.split('class="cr-nav"')[1].split('</div>')[0].match(/<a href=/g).length,7);
+const badges=[...menu.matchAll(/data-qty="([^"]+)"/g)].map(m=>m[1]);
+assert.deepEqual(badges,['editorial','collection','discussion','issues']);
+assert.deepEqual(badges.map(k=>counts[k]),[2,7,2,2]);
+assert.equal(badges.reduce((n,k)=>n+counts[k],0),counts.total);
+for(const [tab,keys] of Object.entries({acervo:['covers','connections','catalog','watch','works'],acessos:['links'],
+ integracoes:['issues','channels','press'],'#divulgacao':['studio','texts'],aprovacoes:['community','comments']})){
+ const area=secondary(tab);
+ for(const key of keys)assert.ok(area.includes('data-qty="'+key+'"'),key);
+}
 
 const {summarize}=await import('../supabase/functions/ug-monitor/signals.js');
 const now='2026-12-21T10:00:00Z';

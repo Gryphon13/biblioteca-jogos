@@ -1,5 +1,5 @@
-import {navigation,secondary,fitMenu} from './curadoria.js?v=ug150';
-import {library,summaries} from './central.js?v=ug150';
+import {navigation,secondary,fitMenu} from './curadoria.js?v=ug151';
+import {library,summaries} from './central.js?v=ug151';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning} from './extra-post.js?v=ug150';
 import {publicEdition} from './edicoes.js?v=ios135';
@@ -115,6 +115,7 @@ export async function mountStudio(root,ctx){
     <div id="ce-library">
       <div class="ce-row"><h1>Central editorial</h1><button class="tool ce-main" id="ce-create">＋ Criar</button></div>
       ${secondary('#divulgacao')}
+      <p id="ce-notice" role="status"></p>
       <div id="ce-index"></div>
       <p id="studio-reminders" hidden></p><small id="studio-info" role="status">Conferindo as pautas…</small>
       <details id="ce-agenda"><summary>Agenda e sugestões</summary>
@@ -132,6 +133,7 @@ export async function mountStudio(root,ctx){
     <div id="studio-editor"></div><details id="ig-history"></details></div></section></div></div>`;
   libraryTools(root.querySelector('#studio-cards')).catch(()=>{});
   fitMenu(root.querySelector("#curadoria"));
+  app.refreshCounts();
   const box=root.querySelector("#ug-studio"),$=q=>box.querySelector(q),select=$('#studio-list'),editor=$('#studio-editor');
   let saved=[],ideas=[],current,prices,story=false,dirty=false,busy=false,file=null;
   const active=()=>isAdmin()&&box.isConnected;
@@ -140,7 +142,11 @@ export async function mountStudio(root,ctx){
   const storyTexts=new Map(),storyEdits=new Map();
   protect(box,()=>dirty||storyEdits.size>0);
   let jobs=[],peak=19,reserves=[],kits=[],storyKits=[],historyReady=false;
-  let opening=0;
+  let opening=0,listTop=0,fromList=false,ideasReady=false,routePending=false;
+  const routeId=()=>{
+    const id=location.hash.slice('#divulgacao/'.length);
+    try{return decodeURIComponent(id)}catch{return id}
+  };
   async function openEntry(id,original=false){
     if(busy||!active())return;
     const seq=++opening;
@@ -150,24 +156,54 @@ export async function mountStudio(root,ctx){
       try{
         const [row]=await request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id));
         if(!active()||seq!==opening)return;
-        if(!row||row.id!==id||!row.content)throw Error();
+        if(!row)return missingEntry();
+        if(row.id!==id||!row.content)throw Error();
         saved=saved.map(p=>p.id===id?row:p);
-      }catch{if(active())app.toast('Não consegui carregar esta pauta. Tente novamente.');return}
+      }catch{if(active()&&seq===opening)app.toast('Não consegui carregar esta pauta. Tente novamente.');return}
       finally{if(seq===opening)box.removeAttribute('aria-busy')}
     }
     if(!active()||busy||seq!==opening)return;
-    edit(id);
+    edit(id,null,0,original);
     if(original)format('content');
   }
   const shelf=library($('#ce-index'),ctx,openEntry);
   let mode='feed',editing=false;
-  $('#ce-back').onclick=()=>{
-    if(busy||((dirty||storyEdits.size)&&!confirm(discard)))return;
+  function returnList(message=''){
+    opening++;box.removeAttribute('aria-busy');
     clearTimeout(autosave);dirty=false;storyEdits.clear();loading++;batch=null;current=null;
     editor.replaceChildren();editor.hidden=true;
     $('#ce-library').hidden=false;$('#ce-back').hidden=true;$('#ig-history').hidden=false;
-    if(location.hash.startsWith('#divulgacao/'))window.history.replaceState(window.history.state,'','#divulgacao');
-    list();shelf.refresh();box.scrollIntoView({block:'start'});
+    $('#ce-notice').textContent=message;
+    list();shelf.refresh();
+    requestAnimationFrame(()=>{if(active()&&!current)window.scrollTo({top:message?0:listTop,behavior:'instant'})});
+  }
+  function missingEntry(){
+    window.history.replaceState(null,'','#divulgacao');
+    returnList('Pauta não encontrada. Confira o endereço ou escolha outra pauta.');
+  }
+  function finishBusy(){
+    busy=false;select.disabled=false;
+    if($('fieldset'))$('fieldset').disabled=false;
+    if(routePending){routePending=false;queueMicrotask(routeStudio)}
+  }
+  function routeStudio(){
+    if(!active())return;
+    // O gesto de voltar também pode chegar durante uma gravação.
+    if(busy){routePending=true;return}
+    const id=routeId();
+    if(!id)return returnList();
+    if(id===current?.id)return;
+    if(current)returnList();
+    if(saved.some(r=>r.id===id)||ideas.some(r=>r.id===id))return openEntry(id,!!window.history.state?.ugOriginal);
+    if(ideasReady)missingEntry();
+  }
+  $('#ce-back').onclick=()=>{
+    if(busy)return;
+    // O guardião de editores já pede confirmação no hashchange do Voltar.
+    if(fromList)return window.history.back();
+    if((dirty||storyEdits.size)&&!confirm(discard))return;
+    window.history.replaceState(null,'','#divulgacao');
+    returnList();
   };
   $('#ce-create').onclick=()=>{
     ctx.modal('Criar pauta',`<div class="ce-create">
@@ -180,7 +216,7 @@ export async function mountStudio(root,ctx){
   };
   box.addEventListener('source-saved',async()=>{
     shelf.refresh();
-    if(current?.content.grifoId){grifoSource=null;grifoLink='';controls();readGrifo?.();}
+    if(current?.content.grifoId)readGrifo?.();
     if(current?.content.extraId){
       const target=current,base=source();
       extraSource=null;controls();
@@ -336,7 +372,7 @@ export async function mountStudio(root,ctx){
       msg.textContent='Histórico atualizado. Nenhum envio ao Instagram.';
       await history().catch(()=>{});
     }catch(e){msg.textContent=e.message||'Não foi possível atualizar o histórico.'}
-    finally{busy=false;select.disabled=false;$('fieldset').disabled=false;controls()}
+    finally{finishBusy();controls()}
   }
   async function phone(action){
     const {id,content,revision}=current;
@@ -357,7 +393,7 @@ export async function mountStudio(root,ctx){
       await history().catch(()=>{});
     }catch(e){msg.textContent=e.message||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.'}
     finally{
-      busy=false;select.disabled=false;$('fieldset').disabled=false;
+      finishBusy();
       if(active()){list();controls()}
     }
   }
@@ -383,7 +419,7 @@ export async function mountStudio(root,ctx){
       msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.';
     }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
     finally{
-      busy=false;select.disabled=false;$('fieldset').disabled=false;
+      finishBusy();
       if(active()){list();await history().catch(()=>{});controls()}
     }
   }
@@ -404,7 +440,7 @@ export async function mountStudio(root,ctx){
     if(current)select.value=current.id;
     else editor.hidden=true;
   }
-  let grifoSource,grifoLink,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
+  let grifoSource,grifoLink,grifoError,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
   let page=0,pages=[],pictures=[],batch=null;
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
@@ -558,7 +594,7 @@ export async function mountStudio(root,ctx){
   function controls(){
     if(!current||!active())return;
     const c=current.content;
-    const grifoNote=c.grifoId&&(!grifoSource?'Conferindo a edição do Grifo nosso…':grifoSource.revision!==c.grifoRevision?'Grifo nosso alterado. Confira a revisão antes de aprovar.':'');
+    const grifoNote=c.grifoId&&(grifoError||(!grifoSource?'Conferindo a edição do Grifo nosso…':grifoSource.revision!==c.grifoRevision?'Grifo nosso alterado. Confira a revisão antes de aprovar.':''));
     const note=grifoNote|| (pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':c.items.some(i=>i.scene)&&(loadingPhotos||pictures.length!==c.items.length)?'Carregando cenas…':c.extraId?extraWarning(c,extraSource):warning(c,prices));
     if(c.extraId){
       const boxReview=$('#extra-review');
@@ -571,7 +607,7 @@ export async function mountStudio(root,ctx){
     const published=jobFor(current.id)?.state==='sent';
     $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
     const overflow=excess(c);
-    $('#studio-alert').textContent=overflow||note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
+    $('#studio-alert').textContent=grifoError||overflow||note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
     const tags=hashtagCount(c.caption);
     $('#studio-hashtags').textContent=tags+' / 5 hashtags';
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
@@ -771,15 +807,15 @@ export async function mountStudio(root,ctx){
         (src?.published_at?'No site':'Rascunho privado');
       $('#ce-source b').textContent=(mode==='site'?'Prévia do site':'Conteúdo original')+(src?.revision?' · v'+src.revision:'');
       const placement=$('.ce-placement');
-      placement.hidden=mode!=='site';
+      placement.hidden=mode!=='site'||!src;
       if(src&&mode==='site'&&placement.source!==src){
         placement.source=src;
         ctx[c.grifoId?'grifo':'extra'].panel(placement,linked);
       }
-      if(target.source!==src||target.index!==page||!target.hasChildNodes()){
+      if(!src||target.source!==src||target.index!==page||!target.hasChildNodes()){
         target.index=page;
         target.source=src;
-        if(!src)target.textContent='Conferindo o original…';
+        if(!src)target.textContent=grifoError||'Conferindo o original…';
         else if(c.grifoId)ctx.grifo.preview(target,src.content,Math.min(page,src.content.items.length));
         else ctx.extra.preview(target,src);
       }
@@ -871,20 +907,30 @@ export async function mountStudio(root,ctx){
           }catch(e){reports.push(name+' · '+(e.message||'Confira o e-mail antes de repetir.'))}
         }
       }finally{
-        msg.textContent=reports.join(' ');busy=false;select.disabled=false;$('fieldset').disabled=false;controls();
+        msg.textContent=reports.join(' ');finishBusy();controls();
       }
     };
   }
   let readGrifo;
-  function edit(id,working=null,start=0){
+  function edit(id,working=null,start=0,original=false){
     opening++;box.removeAttribute('aria-busy');
     const entering=current?.id!==id;
-    if(entering){mode='feed';editing=false;requestAnimationFrame(()=>box.scrollIntoView({block:'start'}))}
+    if(entering){
+      if(!current&&!routeId())listTop=window.scrollY;
+      if(!routePending&&routeId()!==id){
+        const push=!routeId();
+        fromList=push||fromList;
+        window.history[push?'pushState':'replaceState']({ugOriginal:original},'','#divulgacao/'+encodeURIComponent(id));
+      }
+      $('#ce-notice').textContent='';
+      mode='feed';editing=false;
+      requestAnimationFrame(()=>{if(active()&&current?.id===id)box.scrollIntoView({block:'start'})});
+    }
     $('#ce-library').hidden=true;$('#ce-back').hidden=false;editor.hidden=false;readGrifo=null;
     clearTimeout(autosave);
     current=structuredClone([...saved,...ideas].find(r=>r.id===id));
     if(working)current.content=working;
-    grifoSource=null;grifoLink='';extraSource=null;rankingTools=null;customImage=null;
+    grifoSource=null;grifoLink='';grifoError='';extraSource=null;rankingTools=null;customImage=null;
     const c=current.content;
     dirty=!!working;page=start;pictures=[];pages=[];story=mode==='story';pictureError=false;
     select.value=id;
@@ -1218,11 +1264,23 @@ export async function mountStudio(root,ctx){
       const info=$('#ng-story');
       info.textContent='Conferindo a edição…';
       const gid=encodeURIComponent(c.grifoId);
-      readGrifo=()=>{checkLink();return request('ug_grifo_desk?id=eq.'+gid+'&select=revision,content').then(([row])=>{
-        if(!info.isConnected||!active()||current.content!==c)return;
-        if(!row){grifoSource=null;controls();info.textContent='Grifo ausente. Material bloqueado.';return}
-        grifoSource=row;
+      let check=0;
+      readGrifo=async()=>{
+        const seq=++check;
         const review=$('#gn-review');
+        grifoSource=null;grifoLink='';grifoError='';review.hidden=true;
+        controls();
+        let row,failed=false;
+        try{[row]=await request('ug_grifo_desk?id=eq.'+gid+'&select=revision,content')}
+        catch{failed=true}
+        if(seq!==check||!info.isConnected||!active()||current?.content!==c)return;
+        if(!row){
+          grifoError=failed?'Não foi possível conferir o Grifo nosso. Divulgação bloqueada. Reabra a pauta para tentar de novo.':
+            'Original do Grifo nosso não encontrado. Divulgação bloqueada.';
+          info.textContent=grifoError;controls();return;
+        }
+        grifoSource=row;
+        checkLink();
         review.hidden=row.revision===c.grifoRevision||locked(id)||current.status==='archived';
         review.onclick=()=>{
           const parts=row.content;
@@ -1231,7 +1289,6 @@ export async function mountStudio(root,ctx){
           c.grifoRevision=row.revision;review.hidden=true;checkLink();change();
         };
         controls();
-      }).catch(()=>{info.textContent='Reabra a pauta para conferir a edição.'});
       };
       readGrifo();
       function checkLink(){
@@ -1309,7 +1366,7 @@ export async function mountStudio(root,ctx){
       if(keepStory){story=true;preview();controls()}
       app.toast(status==='approved'?'Aprovado. Você já pode salvar a arte.':status==='archived'?'Arquivado.':'Rascunho salvo.');
     }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
-    finally{busy=false;select.disabled=false;if($('fieldset'))$('fieldset').disabled=false;controls()}
+    finally{finishBusy();controls()}
   }
   async function rankPhoto(file){
     const img=await createImageBitmap(file);
@@ -1349,9 +1406,12 @@ export async function mountStudio(root,ctx){
     if(!active())return;
     await history();
     if(!active())return;
-    const requested=takePost()||location.hash.split('/')[1];
+    const requested=takePost();
+    box.addEventListener('studio-route',routeStudio);
     list();
-    if(requested&&current?.id!==requested&&saved.some(x=>x.id===requested))await openEntry(requested);
+    if(requested&&saved.some(x=>x.id===requested))await openEntry(requested);
+    else if(routeId())await routeStudio();
+    if(!active())return;
     const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([
       ...['store','psn','xbox','releases','portal','garimpo'].map(edition),
       request('cp_articles?select=id,content,status&status=eq.published&order=published_at.desc').catch(()=>[]),
@@ -1363,6 +1423,7 @@ export async function mountStudio(root,ctx){
     if(hours?.length)peak=Number(hours[0].label);
     reserves=(assets?.entries||[]).map(i=>({...prices.get(i.id),...i,line:fullSentence(i.line,148)})).filter(i=>i.shop&&i.line);
     ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules);
+    ideasReady=true;
     const essay=$('#studio-essay'),compose=$('#studio-compose');
     essay.replaceChildren(...articles.map(a=>new Option(a.content.title,a.id)));
     essay.disabled=compose.disabled=!articles.length;
@@ -1377,6 +1438,7 @@ export async function mountStudio(root,ctx){
       list();openEntry(draft.id);
     };
     list();controls();
+    if(!current&&routeId()&&!box.hasAttribute('aria-busy'))routeStudio();
     $('#studio-info').textContent=pending().length+' sugestões · Garimpo na segunda e na quinta, com extras para quedas de preço.';
   }catch{
     if(!active())return;

@@ -20,8 +20,8 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug150';
-import {mountStudio} from './divulgacao.js?v=ug150';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug151';
+import {mountStudio} from './divulgacao.js?v=ug151';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios147';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
@@ -643,8 +643,11 @@ export function routeUniverse(hash,selection){
   const portal=['inicio','noticias','analises','favoritos','lancamentos','ofertas'];
   const pages=['extras','games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
-  if(['painel','divulgacao'].includes(screen))$('#universe').replaceChildren();
   if(hash.startsWith('divulgacao/'))hash='divulgacao';
+  // Entre a lista e a pauta, mantenha a busca e os filtros só na Central aberta.
+  if(screen==='divulgacao'&&hash==='divulgacao'&&isAdmin()&&$('#ug-studio')){
+    $('#ug-studio').dispatchEvent(new Event('studio-route'));
+  }else if(['painel','divulgacao'].includes(screen))$('#universe').replaceChildren();
   document.body.classList.toggle('ug-public-look',hash==='inicio'&&isAdmin()&&showVisitor);
   showVisitor=false;
   $('#return-curation')?.remove();

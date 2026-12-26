@@ -27,13 +27,13 @@
 #curadoria{font-size:var(--cr-size);line-height:1.47;color:var(--text);margin:22px auto 80px;min-width:0}
 #curadoria *{min-width:0}
 #curadoria :is(button,a,summary):focus-visible,#account-dialog :is(a,button):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#curadoria :is(h1,h2,h3,p){margin:0}
-#curadoria h1{font-size:clamp(2em,4vw,2.8em);letter-spacing:-.055em;line-height:1.12;margin-top:4px}
-#curadoria h2,#curadoria h3{display:flex;align-items:center;gap:12px;font-size:1.32em;line-height:1.22;letter-spacing:-.032em}
-#curadoria h3{font-size:1.08em}
+#curadoria :is(h1,h2,h3,p):not(:where(.ce-preview *)){margin:0}
+#curadoria h1:not(:where(.ce-preview *)){font-size:clamp(2em,4vw,2.8em);letter-spacing:-.055em;line-height:1.12;margin-top:4px}
+#curadoria :is(h2,h3):not(:where(.ce-preview *)){display:flex;align-items:center;gap:12px;font-size:1.32em;line-height:1.22;letter-spacing:-.032em}
+#curadoria h3:not(:where(.ce-preview *)){font-size:1.08em}
 #curadoria .eyebrow{color:var(--cr-blue);font-size:max(12px,.73em)}
-#curadoria :is(small,.cr-empty,.cr-note,#cr-result){display:block;color:var(--muted);font-size:max(15px,.93em);line-height:1.5}
-#curadoria small{margin-top:3px}
+#curadoria :is(small,.cr-empty,.cr-note,#cr-result):not(:where(.ce-preview *)){display:block;color:var(--muted);font-size:max(15px,.93em);line-height:1.5}
+#curadoria small:not(:where(.ce-preview *)){margin-top:3px}
 #curadoria .cr-empty{margin-top:12px}
 .cr-title,.cr-bar,.cr-layout,.cr-main,.cr-queue a,.cr-nav a,.cr-pin,.cr-search,.cr-over,.cr-overview,.cr-scale{display:flex;gap:14px;align-items:center}
 .cr-title,.cr-bar,.cr-queue a,.cr-pin{justify-content:space-between}

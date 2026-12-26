@@ -36,8 +36,8 @@ const links=[
   ['grifos','Grifo nosso','star','blue'],
   ['extra','Grifo Extra','feather','amber'],
   ['carta','Carta do Grifo','send','mint'],
-  ['capa','Capa do site','pin','blue'],['videos','Vídeos indicados','play','mint'],['#contraponto/comentarios','Comentários do Contraponto','chat','rose'],['#divulgacao','Central editorial','send','blue','studio'],
-  ['#contraponto/curadoria','Contraponto','feather','rose','column']
+  ['capa','Capa do site','pin','blue'],['videos','Vídeos indicados','play','mint'],['#contraponto/comentarios','Comentários do Contraponto','chat','rose','comments'],['#divulgacao','Central editorial','send','blue','studio'],
+  ['#contraponto/curadoria','Contraponto','feather','rose','texts']
 ];
 const destination=k=>k.startsWith('#')?k:'#painel'+(k?'/'+k:'');
 const current=()=>location.hash.split('/')[1]||'';
@@ -52,18 +52,18 @@ function link([key,title,glyph,hue,qty]){
 }
 const areas=[
   ['','Visão geral',['']],
-  ['#divulgacao','Central editorial',['#divulgacao','grifos','extra','#contraponto/curadoria','carta']],
+  ['#divulgacao','Central editorial',['#divulgacao','grifos','extra','#contraponto/curadoria','carta'],'editorial'],
   ['capa','Capa do site',['capa','mira','videos','noticias']],
-  ['acervo','Acervo',['acervo','catalogar','capas','conexoes','de-olho']],
-  ['aprovacoes','Comunidade',['aprovacoes','#contraponto/comentarios']],
+  ['acervo','Acervo',['acervo','catalogar','capas','conexoes','de-olho'],'collection'],
+  ['aprovacoes','Comunidade',['aprovacoes','#contraponto/comentarios'],'discussion'],
   ['acessos','Audiência e links',['acessos','links']],
-  ['integracoes','Integrações',['integracoes','fontes','canais']]
+  ['integracoes','Integrações',['integracoes','fontes','canais'],'issues']
 ];
 export function navigation(tab){
   return '<aside class="cr-side cr-box" aria-label="Seções da curadoria"><div class="cr-nav" role="navigation" aria-label="Curadoria">'+
-    areas.map(([key,name,children])=>{
+    areas.map(([key,name,children,qty])=>{
       const [, ,glyph,hue]=links.find(([k])=>k===key);
-      return `<a href="${destination(key)}" ${children.includes(tab)?'aria-current="page"':''}>${tile(glyph,hue)}<span>${name}</span></a>`;
+      return `<a href="${destination(key)}" ${children.includes(tab)?'aria-current="page"':''}>${tile(glyph,hue)}<span>${name}</span>${qty?`<b data-qty="${qty}" hidden></b>`:''}</a>`;
     }).join('')+'</div></aside>';
 }
 export function secondary(tab){
@@ -112,8 +112,9 @@ export function queueCounts(data,extra){
   const t=data?.tasks||{community:0,works:0,studio:0,essays:0,comments:0,conflicts:0};
   const issues=data?.issues||0,column=t.essays+t.comments+t.conflicts;
   // Source and shortcut warnings are details of Integrations. Price hits are alerts.
-  const total=t.community+t.works+t.studio+column+issues+extra.covers+extra.connections;
-  return {...t,issues,column,...extra,total};
+  const texts=t.essays+t.conflicts,editorial=t.studio+texts,discussion=t.community+t.comments;
+  const collection=t.works+extra.covers+extra.connections;
+  return {...t,issues,column,...extra,texts,editorial,discussion,collection,total:editorial+discussion+collection+issues};
 }
 export function updateCounts(app,data){
   if(!app.owner())return;

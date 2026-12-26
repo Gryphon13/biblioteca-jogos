@@ -75,7 +75,7 @@ export function library(root,ctx,open){
   const $=s=>root.querySelector(s);
   let rows=[],sources=[],posts=[],jobs=[],filter='',limit=30;
   root.innerHTML=`<div class="ce-filters" aria-label="Pautas">
-    ${Object.entries({idea:'Para hoje',draft:'Rascunhos',sent:'Publicados',archived:'Arquivados','':'Todas'}).map(([k,t])=>`<button type="button" data-filter="${k}" aria-pressed="${!k}">${t}</button>`).join('')}</div>
+    ${Object.entries({'':'Todas',idea:'Para hoje',draft:'Rascunhos',sent:'Publicados',archived:'Arquivados'}).map(([k,t])=>`<button type="button" data-filter="${k}" aria-pressed="${!k}">${t}</button>`).join('')}</div>
     <div class="ce-query"><input type="search" aria-label="Buscar uma pauta" placeholder="Buscar uma pauta">
     <select aria-label="Quadro" data-kind></select>
     <details><summary>Filtros</summary><div><label>Plataforma<select data-platform><option value="">Todas</option><option>Site</option><option>Instagram</option><option>E-mail</option></select></label>
