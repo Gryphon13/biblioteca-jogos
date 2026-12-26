@@ -84,9 +84,14 @@ if(process.argv[2]?.endsWith('index.js')){
   await count("private.ug_share_counts where category='extra'",2);
   await count('private.ug_wa_counts',1);
   await run(readFileSync(new URL('../grifo-nosso.sql',import.meta.url),'utf8'),'Grifo nosso');
+  await run(readFileSync(new URL('../previas-encadeadas.sql',import.meta.url),'utf8'),'Prévias e atalhos');
+  await run('delete from ug_dispatch.preview_queue; delete from ug_dispatch.cards_queue','isolar filas');
   await run("set role authenticated","dono");
   const saveGrifo=async(action,id=null,version=null,title='Texto')=>(await db.query("select public.ug_grifo_edit($1,$2,$3,$4) id",[action,id,version,JSON.stringify({headline:title,caption:"não publicar",albumCover:{scene:"data:image/jpeg;base64,/9j/"},items:[{title,line:"Texto",scene:"data:image/jpeg;base64,/9j/"}]})])).rows[0].id;
   const g1=await saveGrifo('save'),g2=await saveGrifo('save');
+  await run('reset role','filas privadas');
+  await count('ug_dispatch.preview_queue',0);
+  await count('ug_dispatch.cards_queue',0);
   await db.exec('reset role;set role anon');
   await count('ug_grifos',0);
   await assert.rejects(()=>one('select * from ug_grifo_desk'));
@@ -96,6 +101,12 @@ if(process.argv[2]?.endsWith('index.js')){
   await assert.rejects(()=>saveGrifo('publish',g1,1));
   await db.exec("set test.uid='00000000-0000-0000-0000-000000000001'");
   await saveGrifo('feature',g1,1);
+  await run('reset role','página pública');
+  await count('ug_dispatch.preview_queue',1);
+  await count('ug_dispatch.cards_queue',0);
+  await run('delete from ug_dispatch.preview_queue;select ug_dispatch.refresh_cards();','pedido aceito');
+  await count("ug_dispatch.cards_queue where changed>clock_timestamp()+interval '80 seconds'",1);
+  await run('set role authenticated','dono');
   await db.query("insert into public.ug_divulgacao(id,content) values('teste-grifo',$1)",[JSON.stringify({grifoId:g1,grifoRevision:1,headline:'Teste privado',section:'#escolhas/'+g1})]);
   await count("ug_links where origin='post:teste-grifo'",0);
   await db.exec("update public.ug_divulgacao set status='approved' where id='teste-grifo'");

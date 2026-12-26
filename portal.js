@@ -3,7 +3,7 @@ import {fromMedia} from './cartoes.js?v=ios147';
 import {prepareDrag} from './ordem.js?v=ios112';
 import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
-import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ios147';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ug154';
 import {rearrange} from './leituras.js?v=ios115';
 import {choices,selectionRoute} from './selecao.js?v=ug153';
 import {current as freshOffer} from './mercado.js?v=ios60';
@@ -11,7 +11,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug153';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug154';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';

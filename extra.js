@@ -1,5 +1,6 @@
 import {extraPost,openPost} from './extra-post.js?v=ug150';
-import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ios147';
+import {updateDrafts} from './edicao-link.js?v=ug154';
+import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ug154';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ug153';
 import {prepareCover} from './capas.js?v=ios120';
@@ -292,6 +293,9 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
           if(entry&&share)checkPreview(entry,share);
         }
         app.toast(({unpublish:'Texto de volta aos rascunhos',delete:'Rascunho excluído',publish:'Texto publicado',feature:'Destaque na capa',remove:'Texto mantido no arquivo'})[action]);
+        if(!only&&['publish','unpublish'].includes(action)){
+          await updateDrafts(app,'extraId',r,action==='publish').catch(()=>app.toast('Extra atualizado. Confira o link na legenda da Central.'));
+        }
       }catch{status.textContent='Não foi possível concluir. Atualize a página e tente novamente.'}
       finally{b.disabled=false}
     };

@@ -1032,6 +1032,7 @@ assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
 await showEditor();
 await inspect("document.querySelector('#ce-caption').open=true");
 const caption=await inspect("document.querySelector('#studio-text').value");
+assert.ok(caption.includes('?via=ig#contraponto/ler/teste'));
 await fillText('#studio-text','a'.repeat(2212));
 assert.ok(await inspect("document.querySelector('#studio-length').textContent.includes('Remova 12 caracteres') && document.querySelector('#studio-save').disabled"));
 await fillText('#studio-text',caption);

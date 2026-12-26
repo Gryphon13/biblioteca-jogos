@@ -108,11 +108,21 @@ export function shareButton(url,title,label='',text='',kind='page'){
     <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V2m-5 5 5-5 5 5M7 10H4v11h16V10h-3"/></svg>${esc(label)}</button>`;
 }
 
-export function preferredLink(url,kind,version){
+export async function preferredLink(url,kind,version){
   const u=new URL(url);
   const extra=u.origin==='https://www.universogryphon.com.br'&&u.pathname.match(/^\/extra\/([\w-]+)\/$/);
   const route=extra?.[1]?.startsWith('grifo-')?'#escolhas/'+extra[1].slice(6):extra?'#extras/'+extra[1]:originalRoute.get(url)||(url.startsWith(site)?u.hash:'');
-  return smartLink(url,route,kind,version).catch(()=>url);
+  const best=await smartLink(url,route,kind,version).catch(()=>url);
+  // O índice aberto na aba pode ser anterior à publicação. Confirme a página
+  // da própria edição, inclusive a foto, antes de entregar o link ao WhatsApp.
+  if(kind!=='pick'||!version||best!==url||!/^#escolhas\/[a-f0-9-]{36}$/.test(route))return best;
+  const path='/extra/grifo-'+route.slice(10)+'/';
+  const page=site.slice(0,-2)+path;
+  try{
+    const res=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(3000)});
+    if(res.ok&&(await res.text()).includes('<meta property="og:image" content="'+page+version+'-0.jpg">'))return page;
+  }catch{}
+  return site+route.slice(1);
 }
 export async function sharePublic(url,title,text='',kind='page',paragraphs=[],version){
   if(!safe(url))return;
@@ -124,6 +134,10 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[],ve
   }
   const direct=url;
   url=await preferredLink(url,kind,version);
+  if(kind==='pick'&&version&&url.startsWith(site+'escolhas/')){
+    alert('A prévia com a capa está em preparação. Tente compartilhar novamente em alguns minutos.');
+    return;
+  }
   const shortened=direct!==url;
   const media=shortened&&['news','video'].includes(kind);
   const marked=taggedLink(url);

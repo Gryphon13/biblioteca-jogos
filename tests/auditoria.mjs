@@ -103,6 +103,8 @@ export async function audit({send,inspect,until,go,click,wait}){
     window.fetch=async (url,opts)=>{
       const path=String(url);
       if(path.includes('/ug_grifo_desk?'))return Response.json(window.noOriginal?[]:[row]);
+      if(path.includes('ug_grifos?id=eq.'+row.id))return Response.json(window.siteLive?[row]:[]);
+      if(path==='/extra/grifo-'+row.id+'/')return new Response('<meta property="og:image" content="https://www.universogryphon.com.br'+path+Date.parse(row.updated_at)+'-0.jpg">');
       if(path.includes('/ug_divulgacao?')&&opts?.method==='PATCH'){
         if(window.delaySave)await new Promise(resolve=>window.resumeSave=resolve);
         if(window.failSave)return Response.json({},{status:409});
@@ -144,6 +146,10 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.equal(await inspect("getComputedStyle(document.querySelector('#ce-source .gn-page :is(h1,h2)')).marginBottom"),'10px');
   assert.ok(await inspect("document.querySelector('#ce-source').offsetWidth>0 && document.documentElement.scrollWidth<=innerWidth"));
   await until("!!document.querySelector('.ce-placement [data-gn-action=publish]')");
+  await inspect("window.siteLive=true;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
+  await until("gnSaved.content.caption.includes('/extra/grifo-'+gnSaved.content.grifoId+'/?via=ig')");
+  assert.equal(await inspect("document.querySelector('#studio-text').value"),await inspect('gnSaved.content.caption'));
+  assert.equal(await inspect('gnSaved.status'),'draft');
   await click('[data-format=content]');
   await click('#ce-action');
   await until("!!document.querySelector('#ug-modal[open] .gn-form')");
@@ -154,6 +160,10 @@ export async function audit({send,inspect,until,go,click,wait}){
   await click('[data-format=story]');
   await click('[data-format=wa]');
   assert.ok(await inspect("document.querySelector('#studio-wa').offsetWidth>0 && !document.querySelector('#studio-tools').offsetWidth"));
+  await inspect("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.waCopied=text}}})");
+  await click('#studio-copy-wa');
+  assert.ok(await inspect("waCopied.endsWith('/extra/grifo-'+gnSaved.content.grifoId+'/?via=wa')"));
+  await inspect('delete navigator.clipboard');
   await click('[data-format=feed]');
   assert.equal(await inspect("document.querySelector('#studio-pager [aria-pressed=true]').dataset.page"),'1');
   await click('#ce-action');
@@ -163,6 +173,12 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.equal(await inspect("gnSaved.status"),'draft');
   await click('#ce-action');await click('#ug-modal [data-approve]');
   await until("gnSaved.status==='approved' && document.querySelector('#ce-action')?.textContent==='Receber no iPhone' && !document.querySelector('#ce-action').disabled");
+  await click('#ce-more');
+  assert.ok(await inspect(`(()=>{
+    const date=document.querySelector('#ig-date'),r=date.getBoundingClientRect(),box=document.querySelector('#ce-options').getBoundingClientRect();
+    return r.width>0&&r.left>=box.left+10&&r.right<=box.right-10&&box.right<=innerWidth;
+  })()`),'Campo de lembrete dentro do painel');
+  await click('#ce-more');
   await click('#ce-action');
   await until("document.querySelectorAll('#ug-modal[open] .ce-review input').length===2");
   await click('#ug-modal input[name=story]');

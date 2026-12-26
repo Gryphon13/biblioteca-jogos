@@ -1,5 +1,6 @@
 import {openPost} from './extra-post.js?v=ug150';
-import {shareButton,pageURL} from './compartilhar.js?v=ios147';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug154';
+import {shareButton,pageURL} from './compartilhar.js?v=ug154';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
 const $=q=>document.querySelector(q);
@@ -308,7 +309,9 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       }else await create();
       async function create(){
         const id='grifo-'+crypto.randomUUID();
-        await request('ug_divulgacao','POST',{id,content:studioDraft(row)});
+        const c=studioDraft(row);
+        const linked=find(row.id)?.revision===row.revision?editionText(c,pageURL(c.section.slice(1))):c;
+        await request('ug_divulgacao','POST',{id,content:linked.caption.length<=2200?linked:c});
         if($('#ug-modal').open)close();
         openPost(id);
       }
@@ -366,6 +369,9 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
           await load();refresh();panel();
           if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
           app.toast('Grifo atualizado.');
+          if(!only&&['feature','publish','withdraw'].includes(a)){
+            await updateDrafts(app,'grifoId',r,a!=='withdraw').catch(()=>app.toast('Grifo atualizado. Confira o link na legenda da Central.'));
+          }
         }catch{app.toast('Reabra a Curadoria para conferir a versão atual.')}
         finally{b.disabled=false}
       };

@@ -2,10 +2,11 @@ import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug153';
 import {library,summaries} from './central.js?v=ug151';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning} from './extra-post.js?v=ug150';
+import {editionText,saveEditionLink,editionMessage,essayCaption} from './edicao-link.js?v=ug154';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
-import {pageURL,preferredLink} from './compartilhar.js?v=ios147';
+import {pageURL,preferredLink} from './compartilhar.js?v=ug154';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios146';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ios144';
@@ -92,6 +93,7 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
   });
   ideas.push(...pauta({reference:ctx.reference,works:ctx.works(),games,articles,news:news?.items||[],releases:releases||[],
     rules:Object.fromEntries(rules.map(r=>[r.name,r])),date,week:w,pick,recent,saved}));
+  for(const {content:c} of ideas)if(c.section?.startsWith('#contraponto/ler/'))essayCaption(c,pageURL(c.section.slice(1)));
   return ideas;
 }
 function warning(data,prices){
@@ -467,7 +469,7 @@ export async function mountStudio(root,ctx){
     if(current)select.value=current.id;
     else editor.hidden=true;
   }
-  let grifoSource,grifoLink,sourceError,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
+  let grifoSource,grifoLink,grifoPending,sourceError,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
   let page=0,pages=[],pictures=[],batch=null;
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
@@ -583,6 +585,14 @@ export async function mountStudio(root,ctx){
       const sourceImage=images.pop();
       if(seq!==loading||target!==current||!active())return;
       extraSource=sourceImage.value?.row;
+      if(c.extraId&&extraSource){
+        if(!extraSource.published_at)syncCaption(null);
+        else if(c.editionLink||!c.caption.includes('https://nogrifo.com.br/')){
+          preferredLink(pageURL('extras/'+c.extraId),'extra',Date.parse(extraSource.updated_at)).then(link=>{
+            if(seq===loading&&target===current&&active())syncCaption(link);
+          });
+        }
+      }
       if(c.extraId&&!extraSource){
         sourceError=sourceImage.status==='rejected'?
           'Não foi possível conferir o Grifo Extra. Divulgação bloqueada. Reabra a pauta para tentar de novo.':
@@ -652,7 +662,7 @@ export async function mountStudio(root,ctx){
     $('#studio-save').disabled=c.rankingVersion?!!overflow||!c.headline.trim():!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
     $('#studio-approve').disabled=!valid||!!note||tags>5;
-    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
+    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||grifoPending||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
     $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
     const blocked=!!(c.extraId||c.grifoId)&&(!approved||!!note||!!overflow);
     $('#studio-zip').hidden=blocked||!pages.length;
@@ -665,9 +675,39 @@ export async function mountStudio(root,ctx){
     $('#studio-replace').hidden=!(note&&prices&&c.items.some(r=>r.price!=null)&&!dirty&&!archived&&ideas.some(x=>x.content.items[0]?.shop===c.items[0].shop));
     refreshEditor();
   }
+  async function syncCaption(link){
+    const row=current,c=row.content;
+    if(row.status!=='draft'||locked(row.id)||busy||!c.caption)return;
+    const next=editionText(c,link);
+    if(next.caption===c.caption)return;
+    if(next.caption.length>2200){
+      app.toast('Encurte a legenda para incluir o link do site.');return;
+    }
+    // Não salve outras edições automaticamente. Se há alterações locais,
+    // o endereço entra no próximo salvamento do autor.
+    if(!dirty){
+      beginSave();
+      try{
+        const result=await saveEditionLink(app,row,link);
+        if(!active()||current!==row||!result)return;
+        saved=saved.map(r=>r.id===row.id?{...result,content:next}:r);
+        row.revision=result.revision;
+      }catch{
+        app.toast('Não consegui salvar o link. Reabra a pauta para conferir a versão.');
+        return;
+      }finally{finishBusy();controls()}
+    }
+    if(!active()||current!==row)return;
+    c.caption=next.caption;
+    if(next.editionLink)c.editionLink=next.editionLink;else delete c.editionLink;
+    $('#studio-text').value=c.caption;
+    $('#studio-text').dispatchEvent(new Event('input',{bubbles:true}));
+    controls();
+  }
   function format(name){
     if(!active()||busy||!current)return;
     mode=name;story=name==='story';editing=false;$('#ce-options').hidden=true;
+    if((name==='wa'||name==='feed')&&grifoPending)readGrifo?.();
     preview();controls();
   }
   function arrange(reload){
@@ -801,7 +841,7 @@ export async function mountStudio(root,ctx){
     $('#ce-source').hidden=!original;
     if($('#ce-wa')){
       $('#ce-wa').hidden=!wa;
-      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':c.grifoId&&!grifoLink&&!publishedLink(jobFor(id),id,revision)?
+      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':grifoPending?'Prévia com a capa em preparação. Volte à aba WhatsApp em alguns minutos.':c.grifoId&&!grifoLink&&!publishedLink(jobFor(id),id,revision)?
         'Sem link público para esta revisão. A mensagem será copiada sem acrescentar um endereço.':
         c.grifoId&&grifoLink?'Link disponível · '+grifoLink:'';
     }
@@ -967,7 +1007,7 @@ export async function mountStudio(root,ctx){
     clearTimeout(autosave);
     current=structuredClone([...saved,...ideas].find(r=>r.id===id));
     if(working)current.content=working;
-    grifoSource=null;grifoLink='';sourceError='';extraSource=null;rankingTools=null;customImage=null;
+    grifoSource=null;grifoLink='';grifoPending=false;sourceError='';extraSource=null;rankingTools=null;customImage=null;
     const c=current.content;
     dirty=!!working;page=start;pictures=[];pages=[];story=mode==='story';pictureError=false;
     select.value=id;
@@ -1293,7 +1333,7 @@ export async function mountStudio(root,ctx){
       $('#studio-wa').oninput=e=>{c.whatsapp=e.target.value;change()};
       $('#studio-copy-wa').onclick=()=>copy(c.rankingVersion&&needsPostLink(c)?
         rankingMessage(c.whatsapp,publishedLink(jobFor(id),id,current.revision)):
-        c.grifoId&&!/https?:/.test(c.whatsapp)?[c.whatsapp,grifoLink?taggedLink(grifoLink,'wa'):publishedLink(jobFor(id),id,current.revision)].filter(Boolean).join('\n'):c.whatsapp);
+        c.grifoId?editionMessage(c,grifoLink,publishedLink(jobFor(id),id,current.revision)):c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
     if(!c.grifoId){
@@ -1319,7 +1359,8 @@ export async function mountStudio(root,ctx){
           info.textContent=sourceError;controls();return;
         }
         grifoSource=row;
-        checkLink();
+        await checkLink();
+        if(seq!==check||!info.isConnected||!active()||current?.content!==c)return;
         review.hidden=row.revision===c.grifoRevision||locked(id)||current.status==='archived';
         review.onclick=()=>{
           const parts=row.content;
@@ -1330,18 +1371,25 @@ export async function mountStudio(root,ctx){
         controls();
       };
       readGrifo();
-      function checkLink(){
-      const expected=c.grifoRevision;grifoLink='';
-      request('ug_grifos?id=eq.'+gid+'&select=updated_at,revision').then(async ([live])=>{
-        if(expected!==c.grifoRevision)return;
-        if(!live||live.revision!==expected){
-          info.textContent='Sem link do site para esta revisão. Você pode publicar primeiro no Instagram.';return;
-        }
-        const link=await preferredLink(pageURL('escolhas/'+c.grifoId),'pick',Date.parse(live.updated_at));
-        if(info.isConnected&&current.content===c&&expected===c.grifoRevision){
-          grifoLink=link;info.textContent='Link da edição · '+link;controls();
-        }
-      }).catch(()=>{info.textContent='Link indisponível.'});
+      async function checkLink(){
+        const expected=c.grifoRevision,seq=check;
+        const valid=()=>seq===check&&info.isConnected&&active()&&current?.content===c&&expected===c.grifoRevision;
+        grifoLink='';grifoPending=true;
+        try{
+          const [live]=await request('ug_grifos?id=eq.'+gid+'&select=updated_at,revision');
+          if(!valid())return;
+          if(!live||live.revision!==expected){
+            grifoPending=false;
+            info.textContent='Sem link do site para esta revisão. Você pode publicar primeiro no Instagram.';
+            controls();await syncCaption(null);return;
+          }
+          const link=await preferredLink(pageURL('escolhas/'+c.grifoId),'pick',Date.parse(live.updated_at));
+          if(!valid())return;
+          grifoPending=!!new URL(link).hash;
+          grifoLink=grifoPending?'':link;
+          info.textContent=grifoPending?'Prévia com a capa em preparação.':'Link da edição · '+link;
+          controls();await syncCaption(link);
+        }catch{if(valid())info.textContent='Link indisponível.'}
       }
     }
     else if(needsPostLink(c))$('#ng-story').hidden=true;
@@ -1477,6 +1525,7 @@ export async function mountStudio(root,ctx){
       const url=taggedLink(await preferredLink(pageURL('contraponto/ler/'+row.id),'article'),'wa');
       if(!active()||busy||essay.value!==row.id)return;
       const draft=themeDraft(row,ctx.related('cp:'+row.id),today(),week(),url);
+      essayCaption(draft.content,url);
       if(!saved.some(r=>r.id===draft.id))ideas=[draft,...ideas.filter(i=>i.id!==draft.id)];
       list();openEntry(draft.id);
     };

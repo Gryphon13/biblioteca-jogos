@@ -119,6 +119,7 @@ A fotografia de 23/12/2026 em [banco](../banco/) reúne os objetos da aplicaçã
 5. [04-agenda.sql](../banco/04-agenda.sql) registra os 15 horários UTC com as tarefas **desativadas**, na mesma transação. Todas estavam ativas na origem. Só depois da conferência de permissões, filas, conteúdo, endereços, segredos e destinatários, ative individualmente os agendamentos necessários em Cron. Nunca ative disparos durante um teste.
 
 6. Instale [grifo-nosso.sql](../grifo-nosso.sql) após os arquivos da pasta banco, antes de reativar qualquer agendamento. Isso cria a mesa privada, o histórico e as edições públicas, com proteção contra o envio de divulgações desatualizadas.
+7. Execute [previas-encadeadas.sql](../previas-encadeadas.sql). Quando o GitHub aceita gerar as páginas públicas, o No Grifo entra na fila com 90 segundos de margem para a gravação das páginas. Se a geração demorar mais, a sincronização periódica continua ativa. A Central verifica a foto da edição antes de oferecer o atalho.
 
 Para ensaiar sem acesso à rede, execute `node tests/esquema.mjs /caminho/do/pglite/dist/index.js` com PGlite 0.3.14. O teste parte de um PostgreSQL em memória vazio, simula os contratos do provedor, instala os arquivos de banco e o Grifo nosso e recompila as funções com validação habilitada. Não testa os serviços remotos, o relógio do pg_cron nem envios. O teste de dados em `mac/recuperacao.sql` é independente.
 
