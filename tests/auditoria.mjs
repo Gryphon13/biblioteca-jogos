@@ -149,22 +149,44 @@ export async function surfaces({inspect,until,go,click,wait},owner){
   }
   const width=await inspect('innerWidth');
   await go('inicio');
+  for(let i=0;i<10;i++){
+    if(i)await click('#choice .gn-nav button[aria-label="Próximo"]');
+    await until(`(()=>{
+      const img=document.querySelector('#choice .gn-page article[aria-hidden=false] img');
+      return document.querySelector('#choice output')?.textContent==='${i+1} de 10'&&
+        img?.currentSrc.startsWith('data:image/jpeg;')&&img.naturalWidth>0&&!img.hidden&&img.offsetHeight>0&&img.offsetWidth>0&&
+        img.checkVisibility({visibilityProperty:true,opacityProperty:true});
+    })()`);
+    assert.ok(await inspect(`performance.getEntriesByType('resource').some(r=>r.name.includes('/extra/grifo-')&&r.name.endsWith('-${i}.jpg')&&r.responseStatus===404)`));
+  }
+  console.log('Grifo nosso · dez fotos visíveis após 404',owner?'dono':'visitante');
+  if(owner){
+    for(const place of ['archive','draft','error','featured']){
+      await inspect(`window.placement='${place}';import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse()).then(()=>window.placeReady='${place}');true`);
+      await until(`window.placeReady==='${place}'`);
+      assert.equal(await inspect("document.querySelector('#choice h1').textContent"),place==='featured'?'Um jogo e uma cidade':'Lateralus');
+    }
+  }
   assert.ok(await inspect(`!document.querySelector('.site-footer a[href="#extras"]') && document.querySelector('#cp-more').offsetHeight>=44`));
   if(width>1100)assert.ok(await inspect("document.querySelector('.header-actions').getBoundingClientRect().right<=document.querySelector('.topbar').getBoundingClientRect().right+1"));
   await click('#cp-more');
   assert.ok(await inspect(`(()=>{
     const first=document.querySelector('#cp-menu[open] .cp-menu-grid a:first-child');
     const r=first.getBoundingClientRect();
-    return first.hash==='#escolhas' && r.height>=44 && first.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    return document.querySelectorAll('#cp-menu a[href="#escolhas"]').length===1&&first.hash==='#escolhas' && r.height>=44 && first.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   })()`));
   await click('#cp-menu a[href="#escolhas"]');
   await until("location.hash==='#escolhas'&&!!document.querySelector('#universe h1')");
   assert.ok(await inspect("!document.querySelector('.site-footer a[href=\"#escolhas\"]')"));
   if(!owner){
+    await go('escolhas/primeiro');
+    await until("document.title==='Mangá da visita · Universo Gryphon'");
+    await go('escolhas');
+    await until("document.title==='Grifo nosso · Universo Gryphon'");
     await click('.gn-entry a');
-    await until("document.querySelector('.gn-nav output')?.textContent==='1 de 2'");
+    await until("document.querySelector('.gn-nav output')?.textContent==='1 de 10'&&document.title==='Um jogo e uma cidade · Universo Gryphon'");
     await click('.gn-nav button[aria-label="Próximo"]');
-    await until("document.querySelector('.gn-nav output')?.textContent==='2 de 2'");
+    await until("document.querySelector('.gn-nav output')?.textContent==='2 de 10'");
     assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && !document.querySelector('[data-gn-action]')"));
   }
   await click('#cp-more');

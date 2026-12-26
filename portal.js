@@ -11,7 +11,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ios147';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug148';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -884,7 +884,8 @@ export function startPortal(refresh,libraryRoute){
   function updateTitle(){
     const title=$('#info[open] #info-title')?.textContent ||
       ($('#ug-modal').open && $('#ug-body').dataset.work && $('#ug-title').textContent) ||
-      $('#universe:not([hidden]) :is(.cp-reader,.extra-reader) h1')?.textContent ||
+      $('#universe:not([hidden]) :is(.cp-reader,.extra-reader,.gn-reader) h1')?.textContent ||
+      $('#universe:not([hidden]) [data-grifo-title]')?.dataset.grifoTitle ||
       titles[document.documentElement.dataset.section] || 'Início';
     const next=title.trim()+' · Universo Gryphon';
     if(document.title!==next)document.title=next;
@@ -949,7 +950,7 @@ export function startPortal(refresh,libraryRoute){
   window.addEventListener('hashchange',route);
   portal.addEventListener('error', event=>{
     const image=event.target;
-    if(!image.matches('img')||image.closest('.cp-call,.ug-art,.extra-call'))return;
+    if(!image.matches('img')||image.closest('.cp-call,.ug-art,.extra-call,.gn-reader'))return;
     image.hidden=true;
     const frame=image.parentElement;
     if(frame?.matches('.art,.news-thumb,.news-feature-art,.news-choice-thumb')&&!frame.querySelector('img:not([hidden])')){

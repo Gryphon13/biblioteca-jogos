@@ -70,11 +70,19 @@ const nativeFetch=window.fetch;
 const visitorExtra={id:'visita',title:'Extra da visita',body:'Subtítulo',alt:'Foto',featured:true,
   updated_at:'2026-12-22',published_at:'2026-12-22',revision:1};
 const grifoTeste={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',headline:'Um jogo e uma cidade',subtitle:'Música',published_at:'2026-01-01',updated_at:'2026-01-01',revision:1};
+window.placement='featured';
+const testReader={...grifoTeste,albumCover:{},items:Array.from({length:9},(_,i)=>({title:'Cartão '+(i+2),line:'Visita pública'}))};
+const originalPhoto=document.createElement('canvas').toDataURL('image/jpeg');
 window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includes('ug_grifos?')?
-  Promise.resolve(Response.json([grifoTeste])):
-  String(url).includes('ug_grifo_reader?')?Promise.resolve(Response.json([{...grifoTeste,albumCover:{},items:[{title:'Cartão 2',line:'Visita pública'}]}])):
+  String(url).includes('ug_grifos?id=eq.')&&!String(url).includes(grifoTeste.id)?Promise.resolve(Response.json([])):
+  String(url).includes('select=src:')?Promise.resolve(Response.json([{src:originalPhoto}])):
+  window.placement==='error'?Promise.resolve(new Response(null,{status:503})):
+  !location.search.includes('owner')&&!window.releasedGrifo?new Promise(resolve=>{window.releaseGrifo=()=>{window.releasedGrifo=true;resolve(Response.json([{...grifoTeste,featured:true}]))}}):
+  Promise.resolve(Response.json(window.placement==='draft'?[]:[{...grifoTeste,featured:window.placement==='featured'}])):
+  String(url).includes('ug_grifo_reader?')?Promise.resolve(Response.json([testReader])):
   ${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/ug_extra?')?
   Promise.resolve(Response.json(String(url).includes('select=jpeg')?[{jpeg:'${(await fs.readFile('covers/007-first-light-psn.jpg')).toString('base64')}'}]:[visitorExtra])):
+  ${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/picks?')?Promise.resolve(Response.json([{id:'primeiro',work_id:'visita',quote:'O grifo inaugural'}])):
   String(url).includes('/rest/v1/works?')?
   new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true}]))}):String(url).startsWith('https://')?
   Promise.resolve(Response.json(String(url).includes('/rest/v1/ug_mira?')?[{escolhas:[{id:'visita'}]}]:[])):nativeFetch(url,options);
@@ -84,6 +92,11 @@ await until("Number(document.querySelector('#shown-count')?.textContent)>1");
 const bannerCount=()=>inspect("performance.getEntriesByType('resource').filter(e=>e.name.includes('covers/banner-')).length");
 assert.equal(await bannerCount(),0);
 await until('!!window.releaseWorks');
+if(process.argv[4]==='auditoria'){
+  await until("!!window.releaseGrifo && !!document.querySelector('#choice .gn-wait')");
+  assert.ok(await inspect("!document.querySelector('#choice').textContent.includes('Lateralus')&&document.querySelector('.gn-wait').offsetHeight>300"));
+  await inspect('window.releaseGrifo()');
+}
 await go('obra/inexistente');
 assert.equal(await inspect("document.querySelector('#ug-modal').open"),false);
 await inspect('window.releaseWorks()');
@@ -163,7 +176,7 @@ window.fetch=async (input,opts)=>{
   if(url.startsWith('https://raw.'))return new Response(null,{status:404});
   if(url.endsWith('data/games.json'))return Response.json([sample]);
   if(url.includes('referencias.json'))return Response.json({'mesa':['822',7.41,134900,'2025-09-15'],'8576571552':['OL1W',4.5,98,'2026-12-22'],'Artista | Disco':['album',4,11,'2026-12-22']});
-  if(!url.startsWith('https://'))return previous(input,opts);
+  if(!url.startsWith('https://')||url.includes('/ug_grifos?')||url.includes('/ug_grifo_reader?'))return previous(input,opts);
   if(url.includes('/storage/v1/object/covers/')&&opts?.method==='POST'){
     window.photos.push({url,type:opts.body.type,size:opts.body.size});
     return Response.json({});

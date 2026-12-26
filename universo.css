@@ -715,6 +715,8 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 [data-extra-share]{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 
 /* Grifo nosso · as páginas ocupam a mesma célula, sem mover a navegação ao trocar. */
+.ug-hero.gn-wait,.gn-reader:has(.gn-page>h1){min-height:clamp(365px,41vw,510px)}
+@media(max-width:760px){.ug-hero.gn-wait,.gn-reader:has(.gn-page>h1){min-height:clamp(420px,125vw,580px)}}
 .ug-hero.gn-reader{display:block;padding:26px clamp(16px,4vw,56px) 14px;color:#f8faff;background:radial-gradient(ellipse at top right,#384569,transparent 75%),#101829;container-type:inline-size}
 .gn-page{display:grid;grid-template-columns:minmax(0,1fr);touch-action:pan-y pinch-zoom}
 .gn-page article{grid-area:1/1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5%;opacity:1}

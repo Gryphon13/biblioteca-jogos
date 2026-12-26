@@ -56,7 +56,7 @@ async function prepare(source,app,scale=1,x=50,y=50){
 
 function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
 
-  let published=[],loaded=false;
+  let published=[],loaded=false,settled=false,sequence=0;
   const list='id,revision,headline:content->>headline,subtitle:content->>subtitle,works:content->works,updated_at';
   const find=id=>published.find(r=>r.id===id);
   const desk=id=>request('ug_grifo_desk?id=eq.'+id+'&select=*').then(a=>a[0]);
@@ -64,10 +64,16 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
   const share=r=>shareButton(pageURL('escolhas/'+r.id),'Grifo nosso · '+r.headline,'','', 'pick')
     .replace('data-public-url=',`data-grifo-version="${stamp(r)}" data-public-url=`);
   async function load(){
+    const seq=++sequence;
     try{
-      published=await request('ug_grifos?select='+list+',published_at,featured&order=published_at.desc');
-      loaded=true;
-    }catch{loaded=false}
+      const rows=await request('ug_grifos?select='+list+',published_at,featured&order=published_at.desc');
+      if(seq!==sequence)return;
+      published=rows;loaded=true;
+    }catch{
+      if(seq!==sequence)return;
+      published=[];loaded=false;
+    }
+    settled=true;
   }
   const all=()=>published;
   function hero(r,home=false){
@@ -82,7 +88,10 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
     const prop=i?'items->'+(i-1):'albumCover';
     try{
       const [v]=await request('ug_grifos?id=eq.'+r.id+'&revision=eq.'+r.revision+'&select=src:content->'+prop+'->>scene');
-      if(good(v?.src))img.src=v.src;
+      if(good(v?.src)){
+        img.onload=()=>{img.hidden=false;img.onload=null};
+        img.src=v.src;
+      }
     }catch{img.alt='Foto indisponível · '+img.alt}
   }
   function reader(box,r,c){
@@ -96,7 +105,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
         <${i?'h2':'h1'}>${esc(p.title)}</${i?'h2':'h1'}>
         ${p.tag?`<small>${esc(p.tag)}</small>`:''}<p>${esc(p.line)}</p>
         <div class="gn-out">${!i?related.map(w=>`<a href="#obra/${encodeURIComponent(w.id)}">${esc(w.title)} ↗</a>`).join('')+link(c.music?.url,'Ouvir '+(c.music?.title||'música')):''}
-        ${link(p.url,p.credit||'Fonte')||esc(p.credit||'')}</div>
+        ${p.credit?`<span>${esc(p.credit)}</span>`:''}${link(p.url,'Fonte')}</div>
       </div><figure><img draggable="false" alt="${esc(p.alt||p.title)}"></figure></article>`).join('');
     let current=0,start;
     function show(n){
@@ -129,7 +138,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
   }
   const feature=()=>published.find(r=>r.featured);
   const cache=new Map();
-  async function hydrate(box,r){
+  async function hydrate(box,r,onFailure){
     if(!box)return;
     const key=r.id+':'+r.revision;
     try{
@@ -137,7 +146,12 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       const [c]=await cache.get(key);
       if(!c)throw Error();
       if(box.isConnected)reader(box,r,c);
-    }catch{cache.delete(key);if(box.isConnected)box.querySelector('.gn-page').textContent='Não consegui abrir este grifo. Atualize a página.'}
+    }catch{
+      cache.delete(key);
+      if(!box.isConnected)return;
+      if(onFailure)return onFailure();
+      box.querySelector('.gn-page').textContent='Não consegui abrir este grifo. Atualize a página.';
+    }
   }
   function archive(root){
     const id=location.hash.slice('#escolhas/'.length),r=find(id);
@@ -355,7 +369,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       };
     }catch{root.textContent='Não consegui abrir as edições. Reabra a Curadoria.'}
   }
-  return {load,all,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  return {load,settled:()=>settled,all,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

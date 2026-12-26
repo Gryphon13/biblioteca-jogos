@@ -1,4 +1,4 @@
-import {setupGrifo} from './grifo.js?v=ios147';
+import {setupGrifo} from './grifo.js?v=ug148';
 let grifo;
 import {setupExtra} from './extra.js?v=ios147';
 import {setupSearch} from './busca.js?v=ios147';
@@ -552,22 +552,26 @@ export function homeChoice(){
   columnCall(screen==='inicio');
   const box=$('#choice');
   if(screen!=='inicio'){box.replaceChildren();return}
-  const pick=picks.find(p=>byId(p.work_id)?.published)||initial;
-  const w=byId(pick.work_id)||album;
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
     ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os jogos do post <b aria-hidden="true">→</b></span></a>':'';
   const intro=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p>`;
-  const featured=grifo?.feature();
+  if(!grifo?.settled()){
+    box.innerHTML=intro+'<div class="ug-hero gn-wait" aria-busy="true" aria-label="Carregando Grifo nosso"></div>';
+    return;
+  }
+  const featured=grifo.feature();
   if(featured){
     if(box.querySelector('[data-gn]')?.dataset.stamp===featured.id+':'+featured.revision)return;
     box.innerHTML=intro+grifo.hero(featured,true);
     const el=box.querySelector('[data-gn]');
     el.dataset.stamp=featured.id+':'+featured.revision;
-    grifo.hydrate(el,featured);return;
+    grifo.hydrate(el,featured,()=>inaugural(box,intro));return;
   }
-  if(grifo?.all().length){
-    box.innerHTML=intro+'<a class="ug-link" href="#escolhas">Grifo nosso · Ver arquivo →</a>';return;
-  }
+  inaugural(box,intro);
+}
+function inaugural(box,intro){
+  const pick=picks.find(p=>p.work_id===album.id&&byId(p.work_id)?.published)||initial;
+  const w=byId(pick.work_id)||album;
   box.innerHTML=`${intro}<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
     ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
     <div class="ug-copy">
@@ -1091,10 +1095,11 @@ function paint(){
         history.replaceState(history.state,'','#escolhas/'+encodeURIComponent(pickId));
       }
     }
-    requestAnimationFrame(()=>{
-      const entry=[...root.querySelectorAll('[data-grifo]')].find(el=>el.dataset.grifo===pickId);
-      if(entry){entry.focus({preventScroll:true});entry.scrollIntoView({block:'center'})}
-    });
+    const entry=[...root.querySelectorAll('[data-grifo]')].find(el=>el.dataset.grifo===pickId);
+    if(entry){
+      entry.dataset.grifoTitle=byId(picks.find(p=>p.id===pickId)?.work_id)?.title||'Grifo nosso';
+      requestAnimationFrame(()=>{entry.focus({preventScroll:true});entry.scrollIntoView({block:'center'})});
+    }
   }
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);extra.panel();grifo.panel();
