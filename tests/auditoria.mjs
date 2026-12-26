@@ -139,6 +139,19 @@ async function visibleOriginal({inspect,until},id){
       &&img.offsetHeight>0&&img.offsetWidth>0;
   })()`),'A foto original precisa estar visível após o 404');
 }
+async function grifoBar(inspect,root){
+  assert.ok(await inspect(`(()=>{
+    const nav=document.querySelector('${root} .gn-nav');
+    const center=selector=>{
+      const r=nav.querySelector(selector).getBoundingClientRect();
+      return r.y+r.height/2;
+    };
+    const count=center('output'),below=center('a');
+    return nav.querySelector('output').textContent==='10 de 10'&&
+      Math.abs(center('[aria-label="Anterior"]')-count)<1&&Math.abs(center('[aria-label="Próximo"]')-count)<1&&
+      Math.abs(center('.ug-public-share')-below)<1&&(innerWidth>360||below>count)&&nav.scrollWidth<=nav.clientWidth;
+  })()`),'Grifo nosso · controle do último cartão em '+root);
+}
 export async function surfaces({inspect,until,go,click,wait},owner){
   if(!owner){
     await go('inicio');
@@ -159,6 +172,7 @@ export async function surfaces({inspect,until,go,click,wait},owner){
     })()`);
     assert.ok(await inspect(`performance.getEntriesByType('resource').some(r=>r.name.includes('/extra/grifo-')&&r.name.endsWith('-${i}.jpg')&&r.responseStatus===404)`));
   }
+  await grifoBar(inspect,'#choice');
   console.log('Grifo nosso · dez fotos visíveis após 404',owner?'dono':'visitante');
   if(owner){
     for(const place of ['archive','draft','error','featured']){
@@ -187,6 +201,8 @@ export async function surfaces({inspect,until,go,click,wait},owner){
     await until("document.querySelector('.gn-nav output')?.textContent==='1 de 10'&&document.title==='Um jogo e uma cidade · Universo Gryphon'");
     await click('.gn-nav button[aria-label="Próximo"]');
     await until("document.querySelector('.gn-nav output')?.textContent==='2 de 10'");
+    await inspect("for(let i=2;i<10;i++)document.querySelector('#universe .gn-nav [aria-label=Próximo]').click()");
+    await grifoBar(inspect,'#universe');
     assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && !document.querySelector('[data-gn-action]')"));
   }
   await click('#cp-more');
