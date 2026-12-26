@@ -1,4 +1,4 @@
-import {trackDialog} from './edicao.js?v=ios136';
+import {trackDialog} from './edicao.js?v=ug152';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const names=['Acervo','Indicações','Ensaios','Conexões','Notícias','Vídeos'];

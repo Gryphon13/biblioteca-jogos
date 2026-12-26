@@ -1,9 +1,9 @@
-import {navigation,secondary,fitMenu} from './curadoria.js?v=ug151';
+import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug152';
 import {library,summaries} from './central.js?v=ug151';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning} from './extra-post.js?v=ug150';
 import {publicEdition} from './edicoes.js?v=ios135';
-import {protect,discard} from './edicao.js?v=ios136';
+import {protect,discard} from './edicao.js?v=ug152';
 import {libraryTools} from './cartoes.js?v=ios147';
 import {pageURL,preferredLink} from './compartilhar.js?v=ios147';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ios146';
@@ -109,12 +109,13 @@ function warning(data,prices){
 }
 export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
-  root.innerHTML=`<div id="curadoria" class="cr-inner ce-root"><div class="cr-layout">${navigation('#divulgacao')}
+  root.innerHTML=`<div id="curadoria" class="cr-inner ce-root">${panelHeader()}<div class="cr-layout">${navigation('#divulgacao')}
   <section id="ug-studio">
-    <header class="ce-crumb"><a class="ug-link" href="#painel">‹ Curadoria</a> <button class="ug-link" id="ce-back" hidden>‹ Central editorial</button></header>
+    <button class="ug-link" id="ce-back" hidden>‹ Central editorial</button>
     <div id="ce-library">
-      <div class="ce-row"><h1>Central editorial</h1><button class="tool ce-main" id="ce-create">＋ Criar</button></div>
+      <a class="cr-back" href="#painel">‹ Todas as seções</a>
       ${secondary('#divulgacao')}
+      <div class="ce-row"><h2>Central editorial</h2><button class="tool ce-main" id="ce-create">＋ Criar</button></div>
       <p id="ce-notice" role="status"></p>
       <div id="ce-index"></div>
       <p id="studio-reminders" hidden></p><small id="studio-info" role="status">Conferindo as pautas…</small>
@@ -140,7 +141,13 @@ export async function mountStudio(root,ctx){
   const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
   const storyTexts=new Map(),storyEdits=new Map();
-  protect(box,()=>dirty||storyEdits.size>0);
+  let saving=null;
+  function unsaved(destination){
+    // Apenas o retorno à lista aguarda a gravação. Fechar a aba ainda pede confirmação.
+    if(saving&&destination==='#divulgacao')return saving.story?dirty:storyEdits.size>0;
+    return dirty||storyEdits.size>0;
+  }
+  protect(box,unsaved);
   let jobs=[],peak=19,reserves=[],kits=[],storyKits=[],historyReady=false;
   let opening=0,listTop=0,fromList=false,ideasReady=false,routePending=false;
   const routeId=()=>{
@@ -181,10 +188,22 @@ export async function mountStudio(root,ctx){
     window.history.replaceState(null,'','#divulgacao');
     returnList('Pauta não encontrada. Confira o endereço ou escolha outra pauta.');
   }
-  function finishBusy(){
+  function beginSave(story=false){
+    saving={story,url:location.href,state:window.history.state,top:scrollY};
+    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    controls();
+  }
+  function finishBusy(message='',failed=false){
     busy=false;select.disabled=false;
     if($('fieldset'))$('fieldset').disabled=false;
-    if(routePending){routePending=false;queueMicrotask(routeStudio)}
+    const attempt=saving;saving=null;
+    if(!routePending||!active())return;
+    routePending=false;
+    if(attempt&&failed&&!routeId()){
+      window.history.pushState(attempt.state,'',attempt.url);
+      requestAnimationFrame(()=>{if(active()&&location.href===attempt.url)window.scrollTo({top:attempt.top,behavior:'instant'})});
+    }else if(message&&!routeId())returnList(message);
+    else queueMicrotask(routeStudio);
   }
   function routeStudio(){
     if(!active())return;
@@ -198,12 +217,12 @@ export async function mountStudio(root,ctx){
     if(ideasReady)missingEntry();
   }
   $('#ce-back').onclick=()=>{
-    if(busy)return;
+    if(routePending||window.history.state?.ugDialog)return;
     // O guardião de editores já pede confirmação no hashchange do Voltar.
     if(fromList)return window.history.back();
-    if((dirty||storyEdits.size)&&!confirm(discard))return;
+    if(unsaved('#divulgacao')&&!confirm(discard))return;
     window.history.replaceState(null,'','#divulgacao');
-    returnList();
+    routeStudio();
   };
   $('#ce-create').onclick=()=>{
     ctx.modal('Criar pauta',`<div class="ce-create">
@@ -211,7 +230,15 @@ export async function mountStudio(root,ctx){
       <a class="tool" href="#contraponto/editar/novo">Contraponto</a><a class="tool" href="#painel/carta">Carta do Grifo</a>
       <button class="tool" data-ranking-new>Criar ranking</button>
       <button class="tool" data-agenda>Outros quadros e tema da semana</button></div>`);
-    document.querySelector('[data-ranking-new]').onclick=()=>{ctx.close();$('#new-rank').click()};
+    document.querySelector('[data-ranking-new]').onclick=async e=>{
+      e.currentTarget.disabled=true;
+      const url=location.href;
+      // O fechamento consome uma entrada própria do histórico. Só crie a próxima depois do Voltar.
+      const closed=window.history.state?.ugDialog&&new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
+      ctx.close();
+      if(closed)await closed;
+      if(active()&&location.href===url&&!current)$('#new-rank').click();
+    };
     document.querySelector('[data-agenda]').onclick=()=>{ctx.close();$('[data-filter=idea]').click();$('#ce-agenda').open=true};
   };
   box.addEventListener('source-saved',async()=>{
@@ -440,7 +467,7 @@ export async function mountStudio(root,ctx){
     if(current)select.value=current.id;
     else editor.hidden=true;
   }
-  let grifoSource,grifoLink,grifoError,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
+  let grifoSource,grifoLink,sourceError,extraSource,customImage,rankingTools,autosave,writing=Promise.resolve();
   let page=0,pages=[],pictures=[],batch=null;
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
@@ -513,9 +540,10 @@ export async function mountStudio(root,ctx){
     if(custom)slides.push({scene:custom});
     customImage=null;
     const target=current,seq=++loading;
-    loadingPhotos=!!slides.length;
-    if(!slides.length){controls();return}
     const c=target.content;
+    loadingPhotos=!!slides.length||!!c.extraId;
+    if(!loadingPhotos){controls();return}
+    if(c.extraId){extraSource=null;sourceError='';controls()}
     const original=c.extraId?request('ug_extra?select=title,body,published_at,updated_at,jpeg&id=eq.'+encodeURIComponent(c.extraId)).then(async ([row])=>{
       if(!row)return null;
       if(!row.jpeg)return {row,img:null};
@@ -555,7 +583,12 @@ export async function mountStudio(root,ctx){
       const sourceImage=images.pop();
       if(seq!==loading||target!==current||!active())return;
       extraSource=sourceImage.value?.row;
-      if(c.extraId&&sourceImage.status==='rejected')throw Error();
+      if(c.extraId&&!extraSource){
+        sourceError=sourceImage.status==='rejected'?
+          'Não foi possível conferir o Grifo Extra. Divulgação bloqueada. Reabra a pauta para tentar de novo.':
+          'Original do Grifo Extra não encontrado. Divulgação bloqueada.';
+        loadingPhotos=false;controls();return;
+      }
       const valid=()=>seq===loading&&target===current&&active()&&!busy&&!dirty&&source()?.status==='idea';
       const replacement=await replaceMissingPhotos(target,images,loadImage,valid);
       if(replacement&&valid()){
@@ -594,8 +627,12 @@ export async function mountStudio(root,ctx){
   function controls(){
     if(!current||!active())return;
     const c=current.content;
-    const grifoNote=c.grifoId&&(grifoError||(!grifoSource?'Conferindo a edição do Grifo nosso…':grifoSource.revision!==c.grifoRevision?'Grifo nosso alterado. Confira a revisão antes de aprovar.':''));
-    const note=grifoNote|| (pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':c.items.some(i=>i.scene)&&(loadingPhotos||pictures.length!==c.items.length)?'Carregando cenas…':c.extraId?extraWarning(c,extraSource):warning(c,prices));
+    const published=jobFor(current.id)?.state==='sent';
+    const grifoNote=c.grifoId&&(!grifoSource?'Conferindo a edição do Grifo nosso…':grifoSource.revision!==c.grifoRevision?'Grifo nosso alterado. Confira a revisão antes de aprovar.':'');
+    const sourceNote=sourceError||grifoNote||(c.extraId&&!extraSource?'Conferindo o Grifo Extra…':'');
+    const note=sourceNote||(pictureError?'Falha na imagem da página '+pictureError+'. Tente de novo ou substitua a foto.':
+      c.items.some(i=>i.scene)&&(loadingPhotos||pictures.length!==c.items.length)?'Carregando cenas…':
+      c.extraId?extraWarning(c,extraSource):published?'':warning(c,prices));
     if(c.extraId){
       const boxReview=$('#extra-review');
       boxReview.hidden=loadingPhotos||!extraSource?.published_at||!extraWarning(c,extraSource)||locked(current.id)||current.status==='archived';
@@ -604,10 +641,9 @@ export async function mountStudio(root,ctx){
     $('#ig-retry').hidden=!pictureError;
     const approved=current.status==='approved'&&!dirty;
     const archived=current.status==='archived';
-    const published=jobFor(current.id)?.state==='sent';
     $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
     const overflow=excess(c);
-    $('#studio-alert').textContent=grifoError||overflow||note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
+    $('#studio-alert').textContent=sourceError||overflow||note||(dirty&&current.status==='approved'?'Salvar esta alteração devolve o post à revisão.':'');
     const tags=hashtagCount(c.caption);
     $('#studio-hashtags').textContent=tags+' / 5 hashtags';
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
@@ -616,7 +652,7 @@ export async function mountStudio(root,ctx){
     $('#studio-save').disabled=c.rankingVersion?!!overflow||!c.headline.trim():!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
     $('#studio-approve').disabled=!valid||!!note||tags>5;
-    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
+    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
     $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
     const blocked=!!(c.extraId||c.grifoId)&&(!approved||!!note||!!overflow);
     $('#studio-zip').hidden=blocked||!pages.length;
@@ -765,7 +801,7 @@ export async function mountStudio(root,ctx){
     $('#ce-source').hidden=!original;
     if($('#ce-wa')){
       $('#ce-wa').hidden=!wa;
-      $('#ce-wa-note').textContent=c.grifoId&&!grifoLink&&!publishedLink(jobFor(id),id,revision)?
+      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':c.grifoId&&!grifoLink&&!publishedLink(jobFor(id),id,revision)?
         'Sem link público para esta revisão. A mensagem será copiada sem acrescentar um endereço.':
         c.grifoId&&grifoLink?'Link disponível · '+grifoLink:'';
     }
@@ -802,7 +838,7 @@ export async function mountStudio(root,ctx){
     const via=(text,button)=>show(text,()=>button.click(),button.disabled);
     if(original){
       const src=c.grifoId?grifoSource:extraSource,target=$('.ce-preview');
-      $('#studio-state').textContent=c.grifoId?
+      $('#studio-state').textContent=sourceError?'Divulgação bloqueada':c.grifoId?
         (ctx.grifo.all().some(r=>r.id===linked&&r.revision===src?.revision)?'No site':'Rascunho privado'):
         (src?.published_at?'No site':'Rascunho privado');
       $('#ce-source b').textContent=(mode==='site'?'Prévia do site':'Conteúdo original')+(src?.revision?' · v'+src.revision:'');
@@ -815,7 +851,7 @@ export async function mountStudio(root,ctx){
       if(!src||target.source!==src||target.index!==page||!target.hasChildNodes()){
         target.index=page;
         target.source=src;
-        if(!src)target.textContent=grifoError||'Conferindo o original…';
+        if(!src)target.textContent=sourceError||'Conferindo o original…';
         else if(c.grifoId)ctx.grifo.preview(target,src.content,Math.min(page,src.content.items.length));
         else ctx.extra.preview(target,src);
       }
@@ -907,7 +943,8 @@ export async function mountStudio(root,ctx){
           }catch(e){reports.push(name+' · '+(e.message||'Confira o e-mail antes de repetir.'))}
         }
       }finally{
-        msg.textContent=reports.join(' ');finishBusy();controls();
+        msg.textContent=reports.join(' ');
+        finishBusy(msg.textContent);controls();
       }
     };
   }
@@ -930,7 +967,7 @@ export async function mountStudio(root,ctx){
     clearTimeout(autosave);
     current=structuredClone([...saved,...ideas].find(r=>r.id===id));
     if(working)current.content=working;
-    grifoSource=null;grifoLink='';grifoError='';extraSource=null;rankingTools=null;customImage=null;
+    grifoSource=null;grifoLink='';sourceError='';extraSource=null;rankingTools=null;customImage=null;
     const c=current.content;
     dirty=!!working;page=start;pictures=[];pages=[];story=mode==='story';pictureError=false;
     select.value=id;
@@ -1068,16 +1105,18 @@ export async function mountStudio(root,ctx){
     $('#story-save').onclick=async()=>{
       const caption=oneLine(field.value);
       if(!caption||busy||current.status==='idea'||!field.reportValidity())return;
-      $('#story-save').disabled=true;
+      beginSave(true);
+      let failed=true;
       try{
         if(!await app.ensureSession()||!active())throw Error();
         const rows=await app.api('/rest/v1/ug_story_captions?on_conflict=post',{method:'POST',body:JSON.stringify({post:id,caption}),headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
         if(rows?.[0]?.caption!==caption)throw Error();
         storyTexts.set(id,caption);
         if(oneLine(storyEdits.get(id))===caption)storyEdits.delete(id);
+        failed=false;
         feedback.textContent='Legenda do Story salva. O feed continua igual.';
       }catch{feedback.textContent='Não consegui salvar. O texto continua aqui para você copiar.'}
-      finally{if(field.isConnected){storyCount();controls()}}
+      finally{finishBusy('',failed);if(field.isConnected){storyCount();controls()}}
     };
     async function storyCopy(text,caption=false){
       if(!text)return;
@@ -1268,16 +1307,16 @@ export async function mountStudio(root,ctx){
       readGrifo=async()=>{
         const seq=++check;
         const review=$('#gn-review');
-        grifoSource=null;grifoLink='';grifoError='';review.hidden=true;
+        grifoSource=null;grifoLink='';sourceError='';review.hidden=true;
         controls();
         let row,failed=false;
         try{[row]=await request('ug_grifo_desk?id=eq.'+gid+'&select=revision,content')}
         catch{failed=true}
         if(seq!==check||!info.isConnected||!active()||current?.content!==c)return;
         if(!row){
-          grifoError=failed?'Não foi possível conferir o Grifo nosso. Divulgação bloqueada. Reabra a pauta para tentar de novo.':
+          sourceError=failed?'Não foi possível conferir o Grifo nosso. Divulgação bloqueada. Reabra a pauta para tentar de novo.':
             'Original do Grifo nosso não encontrado. Divulgação bloqueada.';
-          info.textContent=grifoError;controls();return;
+          info.textContent=sourceError;controls();return;
         }
         grifoSource=row;
         checkLink();
@@ -1345,7 +1384,8 @@ export async function mountStudio(root,ctx){
   }
   async function persist(status){
     if(!active()||busy||excess(current.content)||status==='approved'&&(dirty||warning(current.content,prices)))return;
-    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    beginSave();
+    let failed=true;
     try{
       if(!await app.ensureSession()||!active())throw Error();
       clearTimeout(autosave);
@@ -1361,12 +1401,13 @@ export async function mountStudio(root,ctx){
       if(current.status==='idea'&&status==='archived')row=await write(row,status);
       if(!active())return;
       saved=[row,...saved.filter(s=>s.id!==row.id)];
+      failed=false;
       const keepStory=story;
       edit(row.id,null,page);list();
       if(keepStory){story=true;preview();controls()}
       app.toast(status==='approved'?'Aprovado. Você já pode salvar a arte.':status==='archived'?'Arquivado.':'Rascunho salvo.');
     }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
-    finally{finishBusy();controls()}
+    finally{finishBusy('',failed);controls()}
   }
   async function rankPhoto(file){
     const img=await createImageBitmap(file);
@@ -1380,11 +1421,12 @@ export async function mountStudio(root,ctx){
     throw Error();
   }
   async function newRanking(content,model=false){
-    if(!active()||busy||dirty&&content!==current?.content&&!model&&!confirm(discard))return;
+    if(!active()||busy||$('#new-rank').disabled||dirty&&content!==current?.content&&!model&&!confirm(discard))return;
     const id='ranking-'+crypto.randomUUID(),copy=structuredClone(content);
     copy.date=today();copy.delivery='manual';
     if(model)copy.headline='Modelo · '+copy.kind;
     copy.whatsapp=withoutRankShortcut(copy.whatsapp);
+    $('#new-rank').disabled=$('#ce-create').disabled=true;
     try{
       if(!await app.ensureSession())throw Error();
       const [row]=await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content:copy})});
@@ -1392,6 +1434,7 @@ export async function mountStudio(root,ctx){
       saved.unshift(row);list();
       if(model)app.toast('Modelo salvo na pauta. Duplique para usar.');else edit(row.id);
     }catch{app.toast('Não foi possível criar o rascunho.')}
+    finally{$('#new-rank').disabled=$('#ce-create').disabled=false}
   }
   $('#new-rank').onclick=()=>newRanking(freshRanking(today()));
   select.onchange=()=>{

@@ -6,14 +6,14 @@ export function protect(root,dirty){
   editors.set(root,dirty);
   return ()=>editors.delete(root);
 }
-export function hasChanges(scope=document){
+export function hasChanges(scope=document,destination){
   for(const [el,dirty] of editors){
     if(!el.isConnected){editors.delete(el);continue}
-    if(scope.contains(el)&&!el.closest('dialog:not([open]),[hidden]')&&dirty())return true;
+    if(scope.contains(el)&&!el.closest('dialog:not([open]),[hidden]')&&dirty(destination))return true;
   }
   return false;
 }
-export const mayLeave=scope=>!hasChanges(scope)||window.confirm(discard);
+export const mayLeave=(scope,destination)=>!hasChanges(scope,destination)||window.confirm(discard);
 export function protectForm(form,extra=()=>form.note?.mark){
   const snapshot=()=>JSON.stringify([Array.from(form.querySelectorAll('input:not([type=search]),textarea,select'),el=>
     el.type==='checkbox'||el.type==='radio'?el.checked:el.type==='file'?Array.from(el.files,f=>[f.name,f.size,f.lastModified]):el.value),extra()]);
@@ -83,15 +83,25 @@ function backDialog(){
   requestAnimationFrame(()=>{if(!layer&&location.href===url)scrollTo({top:current.top,left:current.left,behavior:'instant'})});
 }
 export function guardEditors(){
-  window.addEventListener('popstate',backDialog);
+  // O navegador pode restaurar a rolagem do destino entre popstate e hashchange.
+  let previous;
+  window.addEventListener('popstate',()=>{
+    previous={top:scrollY,left:scrollX,to:location.href};
+    backDialog();
+  });
   window.addEventListener('beforeunload',e=>{
     if(hasChanges()){e.preventDefault();e.returnValue=true}
   });
   // A navegação por fragmentos não dispara beforeunload.
   window.addEventListener('hashchange',e=>{
-    if(!mayLeave()){
+    const position=previous;
+    previous=null;
+    if(!mayLeave(document,new URL(e.newURL).hash)){
       e.stopImmediatePropagation();
       history.pushState(layer?{...layer.state,ugDialog:true}:null,'',e.oldURL);
+      if(position?.to===e.newURL)requestAnimationFrame(()=>{
+        if(location.href===e.oldURL)scrollTo({top:position.top,left:position.left,behavior:'instant'});
+      });
       return;
     }
     layer=null;

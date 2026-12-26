@@ -1,16 +1,16 @@
-import {setupGrifo} from './grifo.js?v=ug150';
+import {setupGrifo} from './grifo.js?v=ug152';
 let grifo;
-import {setupExtra} from './extra.js?v=ug150';
-import {setupSearch} from './busca.js?v=ios147';
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
+import {setupExtra} from './extra.js?v=ug152';
+import {setupSearch} from './busca.js?v=ug152';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug152';
 import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios136';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug152';
 import {setupGroups} from './grupos.js?v=ios137';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios147';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios147';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug152';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -20,10 +20,10 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug151';
-import {mountStudio} from './divulgacao.js?v=ug151';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug152';
+import {mountStudio} from './divulgacao.js?v=ug152';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios147';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug152';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -415,7 +415,7 @@ function editMedia(item,fromLink=false,photo=null,frame){
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
   },choices(),{media:true,setupHighlight});
 }
-export function newsPin(item){
+export function newsPin(item,curation=false){
   if(!isAdmin()||!linksReady||!url(item.url))return '';
   const key=item.video?'video':'news',pos=mediaRows(key).findIndex(x=>x.url===item.url);
   pinItems.set(item.url,item);
@@ -423,7 +423,7 @@ export function newsPin(item){
     <button class="ug-pin" ${item.video?'data-video-pin':'data-pin'}="${esc(item.url)}">${pos===-1?'Fixar na capa':'Editar destaque'}</button>
     ${pos>=0?`<button class="ug-pin" data-unpin-media="${esc(item.url)}" data-section="${key}">Desafixar</button>`:''}
     ${item.video&&pos<0?`<button class="ug-pin" data-edit-video="${esc(item.url)}">${links.some(v=>v.url===item.url)?'Editar vídeo':'Guardar no acervo'}</button>`:''}
-    ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
+    ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:curation&&item.video&&pos===0?'<span class="cr-featured">Em destaque</span>':''}</div>`;
 }
 export const ownerOrder=()=>isAdmin()&&linksReady&&!document.body.classList.contains('ug-public-look');
 export function mediaControls(item){
@@ -1532,7 +1532,8 @@ function panel(){
       <div class="ug-actions"><button class="tool" data-approve="${p.id}">Aprovar</button><button data-discard="${p.id}">Recusar</button></div></article>`).join('')}
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
   `;
-  const mediaList=(items,video)=>addLinkButton(video,items.length>0)+(items.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span>${newsPin({...p,video})}</div>`).join('')||'<p class="cr-empty">Nenhum destaque.</p>');
+  const mediaList=(items,video)=>`<div class="cr-media ${video?'cr-videos':''}">`+addLinkButton(video,items.length>0)+
+    (items.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span>${newsPin({...p,video},true)}</div>`).join('')||'<p class="cr-empty">Nenhum destaque.</p>')+'</div>';
   const news=mediaList(pins,false),videos=mediaList(pinnedVideos(),true);
   const placement=(path,name,title)=>`<a href="#${path}"><span><strong>${name}</strong><small>${esc(title)}</small></span>›</a>`;
   const cover=`<section class="cr-box"><div class="cr-bar"><h2>Capa do site</h2><button id="cr-visitor">Prévia como visitante</button></div><div class="cr-queue">
@@ -1710,7 +1711,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug150';
+import {signup} from './carta.js?v=ug152';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();

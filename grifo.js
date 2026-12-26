@@ -1,6 +1,6 @@
 import {openPost} from './extra-post.js?v=ug150';
 import {shareButton,pageURL} from './compartilhar.js?v=ios147';
-import {protect,localCopy} from './edicao.js?v=ios136';
+import {protect,localCopy} from './edicao.js?v=ug152';
 
 const $=q=>document.querySelector(q);
 const good=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,/9j/');

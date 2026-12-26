@@ -1,4 +1,4 @@
-import {review} from './carta.js?v=ug150';
+import {review} from './carta.js?v=ug152';
 import {privateMarket} from './acervo.js?v=ios146';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
@@ -47,8 +47,8 @@ const symbols={ok:'check',warn:'alert',error:'alert',busy:'refresh',manual:'book
 function badge(state,text=label[state]){
   return `<span class="cr-status cr-${tone[state]}">${icon(symbols[state])}${esc(text)}</span>`;
 }
-function link([key,title,glyph,hue,qty]){
-  return `<a href="${destination(key)}" ${key===current()?'aria-current="page"':''}>${tile(glyph,hue)}<span>${title}</span>${qty?`<b data-qty="${qty}" hidden></b>`:''}</a>`;
+function link([key,title,glyph,hue,qty],tab){
+  return `<a href="${destination(key)}" ${key===tab?'aria-current="page"':''}>${tile(glyph,hue)}<span>${title}</span>${qty?`<b data-qty="${qty}" hidden></b>`:''}</a>`;
 }
 const areas=[
   ['','Visão geral',['']],
@@ -69,11 +69,14 @@ export function navigation(tab){
 export function secondary(tab){
   const group=areas.find(a=>a[2].includes(tab));
   if(!group||!tab)return '';
-  return '<div class="cr-sub">'+group[2].map(k=>link(links.find(l=>l[0]===k))).join('')+'</div>';
+  return '<div class="cr-sub">'+group[2].map(k=>link(links.find(l=>l[0]===k),tab)).join('')+'</div>';
 }
 function card(title,content){return `<section class="cr-box"><h2>${title}</h2>${content}</section>`}
 function sizePicker(){
   return `<div class="cr-scale" role="group" aria-label="Tamanho do texto da curadoria">${sizes.map((s,i)=>`<button type="button" title="${s}" aria-label="${s}" data-letter="${i}" aria-pressed="${String(i)===document.documentElement.dataset.letters}">A</button>`).join('')}</div>`;
+}
+export function panelHeader(){
+  return `<div class="cr-title"><div><div class="eyebrow">ÁREA PRIVADA</div><h1>Curadoria</h1></div>${sizePicker()}</div>`;
 }
 export function layout({approvals,library,news,audiencePanel,count,videos,cover}){
   const tab=links.some(([k])=>!k.startsWith('#')&&k===current())?current():'',home=!tab;
@@ -97,7 +100,7 @@ export function layout({approvals,library,news,audiencePanel,count,videos,cover}
     canais:'<section id="cr-sources" class="cr-box"></section>',noticias:pins,acessos:audiencePanel
   };
   return `<div id="curadoria" class="${home?'cr-home':'cr-inner'}">
-   <div class="cr-title"><div><div class="eyebrow">ÁREA PRIVADA</div><h1>Curadoria</h1></div>${sizePicker()}</div>
+   ${panelHeader()}
    <div class="cr-layout">${navigation(tab)}
    <div class="cr-main">${home?'':'<a class="cr-back" href="#painel">‹ Todas as seções</a>'}${secondary(tab)}${sections[tab]||sections['']}</div></div></div>`;
 }
@@ -267,7 +270,12 @@ export function fitMenu(root){
   const opts={passive:true,signal:events.signal};
   window.addEventListener('scroll',schedule,opts);
   window.addEventListener('resize',schedule,opts);
-  root.querySelector('.cr-scale')?.addEventListener('click',()=>{reveal=true;schedule()},opts);
+  root.querySelector('.cr-scale')?.addEventListener('click',e=>{
+    const b=e.target.closest('[data-letter]');if(!b)return;
+    scale(+b.dataset.letter);
+    try{localStorage.setItem(sizeKey,b.dataset.letter)}catch{}
+    reveal=true;schedule();
+  },opts);
   schedule();
 }
 export function bindPanel(app){
@@ -358,7 +366,6 @@ export function bindPanel(app){
   }
   root.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.letter!=null){scale(+b.dataset.letter);try{localStorage.setItem(sizeKey,b.dataset.letter)}catch{}}
     if(b.dataset.day)selectDay(b);
     if(b.dataset.check)check(b.dataset.check,b);
   };

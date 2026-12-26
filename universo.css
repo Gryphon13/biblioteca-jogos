@@ -695,7 +695,7 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .extra-call,.extra-row,.extra-reader,.extra-form{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;color:var(--text);text-decoration:none}
 .extra-call{grid-template-columns:32% minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,42px);padding-block:18px;border-block:1px solid var(--edge);margin-bottom:22px}
 .extra-call strong,.extra-row:is(a):hover{color:var(--sky)}
-.extra-call h2,.extra-reader h1{font-size:clamp(24px,3vw,38px);line-height:1.14;letter-spacing:-.035em;margin:.35em 0}
+.extra-call h2,.extra-reader h1,.ce-preview .extra-reader>h2{font-size:clamp(24px,3vw,38px);line-height:1.14;letter-spacing:-.035em;margin:.35em 0}
 .extra-call .ug-overline{color:var(--gold)}
 .extra-call h2{font-family:var(--cp-serif,Georgia,serif);font-weight:500;font-size:clamp(26px,3vw,44px);letter-spacing:-.02em;text-wrap:balance}
 .extra-call p{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;line-height:1.5;color:var(--muted)}

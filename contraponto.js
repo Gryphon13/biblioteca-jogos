@@ -1,5 +1,5 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
-import {protect,localCopy} from './edicao.js?v=ios136';
+import {protect,localCopy} from './edicao.js?v=ug152';
 import {publicPost} from './publicacao/substack.js?v=ios128';
 import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios146';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';

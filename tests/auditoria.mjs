@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 export async function audit({send,inspect,until,go,click,wait}){
   await surfaces({inspect,until,go,click,wait},true);
+  await editorialLayout({inspect,until,go,click,wait});
   await inspect("window.prompts=[];window.allow=false;window.confirm=m=>{prompts.push(m);return allow}");
   const edit=async selector=>{
     await until("!!document.querySelector('"+selector+"')");
@@ -104,10 +105,15 @@ export async function audit({send,inspect,until,go,click,wait}){
       if(path.includes('/ug_grifo_desk?'))return Response.json(window.noOriginal?[]:[row]);
       if(path.includes('/ug_divulgacao?')&&opts?.method==='PATCH'){
         if(window.delaySave)await new Promise(resolve=>window.resumeSave=resolve);
+        if(window.failSave)return Response.json({},{status:409});
         window.gnSaved={...gnSaved,...JSON.parse(opts.body),revision:gnSaved.revision+1};
         return Response.json([gnSaved]);
       }
       if(path.endsWith('/ug-instagram')&&window.gnSaved&&JSON.parse(opts.body).id===gnSaved.id){
+        if(window.mockStory&&JSON.parse(opts.body).action==='story'){
+          await new Promise(resolve=>window.resumeStory=resolve);
+          return mockStory==='success'?Response.json({accepted:new Date().toISOString()}):Response.json({},{status:400});
+        }
         window.unexpectedDelivery=true;return Response.json({},{status:403});
       }
       if(path.includes('/ug_divulgacao?select=id,revision,status')&&window.gnSaved)
@@ -184,7 +190,10 @@ export async function audit({send,inspect,until,go,click,wait}){
   await back();await until(filtered);
   assert.ok(await inspect("Math.abs(scrollY-beforePauta)<2"),'Posição ao voltar à lista');
   await inspect('history.forward()');await until(pauta);
-  await edit('#studio-text');await block(back,'#studio-text');
+  await edit('#studio-text');
+  await inspect("scrollTo({top:550,behavior:'instant'});window.editTop=scrollY");
+  await block(back,'#studio-text');
+  assert.ok(await inspect("editTop>0&&Math.abs(scrollY-editTop)<2"),'Posição ao recusar o descarte');
   assert.ok(await inspect(pauta));
   await back();await until(filtered);
   assert.equal(await inspect('prompts.length'),2);
@@ -193,18 +202,40 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("document.querySelector('#ce-action').disabled&&document.querySelector('#story-email').disabled"));
   await click('[data-format=site]');
   assert.match(await inspect("document.querySelector('.ce-preview').textContent"),/Divulgação bloqueada/);
+  await click('[data-format=wa]');
+  assert.ok(await inspect("document.querySelector('#ce-action').disabled&&document.querySelector('#studio-copy-wa').disabled"));
   await inspect('window.noOriginal=false');
   await go('divulgacao/id-errado');
   await until("document.querySelector('#ce-notice')?.textContent.includes('Pauta não encontrada')");
   await go('divulgacao');await until(filtered);
+  for(const result of ['success','failed']){
+    await click('#ce-index [data-entry]');await until(pauta);
+    await click('[data-format=story]');
+    await until("!document.querySelector('#ce-action').disabled");
+    await inspect("window.mockStory='"+result+"';window.resumeStory=null");
+    await click('#ce-action');await click('#ug-modal .ce-review button');
+    await until("!!window.resumeStory&&!history.state?.ugDialog");
+    await back();await inspect('resumeStory()');await until(filtered);
+    const message=await inspect("document.querySelector('#ce-notice').textContent");
+    assert.match(message,/Story · .+/);
+    assert.equal(message.includes('envio aceito'),result==='success');
+  }
+  await inspect("window.mockStory=false");
   await click('#ce-index [data-entry]');await until(pauta);
   await until("document.querySelector('#studio-alert').textContent===''");
   await edit('#studio-text');
-  await inspect("window.delaySave=true;document.querySelector('#studio-save').click()");
+  await inspect("window.delaySave=true;window.failSave=true;prompts.length=0;document.querySelector('#studio-save').click()");
+  await until("!!window.resumeSave");
+  await back();
+  await inspect("resumeSave();window.resumeSave=null");
+  await until(pauta);
+  assert.equal(await inspect("document.querySelector('#studio-text').value"),'Texto de teste');
+  await inspect("window.failSave=false;document.querySelector('#studio-save').click()");
   await until("!!window.resumeSave");
   await back();
   await inspect("window.delaySave=false;resumeSave()");
   await until(filtered);
+  assert.deepEqual(await inspect('prompts'),[]);
   assert.equal(await inspect('gnSaved.content.caption'),'Texto de teste');
   await inspect('history.forward()');await until(pauta);
   assert.equal(await inspect("document.querySelector('#studio-text').value"),'Texto de teste');
@@ -214,7 +245,12 @@ export async function audit({send,inspect,until,go,click,wait}){
   await click('[data-gn-action=studio]');
   await until("!!document.querySelector('[data-open-post]')");
   await click('#ug-modal [aria-label="Fechar"]');
-  await inspect("delete window.gnSaved");
+  await inspect(`window.sent={post:gnSaved.id,state:'sent',revision:gnSaved.revision,updated:'2026-01-05'};
+    gnSaved.content={...gnSaved.content,kind:'Garimpo do Gryphon',section:'#ofertas',date:'2026-01-01',grifoId:null,items:[{title:'Teste',price:10,line:'Jogo'}]}`);
+  await go('divulgacao/'+await inspect('gnSaved.id'));
+  await until("document.querySelector('#studio-state')?.textContent==='Publicado no Instagram'");
+  assert.doesNotMatch(await inspect("document.querySelector('#studio-alert').textContent"),/Seleção antiga/);
+  await inspect("delete window.gnSaved;delete window.sent");
   console.log('Grifo nosso OK · prévia, Central, link privado e divulgação existente');
 
   await extraAndSearch({send,inspect,until,go,click,wait});
@@ -241,6 +277,39 @@ async function grifoBar(inspect,root){
       Math.abs(center('[aria-label="Anterior"]')-count)<1&&Math.abs(center('[aria-label="Próximo"]')-count)<1&&
       Math.abs(center('.ug-public-share')-below)<1&&(innerWidth>360||below>count)&&nav.scrollWidth<=nav.clientWidth;
   })()`),'Grifo nosso · controle do último cartão em '+root);
+}
+async function editorialLayout({inspect,until,go,click,wait}){
+  const menu="['.cr-side','.cr-title','.cr-scale'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.x,b.y,b.width,b.height]})";
+  await go('painel/noticias');
+  const metrics=await inspect(menu);
+  for(const page of ['noticias','videos']){
+    if(page==='videos')await go('painel/videos');
+    assert.deepEqual(await inspect(menu),metrics);
+    const aligned=await inspect(`(()=>{
+      const rows=[...document.querySelectorAll('.cr-media .cr-pin')];
+      const bounds=r=>[...r.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+      const first=bounds(rows[0]);
+      return rows.length===3&&first.length===2&&document.documentElement.scrollWidth<=innerWidth&&rows.every(r=>bounds(r).every((b,i,all)=>
+        b.height>=44&&b.right<=innerWidth&&(!first[i]||first[i].x===b.x)&&all.every(a=>a===b||a.right+8<=b.left||b.right+8<=a.left||a.bottom+8<=b.top||b.bottom+8<=a.top)));
+    })()`);
+    assert.ok(aligned,page);
+  }
+  await go('divulgacao');await until("!!document.querySelector('#ce-create')");
+  assert.deepEqual(await inspect(menu),metrics);
+  await click('#ce-create');
+  await inspect(`window.realBack=history.back.bind(history);history.back=()=>{window.deferredBack=realBack};
+    window.ranks=0;window.fetchBeforeRank=window.fetch;
+    window.fetch=(url,opts)=>{if(String(url).endsWith('/ug_divulgacao')&&opts?.method==='POST')ranks++;return fetchBeforeRank(url,opts)}`);
+  await click('[data-ranking-new]');
+  await until("!!window.deferredBack");
+  assert.equal(await inspect("ranks"),0);
+  await inspect("history.back=realBack;deferredBack()");
+  await until("location.hash.startsWith('#divulgacao/ranking-')&&!!document.querySelector('#ranking-panel')");
+  await wait(300);
+  assert.ok(await inspect("ranks===1&&location.hash.startsWith('#divulgacao/ranking-')&&document.documentElement.scrollWidth<=innerWidth"));
+  await inspect("window.fetch=fetchBeforeRank;history.back()");
+  await until("location.hash==='#divulgacao'&&!document.querySelector('#ce-library').hidden");
+  console.log('Curadoria OK · botões, menu e ranking com Voltar da janela adiado');
 }
 export async function surfaces({inspect,until,go,click,wait},owner){
   if(!owner){
@@ -453,6 +522,8 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   await inspect("(()=>{const s=document.querySelector('.ug-send-public select[aria-label]');s.selectedIndex=1;s.dispatchEvent(new Event('change'))})()");
   assert.match(await inspect("document.querySelector('.ug-send-public textarea').value"),/Éxtraordinário[\s\S]*Texto pessoal\.[\s\S]*#extras\/local/);
   await click('.ug-send-public header button');
+  const heading=q=>"(()=>{const s=getComputedStyle(document.querySelector('"+q+"'));return [s.fontSize,s.lineHeight,s.letterSpacing,s.marginTop,s.marginBottom]})()";
+  const publicTitle=await inspect(heading('.extra-reader h1'));
   await click('[data-prepare-extra]');
   await inspect("document.querySelector('.extra-parts textarea').select()");
   await click('.extra-parts .tool');await click('.extra-parts [type=submit]');
@@ -461,6 +532,7 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   await until("document.querySelector('#studio-approve')?.disabled===false");
   await click('[data-format=site]');
   await until("!!document.querySelector('.ce-preview .extra-prose p')");
+  assert.deepEqual(await inspect(heading('.ce-preview .extra-reader h2')),publicTitle);
   assert.ok(await inspect("parseFloat(getComputedStyle(document.querySelector('.ce-preview .extra-prose p')).marginBottom)>0"));
   assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
   await click('[data-format=story]');
@@ -486,6 +558,10 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("document.querySelector('#studio-approve').disabled"));
   await go('painel/extra');await click('#cr-extra [data-action=delete]');
   assert.equal(await inspect("entries.length"),0);
+  await go('divulgacao');await until("!!document.querySelector('#ce-index [data-entry]')");await click('#ce-index [data-entry]');
+  await until("document.querySelector('#studio-alert')?.textContent.includes('Extra não encontrado')");
+  await click('[data-format=site]');
+  assert.match(await inspect("document.querySelector('.ce-preview').textContent"),/Divulgação bloqueada/);
   console.log('Grifo Extra OK');
   await click('#ug-search-open');
   await inspect("window.dispatchEvent(new StorageEvent('storage',{key:'biblioteca-jogos-session-v1'}))");

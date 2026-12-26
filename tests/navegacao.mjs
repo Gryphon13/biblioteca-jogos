@@ -165,6 +165,13 @@ window.photos=[];
 window.links=['Games','Música','Hardware'].map((area,i)=>({area,source:'Canal '+i,video:true,
   url:'https://www.youtube.com/watch?v=exemplovid'+i,image:'https://i.ytimg.com/vi/exemplovid'+i+'/hqdefault.jpg',
   title:'Vídeo de teste '+i,date:'2026-12-22T12:00:00Z'}));
+if(${process.argv[4]==='auditoria'}){
+  // A verificação das prévias 404 no fim da auditoria usa o histórico de recursos.
+  performance.setResourceTimingBufferSize(3000);
+  const titles=['Um título curto','Título extenso com várias palavras para testar o alinhamento dos botões na lista de itens fixados na página inicial','Outra indicação'];
+  window.links.forEach((r,i)=>Object.assign(r,{slot:i+1,title:titles[i]}));
+  window.news=titles.map((title,i)=>({title,url:'https://example.org/'+i,display_order:i+1,pinned_at:'2026-12-22T12:00:00Z'}));
+}
 localStorage.setItem('biblioteca-jogos-v1',JSON.stringify([sample]));
 localStorage.setItem('biblioteca-jogos-session-v1',JSON.stringify({access_token:'mock',expires_at:Date.now()/1000+900}));
 window.fetch=async (input,opts)=>{
