@@ -1,4 +1,4 @@
-import {review} from './carta.js?v=ios147';
+import {review} from './carta.js?v=ug150';
 import {privateMarket} from './acervo.js?v=ios146';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
@@ -36,7 +36,7 @@ const links=[
   ['grifos','Grifo nosso','star','blue'],
   ['extra','Grifo Extra','feather','amber'],
   ['carta','Carta do Grifo','send','mint'],
-  ['#divulgacao','Central de divulgação','send','blue','studio'],
+  ['capa','Capa do site','pin','blue'],['videos','Vídeos indicados','play','mint'],['#contraponto/comentarios','Comentários do Contraponto','chat','rose'],['#divulgacao','Central editorial','send','blue','studio'],
   ['#contraponto/curadoria','Contraponto','feather','rose','column']
 ];
 const destination=k=>k.startsWith('#')?k:'#painel'+(k?'/'+k:'');
@@ -50,16 +50,38 @@ function badge(state,text=label[state]){
 function link([key,title,glyph,hue,qty]){
   return `<a href="${destination(key)}" ${key===current()?'aria-current="page"':''}>${tile(glyph,hue)}<span>${title}</span>${qty?`<b data-qty="${qty}" hidden></b>`:''}</a>`;
 }
+const areas=[
+  ['','Visão geral',['']],
+  ['#divulgacao','Central editorial',['#divulgacao','grifos','extra','#contraponto/curadoria','carta']],
+  ['capa','Capa do site',['capa','mira','videos','noticias']],
+  ['acervo','Acervo',['acervo','catalogar','capas','conexoes','de-olho']],
+  ['aprovacoes','Comunidade',['aprovacoes','#contraponto/comentarios']],
+  ['acessos','Audiência e links',['acessos','links']],
+  ['integracoes','Integrações',['integracoes','fontes','canais']]
+];
+export function navigation(tab){
+  return '<aside class="cr-side cr-box" aria-label="Seções da curadoria"><div class="cr-nav" role="navigation" aria-label="Curadoria">'+
+    areas.map(([key,name,children])=>{
+      const [, ,glyph,hue]=links.find(([k])=>k===key);
+      return `<a href="${destination(key)}" ${children.includes(tab)?'aria-current="page"':''}>${tile(glyph,hue)}<span>${name}</span></a>`;
+    }).join('')+'</div></aside>';
+}
+export function secondary(tab){
+  const group=areas.find(a=>a[2].includes(tab));
+  if(!group||!tab)return '';
+  return '<div class="cr-sub">'+group[2].map(k=>link(links.find(l=>l[0]===k))).join('')+'</div>';
+}
 function card(title,content){return `<section class="cr-box"><h2>${title}</h2>${content}</section>`}
 function sizePicker(){
   return `<div class="cr-scale" role="group" aria-label="Tamanho do texto da curadoria">${sizes.map((s,i)=>`<button type="button" title="${s}" aria-label="${s}" data-letter="${i}" aria-pressed="${String(i)===document.documentElement.dataset.letters}">A</button>`).join('')}</div>`;
 }
-export function layout({approvals,library,news,audiencePanel,count}){
+export function layout({approvals,library,news,audiencePanel,count,videos,cover}){
   const tab=links.some(([k])=>!k.startsWith('#')&&k===current())?current():'',home=!tab;
   const tools=`<div class="cr-tools"><button data-edit-work="">${icon('plus')}Nova ficha</button><button data-pick="">${icon('star')}Novo grifo</button></div>`;
   const pins=card('Notícias fixadas <span class="cr-count">'+count+'</span>',news);
   const sections={
-    '':`<div id="cr-summary" class="cr-box" aria-live="polite">Conferindo as pendências…</div>${tools}${pins}`,
+    '':`<div id="cr-summary" class="cr-box" aria-live="polite">Conferindo as pendências…</div><div id="cr-recent" class="cr-box" hidden></div>${tools}`,
+    capa:cover,videos:card("Vídeos indicados",videos),
     integracoes:`<div class="cr-bar"><div><h2>Integrações</h2><small id="cr-stamp">Horário de Brasília</small></div><button data-check="verify">${icon('refresh')}Verificar agora</button></div>
       <div role="status" id="cr-result"></div><div id="cr-monitor">Consultando os registros…</div><div class="cr-box" id="cr-prices"></div>`,
     mira:card('Na mira do Grifo','<div id="cr-mira"></div>'),
@@ -76,10 +98,8 @@ export function layout({approvals,library,news,audiencePanel,count}){
   };
   return `<div id="curadoria" class="${home?'cr-home':'cr-inner'}">
    <div class="cr-title"><div><div class="eyebrow">ÁREA PRIVADA</div><h1>Curadoria</h1></div>${sizePicker()}</div>
-   <div class="cr-layout"><aside class="cr-side cr-box" aria-label="Seções da curadoria">
-    <div class="cr-nav" role="navigation" aria-label="Curadoria">${links.map(link).join('')}</div>
-   </aside>
-   <div class="cr-main">${home?'':'<a class="cr-back" href="#painel">‹ Todas as seções</a>'}${sections[tab]||sections['']}</div></div></div>`;
+   <div class="cr-layout">${navigation(tab)}
+   <div class="cr-main">${home?'':'<a class="cr-back" href="#painel">‹ Todas as seções</a>'}${secondary(tab)}${sections[tab]||sections['']}</div></div></div>`;
 }
 async function request(app,action,section){
   if(!app.owner()||!await app.ensureSession()||!app.owner())throw Error('Sessão indisponível');
@@ -179,7 +199,7 @@ const groups=[
 ];
 function operation(i){
   if(i.id==='import'&&i.state==='error')return '<button data-check="import">Tentar importar novamente</button>';
-  const route={links:['painel/links','Abrir Central de links'],connections:['painel/conexoes','Revisar conexões'],ig:['divulgacao','Central de divulgação'],feed:['divulgacao','Ver histórico de envios'],mac:['contraponto/curadoria','Conferir versões'],substack:['contraponto/curadoria','Revisar links'],cp:['contraponto/curadoria','Ver textos'],garimpo:['divulgacao','Revisar seleção'],scores:['biblioteca','Abrir biblioteca']};
+  const route={links:['painel/links','Abrir Central de links'],connections:['painel/conexoes','Revisar conexões'],ig:['divulgacao','Central editorial'],feed:['divulgacao','Ver histórico de envios'],mac:['contraponto/curadoria','Conferir versões'],substack:['contraponto/curadoria','Revisar links'],cp:['contraponto/curadoria','Ver textos'],garimpo:['divulgacao','Revisar seleção'],scores:['biblioteca','Abrir biblioteca']};
   if(['news','video'].includes(i.id))return '<button data-check="verify">Consultar última coleta</button>';
   if(i.id==='links')return '<a href="#painel/links">Abrir Central de links →</a> <button data-check="verify">Verificar novamente</button>';
   if(route[i.id])return `<a href="#${route[i.id][0]}">${route[i.id][1]} →</a>`;
@@ -282,6 +302,12 @@ export function bindPanel(app){
     };
     root.refreshGames=refresh;refresh();
   }
+  const recent=$('cr-recent');
+  if(recent&&app.owner())app.api('/rest/v1/ug_divulgacao?select=id,title:content->>headline,lembrete:content->>reminderAt&status=eq.draft&order=updated_at.desc&limit=4').then(rows=>{
+    if(!recent.isConnected||!app.owner()||!rows.length)return;
+    recent.innerHTML='<h2>Continuar editando</h2><div class="cr-queue">'+rows.map(r=>'<a href="#divulgacao/'+encodeURIComponent(r.id)+'">'+esc(r.title||r.id)+(r.lembrete?'<small>'+fmt(r.lembrete)+'</small>':'')+'</a>').join('')+'<a href="#divulgacao">Pautas e lembretes de hoje →</a></div>';
+    recent.hidden=false;
+  }).catch(()=>{});
   if($('cr-carta'))review($('cr-carta'),app);
   if($('ng-links'))manageLinks($('ng-links'),app);
   if($('cr-press'))managePress($('cr-press'),app);

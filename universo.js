@@ -1,6 +1,6 @@
-import {setupGrifo} from './grifo.js?v=ug148';
+import {setupGrifo} from './grifo.js?v=ug150';
 let grifo;
-import {setupExtra} from './extra.js?v=ios147';
+import {setupExtra} from './extra.js?v=ug150';
 import {setupSearch} from './busca.js?v=ios147';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
 import {setupCards} from './cartoes.js?v=ios147';
@@ -20,8 +20,8 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios147';
-import {mountStudio} from './divulgacao.js?v=ios147';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug150';
+import {mountStudio} from './divulgacao.js?v=ug150';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios147';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
@@ -425,7 +425,7 @@ export function newsPin(item){
     ${item.video&&pos<0?`<button class="ug-pin" data-edit-video="${esc(item.url)}">${links.some(v=>v.url===item.url)?'Editar vídeo':'Guardar no acervo'}</button>`:''}
     ${item.video&&pos>0?`<button class="ug-pin" data-video-feature="${esc(item.url)}">Tornar destaque</button>`:''}</div>`;
 }
-export const ownerOrder=()=>isAdmin()&&linksReady;
+export const ownerOrder=()=>isAdmin()&&linksReady&&!document.body.classList.contains('ug-public-look');
 export function mediaControls(item){
   const note=item.annotation;
   return (note?.phrase?`<q class="editor-quote">${marked(note.phrase,note.mark)}</q>`:'')+
@@ -523,7 +523,7 @@ function publicPool(){
   return [...works.filter(w=>w.published),...games.values(),...seriesWorks()];
 }
 function currentShelf(home=true){
-  const fixed=isAdmin()&&curationReady?new Set(curated.map(v=>v.id)):null;
+  const fixed=isAdmin()&&curationReady&&!document.body.classList.contains('ug-public-look')?new Set(curated.map(v=>v.id)):null;
   return shelf(highlightsFor(publicPool(),curated,dismissed),artwork,home,fixed);
 }
 function publicCounts(){
@@ -644,6 +644,14 @@ export function routeUniverse(hash,selection){
   const pages=['extras','games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
   if(['painel','divulgacao'].includes(screen))$('#universe').replaceChildren();
+  if(hash.startsWith('divulgacao/'))hash='divulgacao';
+  document.body.classList.toggle('ug-public-look',hash==='inicio'&&isAdmin()&&showVisitor);
+  showVisitor=false;
+  $('#return-curation')?.remove();
+  if(document.body.classList.contains('ug-public-look')){
+    const back=document.createElement('a');back.id='return-curation';back.href='#painel/capa';back.className='tool';
+    back.textContent='‹ Sair da prévia de visitante';$('#portal').before(back);
+  }
   if(hash.startsWith('extras/'))hash='extras';
   if(hash.startsWith('escolhas/'))hash='escolhas';
   if(hash.startsWith('painel/'))hash='painel';
@@ -1032,10 +1040,10 @@ function paint(){
   if(!screen||$('#universe').hidden)return;
   const root=$('#universe');
   if(screen==='painel'&&isAdmin()&&location.hash==='#painel/mira'&&root.querySelector('#cr-mira')&&hasChanges(root))return;
-  if(screen==='painel'&&isAdmin()&&location.hash==='#painel/carta'&&root.querySelector('#cr-carta form'))return;
+  if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/carta')&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
   if(screen==='extras')return extra.archive();
@@ -1103,6 +1111,8 @@ function paint(){
   }
   if($('#curadoria')&&isAdmin()){
     bindPanel(app);extra.panel();grifo.panel();
+    const preview=$('#cr-visitor');
+    if(preview)preview.onclick=()=>{showVisitor=true;location.hash='inicio'};
     if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
     else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices);
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
@@ -1507,6 +1517,7 @@ function contribute(work){
     await saved('Enviado para aprovação.',true);
   });
 }
+let showVisitor=false;
 function panel(){
   const pending=posts.filter(p=>!p.approved_at);
   const drafts=works.filter(w=>!w.published);
@@ -1518,7 +1529,17 @@ function panel(){
       <div class="ug-actions"><button class="tool" data-approve="${p.id}">Aprovar</button><button data-discard="${p.id}">Recusar</button></div></article>`).join('')}
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
   `;
-  const news=pins.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span><button class="tool" data-pin="${esc(p.url)}">Editar destaque</button></div>`).join('')||'<p class="cr-empty">Nenhuma notícia fixada.</p>';
+  const mediaList=(items,video)=>addLinkButton(video,items.length>0)+(items.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span>${newsPin({...p,video})}</div>`).join('')||'<p class="cr-empty">Nenhum destaque.</p>');
+  const news=mediaList(pins,false),videos=mediaList(pinnedVideos(),true);
+  const placement=(path,name,title)=>`<a href="#${path}"><span><strong>${name}</strong><small>${esc(title)}</small></span>›</a>`;
+  const cover=`<section class="cr-box"><div class="cr-bar"><h2>Capa do site</h2><button id="cr-visitor">Prévia como visitante</button></div><div class="cr-queue">
+    ${placement('painel/extra','Grifo Extra',extra.published().find(x=>x.featured)?.title||'Sem destaque')}
+    ${placement('painel/grifos','Grifo nosso',grifo.feature()?.headline||album.title)}
+    ${placement('contraponto/curadoria','Contraponto',$('#cp-call')?.querySelector('h2,strong')?.textContent||'Ensaios publicados')}
+    ${placement('painel/mira','Na mira do Grifo','Editar as indicações')}
+    ${placement('painel/videos','Vídeos indicados',pinnedVideos().length+' na capa')}
+    ${placement('painel/noticias','Notícias fixadas',pins.length+' na capa')}
+    ${placement('painel/carta','Carta do Grifo','Revisar edição')}</div><a class="ug-link" href="#inicio">Organizar diretamente na capa →</a></section>`;
   const library=`<p><a class="ug-link" href="#painel/capas">Revisar capas ausentes ou indisponíveis →</a></p>${drafts.length?'<h3>Acervo a confirmar</h3>':'<p class="cr-empty">Nenhuma ficha para confirmar.</p>'}
     <div class="cr-search" ${drafts.length?'':'hidden'}><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
     <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, artista ou ISBN" aria-label="Buscar rascunhos">
@@ -1527,7 +1548,7 @@ function panel(){
       <div class="ug-actions"><button class="tool" data-confirm-work="${w.id}">Confirmar e publicar</button>
       <button data-edit-work="${w.id}">Revisar</button><button data-remove-work="${w.id}">Descartar</button></div></article>`).join('')}
     <details><summary>Editar fichas publicadas</summary>${works.filter(w=>w.published).map(w=>`<p><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
-  return layout({approvals,library,news,audiencePanel,count:pins.length});
+  return layout({approvals,library,news,videos,cover,audiencePanel,count:pins.length});
 }
 function coverURL(str){
   const code=str.trim().replace(/[- ]/g,'');
@@ -1686,7 +1707,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios147';
+import {signup} from './carta.js?v=ug150';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();

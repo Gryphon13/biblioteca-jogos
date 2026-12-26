@@ -107,7 +107,11 @@ export async function review(root,app){
     blocks();refresh();
   }
   root.textContent='Conferindo a edição da semana…';
-  try{state=await call('review');regular=state.week}catch(e){root.textContent=e.message;return}
+  try{
+    state=await call('review');regular=state.week;
+    const week=location.hash.split('/')[2];
+    if(week&&week!==regular&&state.issues?.some(v=>v.week===week))state=await call('review',{week});
+  }catch(e){root.textContent=e.message;return}
   if(!root.isConnected)return;
   root.innerHTML=`<h2>Carta do Grifo</h2><p data-count></p>
     <div class="ug-actions"><select aria-label="Edição" data-issue></select><button class="tool" data-new>Edição especial</button></div>

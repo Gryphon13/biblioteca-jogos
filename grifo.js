@@ -1,4 +1,4 @@
-import {openPost} from './extra-post.js?v=ios142';
+import {openPost} from './extra-post.js?v=ug150';
 import {shareButton,pageURL} from './compartilhar.js?v=ios147';
 import {protect,localCopy} from './edicao.js?v=ios136';
 
@@ -94,7 +94,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       }
     }catch{img.alt='Foto indisponível · '+img.alt}
   }
-  function reader(box,r,c){
+  function reader(box,r,c,startAt=0){
     const cards=[{...c.albumCover,title:c.headline,line:c.subtitle},...c.items],area=box.querySelector('.gn-page');
     const [prev,next]=box.querySelectorAll('.gn-nav>button:not(.ug-public-share)');
     const pool=c.works?.length?works():[];
@@ -125,7 +125,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       box.querySelector('output').textContent=(n+1)+' de '+cards.length;
       prev.disabled=!n;next.disabled=n===cards.length-1;
     }
-    show(0);
+    show(Math.min(startAt,c.items.length));
     prev.onclick=()=>show(current-1);next.onclick=()=>show(current+1);
     box.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();show(current+(e.key==='ArrowLeft'?-1:1))}};
     area.onpointerdown=e=>{start=[e.clientX,e.clientY]};
@@ -172,12 +172,12 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
     });
   }
 
-  function edit(row,seed){
+  function edit(row,seed,start=0){
     if(!isAdmin())return;
     const account=app.user(),own=()=>isAdmin()&&account.id===app.user()?.id;
     const copy=localCopy(account,'grifo:'+(row?.id||'novo'),app.toast);
     const initial=normalized(row?.content||seed||{}),c=normalized(copy.recover()||initial);
-    let dirty=JSON.stringify(initial)!==JSON.stringify(c)||!!seed,busy=false,n=0;
+    let dirty=JSON.stringify(initial)!==JSON.stringify(c)||!!seed,busy=false,n=Math.min(start,c.items.length);
     modal('Grifo nosso · Rascunho privado',`<form class="ug-form gn-form">
       <div class="gn-actions"><button type="button" class="tool" data-prev>Anterior</button>
       <select aria-label="Cartão"></select><button type="button" class="tool" data-next>Próximo</button></div>
@@ -278,7 +278,8 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
         await action('save',row,c);
         if(!own())return;
         stop();copy.clear();if(f.isConnected)close();
-        app.toast('Rascunho salvo em Curadoria → Grifo nosso.');panel();
+        app.toast('Rascunho salvo na Central editorial.');panel();
+        document.querySelector('#ug-studio')?.dispatchEvent(new Event('source-saved'));
       }catch{note.textContent='Não consegui salvar. Confira a conexão ou reabra a edição se ela mudou em outra aba.'}
       finally{busy=false}
     };
@@ -313,8 +314,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       }
     });
   }
-  async function panel(){
-    const root=$('#cr-grifos');
+  async function panel(root=$('#cr-grifos'),only=''){
     if(!root||!isAdmin())return;
     const btn=(action,label)=>`<button type="button" class="tool" data-gn-action="${action}">${label}</button>`;
     root.innerHTML='<p>Conferindo edições…</p>';
@@ -323,7 +323,7 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
       if(!root.isConnected||!isAdmin())return;
       root.innerHTML=`<div class="gn-actions">${btn('new','+ Novo grifo')}<a class="ug-link" href="#escolhas">Arquivo público ↗</a></div>
       <p>Salvar mantém as alterações privadas. Publicar no site e preparar o Instagram são decisões separadas.</p>`+
-        rows.map(r=>{
+        rows.filter(r=>!only||r.id===only).map(r=>{
           const live=find(r.id),pending=live&&live.revision!==r.revision;
           return `<article class="gn-row" data-id="${r.id}"><small>${live?(live.featured?'Na capa':'No arquivo')+(pending?' · revisão privada':''):'Rascunho privado'} · ${day(r.updated_at)} · v${r.revision}</small>
             <h3>${esc(r.headline)}</h3><div class="gn-actions">${btn('edit','Editar')}${btn('preview','Prévia')}${btn('history','Versões')}${btn('studio','Preparar divulgação')}
@@ -363,13 +363,24 @@ function setupGrifo({app,request,isAdmin,modal,close,esc,works,refresh}){
           if(!confirm(msg[a]+(['publish','feature'].includes(a)?' A prévia irá para o repositório público e poderá permanecer no histórico mesmo após despublicar. Nenhum post será enviado.':'')))return;
           await action(a,r);
           if(a==='delete')localCopy(app.user(),'grifo:'+id,app.toast).clear();
-          await load();refresh();panel();app.toast('Grifo atualizado.');
+          await load();refresh();panel();
+          if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
+          app.toast('Grifo atualizado.');
         }catch{app.toast('Reabra a Curadoria para conferir a versão atual.')}
         finally{b.disabled=false}
       };
     }catch{root.textContent='Não consegui abrir as edições. Reabra a Curadoria.'}
   }
-  return {load,settled:()=>settled,all,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  async function open(id,index=0){
+    const r=await desk(encodeURIComponent(id));
+    if(!r||!isAdmin()||!$('#ug-studio'))throw Error();
+    edit(r,null,index);
+  }
+  function preview(target,content,index){
+    target.innerHTML=hero({id:'preview',headline:content.headline});
+    reader(target.firstElementChild,{},content,index);
+  }
+  return {open,preview,load,settled:()=>settled,all,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

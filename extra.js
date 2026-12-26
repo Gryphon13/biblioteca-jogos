@@ -1,4 +1,4 @@
-import {extraPost,openPost} from './extra-post.js?v=ios142';
+import {extraPost,openPost} from './extra-post.js?v=ug150';
 import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ios147';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
 import {localCopy,protect} from './edicao.js?v=ios136';
@@ -26,7 +26,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
   document.addEventListener('click',async e=>{
     const button=e.target.closest('[data-prepare-extra]');
     if(!button||!isAdmin())return;
-    const row=published().find(r=>r.id===button.dataset.prepareExtra);
+    const row=articles.find(r=>r.id===button.dataset.prepareExtra);
     if(!row)return;
     const body=plainProse(row.body),parts=[],selected=window.getSelection()?.toString().trim();
     if(selected&&body.includes(selected)&&selected.length<=550)parts.push(selected);
@@ -35,7 +35,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     try{existing=await latestPost(row)}
     catch{app.toast('Não consegui conferir as divulgações. Tente novamente.');return}
     finally{button.disabled=false}
-    if(!button.isConnected||!isAdmin()||!published().includes(row))return;
+    if(!button.isConnected||!isAdmin()||!articles.includes(row))return;
     modal('Preparar divulgação',`<div data-extra-choice hidden>
       <p>Já existe uma divulgação para “${esc(row.title)}”. Você pode abrir a mais recente ou criar outra.</p>
       <div class="ug-actions"><button type="button" class="primary-button" data-extra-open>Abrir a existente</button>
@@ -81,7 +81,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
       if(submit.disabled||form.hidden||!isAdmin())return;
       submit.disabled=true;
       try{
-        const address=await preferredLink(fallback(row),'extra',Date.parse(row.updated_at));
+        const address=row.published_at?await preferredLink(fallback(row),'extra',Date.parse(row.updated_at)):'';
         const content=extraPost(row,body,parts,address),id='extra-'+crypto.randomUUID();
         // Outra aba pode ter criado uma divulgação durante a seleção dos trechos.
         const latest=await latestPost(row);
@@ -192,7 +192,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
   async function edit(row){
     const account=app.user();
     let jpeg=row?await photo(row,true):null;
-    if(!isAdmin()||account.id!==app.user()?.id||!$('#cr-extra'))return;
+    if(!isAdmin()||account.id!==app.user()?.id||!$('#cr-extra')&&!$('#ug-studio'))return;
     const live=!!row?.published_at;
     const copy=localCopy(account,'extra:'+(row?.id||'novo'),app.toast);
     modal(live?'Editar Grifo Extra':'Grifo Extra · Rascunho privado',`
@@ -252,20 +252,20 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
         await save(row,live?'edit':'draft',data);
         if(JSON.stringify(data)!==JSON.stringify(values())){status.textContent='Salvei a versão anterior. Reabra para recuperar suas alterações locais.';return}
         stop();copy.clear();close();app.toast(live?'Texto atualizado':'Rascunho privado salvo');await load();
+        $('#ug-studio')?.dispatchEvent(new Event('source-saved'));
       }catch{button.disabled=false;status.textContent='Não consegui salvar. Confira a conexão e reabra a versão mais recente.'}
     };
   }
-  function panel(){
-    const box=$('#cr-extra');
+  function panel(box=$('#cr-extra'),only=''){
     if(!box||!isAdmin())return;
     const button=(action,title)=>`<button class="tool" type="button" data-action="${action}">${title}</button>`;
     box.innerHTML=`<div class="ug-actions">${button('new','+ Novo texto')}<a class="ug-link" href="#extras">Ver arquivo →</a></div>
       <p>Os rascunhos ficam só para você. Publicar inclui o texto no arquivo. Depois você pode destacá-lo na capa.</p>
       <p role="status">${failed?'Não foi possível atualizar os textos.':loaded?'':'Carregando…'}</p>`+
-      [...articles].sort((a,b)=>Number(!!a.published_at)-Number(!!b.published_at)).map(r=>
+      articles.filter(r=>!only||r.id===only).sort((a,b)=>Number(!!a.published_at)-Number(!!b.published_at)).map(r=>
       `<article class="extra-row" data-id="${esc(r.id)}"><strong>${esc(r.title)}</strong>
         <small>${r.published_at?(r.featured?'Na capa · ':'Publicado · ')+date(r):'Rascunho privado'}</small>
-        <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar')+button('delete','Excluir'):
+        <div class="ug-actions">${button('edit','Editar')}${!r.published_at?button('publish','Publicar')+button('delete','Excluir')+(r.body.trim()?'<button class="tool" data-prepare-extra="'+esc(r.id)+'">Preparar divulgação</button>':''):
           button(r.featured?'remove':'feature',r.featured?'Retirar da capa':'Destacar na capa')+button('unpublish','Voltar para rascunho')+sharing(r)}</div></article>`).join('');
     box.onclick=async e=>{
       const b=e.target.closest('button[data-action]');
@@ -285,6 +285,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
         await save(r,action);
         if(action==='delete')localCopy(app.user(),'extra:'+r.id,app.toast).clear();
         await load();
+        if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
         if(action==='publish'){
           const entry=featured()?.id===r.id?featured():published().find(x=>x.id===r.id);
           const share=box.querySelector('[data-extra-share="'+r.id+'"]');
@@ -299,5 +300,13 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     front();panel();
     if(/^#extras(?:\/|$)/.test(location.hash))archive();
   }
-  return {load,front,panel,archive,published};
+  async function open(id){
+    const row=articles.find(x=>x.id===id);
+    if(!row||!isAdmin())throw Error();
+    await edit(row);
+  }
+  function preview(target,row){
+    target.innerHTML=`<article class="extra-reader"><h2>${esc(row.title)}</h2>${row.jpeg?`<img alt="" src="${image(row.jpeg)}">`: ''}<div class="extra-prose">${prose(row.body)}</div></article>`;
+  }
+  return {load,front,panel,archive,published,open,preview};
 }

@@ -29,12 +29,14 @@ export async function audit({send,inspect,until,go,click,wait}){
   await edit('#cr-mira textarea');
   await block(()=>go('inicio'),'#cr-mira textarea');
   await go('inicio');
-  await go('divulgacao');await until("!!document.querySelector('#studio-text')");
+  await go('divulgacao');await until("!!document.querySelector('#ce-index [data-entry]')");await click('#ce-index [data-entry]');await until("!!document.querySelector('#studio-text')");
   if(await inspect("innerWidth>760")){
-    await inspect("scrollTo({top:scrollY+document.querySelector('#studio-editor').getBoundingClientRect().top+650,behavior:'instant'})");
+    await inspect("document.querySelector('#ce-caption').open=true;document.querySelector('#ce-music').open=true;scrollTo({top:scrollY+document.querySelector('#studio-editor').getBoundingClientRect().top+650,behavior:'instant'})");
     await wait(160);
     assert.ok(await inspect("(()=>{const r=document.querySelector('.studio-art canvas').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()"));
   }
+  if(await inspect("innerWidth<=760"))await click('#ce-edit');
+  await inspect("document.querySelector('#ce-caption').open=true");
   await edit('#studio-text');await block(()=>go('inicio'),'#studio-text');
   await go('inicio');
   async function dialog(id,field){
@@ -100,6 +102,15 @@ export async function audit({send,inspect,until,go,click,wait}){
     window.fetch=async (url,opts)=>{
       const path=String(url);
       if(path.includes('/ug_grifo_desk?'))return Response.json([row]);
+      if(path.includes('/ug_divulgacao?')&&opts?.method==='PATCH'){
+        window.gnSaved={...gnSaved,...JSON.parse(opts.body),revision:gnSaved.revision+1};
+        return Response.json([gnSaved]);
+      }
+      if(path.endsWith('/ug-instagram')&&window.gnSaved&&JSON.parse(opts.body).id===gnSaved.id){
+        window.unexpectedDelivery=true;return Response.json({},{status:403});
+      }
+      if(path.includes('/ug_divulgacao?select=id,revision,status')&&window.gnSaved)
+        return Response.json([{...gnSaved,...gnSaved.content,content:undefined}]);
       if(path.includes('/ug_divulgacao?'))return Response.json(window.gnSaved?[window.gnSaved]:[]);
       if(path.endsWith('/ug_divulgacao')&&opts.method==='POST'){
         window.gnSaved={...JSON.parse(opts.body),revision:1,status:'draft'};
@@ -120,6 +131,37 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.equal(await inspect("gnSaved.content.items[0].line"),'Primeiro trecho');
   assert.equal(await inspect("gnSaved.content.kind"),'Grifo nosso');
   assert.ok(await inspect("document.querySelector('#studio-link').hidden"));
+  await click('[data-format=site]');
+  await until("document.querySelector('#ce-source img')?.naturalWidth>0");
+  assert.ok(await inspect("document.querySelector('#ce-source').offsetWidth>0 && document.documentElement.scrollWidth<=innerWidth"));
+  await until("!!document.querySelector('.ce-placement [data-gn-action=publish]')");
+  await click('[data-format=content]');
+  await click('#ce-action');
+  await until("!!document.querySelector('#ug-modal[open] .gn-form')");
+  await click('#ug-modal [aria-label="Fechar"]');
+  await click('[data-format=feed]');
+  await click('#studio-pager [data-page="1"]');
+  assert.ok(await inspect("document.querySelector('#studio-line').value==='Primeiro trecho'"));
+  await click('[data-format=story]');
+  await click('[data-format=wa]');
+  assert.ok(await inspect("document.querySelector('#studio-wa').offsetWidth>0 && !document.querySelector('#studio-tools').offsetWidth"));
+  await click('[data-format=feed]');
+  assert.equal(await inspect("document.querySelector('#studio-pager [aria-pressed=true]').dataset.page"),'1');
+  await click('#ce-action');
+  await until("!!document.querySelector('#ug-modal[open] .ce-review')");
+  await click('#ug-modal [data-next]');
+  await click('#ug-modal [aria-label="Fechar"]');
+  assert.equal(await inspect("gnSaved.status"),'draft');
+  await click('#ce-action');await click('#ug-modal [data-approve]');
+  await until("gnSaved.status==='approved' && document.querySelector('#ce-action')?.textContent==='Receber no iPhone' && !document.querySelector('#ce-action').disabled");
+  await click('#ce-action');
+  await until("document.querySelectorAll('#ug-modal[open] .ce-review input').length===2");
+  await click('#ug-modal input[name=story]');
+  await click('#ug-modal [aria-label="Fechar"]');
+  assert.ok(await inspect("!window.unexpectedDelivery"));
+  await click('#ce-back');
+  await click('[data-filter=draft]');
+  assert.ok(await inspect("document.querySelector('.ce-list').innerText.includes('Conexão de teste') && document.documentElement.scrollWidth<=innerWidth"));
   await go('painel/grifos');
   await click('[data-gn-action=studio]');
   await until("!!document.querySelector('[data-open-post]')");
@@ -389,7 +431,7 @@ async function extraAndSearch({send,inspect,until,go,click,wait}){
   await until("postCount===2&&document.querySelector('#studio-list')?.value===post.id");
   await go('painel/extra');await click('#cr-extra [data-action=unpublish]');
   await until("!!document.querySelector('#cr-extra [data-action=delete]')");
-  await go('divulgacao');await until("!!document.querySelector('#studio-alert')?.textContent.includes('bloqueada')");
+  await go('divulgacao');await until("!!document.querySelector('#ce-index [data-entry]')");await click('#ce-index [data-entry]');await until("!!document.querySelector('#studio-alert')?.textContent.includes('bloqueada')");
   assert.ok(await inspect("document.querySelector('#studio-approve').disabled"));
   await go('painel/extra');await click('#cr-extra [data-action=delete]');
   assert.equal(await inspect("entries.length"),0);

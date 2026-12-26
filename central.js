@@ -1,0 +1,130 @@
+// A lista é uma projeção dos registros privados. Abrir uma aba nunca muda o estado de uma pauta.
+const states={draft:'Rascunhos',sent:'Publicados',archived:'Arquivados',idea:'Para hoje'};
+const normal=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+const day=value=>!value?'':/^\d{4}-\d{2}-\d{2}$/.test(value)?value:
+  Number.isFinite(Date.parse(value))?new Date(value).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):'';
+// PostgREST devolve apenas os nomes dos cartões para evitar repetir sugestões recentes.
+export async function summaries(getAll){
+  const labels=['headline','date','kind','reminderAt','section','workId','grifoId','extraId'];
+  const titles=Array.from({length:19},(_,i)=>'t'+i+':content->items->'+i+'->>title');
+  const select=['id','revision','status','updated_at',...labels.map(k=>k+':content->>'+k),...titles].join(',');
+  const data=await getAll('ug_divulgacao?select='+select+'&order=updated_at.desc,id');
+  return data.map(row=>{
+    if(row.content)return row;
+    const content=Object.fromEntries(labels.map(k=>[k,row[k]]));
+    content.items=titles.map((_,i)=>row['t'+i]).filter(Boolean).map(title=>({title}));
+    return {id:row.id,revision:row.revision,status:row.status,updated_at:row.updated_at,content,partial:true};
+  });
+}
+export function records(posts,jobs,sources){
+  // Um envio de e-mail, uma aprovação ou um lembrete nunca comprovam publicação.
+  const rows=posts.map(({id,content:c,status,updated_at})=>{
+    const live=jobs.find(j=>j.post===id&&j.state==='sent');
+    return {post:id,title:c.headline,kind:c.kind||'Instagram',platform:'Instagram',
+      date:day(live?.updated||live?.due||updated_at||c.date),image:c.albumCover?.scene||c.items[0]?.scene,
+      state:live?'sent':status==='approved'?'draft':status,approved:status==='approved',
+      reminder:!live&&status!=='archived'&&day(c.reminderAt),source:c.grifoId||c.extraId};
+  });
+  for(const j of jobs)if(j.state==='sent'&&!rows.some(r=>r.post===j.post))
+    rows.push({title:j.post,kind:'Instagram',platform:'Instagram',state:'sent',date:day(j.updated||j.due),href:'#ig-history',missing:true});
+  return rows.concat(sources).sort((a,b)=>b.date.localeCompare(a.date));
+}
+export function match(row,q){
+  return (q.state==='idea'?row.state==='idea'||row.reminder&&row.reminder<=q.today:q.state?row.state===q.state:true)
+    &&(!q.kind||q.kind===row.kind)&&(!q.platform||q.platform===row.platform)
+    &&(!q.start||row.date>=q.start)&&(!q.end||row.date&&row.date<=q.end)
+    &&normal(row.kind+' '+row.title).includes(normal(q.search.trim()));
+}
+export async function siteRecords({getAll,legacy,app,isAdmin}){
+  const sources=[],errors=[];
+  async function task(name,fn){try{await fn()}catch{errors.push(name)}}
+  const add=(title,kind,date,state,href,extra={})=>sources.push({title,kind,date:day(date),state,href,platform:'Site',...extra});
+  await Promise.all([
+    task('Grifo nosso',async()=>{
+      const fields='id,revision,headline:content->>headline,updated_at';
+      const [desk,live]=await Promise.all([getAll('ug_grifo_desk?select='+fields+'&order=id'),getAll('ug_grifos?select='+fields+',published_at&order=id')]);
+      for(const r of live)add(r.headline,'Grifo nosso',r.published_at,'sent','#escolhas/'+r.id,{source:r.id});
+      for(const r of desk)if(!live.some(x=>x.id===r.id&&r.revision===x.revision))
+        add(r.headline,'Grifo nosso',r.updated_at,'draft','#painel/grifos',{source:r.id,desk:'grifo'});
+    }),
+    task('Grifo Extra',async()=>{
+      for(const r of await getAll('ug_extra?select=id,title,published_at,updated_at&order=id'))
+        add(r.title,'Grifo Extra',r.published_at||r.updated_at,r.published_at?'sent':'draft',r.published_at?'#extras/'+r.id:'#painel/extra',{source:r.id,desk:r.published_at?'':'extra'});
+    }),
+    task('Contraponto',async()=>{
+      const fields='id,status,title:content->>title,date:content->>date';
+      for(const r of await getAll('cp_articles?select='+fields+',published_at&status=eq.published&order=id'))
+        add(r.title||r.content?.title,'Contraponto',r.date||r.published_at,'sent','#contraponto/ler/'+encodeURIComponent(r.id));
+      for(const r of await getAll('cp_desk?select='+fields+',changed_at&status=neq.published&order=id'))
+        add(r.title||r.content?.title,'Contraponto',r.changed_at,r.status==='archived'?'archived':'draft','#contraponto/editar/'+encodeURIComponent(r.id));
+    }),
+    task('Carta do Grifo',async()=>{
+      if(!isAdmin()||!await app.ensureSession()||!isAdmin())throw Error();
+      const state=await app.api('/functions/v1/ug-carta',{method:'POST',body:JSON.stringify({action:'review'})});
+      for(const r of state.issues||[]){
+        const sent=r.approved&&r.accepted>0;
+        add(r.subject,'Carta do Grifo',sent?r.approved:r.week,sent?'sent':'draft','#painel/carta/'+r.week,{platform:'E-mail'});
+      }
+    })
+  ]);
+  for(const p of legacy())add(p.title,'Grifo nosso',p.date,'sent','#escolhas/'+encodeURIComponent(p.id||''));
+  return {sources,errors};
+}
+export function library(root,ctx,open){
+  const {esc,isAdmin}=ctx;
+  const $=s=>root.querySelector(s);
+  let rows=[],sources=[],posts=[],jobs=[],filter='',limit=30;
+  root.innerHTML=`<div class="ce-filters" aria-label="Pautas">
+    ${Object.entries({idea:'Para hoje',draft:'Rascunhos',sent:'Publicados',archived:'Arquivados','':'Todas'}).map(([k,t])=>`<button type="button" data-filter="${k}" aria-pressed="${!k}">${t}</button>`).join('')}</div>
+    <div class="ce-query"><input type="search" aria-label="Buscar uma pauta" placeholder="Buscar uma pauta">
+    <select aria-label="Quadro" data-kind></select>
+    <details><summary>Filtros</summary><div><label>Plataforma<select data-platform><option value="">Todas</option><option>Site</option><option>Instagram</option><option>E-mail</option></select></label>
+    <label>De<input type="date" data-start></label><label>Até<input type="date" data-end></label></div></details></div>
+    <small role="status" data-error>Conferindo o histórico…</small><div class="ce-list"></div>`;
+  function paint(){
+    if(!root.isConnected||!isAdmin())return;
+    const q={state:filter,kind:$('[data-kind]').value,search:$('input').value,platform:$('[data-platform]').value,start:$('[data-start]').value,end:$('[data-end]').value,today:day(new Date().toISOString())};
+    const show=rows.filter(r=>match(r,q));
+    $('.ce-list').innerHTML=show.slice(0,limit).map(r=>{
+      const label=r.reminder&&filter==='idea'?'Lembrete':r.state==='sent'?'Publicado':r.state==='archived'?'Arquivado':r.state==='idea'?'Sugestão':r.approved?'Aprovado':'Rascunho';
+      const meta=[r.kind,r.platform,label,r.date.split('-').reverse().join('/')].filter(Boolean).join(' · ');
+      const img=/^data:image\/(jpeg|png|webp);base64,/.test(r.image||'')?`<img loading="lazy" src="${esc(r.image)}" alt="">`:'';
+      const inner=img+'<span><b>'+esc(r.title||r.kind)+'</b><small>'+esc(meta)+'</small></span> <span aria-hidden="true">›</span>';
+      return r.post||r.desk||r.missing?`<button data-entry="${rows.indexOf(r)}">${inner}</button>`:`<a href="${esc(r.href)}">${inner}</a>`;
+    }).join('')+(show.length>limit?'<button data-next-list>Mostrar mais</button>':show.length?'':'<p>Nenhuma pauta nesta seleção.</p>');
+  }
+  function update(all,history){
+    posts=all;jobs=history;
+    rows=records(posts,jobs,sources);
+    const select=$('[data-kind]'),prior=select.value,kinds=[...new Set(rows.map(r=>r.kind))].sort();
+    select.replaceChildren(new Option('Todos os quadros',''),...kinds.map(k=>new Option(k,k)));
+    if(kinds.includes(prior))select.value=prior;
+    paint();
+  }
+  root.oninput=()=>{limit=30;paint()};
+  root.onclick=async e=>{
+    const b=e.target.closest('button');if(!b||!isAdmin())return;
+    if(b.hasAttribute('data-next-list')){limit+=30;paint();return}
+    if(b.dataset.filter!=null){
+      filter=b.dataset.filter;limit=30;
+      root.querySelectorAll('[data-filter]').forEach(v=>v.setAttribute('aria-pressed',String(v===b)));
+      paint();return;
+    }
+    const r=rows[b.dataset.entry];if(!r)return;
+    if(r.missing){const h=document.querySelector('#ig-history');h.open=true;h.scrollIntoView();return}
+    const linked=r.source&&posts.find(p=>p.status!=='archived'&&!jobs.some(j=>j.post===p.id&&j.state==='sent')&&[p.content.grifoId,p.content.extraId].includes(r.source));
+    if(r.post||linked)return open(r.post||linked.id,!r.post);
+    try{await ctx[r.desk].open(r.source)}catch{ctx.app.toast('Reabra a edição para conferir a versão mais recente.')}
+  };
+  let generation=0;
+  async function refresh(){
+    const seq=++generation,data=await siteRecords(ctx);
+    if(seq!==generation)return;
+    if(!root.isConnected||!isAdmin())return;
+    sources=data.sources;
+    $('[data-error]').textContent=data.errors.length?'Não foi possível conferir '+data.errors.join(', ')+'. Reabra a Central para tentar de novo.':'';
+    update(posts,jobs);
+  }
+  refresh();
+  return {update,refresh};
+}

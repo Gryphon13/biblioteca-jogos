@@ -11,7 +11,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits} from './acervo.js
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ios59';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug148';
+import {collectionLink,connectFeed,routeUniverse, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug150';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -880,7 +880,7 @@ export function startPortal(refresh,libraryRoute){
   }
   const titles={...sections,inicio:'Início',noticias:'Últimas notícias',games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
     livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',extras:'Grifo Extra',
-    indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central de divulgação',contraponto:'Contraponto'};
+    indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central editorial',contraponto:'Contraponto'};
   function updateTitle(){
     const title=$('#info[open] #info-title')?.textContent ||
       ($('#ug-modal').open && $('#ug-body').dataset.work && $('#ug-title').textContent) ||
