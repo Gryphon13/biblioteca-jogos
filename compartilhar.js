@@ -1,4 +1,4 @@
-import {smartLink,cardTools} from './cartoes.js?v=ios142';
+import {smartLink,cardTools} from './cartoes.js?v=ios147';
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
 import {trackShare,taggedLink} from './audiencia.js?v=ios144';
 // Derive links from public routes only. Never copy the browser URL or session.
@@ -111,13 +111,13 @@ export function shareButton(url,title,label='',text='',kind='page'){
 export function preferredLink(url,kind,version){
   const u=new URL(url);
   const extra=u.origin==='https://www.universogryphon.com.br'&&u.pathname.match(/^\/extra\/([\w-]+)\/$/);
-  const route=extra?'#extras/'+extra[1]:originalRoute.get(url)||(url.startsWith(site)?u.hash:'');
+  const route=extra?.[1]?.startsWith('grifo-')?'#escolhas/'+extra[1].slice(6):extra?'#extras/'+extra[1]:originalRoute.get(url)||(url.startsWith(site)?u.hash:'');
   return smartLink(url,route,kind,version).catch(()=>url);
 }
 export async function sharePublic(url,title,text='',kind='page',paragraphs=[],version){
   if(!safe(url))return;
   // A aba pode estar aberta desde antes da geração da página do novo ensaio.
-  if(kind==='article'&&url.startsWith(site+'contraponto/ler/')&&typeof document!=='undefined'){
+  if((kind==='article'&&url.startsWith(site+'contraponto/ler/')||kind==='pick'&&version&&url.startsWith(site+'escolhas/'))&&typeof document!=='undefined'){
     const route=url.slice(site.length);
     if(!Object.hasOwn(previews,route))await refreshPreviews();
     url=pageURL(route)||url;
@@ -232,5 +232,5 @@ if(typeof document!=='undefined')document.addEventListener('click',event=>{
   const button=event.target.closest('button.ug-public-share');
   if(!button||button.dataset.shareKind==='extra')return;
   const {publicUrl,shareTitle,shareText,shareKind}=button.dataset;
-  sharePublic(publicUrl,shareTitle,shareText,shareKind);
+  sharePublic(publicUrl,shareTitle,shareText,shareKind,[],button.dataset.grifoVersion);
 });

@@ -1,14 +1,16 @@
-import {setupExtra} from './extra.js?v=ios144';
-import {setupSearch} from './busca.js?v=ios136';
+import {setupGrifo} from './grifo.js?v=ios147';
+let grifo;
+import {setupExtra} from './extra.js?v=ios147';
+import {setupSearch} from './busca.js?v=ios147';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ios136';
-import {setupCards} from './cartoes.js?v=ios142';
+import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ios136';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios144';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios144';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ios147';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ios147';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -18,10 +20,10 @@ import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios146';
-import {mountStudio} from './divulgacao.js?v=ios146';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ios147';
+import {mountStudio} from './divulgacao.js?v=ios147';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios146';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ios147';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -116,6 +118,7 @@ export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
   extra.load();
+  const grifosReady=grifo.load();
   loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   const owner=isAdmin();
   refreshBadge(app);
@@ -147,11 +150,13 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
+  await grifosReady;
+  if(generation!==seq||owner!==isAdmin())return;
   worksLoaded=true;refreshSearch?.();
   loadMarket({...app,openWork},works,request);
   app.refreshCounts();
   syncMiraButtons();
-  paint();refreshNews?.();openLinkedWork();
+  paint();if(screen==='inicio')homeChoice();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
   if(active&&$('#ug-modal').open&&findWork(active))openWork(active,false);
@@ -551,7 +556,19 @@ export function homeChoice(){
   const w=byId(pick.work_id)||album;
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
     ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os jogos do post <b aria-hidden="true">→</b></span></a>':'';
-  box.innerHTML=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p><section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
+  const intro=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p>`;
+  const featured=grifo?.feature();
+  if(featured){
+    if(box.querySelector('[data-gn]')?.dataset.stamp===featured.id+':'+featured.revision)return;
+    box.innerHTML=intro+grifo.hero(featured,true);
+    const el=box.querySelector('[data-gn]');
+    el.dataset.stamp=featured.id+':'+featured.revision;
+    grifo.hydrate(el,featured);return;
+  }
+  if(grifo?.all().length){
+    box.innerHTML=intro+'<a class="ug-link" href="#escolhas">Grifo nosso · Ver arquivo →</a>';return;
+  }
+  box.innerHTML=`${intro}<section class="ug-hero ${w.kind==='LP'?'vinyl':''}" aria-label="Grifo nosso">
     ${art(w.cover)?`<img class="ug-haze" alt="" referrerpolicy="no-referrer" src="${art(w.cover)}">`:''}
     <div class="ug-copy">
       <div class="ug-overline"><i></i> Grifo nosso</div>
@@ -1014,7 +1031,7 @@ function paint(){
   if(screen==='painel'&&isAdmin()&&location.hash==='#painel/carta'&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
   if(screen==='extras')return extra.archive();
@@ -1043,7 +1060,7 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Atual')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title,'','','pick'):''}</p></article>`).join('')+(published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Grifo inaugural')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title,'','','pick'):''}</p></article>`).join('')+(!grifo.all().length&&published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
@@ -1063,6 +1080,7 @@ function paint(){
   }
   root.innerHTML=(offline?'<p role="status">Sem conexão com o acervo. Alguns itens podem estar indisponíveis.</p>':'')+html;
   if(screen==='indica')prepareDrag(root);
+  if(screen==='escolhas')grifo.archive(root);
   if(screen==='escolhas'&&location.hash.startsWith('#escolhas/')){
     let pickId=location.hash.slice('#escolhas/'.length);
     try{pickId=decodeURIComponent(pickId)}catch{}
@@ -1079,7 +1097,7 @@ function paint(){
     });
   }
   if($('#curadoria')&&isAdmin()){
-    bindPanel(app);extra.panel();
+    bindPanel(app);extra.panel();grifo.panel();
     if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
     else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices);
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
@@ -1403,16 +1421,7 @@ export function discussion(parent,id,title,kind){
     const g=allGames().find(g=>g.id===id);
     if(!g)return;
     const existing=works.find(w=>w.published&&w.kind==='Game'&&gameKey(w.title)===id);
-    if(existing)return choose(existing.id);
-    modal('Grifo nosso',`<form class="ug-form"><strong>${esc(g.title)}</strong>
-      <label>Frase do grifo<textarea name="quote" required maxlength="350"></textarea></label>
-      ${submit('Publicar na capa')}</form>`);
-    formAction(async data=>{
-      const work_id=crypto.randomUUID();
-      await request('works','POST',{id:work_id,title:g.title,kind:'Game',cover:g.cover||'',published:true,collected:false});
-      await request('picks','POST',{work_id,quote:data.quote});
-      await saved('Novo grifo publicado.');location.hash='inicio';
-    });
+    grifo.newFrom(existing||g);
   };
   const extra=document.createElement('section');
   extra.className='ug-explore';
@@ -1603,33 +1612,7 @@ function edit(w={},full=false){
     keepCover(payload.cover);await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.',true);
   });
 }
-function choose(id){
-  const list=works.filter(w=>w.published);
-  modal('Grifo nosso',`<form class="ug-form">
-    <label>Buscar por título<input type="search" id="ug-find-title" autocomplete="off" placeholder="Digite parte do título"></label>
-    <label>Ficha<select name="work_id" required aria-describedby="ug-picked-title"></select></label>
-    <small id="ug-picked-title" aria-live="polite"></small>
-    <label>Frase do grifo<textarea name="quote" required maxlength="350"></textarea></label>
-    <small>O grifo atual vai para o arquivo. Para escolher um jogo da biblioteca, abra a ficha dele e use “Destacar na capa”.</small>${submit('Publicar na capa')}</form>`);
-  const input=$('#ug-find-title'),select=input.form.elements.work_id;
-  const submitButton=input.form.querySelector('[type=submit]');
-  const describe=()=>{
-    $('#ug-picked-title').textContent=select.selectedOptions[0]?.text||'Nenhuma ficha encontrada.';
-    submitButton.disabled=!select.value;
-  };
-  const search=()=>{
-    const q=norm(input.value),previous=select.value||id;
-    const matches=list.filter(w=>norm(w.title).includes(q));
-    select.replaceChildren(...matches.map(w=>new Option(w.title+' · '+(w.creator||w.kind),w.id)));
-    if(matches.some(w=>w.id===previous))select.value=previous;
-    describe();
-  };
-  select.onchange=describe;
-  input.oninput=search;
-  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select.focus()}};
-  search();
-  formAction(async data=>{await request('picks','POST',data);await saved('Novo grifo publicado.');location.hash='inicio'});
-}
+function choose(id){grifo.newFrom(byId(id))}
 async function click(button){
   if(button.closest('#ug-body')&&button.matches('[data-edit-work],[data-pick],[data-rating],[data-mira-pin],[data-work],[data-propose]')&&!mayLeave($('#ug-modal')))return;
   const d=button.dataset;
@@ -1698,18 +1681,19 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ios142';
+import {signup} from './carta.js?v=ios147';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();
-  context.letterPicks=()=>({news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:highlightsFor(publicPool(),curated,dismissed).map(({work,phrase,mark})=>{
+  context.letterPicks=()=>({grifos:grifo.all(),news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:highlightsFor(publicPool(),curated,dismissed).map(({work,phrase,mark})=>{
     const image=coverChoices(work.volumes?.[0]?.work||work)[0]?.replaceAll('&amp;','&');
     return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
   })});
   app=context;
+  grifo=setupGrifo({app,request,isAdmin,esc,modal,close,works:()=>[...works.filter(w=>w.published),...allGames().filter(g=>!g.game.private)],refresh:()=>{refreshSearch?.();homeChoice()}});
   extra=setupExtra({app,isAdmin,esc,modal,close,refresh:()=>refreshSearch?.()});
   refreshSearch=setupSearch(()=>({
-    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),connections,
+    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.all(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
   }),openWork,isAdmin,app);

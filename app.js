@@ -1,12 +1,12 @@
 import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ios136';
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios144';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ios147';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios144';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ios147';
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios146';
 import {startVisits,trackOpen} from './audiencia.js?v=ios144';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios146';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios146';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ios147';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ios147';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';

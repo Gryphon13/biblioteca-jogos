@@ -59,9 +59,10 @@ export function digest(articles,{news,videos,picks}){
   return ['Carta do Grifo',...groups.filter(([,rows])=>rows.length).map(([name,rows])=>
     name+'\n'+rows.map(([title,note,url])=>[title,note?.trim(),url].filter(Boolean).join('\n')).join('\n\n')),'Até a próxima!\nUniverso Gryphon\n'+site].join('\n\n');
 }
+const calendar=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'});
+const weekStart=day=>new Date(Date.parse(day)-6*86400000).toISOString().slice(0,10);
 export function weeklyQuery(now=new Date()){
-  const day=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Sao_Paulo'}).format(now);
-  const from=new Date(Date.parse(day)-6*86400000).toISOString().slice(0,10);
+  const day=calendar.format(now),from=weekStart(day);
   return '/rest/v1/cp_articles?select=id,content->>title,content->>subtitle,content->>date,content->>image,content->>artist,content->>track,content->>spotify&status=eq.published'+
     '&content->>date=gte.'+from+'&content->>date=lte.'+day+'&order=content->>date.desc,id';
 }
@@ -81,12 +82,18 @@ export async function review(root,app){
   const blank=()=>({group:'Em destaque',title:'',source:'',url:'',note:'',image:''});
   const initial=()=>({preheader:'',intro:'Bem-vindo à Carta do Grifo!',blocks:[],closing:'Até a próxima!\nFábio Souza · Universo Gryphon'});
   async function suggest(){
-    const rows=await app.api(weeklyQuery(),{access:false}),{picks,videos,news}=app.letterPicks();
+    const now=new Date(),day=calendar.format(now),from=weekStart(day);
+    const rows=await app.api(weeklyQuery(now),{access:false}),{picks,videos,news,grifos=[]}=app.letterPicks();
     const media=(group,a)=>({group,title:a.annotation?.headline||a.title,url:a.url,source:a.source||'',
       image:a.annotation?.image||a.image||'',note:a.annotation?.phrase||'',mark:a.annotation?.mark||null});
     suggestions=[
       ...rows.flatMap(a=>[{group:'Contraponto',title:a.title,note:a.subtitle||'',image:a.image||'',url:site+'?via=carta#contraponto/ler/'+encodeURIComponent(a.id)},
         ...(a.track&&safe(a.spotify)?[{group:'Para ouvir enquanto lê',title:[a.track,a.artist].filter(Boolean).join(' · '),url:a.spotify.split('?')[0]}]:[])]),
+      ...grifos.filter(g=>{
+        const date=calendar.format(new Date(g.published_at));
+        return date>=from&&date<=day;
+      })
+        .map(g=>({group:'Grifo nosso',title:g.headline,note:g.subtitle,url:site+'?via=carta#escolhas/'+g.id})),
       ...picks.map(a=>({group:'Na mira do Grifo',title:a.title,note:a.phrase||'',mark:a.mark||null,image:a.image||'',url:site+'?via=carta#obra/'+encodeURIComponent(a.id)})),
       ...videos.map(a=>media('Vídeos indicados',a)),...news.map(a=>media('Notícias fixadas',a))
     ].filter(b=>b.title&&safe(b.url));
@@ -279,7 +286,7 @@ export async function review(root,app){
   };
   $('[data-copy]').onclick=async()=>{await navigator.clipboard.writeText(state.issue.subject+'\n'+$('[data-public] a').href);status.textContent='Chamada copiada.'};
   $('[data-qr]').onclick=async()=>{
-    const {drawQR}=await import('./links.js?v=ios142');
+    const {drawQR}=await import('./links.js?v=ios147');
     await drawQR($('canvas'),$('[data-public] a').href);const a=$('[data-download]');a.href=$('canvas').toDataURL();a.hidden=false;
   };
   let failed=false;try{await choices()}catch{failed=true}

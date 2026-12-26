@@ -23,7 +23,7 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
     const post=postLink(shortcut);
     const label=post?'Ver publicação':['Ler com música','Ler o ensaio','Ver ofertas','Conhecer No Dawn','Ver agenda','Abrir ficha','Ver no site'].includes(sticker)?sticker:'';
     const section=/^#[a-zA-Z0-9_/-]+$/.test(content.section)?content.section:'#inicio';
-    const link=post||(needsPostLink(content)?null:shortcut||'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section);
+    const link=post||(content.grifoId?shortcut:needsPostLink(content)?null:shortcut||'https://www.universogryphon.com.br/?utm_source=instagram&utm_content=ig-gryphon'+section);
     const body=[
       content.kind+' · '+content.headline,
       'Salve a imagem vertical no Fotos. No Instagram, confira se está em @universo.gryphon e toque em + e em Story. Selecione a imagem sem recortar.',

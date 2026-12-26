@@ -70,3 +70,10 @@ for(const job of [null,{...post,state:'queued'},{...post,revision:1},{...post,po
   }else assert.doesNotMatch(body,/instagram\.com|adesivo|Figurinhas/);
 }
 console.log('Ranking sem link genérico e com post confirmado da mesma revisão OK');
+
+{
+ const {kit}=await import('../supabase/functions/ug-instagram/kit.js');
+ const sample={kind:'Grifo nosso',grifoId:'privado',headline:'Cena',section:'#escolhas/privado',items:[]};
+ assert.doesNotMatch(kit(sample,['/9j/'],true).body,/escolhas|universogryphon\.com/);
+ assert.match(kit(sample,['/9j/'],true,'https://nogrifo.com.br/cena').body,/nogrifo\.com\.br\/cena/);
+}

@@ -91,6 +91,42 @@ export async function audit({send,inspect,until,go,click,wait}){
   await until("window.writes.at(-1)?.data.deletedAt===''");
   assert.ok(await inspect("writes[0].data.id===writes.at(-1).data.id&&writes.at(-1).data.notes==='anotação'"));
   console.log('Desfazer após sincronização simulada OK');
+
+  await inspect(`(()=>{
+    const original=window.fetch;
+    const scene=document.createElement('canvas').toDataURL('image/jpeg');
+    const content={headline:'Conexão de teste',subtitle:'Edição privada',albumCover:{scene},items:[{title:'Escuta',line:'Primeiro trecho',scene,tag:''}]};
+    const row={id:'cccccccc-cccc-cccc-cccc-cccccccccccc',revision:1,...content,content,updated_at:new Date().toISOString()};
+    window.fetch=async (url,opts)=>{
+      const path=String(url);
+      if(path.includes('/ug_grifo_desk?'))return Response.json([row]);
+      if(path.includes('/ug_divulgacao?'))return Response.json(window.gnSaved?[window.gnSaved]:[]);
+      if(path.endsWith('/ug_divulgacao')&&opts.method==='POST'){
+        window.gnSaved={...JSON.parse(opts.body),revision:1,status:'draft'};
+        return Response.json([gnSaved]);
+      }
+      return original(url,opts);
+    };
+  })()`);
+  await go('painel/grifos');
+  await until("!!document.querySelector('#cr-grifos [data-gn-action=preview]')");
+  await click('[data-gn-action=preview]');
+  await until("document.querySelector('#ug-modal .gn-page img')?.naturalWidth>0");
+  assert.ok(await inspect("document.querySelector('#ug-modal').scrollWidth<=document.querySelector('#ug-modal').clientWidth+1"));
+  await click('#ug-modal [aria-label="Fechar"]');
+  await click('[data-gn-action=studio]');
+  await until("window.gnSaved&&document.querySelector('#studio-list')?.value===gnSaved.id");
+  await until("document.querySelector('#studio-alert')?.textContent===''");
+  assert.equal(await inspect("gnSaved.content.items[0].line"),'Primeiro trecho');
+  assert.equal(await inspect("gnSaved.content.kind"),'Grifo nosso');
+  assert.ok(await inspect("document.querySelector('#studio-link').hidden"));
+  await go('painel/grifos');
+  await click('[data-gn-action=studio]');
+  await until("!!document.querySelector('[data-open-post]')");
+  await click('#ug-modal [aria-label="Fechar"]');
+  await inspect("delete window.gnSaved");
+  console.log('Grifo nosso OK · prévia, Central, link privado e divulgação existente');
+
   await extraAndSearch({send,inspect,until,go,click,wait});
 }
 
@@ -119,8 +155,19 @@ export async function surfaces({inspect,until,go,click,wait},owner){
   assert.ok(await inspect(`(()=>{
     const first=document.querySelector('#cp-menu[open] .cp-menu-grid a:first-child');
     const r=first.getBoundingClientRect();
-    return first.hash==='#extras' && r.height>=44 && first.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    return first.hash==='#escolhas' && r.height>=44 && first.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   })()`));
+  await click('#cp-menu a[href="#escolhas"]');
+  await until("location.hash==='#escolhas'&&!!document.querySelector('#universe h1')");
+  assert.ok(await inspect("!document.querySelector('.site-footer a[href=\"#escolhas\"]')"));
+  if(!owner){
+    await click('.gn-entry a');
+    await until("document.querySelector('.gn-nav output')?.textContent==='1 de 2'");
+    await click('.gn-nav button[aria-label="Próximo"]');
+    await until("document.querySelector('.gn-nav output')?.textContent==='2 de 2'");
+    assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && !document.querySelector('[data-gn-action]')"));
+  }
+  await click('#cp-more');
   await click('#cp-menu a[href="#extras"]');
   await until(`location.hash==='#extras' && !document.querySelector('#cp-menu').open && document.querySelector('#universe h1')?.textContent==='Grifo Extra'`);
   for(const [page,title] of [['favoritos','Favoritos'],['ofertas','Ofertas'],['analises?arquivo=acervo','Acervo de vídeos']]){

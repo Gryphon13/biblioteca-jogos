@@ -38,6 +38,11 @@ export async function smartLink(address,route,kind,version){
   const code=index.routes[route];
   // O catálogo só confirma as versões cujo cartão reproduz título, resumo e foto.
   if(route.startsWith('#extras/')&&(!version||index.extraVersions?.[code]!==String(version)))return address;
+  if(route.startsWith('#escolhas/')&&version&&valid(code)){
+    const data=await read('detalhes');
+    const image=data?.[index.aliases?.[code]||code]?.[2];
+    if(image!=='https://www.universogryphon.com.br/extra/grifo-'+route.split('/')[1]+'/'+version+'-0.jpg')return address;
+  }
   return valid(code)?'https://nogrifo.com.br/'+code:address;
 }
 export async function saveCard(code,changes){
@@ -60,7 +65,7 @@ export function cardTools(root,url){
   root.innerHTML='<div class="ug-send"><button type="button" class="tool" data-preview-edit>Ver e editar prévia</button><button type="button" class="tool" data-get-qr>QR Code</button></div><div class="ug-qr"></div>';
   root.querySelector('[data-preview-edit]').onclick=()=>editCard(slug).catch(()=>app.toast('Não foi possível abrir a prévia.'));
   root.querySelector('[data-get-qr]').onclick=async()=>{
-    const {showQR}=await import('./links.js?v=ios142');
+    const {showQR}=await import('./links.js?v=ios147');
     showQR(root.querySelector('.ug-qr'),slug);
   };
 }

@@ -58,3 +58,12 @@ assert.equal(shortExcerpt('palavra seguinte',11),'palavra…');
 assert.equal(shortExcerpt('uma frase',9),'uma frase');
 assert.equal(shortExcerpt('uma frase mais',10),'uma frase…');
 assert.equal(shortExcerpt(undefined),'');
+
+import {grifoPages} from '../publicacao/previas.mjs';
+const issue={id:extra.id,updated_at:extra.updated_at,content:{headline:'Edição <1>',subtitle:'Abertura',albumCover:{},items:[{line:'Teste'}]}};
+assert.deepEqual(grifoPages([issue]),[]);
+const [grifo]=grifoPages([{...issue,published_at:issue.updated_at}]);
+assert.equal(grifo.route,'escolhas/'+issue.id);
+assert.ok(html(grifo).includes('Edição &lt;1&gt;'));
+assert.ok(html(grifo).includes('/#escolhas/'+issue.id));
+assert.ok(grifo.cover.endsWith('/'+Date.parse(issue.updated_at)+'-0.jpg'));

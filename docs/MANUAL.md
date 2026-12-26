@@ -47,7 +47,7 @@ Para reunir dois boxes em uma pilha de Leituras, use o mesmo título seguido de 
 | Marcar vários consoles | Em **Curadoria → Catalogar jogos**, marque PS4, PS5, Switch ou outros consoles na mesma ficha. Toque novamente para desmarcar. A escolha também aparece no card e em Editar. O jogo participa de cada filtro selecionado. A ficha compartilha formato, prioridade, nota e progresso. Use versões separadas se precisar de dados independentes. |
 | Acompanhar uma oferta | Abra **De olho** na ficha. Visitantes guardam as metas no navegador. A conta proprietária sincroniza as suas e pode receber e-mail. Em **Games → Ofertas**, “Do meu acervo” limita a seleção. |
 | Completar jogos | Em **Curadoria → Catalogar jogos**, escolha a fila. Versões agrupadas continuam com notas, plataformas e progresso individuais. |
-| Alterar a capa | Use **Trocar escolha**. A escolha atual fica em **Grifo nosso**. O arquivo guarda as anteriores. Use **Fixar na Mira** nos cartões das coleções para destacar uma obra em **Na mira do Grifo**. |
+| Alterar a capa | Em **Curadoria → Grifo nosso**, use **Publicar na capa**. O arquivo guarda as anteriores. Use **Fixar na Mira** nos cartões das coleções para destacar uma obra em **Na mira do Grifo**. |
 | Editar o que o site recomenda | **Fontes de notícias** e **Canais de vídeo** controlam prioridade. Em **Notícias fixadas**, desafixar libera espaço na seleção. **Conexões** reúne relações entre obras para revisar. |
 | Publicar ou moderar | Revise **Comunidade**, **Contraponto** e **Central de divulgação** separadamente. Antes de repetir um envio, confira a publicação no destino. Uma aprovação no site não publica por si só um texto no Substack. |
 | Compartilhar | Em **Central de links**, escolha o destino e o canal. Confira o endereço curto em uma janela sem login. Em **Acessos ao site**, consulte a origem e as seções visitadas. |
@@ -116,9 +116,11 @@ A fotografia de 23/12/2026 em [banco](../banco/) reúne os objetos da aplicaçã
 2. Execute [01-estrutura.sql](../banco/01-estrutura.sql) para criar os esquemas, tabelas, sequências de identidade, restrições, índices, a visão pública e as permissões por tabela e coluna. A instalação explicita as permissões dos objetos existentes. As concessões padrão do provedor para objetos futuros devem ser revistas separadamente.
 3. Em uma cópia privada de [02-funcoes.sql](../banco/02-funcoes.sql), substitua `projeto.invalid` pelo domínio do destino e confira os endereços dos workflows antes de instalar. A preferência de desempate de uma única obra em conexões foi parametrizada como `ug.obra_preferida` para não publicar seu identificador. Deixe a preferência ausente em ensaios. Aplique as funções e suas permissões, depois [03-regras.sql](../banco/03-regras.sql) para instalar gatilhos e políticas, inclusive as de Storage.
 4. Recrie o bucket público `covers`, confirme os limites e formatos permitidos e vincule a conta verificada do proprietário em `library_owner`. Reconfigure as funções de servidor e o Vault no destino. Confira os registros de configuração das integrações antes de habilitá-las. A recuperação dos dados a partir da cópia privada é uma etapa separada.
-5. Por último, [04-agenda.sql](../banco/04-agenda.sql) registra os 15 horários UTC com as tarefas **desativadas**, na mesma transação. Todas estavam ativas na origem. Só depois da conferência de permissões, filas, conteúdo, endereços, segredos e destinatários, ative individualmente os agendamentos necessários em Cron. Nunca ative disparos durante um teste.
+5. [04-agenda.sql](../banco/04-agenda.sql) registra os 15 horários UTC com as tarefas **desativadas**, na mesma transação. Todas estavam ativas na origem. Só depois da conferência de permissões, filas, conteúdo, endereços, segredos e destinatários, ative individualmente os agendamentos necessários em Cron. Nunca ative disparos durante um teste.
 
-Para ensaiar sem acesso à rede, execute `node tests/esquema.mjs /caminho/do/pglite/dist/index.js` com PGlite 0.3.14. O teste parte de um PostgreSQL em memória vazio, simula os contratos do provedor, instala os quatro arquivos e recompila as funções com validação habilitada. Não testa os serviços remotos, o relógio do pg_cron nem envios. O teste de dados em `mac/recuperacao.sql` é independente.
+6. Instale [grifo-nosso.sql](../grifo-nosso.sql) após os arquivos da pasta banco, antes de reativar qualquer agendamento. Isso cria a mesa privada, o histórico e as edições públicas, com proteção contra o envio de divulgações desatualizadas.
+
+Para ensaiar sem acesso à rede, execute `node tests/esquema.mjs /caminho/do/pglite/dist/index.js` com PGlite 0.3.14. O teste parte de um PostgreSQL em memória vazio, simula os contratos do provedor, instala os arquivos de banco e o Grifo nosso e recompila as funções com validação habilitada. Não testa os serviços remotos, o relógio do pg_cron nem envios. O teste de dados em `mac/recuperacao.sql` é independente.
 
 ## Recuperação e limites
 
@@ -307,6 +309,14 @@ Os campos de escrita usam a verificação ortográfica do navegador em portuguê
 Abra a lupa do cabeçalho. A busca ignora acentos e maiúsculas e combina termos. O acervo agrupa os jogos por título. Depois vêm indicações, ensaios e conexões aprovadas entre itens disponíveis. Notícias e vídeos ficam recolhidos. Nos celulares mais estreitos, use **Mais → Preferências** para mudar o tema.
 
 A busca usa em memória os dados da página. Só a sessão verificada do proprietário inclui anotações dos jogos, fichas privadas e rascunhos do Contraponto. Fechar a janela limpa o índice e a consulta. Nenhum índice é publicado.
+
+## Grifo nosso
+
+Em **Curadoria → Grifo nosso**, abra um rascunho ou escolha **+ Novo grifo**. Prepare a capa e de 1 a 19 cartões. Você pode trocar a ordem, ajustar fotos, descrever as imagens, indicar fontes e vincular fichas e uma música. O limite da edição é 2,17 MB. Confira a **Prévia** antes de publicar. O editor oferece recuperação neste aparelho e o botão **Versões** dá acesso às revisões anteriores. O backup privado inclui a mesa, as versões e as publicações.
+
+**Publicar na capa** substitui o destaque. **Publicar só no arquivo** deixa a edição acessível por **Mais → Grifo nosso**. **Retirar da capa** mantém o endereço público. **Voltar para rascunho** remove a publicação e pede nova geração das prévias. Uma cópia pode permanecer no histórico do repositório público. O destaque original fica como registro histórico no arquivo.
+
+**Preparar divulgação** usa a mesma sequência de imagens e textos na Central. Escolha **Abrir a existente** para preservar adaptações ou **Criar outra com o texto atual** para aproveitar a nova revisão. Revise a legenda e o Story separadamente. Alterar a edição exige nova revisão antes do envio. A publicação no site e a divulgação são independentes. Os links da edição entram em circulação após a publicação. A Carta sugere edições públicas dos últimos sete dias.
 
 ## Grifo Extra
 

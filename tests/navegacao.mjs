@@ -69,7 +69,11 @@ localStorage.setItem('ug-sem-metricas','1');
 const nativeFetch=window.fetch;
 const visitorExtra={id:'visita',title:'Extra da visita',body:'Subtítulo',alt:'Foto',featured:true,
   updated_at:'2026-12-22',published_at:'2026-12-22',revision:1};
-window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/ug_extra?')?
+const grifoTeste={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',headline:'Um jogo e uma cidade',subtitle:'Música',published_at:'2026-01-01',updated_at:'2026-01-01',revision:1};
+window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includes('ug_grifos?')?
+  Promise.resolve(Response.json([grifoTeste])):
+  String(url).includes('ug_grifo_reader?')?Promise.resolve(Response.json([{...grifoTeste,albumCover:{},items:[{title:'Cartão 2',line:'Visita pública'}]}])):
+  ${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/ug_extra?')?
   Promise.resolve(Response.json(String(url).includes('select=jpeg')?[{jpeg:'${(await fs.readFile('covers/007-first-light-psn.jpg')).toString('base64')}'}]:[visitorExtra])):
   String(url).includes('/rest/v1/works?')?
   new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true}]))}):String(url).startsWith('https://')?

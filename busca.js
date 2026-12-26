@@ -5,7 +5,7 @@ const names=['Acervo','Indicações','Ensaios','Conexões','Notícias','Vídeos'
 const join=parts=>parts.filter(Boolean).join(' · ');
 
 // O índice vive somente enquanto a janela está aberta. Não envia consultas nem grava resultados.
-export function buildSearch({works,games,articles,drafts,extras=[],connections,feed,choices,owner}){
+export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],connections,feed,choices,owner}){
   const groups=names.map(name=>({name,items:[]}));
   function add(group,title,detail,target,more=[]){
     if(!title)return;
@@ -39,6 +39,7 @@ export function buildSearch({works,games,articles,drafts,extras=[],connections,f
     nodes.set(id,c);
     add(2,c.title,c.subtitle,{id},[c.original,c.expanded,c.tags,c.track,c.artist]);
   }
+  for(const g of grifos)add(2,g.headline,'Grifo nosso',{grifo:g.id},[g.subtitle]);
   for(const a of extras)if(a.published_at)add(2,a.title,'Grifo Extra',{extra:a.id},[a.body]);
   if(owner)for(const a of drafts){
     if(a.status==='published')continue;
@@ -99,6 +100,7 @@ export function setupSearch(source,openWork,isOwner,app){
             if(owner!==isOwner()){close();return}
             close();
             if(item.draft)location.hash='contraponto/editar/'+encodeURIComponent(item.draft);
+            else if(item.grifo)location.hash="escolhas/"+encodeURIComponent(item.grifo);
             else if(item.extra)location.hash='extras/'+encodeURIComponent(item.extra);
             else openWork(item.id);
           };

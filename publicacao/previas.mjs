@@ -38,6 +38,15 @@ export function entries(works,games,texts,seed=[]){
   }
   return [...pages.values()];
 }
+export function grifoPages(rows){
+  return rows.filter(r=>r.published_at).map(r=>{
+    const c=r.content,version=Date.parse(r.updated_at);
+    if(!/^[a-f0-9-]{36}$/.test(r.id)||!version||!c.items?.length)throw Error('Grifo inválido');
+    const path='extra/grifo-'+r.id+'/';
+    return {route:'escolhas/'+r.id,path,title:c.headline,summary:description(c.subtitle||c.items[0].line),version,
+      cover:host+path+version+'-0.jpg',grifo:c};
+  });
+}
 export function extraPages(rows){
   return rows.filter(r=>r.published_at).map(r=>{
     if(!/^[a-f0-9-]{36}$/.test(r.id)||!r.jpeg?.startsWith('/9j/'))throw Error('Extra inválido');
@@ -56,9 +65,10 @@ export async function extraPhoto(jpeg){
 export function html(p){
   const title=escape(p.title),url=host+p.path;
   const essay=p.essay;
-  const policy=p.extra?"style-src 'self'; img-src 'self'; ":essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
+  const policy=p.extra||p.grifo?"style-src 'self'; img-src 'self'; ":essay?"style-src 'self'; connect-src https://yasqxdskeawmpexwwmjj.supabase.co; ":'';
   const open=`<a href="/#${escape(p.route)}">Abrir no Universo Gryphon</a>`;
-  const body=p.extra?`<main class="cp-reader"><header>Grifo Extra · Fábio Souza</header><h1>${title}</h1>
+  const body=p.grifo?`<main class="cp-reader"><header>Grifo nosso</header><h1>${title}</h1>${open}<p>${escape(p.summary)}</p>
+    <img src="${p.version}-0.jpg" alt="${escape(p.grifo.albumCover.alt||title)}" width="100%"></main>`:p.extra?`<main class="cp-reader"><header>Grifo Extra · Fábio Souza</header><h1>${title}</h1>
     ${open}<img src="${extraPhotoName(p.extra)}" width="100%" alt="${escape(p.extra.alt||'')}"><article class="cp-page">${prose(p.extra.body)}</article></main>`:essay?`<main class="cp-reader" data-public-article="${escape(essay.id)}">
     <header>Contraponto · Fábio Souza</header><h1>${title}</h1>
     ${essay.subtitle?`<p class="intro">${escape(essay.subtitle)}</p>`:''}
@@ -74,7 +84,7 @@ export function html(p){
 <meta property="og:title" content="${title}"><meta property="og:url" content="${url}">
 <meta property="og:description" content="${escape(p.summary)}"><meta property="og:image" content="${escape(p.cover)}">
 ${essay?`<meta property="og:image:alt" content="${title}"><meta name="twitter:image" content="${escape(p.cover)}">`:''}<meta property="og:type" content="article"><meta property="og:site_name" content="Universo Gryphon">
-<meta name="twitter:card" content="summary_large_image">${p.extra?`<meta name="ug-version" content="${p.version}"><link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/publicacao/abrir.js?v=ios144"></script>`:essay?
+<meta name="twitter:card" content="summary_large_image">${p.extra||p.grifo?`<meta name="ug-version" content="${p.version}"><link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/publicacao/abrir.js?v=ios144"></script>`:essay?
   '<link rel="stylesheet" href="/publicacao/ensaio.css?v=ios125"><script defer src="/boot.js?v=ios27"></script><script type="module" src="/publicacao/ensaio.js?v=ios144"></script>':
   '<script defer src="/publicacao/abrir.js?v=ios144"></script>'}
 </head><body>${body}</body></html>`;
@@ -96,12 +106,18 @@ async function build(out){
   if(data.some(x=>!x.length))throw Error('Consulta vazia');
   const pages=entries(...data,JSON.parse(await readFile('data/games.json','utf8')));
   const extras=await all('ug_extra?published_at=not.is.null&select=id,title,body,alt,jpeg,published_at,updated_at');
-  pages.push(...extraPages(extras));
+  pages.push(...extraPages(extras),...grifoPages(await all('ug_grifos?select=id,content,published_at,updated_at')));
   await mkdir(resolve(out,'extra'),{recursive:true});
   if(new Set(pages.map(p=>p.path.toLowerCase())).size!==pages.length)throw Error('Conflito de endereços');
   for(const p of pages){
     const dir=resolve(out,p.path);
     await mkdir(dir,{recursive:true});
+    if(p.grifo){
+      for(const [i,item] of [p.grifo.albumCover,...p.grifo.items].entries()){
+        if(!item.scene.startsWith('data:image/jpeg;base64,/9j/'))throw Error('Foto de grifo inválida');
+        await writeFile(resolve(dir,p.version+'-'+i+'.jpg'),await extraPhoto(item.scene.split(',')[1]));
+      }
+    }
     if(p.extra)await writeFile(resolve(dir,extraPhotoName(p.extra)),await extraPhoto(p.extra.jpeg));
     // O robô do WhatsApp pode usar a capa mesmo sem acesso à loja.
     if(p.essay&&p.cover.startsWith('https://store-images.s-microsoft.com/image/')){

@@ -34,3 +34,7 @@ alter table ug_story_captions add foreign key (post) references ug_divulgacao;
 alter table ug_envios add foreign key (post) references ug_divulgacao;
 alter table private.ug_letter_history add foreign key (week) references private.ug_letter_issues;
 create table public.ug_extra(id uuid primary key,title text,body text,alt text,jpeg text,revision int,published_at timestamptz,updated_at timestamptz,featured boolean);
+
+create table public.ug_grifos(id uuid primary key,content jsonb,revision int,published_at timestamptz,updated_at timestamptz,featured boolean);
+create table public.ug_grifo_desk(id uuid primary key,content jsonb,revision int,updated_at timestamptz);
+create table public.ug_grifo_history(id uuid,content jsonb,revision int,updated_at timestamptz,primary key(id,revision));

@@ -28,6 +28,9 @@ with zipfile.ZipFile(sys.argv[1]) as z:
 `,resolve(zip),folder],{cwd:import.meta.dirname});
   const {data,covers,counts,exportedAt}=JSON.parse(readFileSync(join(folder,'universo.json')));
   const recovered={};
+  for(const name of ['ug_grifos','ug_grifo_desk','ug_grifo_history']){
+    if(!Object.hasOwn(counts,name)){counts[name]=0;data[name]=[];console.warn('Cópia anterior a '+name)}
+  }
   if(!Object.hasOwn(counts,'ug_extra')){counts.ug_extra=0;data.ug_extra=[];console.warn('Cópia anterior ao Grifo Extra.')}
   if(Object.keys(counts).length!==Object.keys(columns).length)throw Error('Confira a versão do exportador.');
   // Recarregar primeiro as linhas das quais as demais dependem.

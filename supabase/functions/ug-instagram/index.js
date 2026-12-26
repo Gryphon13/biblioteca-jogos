@@ -271,7 +271,23 @@ async function action(req){
       const [sent]=await db('ug_envios?select=post,revision,state,link&post=eq.'+enc(data.id)+'&revision=eq.'+data.revision+'&state=eq.sent').catch(()=>[]);
       shortcut=publishedLink(sent,data.id,data.revision);
     }
-    if(story&&!shortcut&&!needsPostLink(row.content)){
+    if(story&&!shortcut&&row.content.grifoId){
+      const id=row.content.grifoId;
+      check(/^[a-f0-9-]{36}$/.test(id),'Confira a edição.');
+      const [live]=await db('ug_grifos?select=revision,updated_at&id=eq.'+id);
+      if(live&&live.revision===row.content.grifoRevision){
+        const route='#escolhas/'+id;
+        shortcut='https://www.universogryphon.com.br/?via=ig'+route;
+        const read=async file=>{
+          const r=await fetch('https://raw.githubusercontent.com/Gryphon13/nogrifo/main/'+file+'.json',{redirect:'error',signal:AbortSignal.timeout(3500)});
+          if(r.ok)return r.json();
+        };
+        const [index,details]=await Promise.all([read('catalogo'),read('detalhes')]).catch(()=>[]);
+        const code=index?.routes?.[route],image=details?.[index?.aliases?.[code]||code]?.[2];
+        if(/^[a-z0-9-]{1,60}$/.test(code||'')&&image==='https://www.universogryphon.com.br/extra/grifo-'+id+'/'+Date.parse(live.updated_at)+'-0.jpg')
+          shortcut='https://nogrifo.com.br/'+code+'?via=ig';
+      }
+    }else if(story&&!shortcut&&!needsPostLink(row.content)){
       const [link]=await db('ug_links?select=slug&origin=eq.'+enc('post:'+data.id)).catch(()=>[]);
       if(link){
         const [state]=await db('ug_link_service?select=ready').catch(()=>[]);

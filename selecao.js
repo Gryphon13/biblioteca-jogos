@@ -1,8 +1,8 @@
 import {trackDialog} from './edicao.js?v=ios136';
-import {listCovers,cardTools} from './cartoes.js?v=ios142';
+import {listCovers,cardTools} from './cartoes.js?v=ios147';
 import {groupLink,groupPicker} from './grupos.js?v=ios137';
 import {taggedLink} from './audiencia.js?v=ios144';
-import {shortURL,slugify} from './links.js?v=ios142';
+import {shortURL,slugify} from './links.js?v=ios147';
 import {shelves,ranges} from './leituras.js?v=ios115';
 import {label,toneFor} from './classificacoes.js?v=ios67';
 

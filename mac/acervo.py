@@ -20,7 +20,7 @@ CLOUD = HOME / 'Library/Mobile Documents/com~apple~CloudDocs'
 TARGET = CLOUD / 'Universo Gryphon/Backups'
 ENDPOINT = 'https://yasqxdskeawmpexwwmjj.supabase.co/functions/v1/ug-backup'
 BR = ZoneInfo('America/Sao_Paulo')
-TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_extra ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
+TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_extra ug_grifos ug_grifo_desk ug_grifo_history ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -36,7 +36,7 @@ def validate(path, *, previous=False):
         doc = json.loads(archive.read('universo.json'))
         data = doc['data']
         counts = {k:len(rows) for k,rows in data.items()}
-        if (doc['format']!='universo-gryphon-2' or not (TABLES-({'ug_extra'} if previous else set())).issubset(counts) or counts!=doc['counts']
+        if (doc['format']!='universo-gryphon-2' or not (TABLES-({'ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'} if previous else set())).issubset(counts) or counts!=doc['counts']
                 or not counts['works'] or not counts['games']):
             raise ValueError('Tabelas incompletas')
         files=set()
