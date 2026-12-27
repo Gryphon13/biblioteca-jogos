@@ -1,5 +1,5 @@
 import {openPost} from './extra-post.js?v=ug155';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug158';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug159';
 import {shareButton,pageURL} from './compartilhar.js?v=ug156';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
@@ -217,7 +217,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
   }
   function retryNotice(root,text,again=retry){
     const notice=document.createElement('p');
-    notice.setAttribute('role','status');
+    notice.className='gn-retry';notice.setAttribute('role','status');
     notice.textContent=text+' ';
     const button=document.createElement('button');
     button.type='button';button.className='ug-link';button.textContent='Tentar novamente';
@@ -235,7 +235,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       return;
     }
     if(!settled){
-      root.insertAdjacentHTML('afterbegin','<p role="status">Carregando o arquivo…</p>');
+      root.insertAdjacentHTML('beforeend','<p role="status">Carregando o arquivo…</p>');
     }else if(!loaded){
       retryNotice(root,'Não consegui carregar o arquivo de grifos.');
     }else if(/^[a-f0-9-]{36}$/.test(id)&&![...root.querySelectorAll('[data-grifo]')].some(a=>a.dataset.grifo===id)){
@@ -463,7 +463,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     target.innerHTML=hero({id:'preview',headline:content.headline});
     reader(target.firstElementChild,{},content,index);
   }
-  return {open,preview,load,settled:()=>settled,failed:()=>settled&&!loaded,canRetry:()=>canRetry,retryNotice,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  return {open,preview,load,settled:()=>settled,failed:()=>settled&&!loaded,canRetry:()=>canRetry||!!listRequest,retryNotice,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

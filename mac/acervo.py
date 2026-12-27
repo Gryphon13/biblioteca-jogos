@@ -162,6 +162,8 @@ def acknowledge(receipt):
         raise ValueError('Contagens incompletas')
     body=dict(action='saved',exportedAt=receipt['exportedAt'],counts=counts,
               baseline=receipt['baseline'],reduced=receipt['reduced'],warning=bool(receipt['reduced']))
+    if valid_stamp(receipt.get('confirmedAt')) and timestamp(receipt['confirmedAt'])<timestamp(receipt['exportedAt']):
+        body['confirmedAt']=receipt['confirmedAt']
     if receipt.get('interrupted') and timestamp(receipt['interruptedAt'])<timestamp(receipt['exportedAt']):
         body.update(interrupted=receipt['interrupted'],interruptedAt=receipt['interruptedAt'],
                     interruptedLows=receipt.get('interruptedLows',{}))
@@ -238,9 +240,12 @@ def timestamp(value):
     return datetime.fromisoformat(value.replace('Z','+00:00'))
 
 
-def valid_stamp(value, now):
+def valid_stamp(value, now=None):
     try:
-        return timestamp(value)<=now+timedelta(minutes=1)
+        stamp=timestamp(value)
+        # Recibos antigos já foram validados quando o arquivo chegou. Um
+        # ajuste posterior no relógio não deve eliminar uma queda registrada.
+        return now is None or stamp<=now+timedelta(minutes=1)
     except ValueError:
         return False
 
@@ -301,7 +306,7 @@ def backup(now, force, last, staged=False):
     waiting=last.get('confirming') or last.get('error')=='ConfirmacaoPendente'
     # O Python antigo tolerava separadores que o servidor rejeita. Conservar
     # os grupos, sem inventar uma hora para um incidente sem data válida.
-    if ('interruptedAt' in last or last.get('interrupted')) and not valid_stamp(last.get('interruptedAt'),now):
+    if ('interruptedAt' in last or last.get('interrupted')) and not valid_stamp(last.get('interruptedAt')):
         last['reduced']=sorted((set(last.get('reduced',[]))|set(last.pop('interrupted',[]))) & GROUPS)
         last.pop('interruptedAt',None)
         last.pop('interruptedLows',None)
@@ -365,7 +370,7 @@ def backup(now, force, last, staged=False):
         baseline=reference(last)
         # Antes da ug158 o recibo guardava só reduced, sem separar novos avisos.
         lost=set(last.get('newDrops',last.get('reduced',[]))) & GROUPS
-        if lost and valid_stamp(last.get('exportedAt'),now):
+        if lost and valid_stamp(last.get('exportedAt')):
             lows=last.setdefault('interruptedLows',{})
             for group,n in volumes(last).items():
                 if group in lost:

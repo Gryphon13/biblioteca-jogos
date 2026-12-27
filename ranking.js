@@ -1,10 +1,25 @@
 import {entries,rank} from './ranking-art.js?v=ug156';
-// Só retiramos o rodapé automático antigo. O texto salvo continua intacto.
-export function withoutRankShortcut(message){
- return String(message??'').replace(/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/post-[a-f0-9]{8}(?:-\d+)?\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i,'');
+// Só o rodapé antigo de uma pauta com atalho confirmado pode ser substituído.
+const footer=/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/(post-[a-f0-9]{8}(?:-\d+)?)\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i;
+function legacyFooter(text){
+ const match=footer.exec(text);
+ if(match&&/(^| · |\r?\n)Encontra lá no Grifo\.?[ \t]*$/i.test(text.slice(0,match.index)))return match;
 }
-export function rankingMessage(message,post){
- const text=withoutRankShortcut(message);
+export async function registeredRankShortcut(request,row){
+ const c=row.content;
+ if(!c.rankingVersion||c.manualRankLink)return;
+ const matched=legacyFooter(c.whatsapp);
+ if(!matched)return;
+ const origin='post:'+row.id;
+ const [link]=await request('ug_links?select=slug,origin&origin=eq.'+encodeURIComponent(origin));
+ return link?.origin===origin&&link.slug===matched[1]?link.slug:undefined;
+}
+export function withoutRankShortcut(message,slug){
+ const text=String(message??''),match=legacyFooter(text);
+ return match&&slug===match[1]?text.slice(0,match.index):text;
+}
+export function rankingMessage(message,post,slug){
+ const text=withoutRankShortcut(message,slug);
  const call='Veja a lista completa no Instagram.';
  const base=text.replace(/(^| · |\r?\n)Encontra lá no Grifo\.?[ \t]*$/i,(_,sep)=>post?sep+call:'');
  if(!post||base.includes(post))return base;
@@ -42,6 +57,7 @@ export function rankEditor(root,c,api){
  <label>Tipo de nota<select data-key="scoreKind"><option value="">Só a fonte</option><option>Crítica</option><option>Público</option><option>Gryphon</option></select></label>
  <label>Escala<select data-key="scale"><option>100</option><option>10</option><option>5</option></select></label>
  <label><input type="checkbox" data-key="ascending"> Começar pelo primeiro</label>
+ <small>Esta opção muda a numeração e mantém os itens na mesma ordem.</small>
  <label><input type="checkbox" data-key="ties"> Mesma posição para notas iguais</label>
  <label><input type="checkbox" data-key="podium"> Realçar pódio</label>
  <label>Título no Story<input data-key="storyHeadline" maxlength="64" placeholder="Mesmo do feed"></label>

@@ -40,6 +40,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   if(await inspect("innerWidth<=760"))await click('#ce-edit');
   await inspect("document.querySelector('#ce-caption').open=true");
   await edit('#studio-text');await block(()=>go('inicio'),'#studio-text');
+  await inspect("document.querySelector('#ig-date').value='2026-12-27T18:05';document.querySelector('#ig-date').dispatchEvent(new Event('change'))");
   // Duas abas gravam a mesma sugestão. O POST da segunda é recusado.
   await inspect(`window.beforeConflict=fetch;
     window.fetch=async(url,opts)=>{
@@ -47,7 +48,7 @@ export async function audit({send,inspect,until,go,click,wait}){
         const data=JSON.parse(opts.body);
         if(data.id.startsWith('copia-')){
           window.privateCopy={...data,status:'draft',revision:1};
-          return Response.json([privateCopy]);
+          throw Error('Resposta perdida depois de gravar a cópia');
         }
         window.otherTab={...data,status:'draft',revision:1};
         window.localPhoto=data.content.items[0].scene;
@@ -55,6 +56,7 @@ export async function audit({send,inspect,until,go,click,wait}){
         otherTab.content.items[0].scene='tipo:frase';
         return Response.json({},{status:409});
       }
+      if(window.privateCopy&&String(url).includes('/ug_divulgacao?select=*&id=eq.'+privateCopy.id))return Response.json([privateCopy]);
       if(window.otherTab&&String(url).includes('/ug_divulgacao?select=*&id=eq.'+otherTab.id))return Response.json([otherTab]);
       return beforeConflict(url,opts);
     }`);
@@ -67,9 +69,35 @@ export async function audit({send,inspect,until,go,click,wait}){
   await until("window.privateCopy&&document.querySelector('#ce-copy-result')?.textContent.includes('Cópia salva')");
   assert.equal(await inspect("privateCopy.content.caption"),'Texto de teste');
   assert.ok(await inspect("privateCopy.content.items[0].scene===localPhoto"));
-  assert.ok(await inspect('!privateCopy.content.reminderAt && otherTab.content.caption==="Legenda da outra aba"'));
+  assert.ok(await inspect('otherTab.content.reminderAt && !privateCopy.content.reminderAt && otherTab.content.caption==="Legenda da outra aba"'));
   await click('#ce-reopen');
   await until("document.querySelector('#studio-text')?.value==='Legenda da outra aba'");
+  await inspect('window.fetch=beforeConflict');
+  await go('inicio');await go('divulgacao');
+  await until("[...document.querySelectorAll('#ce-index [data-entry]')].some(b=>b.textContent.includes('Sugestão'))");
+  // O banco cria primeiro o rascunho. O arquivamento é a segunda gravação.
+  await inspect(`window.archiveWrites=[];
+    window.fetch=async(url,opts)=>{
+      if(String(url).endsWith('/ug_divulgacao')&&opts?.method==='POST'){
+        window.archiving={...JSON.parse(opts.body),revision:1,status:'draft'};
+        archiveWrites.push('draft');throw Error('Resposta perdida');
+      }
+      if(window.archiving&&String(url).includes('/ug_divulgacao?')&&String(url).includes('id=eq.'+archiving.id)){
+        if(opts?.method==='PATCH'){
+          Object.assign(archiving,JSON.parse(opts.body),{revision:2});
+          archiveWrites.push(archiving.status);
+        }
+        return Response.json([archiving]);
+      }
+      return beforeConflict(url,opts);
+    };
+    window.allow=true;
+    [...document.querySelectorAll('#ce-index [data-entry]')].find(b=>b.textContent.includes('Sugestão')).click()`);
+  await until("!!document.querySelector('#studio-archive')");
+  await click('#studio-archive');
+  await until("window.archiving?.status==='archived'");
+  assert.deepEqual(await inspect('archiveWrites'),['draft','archived']);
+  assert.ok(await inspect("document.querySelector('#ce-conflict').hidden"));
   await inspect('window.fetch=beforeConflict');
   await go('inicio');
   async function dialog(id,field){
@@ -159,6 +187,9 @@ export async function audit({send,inspect,until,go,click,wait}){
         const patch=JSON.parse(opts.body),dateOnly=!patch.status&&patch.content.reminderAt!==gnSaved.content.reminderAt;
         if(dateOnly)window.dateOnly=patch;
         window.gnSaved={...gnSaved,...patch,revision:gnSaved.revision+(dateOnly?0:1)};
+        if(window.loseLinkResponse&&patch.content.editionLink){
+          window.loseLinkResponse=false;throw Error('Resposta perdida depois de gravar o link');
+        }
         return Response.json([gnSaved]);
       }
       if(path.endsWith('/ug-instagram')&&window.gnSaved&&JSON.parse(opts.body).id===gnSaved.id){
@@ -200,7 +231,8 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("document.querySelector('#ce-source').offsetWidth>0 && document.documentElement.scrollWidth<=innerWidth"));
   await until("!!document.querySelector('.ce-placement [data-gn-action=publish]')");
   assert.equal(await inspect("getComputedStyle(document.querySelector('.ce-placement .gn-row h3')).marginBottom"),'16px');
-  await inspect("window.siteLive=true;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
+  await inspect("window.loseLinkResponse=true;window.siteLive=true;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
+  await until("!window.loseLinkResponse&&!document.querySelector('#ce-link-warning').textContent&&document.querySelector('#studio-text').value===gnSaved.content.caption");
   await until("gnSaved.content.caption.includes('/extra/grifo-'+gnSaved.content.grifoId+'/?via=ig')");
   assert.equal(await inspect("document.querySelector('#studio-text').value"),await inspect('gnSaved.content.caption'));
   assert.equal(await inspect('gnSaved.status'),'draft');
@@ -208,6 +240,16 @@ export async function audit({send,inspect,until,go,click,wait}){
     const field=document.querySelector('#studio-text');
     window.originalCaption=field.value;
     window.automaticURL=gnSaved.content.editionLink;
+    field.select();
+    field.dispatchEvent(new InputEvent('beforeinput',{inputType:'insertFromPaste',bubbles:true}));
+    field.value='Outro texto meu.\\n\\n'+automaticURL+'\\n\\n#teste';
+    field.dispatchEvent(new InputEvent('input',{inputType:'insertFromPaste',bubbles:true}));
+  })()`);
+  await click('#studio-save');
+  await until("gnSaved.content.manualEditionLink===automaticURL&&!gnSaved.content.editionLink&&gnSaved.content.caption.includes(automaticURL)");
+  await until("document.querySelector('#studio-alert').textContent===''&&!document.querySelector('#ce-action').disabled");
+  await inspect(`(()=>{
+    const field=document.querySelector('#studio-text');
     field.value=field.value.replace(automaticURL,'');
     field.dispatchEvent(new Event('input',{bubbles:true}));
   })()`);

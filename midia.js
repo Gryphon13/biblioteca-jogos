@@ -76,7 +76,11 @@ document.addEventListener('click',e=>{
     element.allowFullscreen=true;
     element.referrerPolicy='strict-origin-when-cross-origin';
     element.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1';
-  }else element.src=url.href;
+  }else{
+    element.alt=name;
+    element.onload=()=>element.classList.add('ug-loaded');
+    element.src=url.href;
+  }
   player.querySelector('.ug-canvas').append(element);
   player.showModal();
 });

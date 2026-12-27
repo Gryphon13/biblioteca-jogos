@@ -83,6 +83,21 @@ const clock=globalThis.performance;
 let now=0;
 globalThis.performance={now:()=>now};
 try{
+  let calls=0,resume;
+  const returning=setupGrifo({request:async()=>{
+    if(++calls===1)throw Error('Falha rápida');
+    return new Promise(done=>{resume=()=>done([{...edition,featured:true}])});
+  }});
+  await returning.load();
+  assert.ok(returning.failed()&&returning.canRetry());
+  const retry=returning.load();
+  now+=7000;
+  // Ao voltar para a capa, reaproveitar a consulta mesmo antes da resposta.
+  assert.ok(returning.failed()&&returning.canRetry());
+  assert.equal(returning.load(),retry);
+  resume();await retry;
+  assert.equal(returning.feature().id,edition.id);
+  assert.equal(calls,2);
   for(const delay of [9999,10000,20000]){
     const slow=setupGrifo({request:async()=>{now+=delay;throw Error('Sem conexão')}});
     await slow.load();

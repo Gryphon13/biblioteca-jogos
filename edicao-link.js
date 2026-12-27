@@ -5,6 +5,7 @@ const site='https://www.universogryphon.com.br/';
 // O aviso acompanha a pauta durante a sessão, sem armazenar legendas ou erros de rede.
 const issues=new Map();
 export const editionIssue=id=>issues.get(id)||'';
+export const clearEditionIssue=id=>issues.delete(id);
 export const dateGuard=row=>row.updated_at?'&updated_at=eq.'+encodeURIComponent(row.updated_at):'';
 const tooLong='Encurte a legenda para incluir o link do site sem ultrapassar 2.200 caracteres.';
 export const conflict='Esta pauta mudou em outra aba. Copie o que escreveu antes de reabrir.';
@@ -24,6 +25,12 @@ function locate(text,url){
     if(part.startsWith(url)&&/^[)\]}"'”’».,;:!?…]*$/u.test(part.slice(url.length)))
       return m.index+m[0].length-part.length;
   }
+}
+// Uma colagem pode substituir o endereço por outro idêntico em um só evento.
+export function touchesEditionLink(field,url,inputType=''){
+  if(!url||inputType.startsWith('history')||field.selectionStart===field.selectionEnd)return false;
+  const i=locate(field.value,url);
+  return i!=null&&field.selectionStart<i+url.length&&field.selectionEnd>i;
 }
 export function hasSingleEditionLink(text,url){
   const i=url?locate(text,url):undefined;

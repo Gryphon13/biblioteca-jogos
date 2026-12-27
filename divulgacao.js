@@ -1,8 +1,8 @@
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
-import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug158';
+import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug159';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,dateGuard,conflict,hasSingleEditionLink} from './edicao-link.js?v=ug158';
+import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug159';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
@@ -10,7 +10,7 @@ import {pageURL,preferredLink} from './compartilhar.js?v=ug156';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug158';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
-import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ug158';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug159';
 import {paint,checkRank} from './ranking-art.js?v=ug156';
 import {money,shortDate,deadline} from './arte.js?v=ios146';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -166,6 +166,7 @@ export async function mountStudio(root,ctx){
     openingNotice.textContent=value?'Abrindo pauta…':'';
     if(value)box.setAttribute('aria-busy','true');else box.removeAttribute('aria-busy');
   }
+  const rankShortcuts=new Map();
   async function openEntry(id,original=false){
     if(busy||!active())return;
     const seq=++opening;
@@ -183,6 +184,9 @@ export async function mountStudio(root,ctx){
         if(!row&&!current)return missingEntry();
         if(!row)throw Error();
         if(row.id!==id||!row.content)throw Error();
+        const slug=await registeredRankShortcut(request,row).catch(()=>null);
+        if(!active()||seq!==opening)return;
+        rankShortcuts.set(id,slug);
         saved=saved.map(p=>p.id===id?row:p);
         if(!storyEdits.has(id)){
           unavailableStories.delete(id);
@@ -352,10 +356,14 @@ export async function mountStudio(root,ctx){
     if(c.rankingVersion&&needsPostLink(c)){
       const field=$('#studio-wa');
       if(field.dataset.post!==(post||'')){
-        field.value=rankingMessage(c.whatsapp,post);
+        field.value=rankingMessage(c.whatsapp,post,c.manualRankLink?undefined:rankShortcuts.get(current.id));
         field.dataset.post=post||'';
       }
-      $('#studio-wa-hint').hidden=!!post;
+      const hint=$('#studio-wa-hint');
+      const unchecked=rankShortcuts.get(current.id)===null&&!c.manualRankLink;
+      hint.hidden=!!post&&!unchecked;
+      hint.textContent=unchecked?'Não consegui conferir o atalho antigo. Mantive o texto. Confira os links antes de copiar.':
+        'O link entra depois da publicação, quando você registrar o endereço do post no Instagram.';
       if(!field.value.trim())$('#studio-copy-wa').disabled=true;
     }
     const showLink=!!post||(c.grifoId?!!grifoLink:c.extraId?!!extraSource?.published_at&&!extraWarning(c,extraSource):!needsPostLink(c));
@@ -723,9 +731,13 @@ export async function mountStudio(root,ctx){
         let result;
         try{result=await saveEditionLink(app,row,link)}
         catch(err){
-          if(err.message!==conflict)throw err;
           const found=await checkPost(request,row.id,'draft',next).catch(()=>null);
-          if(!found?.matched)return changedFeed(row,found?.row);
+          if(!found?.matched){
+            if(err.message===conflict||found&&(found.row.revision!==row.revision||found.row.updated_at!==row.updated_at))
+              return changedFeed(row,found?.row);
+            throw err;
+          }
+          clearEditionIssue(row.id);
           result=found.row;
         }
         if(!active()||current!==row||!result)return;
@@ -886,7 +898,10 @@ export async function mountStudio(root,ctx){
     const id='copia-'+crypto.randomUUID(),content=structuredClone(current.content);
     delete content.reminderAt;
     if(feedConflict&&content.extraId)content.extraStale=true;
-    if(content.rankingVersion)content.categoryCover=true;
+    if(content.rankingVersion){
+      content.categoryCover=true;
+      if(!content.manualRankLink)content.whatsapp=withoutRankShortcut(content.whatsapp,rankShortcuts.get(current.id));
+    }
     const keep=!!feedConflict||dirty||storyEdits.size||storyConflict;
     let message;
     busy=true;$('fieldset').disabled=true;controls();
@@ -927,7 +942,7 @@ export async function mountStudio(root,ctx){
     mine.value=local();theirs.value=state.remote;
     panel.querySelector('.ce-differences').textContent=key==='story'?'A legenda do Story mudou.':
       !state.row?'Não foi possível ler a versão salva.':
-      'O que mudou · '+(feedDifferences(current,state.row).join(', ')||'Número da revisão');
+      'Diferenças entre as versões · '+(feedDifferences(current,state.row).join(', ')||'Número da revisão');
     panel.querySelector('button:last-child').disabled=busy;
   }
   function changedFeed(target,row){
@@ -1263,7 +1278,7 @@ export async function mountStudio(root,ctx){
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
       <small id="ig-tags" role="status"></small>
       ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
-      ${c.rankingVersion?'<small id="studio-wa-hint">O link entra depois da publicação, quando você registrar o endereço do post no Instagram.</small>':''}
+      ${c.rankingVersion?'<small id="studio-wa-hint"></small>':''}
       <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
       <div id="ig-delivery-box">
         <label>Como publicar<select id="ig-delivery"><option value="manual">Manual · iPhone</option><option value="automatic">Pelo site · confirmar na hora</option><option value="music">Com trilha sonora · iPhone</option></select></label>
@@ -1527,11 +1542,16 @@ export async function mountStudio(root,ctx){
     $('#ig-send').onclick=()=>enqueue();
     $('#ig-cancel').onclick=()=>enqueue(true);
     $('#studio-head').oninput=()=>{change();preview()};
+    let selectedLink=false;
+    $('#studio-text').onbeforeinput=e=>{
+      selectedLink=touchesEditionLink(e.target,c.editionLink,e.inputType);
+    };
     $('#studio-text').oninput=e=>{
       // Se o autor tirar o endereço e depois o digitar de novo, ele passa a ser manual.
-      if(c.editionLink&&(!hasSingleEditionLink(e.target.value,c.editionLink)||!hasSingleEditionLink(c.caption,c.editionLink))){
+      if(c.editionLink&&(selectedLink||!hasSingleEditionLink(e.target.value,c.editionLink)||!hasSingleEditionLink(c.caption,c.editionLink))){
         c.manualEditionLink=c.editionLink;delete c.editionLink;
       }
+      selectedLink=false;
       change();
       const warning=$('#ce-link-warning');
       if(warning.dataset.link&&editionText(c,warning.dataset.link).caption.length<=2200)warning.textContent='';
@@ -1573,9 +1593,13 @@ export async function mountStudio(root,ctx){
       catch{prompt('Copie o texto',text)}
     }
     if($('#studio-wa')){
-      $('#studio-wa').oninput=e=>{c.whatsapp=e.target.value;change()};
+      $('#studio-wa').oninput=e=>{
+        c.whatsapp=e.target.value;
+        if(c.rankingVersion&&c.whatsapp.includes('nogrifo.com.br/post-'))c.manualRankLink=true;
+        change();
+      };
       $('#studio-copy-wa').onclick=()=>copy(c.rankingVersion&&needsPostLink(c)?
-        rankingMessage(c.whatsapp,publishedLink(jobFor(id),id,current.revision)):
+        rankingMessage(c.whatsapp,publishedLink(jobFor(id),id,current.revision),c.manualRankLink?undefined:rankShortcuts.get(id)):
         c.grifoId?editionMessage(c,grifoLink,publishedLink(jobFor(id),id,current.revision)):c.whatsapp);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
@@ -1698,7 +1722,7 @@ export async function mountStudio(root,ctx){
           return rows[0];
         }catch(err){
           if(!active())throw err;
-          const found=await checkPost(request,row.id,reminder?row.status:next,body.content).catch(()=>null);
+          const found=await checkPost(request,row.id,insert?'draft':reminder?row.status:next,body.content).catch(()=>null);
           if(found?.matched)return found.row;
           if(stale||found&&(insert||found.row.revision!==row.revision||found.row.updated_at!==row.updated_at)){
             changedFeed(current,found?.row);
@@ -1738,7 +1762,7 @@ export async function mountStudio(root,ctx){
     const id='ranking-'+crypto.randomUUID(),copy=structuredClone(content);
     copy.date=today();copy.delivery='manual';copy.categoryCover=true;
     if(model)copy.headline='Modelo · '+copy.kind;
-    copy.whatsapp=withoutRankShortcut(copy.whatsapp);
+    copy.whatsapp=withoutRankShortcut(copy.whatsapp,copy.manualRankLink?undefined:rankShortcuts.get(current?.id));
     $('#new-rank').disabled=$('#ce-create').disabled=true;
     try{
       if(!await app.ensureSession())throw Error();

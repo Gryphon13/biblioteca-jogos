@@ -480,6 +480,29 @@ class Confirmacoes(unittest.TestCase):
         self.execute(25)
         self.assertEqual(self.sent[-1]['interruptedLows'],{'picks':0})
 
+    def test_dois_extravios_e_relogio_atrasado(self):
+        original=archive(21)
+        self.good.write_bytes(original)
+        baseline=mac.volumes(mac.validate(self.good))
+        self.exports=[archive(22),archive(23,active=8),archive(24,active=0,picks=0),archive(25)]
+        self.replies=[{}, OSError(), OSError(), dict(hold=True,reduced=['active_games','picks'],baseline=baseline)]
+        self.execute(22)
+        for day in (23,24):
+            with self.assertRaises(mac.ConfirmacaoPendente):
+                self.execute(day)
+            next((self.root/'Pendentes').glob('*.zip')).unlink()
+            # Sem rede, o Mac volta para o dia anterior na próxima tentativa.
+            self.exports.insert(0,b'')
+            with self.assertRaises(zipfile.BadZipFile):
+                self.execute(22)
+            state=json.loads(self.status.read_text())
+            self.assertEqual(state['interruptedAt'],self.sent[-1]['exportedAt'])
+        result=self.execute(25)
+        self.assertTrue(result['hold'])
+        self.assertEqual(self.sent[-1]['confirmedAt'],self.sent[0]['exportedAt'])
+        self.assertEqual(self.sent[-1]['interruptedLows'],{'active_games':0,'picks':0})
+        self.assertEqual(mac.validate(self.good)['exportedAt'][8:10],'22')
+
     def test_agravamento_em_grupo_pendente_antes_do_extravio(self):
         self.good.write_bytes(archive(22))
         baseline=mac.volumes(mac.validate(self.good))

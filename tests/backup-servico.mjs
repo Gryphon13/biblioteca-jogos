@@ -86,3 +86,10 @@ empty=true;
 assert.equal((await call('mac')).status,503);
 assert.ok(health.review.empty);
 console.log('Serviço de backup · isolamento, exportação, entrega, recusa e reconhecimento OK');
+
+for(const bad of [
+  {interrupted:['picks'],interruptedAt:payload.exportedAt},
+  {interruptedLows:{picks:0}},
+  {interrupted:['picks'],interruptedAt:'2025-01-01T00:00:00Z',interruptedLows:{picks:-1}},
+  {reduced:['picks','picks']},{confirmedAt:'ontem'},{confirmedAt:payload.exportedAt}
+])assert.equal((await call('mac',{...payload,...bad})).status,400);

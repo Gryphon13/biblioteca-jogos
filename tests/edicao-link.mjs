@@ -136,3 +136,14 @@ for(const u of [publicExtra,base+post.section,publicExtra.replace('www.',''),pos
 import {hasSingleEditionLink} from '../edicao-link.js';
 assert.ok(hasSingleEditionLink(upgraded.caption,upgraded.editionLink));
 assert.ok(!hasSingleEditionLink(upgraded.caption+'\n\n'+upgraded.editionLink,upgraded.editionLink));
+
+import {touchesEditionLink} from '../edicao-link.js';
+for(const entry of [content,{extraId:id,section:'#extras/'+id,caption:content.caption}]){
+  const auto=editionText(entry,short),value=auto.caption,at=value.indexOf(auto.editionLink);
+  for(const inputType of ['insertFromPaste','insertFromDrop','deleteByCut','insertText']){
+    assert.ok(touchesEditionLink({value,selectionStart:0,selectionEnd:value.length},auto.editionLink,inputType));
+    assert.ok(!touchesEditionLink({value,selectionStart:0,selectionEnd:at},auto.editionLink,inputType));
+  }
+  for(const inputType of ['historyUndo','historyRedo'])
+    assert.ok(!touchesEditionLink({value,selectionStart:0,selectionEnd:value.length},auto.editionLink,inputType));
+}

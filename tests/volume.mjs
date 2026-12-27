@@ -99,3 +99,15 @@ const data={now:iso(6),desk:{},cp:{},feed:{},mail:{},games:{},backup:{at:restore
 const msg=summarize(data,{report:{checks:{}}}).items.find(i=>i.id==='backup').events.map(e=>e.detail).join(' ');
 assert.match(msg,/Escolhas da capa/);
 assert.doesNotMatch(msg,/picks|pinned_news/);
+
+// Um recibo local mais recente que o servidor indica restauração. No mesmo
+// instante prevalece o reconhecimento feito no painel, inclusive após extravio.
+const state20={saved_at:iso(2),review:{stamp:iso(2),baseline:{...baseline,works:20},alerts:{}}};
+const missed={...loss,interrupted:['works'],interruptedAt:iso(3),confirmedAt:iso(2),
+  interruptedLows:{works:19},reduced:['works'],counts:{...baseline,works:20},baseline:{...baseline,works:40}};
+assert.ok(!saved(state20,missed).review.alerts.works);
+assert.equal(saved(state20,{...missed,interruptedLows:{works:10}}).review.alerts.works.low,10);
+const older=saved(state20,{...missed,confirmedAt:iso(3),interrupted:[],interruptedLows:{},counts:{...baseline,works:33}}).review;
+assert.equal(older.alerts.works.before,40);
+assert.equal(older.alerts.works.current,33);
+assert.equal(confirmation(older,iso(4)).hold,true);

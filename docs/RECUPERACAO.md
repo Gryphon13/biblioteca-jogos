@@ -2,6 +2,13 @@
 
 [Manual ilustrado](MANUAL.md) · [Como funciona](FUNCIONAMENTO.md) · [Reinstalação técnica](#instalação-em-banco-vazio) · [Teste do ZIP](#ensaio-integrado)
 
+- [Mac perdido ou roubado](#se-o-mac-for-perdido-ou-roubado)
+- [Jogo ou texto perdido](#perdi-um-jogo-ou-um-texto)
+- [Conflito entre abas](MANUAL.md#conflito-entre-abas)
+- [Aviso de backup](#se-o-backup-der-aviso)
+- [Confirmação presa](#se-uma-confirmação-ficou-presa)
+- [Reinstalar as tarefas do Mac](#reinstalar-as-tarefas-do-mac)
+
 ## Primeiros cinco minutos
 
 1. Pare de repetir a ação que falhou, principalmente uma publicação ou envio. Confira se alguém já recebeu ou se a postagem já existe.
@@ -25,9 +32,9 @@ Se precisar de ajuda, procure quem mantém o site ou abra a conversa do projeto 
 ## Se o Mac for perdido ou roubado
 
 1. Em outro aparelho confiável, siga as [orientações da Apple para perda ou roubo](https://support.apple.com/pt-br/102481). Se o Buscar estava ativo, localize o Mac e marque-o como perdido. Proteja o e-mail e a Conta Apple. Registre a ocorrência se houve roubo.
-2. Avise a manutenção imediatamente. **A chave de backup basta para baixar o ZIP inteiro.** Revogue as sessões e os acessos do aparelho perdido, inclusive os do GitHub e do Supabase. Confira acessos ao iCloud, alterações de conteúdo e publicações desde a perda. Evite incluir dados privados no pedido de ajuda.
+2. Avise a manutenção imediatamente. **A chave de backup basta para baixar o ZIP inteiro.** Revogue as sessões e os acessos do aparelho perdido, inclusive os do GitHub e do Supabase. Revise também as sessões e os acessos à Brevo, ao Registro.br, ao Instagram e ao Substack. Confira acessos ao iCloud, alterações de conteúdo e publicações desde a perda. Evite incluir dados privados no pedido de ajuda.
 3. Com assistência, substitua no servidor os dois resumos, `UG_BACKUP_DIGEST` e `CP_OBSIDIAN_DIGEST`, por resumos de **duas chaves novas e diferentes**. Siga as instruções de [vínculo do Mac](#reinstalar-as-tarefas-do-mac) abaixo. A primeira protege o acervo, a segunda permite sincronizar o Contraponto. Faça a troca mesmo que ainda não tenha outro Mac. Guarde as novas chaves em local privado, fora do repositório e do aparelho perdido.
-4. Confira em leitura se os acessos antigos foram recusados. Preserve uma cópia anterior à perda em outro local privado. No novo Mac, valide o ZIP isoladamente e confira os rascunhos antes de religar a sincronização do Obsidian. Confira primeiro o destino do backup e depois os indicadores separados em Integrações. Considere ainda expostos os arquivos já baixados pelo aparelho perdido.
+4. Peça à manutenção para conferir no projeto em uso se os dois resumos foram atualizados. Confira em leitura se os acessos antigos foram recusados e se os novos funcionam. Não envie chaves nem resumos no relatório. Preserve uma cópia anterior à perda em outro local privado. No novo Mac, valide o ZIP isoladamente e confira os rascunhos antes de religar a sincronização do Obsidian. Confira primeiro o destino do backup e depois os indicadores separados em Integrações. Considere ainda expostos os arquivos já baixados pelo aparelho perdido.
 
 ## Trocar de Mac
 
@@ -43,7 +50,9 @@ O Mac verifica ao entrar na sessão e a cada hora cheia se falta a cópia das **
 
 **Referência inicial** significa que falta histórico para confiar na comparação. Não reconheça sozinho. Peça à manutenção que compare os 32 totais com os de uma cópia independente. Reconhecer essa referência não encerra avisos específicos de cada grupo.
 
-**Limite da comparação.** Uma queda de 100 para 70 e depois para 45 itens pode não disparar alerta. Cada noite é comparada com a referência anterior. Verifique ZIPs datados mais antigos se suspeitar de perda gradual. Ao encerrar o último alerta, a próxima cópia válida sem redução substitui a última boa no Mac.
+**Depois de restaurar um servidor antigo.** A partir da ug159, se o último recibo confirmado no Mac for mais recente que o registro restaurado, o Mac informa quais grupos continuavam em alerta e a referência de cada um. A última cópia boa continua protegida. O menor total mostrado pode abranger apenas o período após a restauração. Compare com os ZIPs anteriores antes de reconhecer a mudança.
+
+**Limite da comparação.** Se o ZIP sumir antes de gerar um recibo local e o total voltar ao normal na noite seguinte, pode não haver registro da queda temporária. Preserve as cópias datadas em local independente. Uma queda de 100 para 70 e depois para 45 itens pode não disparar alerta. Cada noite é comparada com a referência anterior. Verifique ZIPs datados mais antigos se suspeitar de perda gradual. Ao encerrar o último alerta, a próxima cópia válida sem redução substitui a última boa no Mac.
 
 
 1. Abra **Curadoria → Integrações → Backup do acervo**. Se o Mac ficou desligado, entre na sua sessão, confira o acesso à pasta do iCloud Drive e aguarde a próxima verificação. **Obsidian** é um indicador separado.
@@ -58,19 +67,20 @@ O Mac verifica ao entrar na sessão e a cada hora cheia se falta a cópia das **
 
 1. Confirme a versão de Python com `zoneinfo` usada por [instalar.py](../mac/instalar.py), a pasta do iCloud e as permissões. Guarde a chave exclusivamente em `~/Library/Application Support/Universo Gryphon/backup.key`, legível apenas pelo usuário.
 2. Se for preciso substituir a chave, gere localmente 32 bytes aleatórios em hexadecimal. Configure em `UG_BACKUP_DIGEST` nos segredos do Supabase apenas o resumo SHA-256 hexadecimal dos 64 caracteres da chave, sem quebra de linha. A substituição invalida a chave antiga. O [módulo público](../supabase/functions/ug-backup/device.js) lê essa variável. Uma nova implantação não exige editar o módulo.
-3. Crie a pasta **iCloud Drive → Universo Gryphon → Backups** se ela faltar. Com as ferramentas de desenvolvimento do Mac instaladas, execute `python3 mac/auxiliar.py`. Abra **Backup do Grifo** em **Aplicativos** da sua pasta de usuário. Selecione somente **Backups** dentro de **Universo Gryphon** e clique em **Autorizar Backups**. O [auxiliar](../mac/Backup.swift) recusa outras pastas. Não conceda acesso total ao disco. Repita a escolha se mudar de Mac ou se a autorização falhar.
+3. Crie a pasta **iCloud Drive → Universo Gryphon → Backups** se ela faltar. Com as ferramentas de desenvolvimento do Mac instaladas, execute `python3 mac/auxiliar.py`. Abra **Backup do Grifo** em **Aplicativos** da sua pasta de usuário. Selecione somente **Backups** dentro de **Universo Gryphon** e clique em **Autorizar Backups**. A janela fecha sem mensagem. O [auxiliar](../mac/Backup.swift) recusa outras pastas. Não conceda acesso total ao disco. Repita a escolha se mudar de Mac ou se a autorização falhar.
 4. Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele substitui a instalação local e inicia o agente `br.gryphon.acervo`. Compare o código instalado com [acervo.py](../mac/acervo.py). O Mac relê o ZIP definitivo antes de confirmar a hora da exportação e o aviso de volume em `private.ug_backup_health`. A confirmação não comprova a sincronização na nuvem.
-5. Confira a próxima cópia devida, o indicador no site e o arquivo em outro aparelho. Preserve a instalação anterior pausada até concluir a comparação.
+5. Se a ativação falhar nas três tentativas do instalador, considere a rotina parada. Não apague as cópias. Anote a mensagem e a hora e peça à manutenção para verificar a sessão do Mac, as permissões e o registro de `br.gryphon.acervo`. Após corrigir o problema, execute o instalador uma vez e confira a próxima entrega. Enquanto isso, abra **Minha conta → Backup do Universo Gryphon → Baixar acervo completo (.zip)** e guarde a cópia em local privado.
+6. Confira a próxima cópia devida, o indicador no site e o arquivo em outro aparelho. Preserve a instalação anterior pausada até concluir a comparação.
 
 Com o auxiliar, a rotina guarda o ZIP primeiro em `Pendentes` na pasta de suporte do Universo Gryphon. O auxiliar relê o arquivo na pasta autorizada e compara todos os bytes. Se a entrega falhar, não apague a fila. Abra **Backup do Grifo** para renovar o acesso e aguarde a próxima tentativa. Se `pendingOlder` estiver ativo, confira os arquivos anteriores que ainda não puderam ser entregues. A rotina tenta novamente sem baixar outra cópia da mesma noite.
 
 O arquivo `Ultima-copia-validada.zip` fica no Mac fora do iCloud. Uma cópia com queda acentuada vai para `Copia-para-revisao.zip`, preservando a anterior. Os dois arquivos estão no mesmo equipamento. Mantenha também uma cópia independente em local privado.
 
-**Se uma confirmação ficou presa**
+### Se uma confirmação ficou presa
 
 1. Guarde cópias privadas de `resultado.json`, dos ZIPs e de `Pendentes` antes de intervir. No Finder, use **Ir → Ir para a pasta** e abra `~/Library/Application Support/Universo Gryphon`. Não edite o resultado nem marque uma entrega manualmente.
-2. Se o arquivo sumiu ou ficou ilegível, a ug158 permite confirmar a próxima noite válida, preservando a referência anterior. Os ilegíveis ficam separados da fila efetiva. Verifique também `Pendentes/Conferir` para arquivos de mesmo nome com conteúdo diferente. A identificação por conteúdo vale a partir da gravação da primeira impressão digital pela ug158. Para pendências antigas, a conferência usa data e contagens disponíveis.
-3. Compare `file` com `deliveredFile` em `resultado.json`. O segundo pode indicar um nome alternativo quando o destino já continha outro ZIP. Nomes como “cópia.zip” são ignorados. Não force a entrada de um arquivo renomeando-o.
+2. Se o arquivo sumiu ou ficou ilegível, a ug158 permite confirmar a próxima noite válida, preservando a referência anterior. O ZIP ilegível permanece em `Pendentes` e a rotina o ignora ao confirmar os demais arquivos. Verifique também `Pendentes/Conferir` para arquivos de mesmo nome com conteúdo diferente. A identificação por conteúdo vale a partir da gravação da primeira impressão digital pela ug158. Para pendências antigas, a conferência usa data e contagens disponíveis.
+3. Compare `file` com `deliveredFile` em `resultado.json`. O segundo pode indicar um nome alternativo quando o destino já continha outro ZIP. Um sufixo numérico, como em “Universo Gryphon 2026-12-27 2.zip”, é aceito. Um nome terminado em “cópia.zip” fica na pasta e é ignorado sem aviso. A pasta **Conferir** não tem limpeza automática. Não force a entrada de um arquivo renomeando-o.
 4. Peça à manutenção para validar cada arquivo separado pelo [ensaio integrado](#ensaio-integrado). Se ele contiver dados que faltam, preserve-o à parte e avalie uma recuperação seletiva. Confira a hora dos dados e os alertas da nova entrega em Integrações antes de tratar o caso como resolvido.
 
 **Atualização de instalações existentes**

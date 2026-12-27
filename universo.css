@@ -183,8 +183,8 @@ dialog [data-back]+:is(h2,strong,div){flex:1;min-width:0;overflow-wrap:anywhere}
 #ug-player .dialog-head{position:static;margin:0 0 8px;gap:12px}
 #ug-player .ug-canvas{aspect-ratio:16/9;max-height:72dvh;width:100%;background:black;border-radius:12px;overflow:hidden}
 #ug-player :is(iframe,img){display:block;width:100%;height:100%;object-fit:contain;border:0}
-#ug-player .ug-canvas:has(>img){aspect-ratio:auto}
-#ug-player .ug-canvas>img{height:auto;max-height:72dvh}
+#ug-player .ug-canvas:has(>img.ug-loaded){aspect-ratio:auto}
+#ug-player .ug-canvas>img.ug-loaded{height:auto;max-height:72dvh}
 #ug-player .ug-link{display:inline-block;margin:14px 2px 2px}
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
  .ug-filters{display:none}
@@ -718,6 +718,8 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 [data-extra-share]{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 
 /* Grifo nosso · as páginas ocupam a mesma célula, sem mover a navegação ao trocar. */
+.ug-hero.gn-wait{display:block;text-align:center}
+.gn-retry .ug-link{min-height:44px;padding-inline:10px}
 .ug-hero:is(.gn-wait,.gn-fallback),.gn-reader:has(.gn-page>h1){min-height:clamp(365px,41vw,510px)}
 @media(max-width:760px){.ug-hero:is(.gn-wait,.gn-fallback),.gn-reader:has(.gn-page>h1){min-height:clamp(420px,125vw,580px)}}
 #choice [role=status] .ug-link{min-height:44px}

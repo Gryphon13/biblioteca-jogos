@@ -19,6 +19,8 @@ export function saved(state,body,now=Date.now()){
   for(const list of [reduced,interrupted]){
     if(!Array.isArray(list)||list.length>groups.length||new Set(list).size!==list.length||list.some(k=>!groups.includes(k)))return {error:400};
   }
+  const confirmed=Date.parse(body.confirmedAt);
+  if(body.confirmedAt!==undefined&&(typeof body.confirmedAt!=='string'||!Number.isFinite(confirmed)||confirmed>=at))return {error:400};
   const lostAt=Date.parse(body.interruptedAt);
   const lows=countsOf(body.interruptedLows??{},true);
   if(!lows||Object.keys(lows).some(k=>!interrupted.includes(k)))return {error:400};
@@ -35,16 +37,21 @@ export function saved(state,body,now=Date.now()){
   // Uma instalação antiga pode não conhecer a contagem de jogos ativos.
   // Um computador novo não pode zerar o histórico do servidor.
   const reference=prev.baseline||local;
+  const restored=!prev.baseline||confirmed>last;
   if(!prev.baseline&&(groups.some(k=>!Object.hasOwn(reference,k))||state.warning||body.warning)){
     alerts.setup={id:stamp};
   }
   for(const k of groups){
-    const n=counts[k],before=reference[k]??n,open=alerts[k];
-    const drop=before>0&&(n===0||(before>=10&&n*2<=before));
+    const n=counts[k],open=alerts[k];
+    const resume=restored&&reduced.includes(k);
+    const before=resume&&!open?(local[k]??reference[k]??n):(reference[k]??n);
+    const dropped=value=>before>0&&(value===0||(before>=10&&value*2<=before));
+    const drop=dropped(n);
     // Manter os alertas do Mac ao reconstruir o servidor. Uma alteração
     // já reconhecida não deve reabrir quando a resposta se perde.
-    const lost=interrupted.includes(k)&&(!Number.isFinite(last)||lostAt>last);
-    const recovered=(!prev.baseline&&reduced.includes(k))||lost;
+    const lost=interrupted.includes(k)&&(!Number.isFinite(last)||lostAt>last)&&
+      (!Object.hasOwn(lows,k)||dropped(lows[k]));
+    const recovered=resume||lost;
     if(open||drop||recovered){
       const low=lost?Math.min(n,lows[k]??n):n;
       const worse=!open||low<open.low||(open.current>=before&&drop);

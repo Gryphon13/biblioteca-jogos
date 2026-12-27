@@ -20,7 +20,7 @@ function send(method,params={}){return new Promise((ok,bad)=>{
 const current=++id,handler=e=>{const reply=JSON.parse(e.data);if(reply.id!==current)return;socket.removeEventListener('message',handler);if(reply.error)bad(Error(JSON.stringify(reply.error)));else ok(reply.result)};
 socket.addEventListener('message',handler);socket.send(JSON.stringify({id:current,method,params}));})}
 const inspect=async expression=>{const response=await send('Runtime.evaluate',{expression,returnByValue:true});if(response.exceptionDetails)throw Error(response.exceptionDetails.exception?.description);return response.result.value};
-const until=async expression=>{for(let i=0;i<120;i++){if(await inspect(expression))return;await wait(180)}console.log(await inspect('[document.body.innerText.slice(0,290),document.documentElement.dataset.access,location.href,window.books?.length,performance.getEntriesByType("resource").slice(-4).map(e=>e.name.slice(0,60))]'));throw Error(expression)};
+const until=async expression=>{for(let i=0;i<120;i++){if(await inspect(expression))return;await wait(180)}console.log(await inspect('[document.body.innerText.slice(0,290),document.documentElement?.dataset.access,location.href,window.books?.length,performance.getEntriesByType("resource").slice(-4).map(e=>e.name.slice(0,60))]'));throw Error(expression)};
 await send('Page.enable');await send('Runtime.enable');
 socket.addEventListener('message',e=>{const o=JSON.parse(e.data);if(o.method==='Runtime.exceptionThrown')console.log(o.params.exceptionDetails.exception.description)});
 const go=async route=>{await inspect("location.hash='"+route+"'");await wait(400)};
@@ -338,7 +338,7 @@ if(process.argv[4]==='auditoria'){
   assert.equal(await inspect("document.querySelector('#ce-library').hidden"),false);
 }
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?failed=1#painel/catalogar'});
-await until("location.search.includes('failed=1')&&document.documentElement.dataset.access==='visitor'&&document.body.innerText.includes('Entrar para acessar a curadoria')");
+await until("location.search.includes('failed=1')&&document.documentElement?.dataset.access==='visitor'&&document.body.innerText.includes('Entrar para acessar a curadoria')");
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&slow=1#painel/catalogar'});
 await until("typeof window.finishCheck==='function'");
 assert.ok(await inspect("document.body.innerText.includes('Conferindo sua sessão…')&&!document.body.innerText.includes('Entrar para acessar a curadoria')"));
@@ -1219,7 +1219,7 @@ await click('#ug-modal [data-back]');
 console.log('Voltar, salvar na ficha e compartilhar o grifo com a capa OK');
 // Terceira visita com uma conta comum.
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?member=mock#inicio'});
-await until("location.search.includes('member') && document.documentElement.dataset.access==='visitor' && !!document.querySelector('.mira [data-work=test]')");
+await until("location.search.includes('member') && document.documentElement?.dataset.access==='visitor' && !!document.querySelector('.mira [data-work=test]')");
 const noControls=async()=>assert.equal(await inspect("!!document.querySelector('[data-mira-edit],[data-grip],[data-arrange]:not([hidden]),[data-pin],[data-video-pin],[data-unpin-media],[data-rate-work],[data-rate-series]')"),false);
 await noControls();
 await go('analises');

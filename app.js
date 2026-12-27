@@ -5,8 +5,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug156';
 import {startVisits,trackOpen} from './audiencia.js?v=ug156';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug158';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug158';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug159';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug159';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -151,6 +151,8 @@ function showToast(message,undo) {
   toastTimer=setTimeout(()=>{
     t.classList.remove('show');t.querySelector('button')?.remove();
     if(dialog)home();
+    // Manter a região de status na árvore de acessibilidade entre avisos.
+    toastTimer=setTimeout(()=>t.replaceChildren(),220);
   },undo?5500:2700);
 }
 function applyTheme(theme, persist = true) {

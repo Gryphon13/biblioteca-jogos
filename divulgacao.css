@@ -98,6 +98,9 @@
 .rank-actions{flex-wrap:wrap}
 .rank-fields button{min-height:44px;min-width:44px;background:var(--control-bg);color:var(--accent);border-radius:14px;border:1px solid var(--ug-rule);padding:7px}
 .rank-sequence>div{margin:6px 0;cursor:grab}
+.rank-sequence>div:has([data-ties]){display:grid;grid-template-columns:minmax(0,1fr) repeat(3,44px);margin-block:12px}
+.rank-sequence>div:has([data-ties]) [data-go]{grid-column:1/-1}
+#ug-studio .ce-conflict [role=alert]{margin-bottom:10px}
 .rank-sequence [data-go]{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
 #ug-studio .rank-sequence [data-position][data-ties]{width:110px;max-width:100%}
 #ug-studio .rank-sequence [data-position]{width:58px;min-height:44px;padding:6px}

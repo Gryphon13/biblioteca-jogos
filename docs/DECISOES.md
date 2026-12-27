@@ -77,7 +77,7 @@ Em 27/12/2026, Fábio confirmou a manutenção dos endereços escritos por ele.
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-037 | Na legenda do Feed do Grifo nosso e do Grifo Extra, só retirar automaticamente o link marcado como inserido pela Central. Na dúvida, manter o que foi escrito. | Complementa UG-035. Conferir o último parágrafo de um Extra antigo, inclusive um endereço sem www ou digitado de novo. Ao despublicar, o autor continua responsável por avaliar se o destino abre. |
+| UG-037 | Na legenda do Feed do Grifo nosso e do Grifo Extra, só retirar automaticamente o link marcado como inserido pela Central. Na dúvida, manter o que foi escrito. | Complementa UG-035. Conferir o último parágrafo de um Extra antigo, inclusive um endereço sem www, digitado de novo ou colado sobre a legenda inteira com o mesmo link e as mesmas hashtags. Ao despublicar, o autor continua responsável por avaliar se o destino abre. |
 
 ## Como acrescentar uma decisão
 

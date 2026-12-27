@@ -69,7 +69,7 @@ export function records(posts,jobs,sources){
   // Um envio de e-mail, uma aprovação ou um lembrete nunca comprovam publicação.
   const rows=posts.map(({id,content:c,status,updated_at})=>{
     const live=jobs.find(j=>j.post===id&&j.state==='sent');
-    return {post:id,title:c.headline,kind:c.kind||'Instagram',platform:'Instagram',
+    return {post:id,title:id.startsWith('copia-')?'Cópia '+id.slice(6,10).toUpperCase()+' · '+c.headline:c.headline,kind:c.kind||'Instagram',platform:'Instagram',
       date:day(live?.updated||live?.due||updated_at||c.date),image:c.albumCover?.scene||c.items[0]?.scene,
       state:live?'sent':status==='approved'?'draft':status,approved:status==='approved',
       reminder:!live&&status!=='archived'&&day(c.reminderAt),source:c.grifoId||c.extraId};
