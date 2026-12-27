@@ -23,6 +23,9 @@ const test=destinations({title:'Uma & Outra (JP)',stores:{PS5:'https://store.pla
 assert(test.search&&test.links.every(l=>l.search&&l.url.includes('Uma%20%26%20Outra')));
 assert.equal(pageOf('#lancamentos/radar'),'radar');
 assert(fromInstagram('?utm_source=instagram','',''));
+assert(fromInstagram('?via=ig','',''));
+assert(!fromInstagram('?via=ig&utm_source=facebook','',''));
+assert(!fromInstagram('?via=ig-extra','',''));
 assert(fromInstagram('','https://l.instagram.com/',''));
 assert(fromInstagram('','','iPhone Instagram 345'));
 assert(!fromInstagram('','https://fakeinstagram.com/',''));

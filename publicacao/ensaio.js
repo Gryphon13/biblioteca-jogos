@@ -1,4 +1,4 @@
-import {startVisits} from '../audiencia.js?v=ios144';
+import {startVisits} from '../audiencia.js?v=ug156';
 const essay=document.querySelector('main').dataset.publicArticle;
 if(essay)for(const link of document.querySelectorAll('main > a')){
   const target=new URL(link.href);

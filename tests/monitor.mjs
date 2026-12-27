@@ -67,3 +67,12 @@ import {isGrifoPage} from '../supabase/functions/ug-monitor/signals.js';
 for(const src of ['/go.js','/go.js?v=128','/go.js?v=ios129'])assert.ok(isGrifoPage(`No Grifo<script defer src="${src}"></script>`));
 for(const src of ['/go.js.bak','https://elsewhere/go.js','/go.js?v='])assert.ok(!isGrifoPage(`No Grifo<script src="${src}"></script>`));
 assert.ok(!isGrifoPage('<script src="/go.js"></script>'));
+
+const backup=(h,warning=false)=>summarize({now,desk:{},cp:{},mail:{},feed:{},games:{},
+  backup:{at:new Date(Date.parse(now)-h*3600000).toISOString(),warning}},{report:{checks:{}}}).items.find(i=>i.id==='backup');
+assert.equal(backup(47).alert,false);
+assert.equal(backup(48).alert,true);
+assert.equal(backup(1,true).state,'warn');
+const {incidentKey}=await import('../supabase/functions/ug-monitor/signals.js');
+assert.notEqual(incidentKey(backup(1,true)),incidentKey(backup(48,true)));
+assert.equal(backup(1).state,'ok');

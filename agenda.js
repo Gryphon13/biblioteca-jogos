@@ -77,6 +77,7 @@ export function radarSelection(rows,calendar){
   }).filter(Boolean);
 }
 export function fromInstagram(search,referrer,agent){
-  if(new URLSearchParams(search).get('utm_source')?.toLowerCase()==='instagram'||/\bInstagram\b/i.test(agent))return true;
+  const params=new URLSearchParams(search),campaign=params.get('utm_source')?.toLowerCase();
+  if(campaign==='instagram'||(!campaign&&params.get('via')==='ig')||/\bInstagram\b/i.test(agent))return true;
   try{return /(^|\.)instagram\.com$/i.test(new URL(referrer).hostname)}catch{return false}
 }

@@ -1,7 +1,22 @@
 // Só o link inserido pela Central pode ser retirado automaticamente.
-import {taggedLink} from './audiencia.js?v=ios144';
+import {taggedLink} from './audiencia.js?v=ug156';
 
 const site='https://www.universogryphon.com.br/';
+// O aviso acompanha a pauta durante a sessão, sem armazenar legendas ou erros de rede.
+const issues=new Map();
+export const editionIssue=id=>issues.get(id)||'';
+export const dateGuard=row=>row.updated_at?'&updated_at=eq.'+encodeURIComponent(row.updated_at):'';
+const tooLong='Encurte a legenda para incluir o link do site sem ultrapassar 2.200 caracteres.';
+const conflict='A pauta mudou em outra edição. Reabra a pauta para conferir o link.';
+function locate(text,url){
+  // Pontuação externa pode delimitar um endereço. Não trocar o prefixo de outro.
+  const tokens=[...text.matchAll(/\S+/g)];
+  for(let i=tokens.length-1;i>=0;i--){
+    const m=tokens[i],part=m[0].replace(/^[([{"'“‘«]+/u,'');
+    if(part.startsWith(url)&&/^[)\]}"'”’».,;:!?…]*$/u.test(part.slice(url.length)))
+      return m.index+m[0].length-part.length;
+  }
+}
 export function essayCaption(c,link){
   if(!/^#contraponto\/ler\/[^/?#]+$/.test(c.section)||!link)return;
   const caption=c.caption.replace('Link na bio.',taggedLink(link,'ig'));
@@ -12,7 +27,8 @@ export function editionMessage(c,link,post){
   const text=c.whatsapp;
   const address=link?taggedLink(link,'wa'):post;
   for(const url of [site+c.section,site+'?via=wa'+c.section]){
-    if(text.split(/\s+/).includes(url))return text.replace(url,address||'').trim();
+    const at=locate(text,url);
+    if(at!=null)return (text.slice(0,at)+(address||'')+text.slice(at+url.length)).trim();
   }
   return !address||/https?:/.test(text)?text:text+'\n'+address;
 }
@@ -24,29 +40,32 @@ export function editionText(content,link){
   const direct=site+c.section;
   const page=site+'extra/'+(c.grifoId?'grifo-'+c.grifoId:c.extraId)+'/';
   // Nas pautas antigas do Extra, o endereço automático era o último parágrafo.
-  const legacy=c.extraId&&[direct,page,taggedLink(direct,'ig'),taggedLink(page,'ig')]
+  const legacy=c.extraId&&!c.manualEditionLink&&[direct,page,taggedLink(direct,'ig'),taggedLink(page,'ig')]
     .find(s=>c.caption.endsWith('\n\n'+s));
   const old=c.editionLink||legacy;
   // Só trocar o endereço inteiro. Outro link escrito pelo autor pode ter o mesmo prefixo.
-  const tokens=[...c.caption.matchAll(/\S+/g)];
-  const locate=url=>tokens.findLast(m=>m[0]===url)?.index;
-  if(old&&locate(old)==null)return c; // O autor retirou ou editou o endereço.
+  const find=url=>locate(c.caption,url);
+  const tracked=old||c.manualEditionLink;
+  if(tracked&&find(tracked)==null)return c; // O autor retirou ou editou o endereço.
   if(!link){
     if(old){
-      const i=locate(old);
+      const i=find(old);
+      // Se o autor incorporou o endereço numa frase, mantenha a frase intacta.
+      if((i&&!/\s/.test(c.caption[i-1]))||/\S/.test(c.caption[i+old.length]||''))return c;
       c.caption=c.caption.slice(0,i).replace(/(?:\r?\n\r?\n|^)(?:Veja no site · )?$/,'')+c.caption.slice(i+old.length);
       delete c.editionLink;
     }
     return c;
   }
   const url=taggedLink(link,'ig');
-  const previous=old||[url,link,direct,page,taggedLink(page,'ig'),site+'?via=ig'+c.section].find(s=>locate(s)!=null);
+  const previous=tracked||[url,link,direct,page,taggedLink(page,'ig'),site+'?via=ig'+c.section].find(s=>find(s)!=null);
   if(previous){
-    if(old&&old.startsWith('https://nogrifo.com.br/')&&!url.startsWith('https://nogrifo.com.br/'))return c;
-    if(old&&!new URL(old).hash&&new URL(url).hash)return c;
-    const i=locate(previous);
+    if(previous.startsWith('https://nogrifo.com.br/')&&!url.startsWith('https://nogrifo.com.br/'))return c;
+    if(!new URL(previous).hash&&new URL(url).hash)return c;
+    const i=find(previous);
     c.caption=c.caption.slice(0,i)+url+c.caption.slice(i+previous.length);
     if(old)c.editionLink=url;
+    else c.manualEditionLink=url; // Reconhecer o atalho ao reabrir, sem removê-lo ao despublicar.
   }else{
     const at=c.caption.search(/(?:\r?\n)+(?:#[^\s#]+\s*)+$/u);
     const end=at<0?c.caption.length:at;
@@ -58,26 +77,33 @@ export function editionText(content,link){
 
 export async function saveEditionLink(app,row,link){
   if(row.status!=='draft')return;
+  issues.delete(row.id);
   const content=editionText(row.content,link);
-  if(content.caption===row.content.caption)return;
-  if(content.caption.length>2200)throw Error('Encurte a legenda para incluir o link do site.');
-  if(!await app.ensureSession())throw Error();
-  const [updated]=await app.api('/rest/v1/ug_divulgacao?id=eq.'+encodeURIComponent(row.id)+'&status=eq.draft&revision=eq.'+row.revision,
-    {method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({content})});
-  if(!updated)throw Error();
-  return updated;
+  if(content.caption===row.content.caption&&content.manualEditionLink===row.content.manualEditionLink)return;
+  try{
+    if(content.caption.length>2200)throw Error(tooLong);
+    if(!await app.ensureSession())throw Error();
+    const [updated]=await app.api('/rest/v1/ug_divulgacao?id=eq.'+encodeURIComponent(row.id)+'&status=eq.draft&revision=eq.'+row.revision+dateGuard(row),
+      {method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({content})});
+    if(!updated)throw Error(conflict);
+    return updated;
+  }catch(err){
+    const note=[tooLong,conflict].includes(err?.message)?err.message:'Não consegui salvar o link. Confira a conexão e reabra a pauta.';
+    issues.set(row.id,note);
+    throw Error(note);
+  }
 }
 
 // A publicação também pode ocorrer fora do editor de divulgação.
 export async function updateDrafts(app,key,row,visible){
-  const rows=await app.api('/rest/v1/ug_divulgacao?select=id,revision,status,content&status=eq.draft&content->>'+key+'=eq.'+encodeURIComponent(row.id));
+  const rows=await app.api('/rest/v1/ug_divulgacao?select=id,revision,status,updated_at,content&status=eq.draft&content->>'+key+'=eq.'+encodeURIComponent(row.id));
   const failed=[];
   for(const draft of rows){
     const c=draft.content;
     if(c[key]!==row.id||!c.caption)continue;
     if(visible&&key==='grifoId'&&row.revision!==c.grifoRevision)continue;
     try{await saveEditionLink(app,draft,visible?site+c.section:null)}
-    catch{failed.push(c.headline||draft.id)}
+    catch(err){failed.push((c.headline||draft.id)+' · '+err.message)}
   }
   if(failed.length)app.toast('Confira o link na Central · '+failed.join(' · '));
 }

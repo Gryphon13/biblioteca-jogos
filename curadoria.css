@@ -58,6 +58,9 @@
 .cr-over>span:last-child{font-size:1.65em;margin-left:auto;color:var(--muted)}
 #curadoria .cr-queue{margin-top:20px;padding-top:18px;border-top:1px solid var(--ug-rule)}
 .cr-queue a{color:var(--cr-blue);min-height:46px}
+#curadoria .cr-box:has(#cr-visitor) .cr-queue{display:grid;gap:16px;margin-bottom:16px}
+#curadoria #cr-grifos>p{margin-block:12px 16px}
+#curadoria #cr-grifos .gn-row h3{margin:6px 0 16px}
 #curadoria .cr-tools button{background:var(--cr-pane);border-radius:16px;min-height:54px}
 .cr-tools .cr-svg{color:var(--cr-blue)}
 .cr-pin{padding:17px 0;line-height:1.5}

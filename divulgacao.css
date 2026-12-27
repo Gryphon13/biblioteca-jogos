@@ -18,8 +18,9 @@
 #ug-studio .studio-switch [aria-pressed=true],#studio-approve,#studio-save,#studio-download{background:#2155a4;color:#fff}
 #studio-state{color:var(--accent);font-size:14px}
 #studio-count{text-align:right;margin-top:-12px}
-#studio-alert{margin:0;font-size:14px;line-height:1.45}
-#studio-alert:empty,#ug-studio [hidden]{display:none!important}
+#studio-alert,#ce-link-warning{margin:0;font-size:14px;line-height:1.45}
+#studio-alert:empty,#ce-link-warning:empty,#ug-studio [hidden]{display:none!important}
+#ce-link-warning{color:var(--cr-amber)}
 #ug-studio .tool{min-height:44px}
 #ug-studio button:disabled{opacity:.55}
 @media(max-width:760px){

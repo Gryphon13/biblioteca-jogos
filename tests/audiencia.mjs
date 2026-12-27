@@ -12,6 +12,10 @@ for(const tag of ['ig-pessoal','ig-profissional','ig-gryphon','ig-bio','whatsapp
   assert.equal(sourceOf(new URL(campaign(tag)).search,'',false),tag);
 }
 assert.equal(sourceOf('?utm_source=instagram&utm_content=something','',''),'instagram');
+assert.equal(sourceOf('?via=ig','',false),'instagram');
+assert.equal(sourceOf('?via=ig&utm_source=instagram&utm_content=link_in_bio','',false),'ig-bio');
+assert.equal(sourceOf('?via=ig&utm_source=youtube','',false),'youtube');
+assert.equal(sourceOf('?via=ig-extra','',false),'direto');
 assert.equal(sourceOf('','https://l.instagram.com/abc',false),'instagram');
 assert.equal(pageOf('#painel'),null);
 assert.equal(pageOf('#colecoes?sem=Infantil'),'colecoes');

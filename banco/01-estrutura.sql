@@ -5,6 +5,15 @@ create schema private;
 create schema if not exists ug_dispatch;
 revoke all on schema ug_dispatch from public, anon, authenticated, service_role;
 
+create table private.ug_backup_health (
+  singleton boolean primary key default true check (singleton),
+  started timestamptz not null default now(), saved_at timestamptz, warning boolean not null default false
+);
+alter table private.ug_backup_health enable row level security;
+revoke all on private.ug_backup_health from public, anon, authenticated, service_role;
+grant select on private.ug_backup_health to service_role;
+insert into private.ug_backup_health default values;
+
 create table private.contact_quota (
   bucket text not null,
   expires_at timestamp with time zone not null,

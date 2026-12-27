@@ -46,6 +46,20 @@ O primeiro levantamento consolida decisões de Fábio disponíveis até **26/12/
 | UG-024 | Ensaiar recuperação fora do ambiente real e testar envios com serviços simulados. | Não publicar material de teste nem alterar o acervo ao verificar o projeto. Comparar dados, privacidade, imagens e filas antes de declarar sucesso. |
 | UG-025 | Manter este registro junto do código e um guia acessível ao proprietário. | O histórico diário registra o que mudou. Aqui fica o motivo. A cada mudança relevante revisar as instruções e os exemplos. |
 
+## Deliberações da ug156
+
+Fábio confirmou as decisões abaixo em 26/12/2026. Estão em vigor. Consulte o [manual](MANUAL.md), o [guia técnico](FUNCIONAMENTO.md) e o [roteiro de recuperação](RECUPERACAO.md).
+
+| ID | Área e decisão | Motivo e como conferir |
+|---|---|---|
+| UG-026 | Revisão independente. Incluir a perspectiva cética nas auditorias do visitante, administrador e direção de arte. | Procurar contraexemplos e testar o uso real, inclusive tocar em um ponto fixo do carrossel. Registrar o que não foi testado. |
+| UG-027 | Carta. Complementa UG-019 e substitui a promessa semanal. Fábio escreve quando houver material e só inicia o envio com pelo menos dez inscrições confirmadas. | Evitar compromisso de calendário. Com nove, permitir a prova privada e bloquear o início. Com dez, exigir confirmação. Uma retomada só alcança reservas pendentes. |
+| UG-028 | Custos. Manter a Brevo dentro da cota gratuita. Só o proprietário pode autorizar uma exceção essencial antes de comprar créditos. | Complementa UG-002. Se a cota não puder ser verificada, bloquear o envio. Nenhuma despesa está pré-aprovada. |
+| UG-029 | Manutenção. A antiga restrição de trinta dias só para correções após lançar a capa foi encerrada. | Retomar melhorias quando forem úteis ao proprietário. Verificar o impacto no acervo e preservar o histórico. |
+| UG-030 | Central. Mudar só a data do lembrete preserva a aprovação editorial. O lembrete nunca dispara uma publicação. | Alterações simultâneas de texto ou arte exigem nova revisão. Testar também o cancelamento do lembrete e duas abas abertas. |
+| UG-031 | Continuidade. Autorizar o auxiliar do Mac somente para a pasta Backups. Manter cópia privada independente, registrar no servidor a confirmação de validação do Mac e avisar sobre atraso ou redução acentuada. | A data de um ZIP não basta. Conferir permissões, conteúdo, restauração isolada e sincronização na nuvem separadamente. |
+| UG-032 | Identidade no Git. Usar o endereço privado fornecido pelo GitHub para alterações futuras, sem reescrever os commits antigos. | Preservar a autoria sem publicar o endereço pessoal. Conferir autor e responsável pelo commit antes de enviar. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

@@ -56,3 +56,44 @@ assert.match(notes[0],/Longa/);
 const prefix={...post,caption:'Referência '+post.editionLink+'-outra\n\n'+post.editionLink};
 assert.equal(editionText(prefix,short).caption,'Referência '+post.editionLink+'-outra\n\n'+short+'?via=ig');
 assert.equal(editionText(prefix,null).caption,'Referência '+post.editionLink+'-outra');
+
+import {editionIssue,dateGuard} from '../edicao-link.js';
+for(const entry of [content,{extraId:id,section:'#extras/'+id}]){
+  const page=base+entry.section;
+  for(const [start,end] of [['(',')'],['','.'],['“','”.']]){
+    const msg='Confira '+start+page+end;
+    const once=editionText({...entry,caption:msg},short);
+    assert.equal(once.caption,'Confira '+start+short+'?via=ig'+end);
+    assert.equal(editionText(once,null).caption,once.caption);
+    assert.equal(editionText(once,short).caption,once.caption);
+    assert.equal(editionMessage({...entry,whatsapp:msg},short),'Confira '+start+short+'?via=wa'+end);
+  }
+}
+assert.equal(editionMessage({...content,whatsapp:direct+'-outra '+direct},short),direct+'-outra '+short+'?via=wa');
+assert.equal(dateGuard({}),'');
+assert.equal(dateGuard({updated_at:'2026-12-22T11:30:00+00:00'}),'&updated_at=eq.2026-12-22T11%3A30%3A00%2B00%3A00');
+assert.match(editionIssue(draft.id),/2\.200/);
+await assert.rejects(()=>saveEditionLink({...app,api:async()=>[]},draft,direct),/mudou/);
+assert.match(editionIssue(draft.id),/mudou/);
+await saveEditionLink(app,draft,direct);
+assert.equal(editionIssue(draft.id),'');
+
+// Ao reabrir, o atalho digitado na frase continua sendo do autor, inclusive
+// se a página longa voltar a ser o único endereço disponível por um tempo.
+for(const shape of [{extraId:'demo',section:'#extras/demo'},{grifoId:'demo',section:'#escolhas/demo'}]){
+  const direct=base+shape.section;
+  const url='https://nogrifo.com.br/apresentacao';
+  for(const sentence of ['Confira ('+direct+')','Confira '+direct+'.','Confira ('+url+'?via=ig)']){
+    const source={...draft,content:{...shape,caption:sentence}};
+    const api=async(path,opts)=>[{...source,...JSON.parse(opts.body),revision:3}];
+    const written=await saveEditionLink({...app,api},source,url);
+    const reopened=JSON.parse(JSON.stringify(written)).content;
+    assert.equal(reopened.caption,'Confira '+(sentence.endsWith(')')?'('+url+'?via=ig)':url+'?via=ig.'));
+    assert.equal(reopened.editionLink,undefined);
+    assert.equal(reopened.manualEditionLink,url+'?via=ig');
+    assert.deepEqual(editionText(reopened,direct),reopened);
+    assert.deepEqual(editionText(reopened,null),reopened);
+    assert.deepEqual(editionText(reopened,url),reopened);
+    assert.equal(await saveEditionLink({...app,api},written,direct),undefined);
+  }
+}

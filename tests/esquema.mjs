@@ -16,11 +16,13 @@ if(process.argv[2]?.endsWith('index.js')){
  const one=async query=>(await db.query(query)).rows[0];
  try{
   await run(readFileSync(new URL('./servicos-locais.sql',import.meta.url),'utf8'),'provedor local');
-  for(const f of ['01-estrutura','02-funcoes','03-regras','04-agenda'])await run(sql(f),f);
+  for(const f of ['01-estrutura','02-funcoes','03-regras','04-agenda','05-inicial'])await run(sql(f),f);
   await run(sql('02-funcoes').replace('check_function_bodies = off','check_function_bodies = on'),'revalidação das funções');
+  await run(sql('05-inicial'),'repetição segura');
+  await run(readFileSync(new URL('./carta.sql',import.meta.url),'utf8'),'Carta · inscrições e bloqueio');
   const app="('private','public','ug_dispatch')";
   const count=async (from,n)=>assert.equal((await one('select count(*)::int as n from '+from)).n,n,from);
-  await count('pg_tables where schemaname in '+app,60);
+  await count('pg_tables where schemaname in '+app,61);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
   await count('pg_proc where pronamespace::regnamespace::text in '+app,108);
@@ -28,6 +30,10 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',24);
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
+  await count("storage.buckets where id='ug-posts' and not public and file_size_limit=2097152",1);
+  await count("storage.buckets where id='covers' and public and file_size_limit=5242880",1);
+  await count("public.ug_ig_access where status='pending' and sealed is null",2);
+  await run("set role service_role;select public.ug_signals();reset role","monitor inicial");
   await run("set role anon;select * from public.game_cards; select * from public.ug_extra;reset role",'leitura pública');
   await run(`insert into auth.users(id) values('00000000-0000-0000-0000-000000000001');
     insert into library_owner(owner_id) select id from auth.users;
@@ -97,6 +103,9 @@ if(process.argv[2]?.endsWith('index.js')){
   await db.query("insert into public.ug_divulgacao(id,content) values('teste-grifo',$1)",[JSON.stringify({grifoId:g1,grifoRevision:1,headline:'Teste privado',section:'#escolhas/'+g1})]);
   await count("ug_links where origin='post:teste-grifo'",0);
   await db.exec("update public.ug_divulgacao set status='approved' where id='teste-grifo'");
+  const before=await one("select revision,approved_at from ug_divulgacao where id='teste-grifo'");
+  await db.exec(`update ug_divulgacao set content=content||'{"reminderAt":"2026-12-30T18:00:00Z"}' where id='teste-grifo'`);
+  assert.deepEqual(await one("select revision,approved_at from ug_divulgacao where id='teste-grifo' and status='approved'"),before);
   await saveGrifo('save',g1,1,'Revisão');
   await assert.rejects(()=>db.exec("update public.ug_divulgacao set status='approved' where id='teste-grifo'"));
   await assert.rejects(()=>saveGrifo('feature',g1,1));
@@ -126,6 +135,6 @@ if(process.argv[2]?.endsWith('index.js')){
   await assert.rejects(()=>db.exec("update ug_divulgacao set status='approved' where id='teste-extra'"),/Revise/);
   console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
-  console.log('PostgreSQL vazio OK · 60 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

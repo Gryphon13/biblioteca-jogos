@@ -1,0 +1,24 @@
+name: Verificação isolada
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm install --ignore-scripts --prefix "$RUNNER_TEMP/local" @electric-sql/pglite@0.3.14
+      - run: bash tests/verificar.sh "$RUNNER_TEMP/local/node_modules/@electric-sql/pglite/dist/index.js"

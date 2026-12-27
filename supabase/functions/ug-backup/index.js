@@ -65,6 +65,20 @@ Deno.serve(async req=>{
     if(!mac&&!id)return fail();
     const owner=(await read('/rest/v1/library_owner?select=owner_id&limit=1'))[0]?.owner_id;
     if(!owner||(!mac&&id!==owner))return fail();
+    if(mac){
+      const body=await req.json();
+      if(body.action==='saved'){
+        const at=Date.parse(body.exportedAt);
+        if(!Number.isFinite(at)||at>Date.now()+60000||at<Date.now()-48*3600000||typeof body.warning!=='boolean')return fail(400);
+        const db=postgres(Deno.env.get('SUPABASE_DB_URL'),{prepare:false,max:1,connect_timeout:8});
+        try{
+          await db`update private.ug_backup_health set saved_at=${new Date(at).toISOString()},warning=${body.warning}
+            where singleton and (saved_at is null or saved_at<=${new Date(at).toISOString()})`.then(rows=>{if(!rows.count)throw Error()});
+        }finally{await db.end({timeout:1})}
+        return fail(204);
+      }
+      if(body.action)return fail(400);
+    }
     const stamp=new Date().toISOString(),{data,objects}=await snapshot(owner);
     if(!data.games.length||!data.works.length)throw Error();
     const files={},covers=[];

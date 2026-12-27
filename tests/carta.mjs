@@ -51,7 +51,7 @@ sender=correct;
 requests=0;
 assert.equal((await call(signup)).status,200);
 assert.equal(confirmations.length,1);
-assert.ok(confirmations[0].textContent.includes('/carta/?v=ios131#confirmar/x.'));
+assert.ok(confirmations[0].textContent.includes('/carta/?v=ug156#confirmar/x.'));
 assert.ok(confirmations[0].textContent.includes('/carta/#sair/y'));
 console.log('Carta · seleção, remetente simulado, acesso, consentimento e limite OK');
 

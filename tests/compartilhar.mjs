@@ -104,3 +104,11 @@ assert.equal(captured,null);
 await sharePublic(hash,'Grifo','','pick',[],456);
 assert.equal(captured.url,directPage);
 assert.equal(groupLink(captured.url,'123456abcdef'),directPage+'?via=wa&g=123456abcdef');
+
+for(const simulate of [async()=>new Response('',{status:503}),async()=>{throw Error('offline')}]){
+  globalThis.fetch=simulate;
+  captured=null;warning=null;
+  await sharePublic(hash,'Grifo','','pick',[],456);
+  assert.match(warning,/consultar o link/);
+  assert.equal(captured,null);
+}

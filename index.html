@@ -26,12 +26,12 @@
   <script src="boot.js?v=ios27"></script>
   <script type="module" src="rolagem.js?v=ios27"></script>
   <script type="module" src="contadores.js?v=ios129"></script>
-  <script type="module" src="app.js?v=ug155"></script>
-  <link rel="stylesheet" href="glass.css?v=ios135">
-  <link rel="stylesheet" href="universo.css?v=ug155">
-  <link rel="stylesheet" href="contraponto.css?v=ios140">
-  <link rel="stylesheet" href="divulgacao.css?v=ug154">
-  <link rel="stylesheet" href="curadoria.css?v=ug153">
+  <script type="module" src="app.js?v=ug156"></script>
+  <link rel="stylesheet" href="glass.css?v=ug156">
+  <link rel="stylesheet" href="universo.css?v=ug156">
+  <link rel="stylesheet" href="contraponto.css?v=ug156">
+  <link rel="stylesheet" href="divulgacao.css?v=ug156">
+  <link rel="stylesheet" href="curadoria.css?v=ug156">
   <link rel="stylesheet" href="editoria.css?v=ios49">
   <link rel="stylesheet" href="acervo.css?v=ios107">
 </head>
@@ -51,13 +51,13 @@
 <a href="#analises" class="cp-wide"><span data-icon="video"></span><span>Vídeos</span></a>
 <a href="#indica" class="cp-wide"><span data-icon="chat"></span><span>Indicações</span></a><button type="button" id="cp-more" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>Mais</button></nav>
       <div class="header-actions">
-        <span id="sync-status" class="sync-status"></span>
         <button class="glass" id="ug-search-open" data-icon="search" aria-label="Buscar no site" title="Buscar no site" aria-haspopup="dialog"></button>
         <a class="glass" href="#favoritos" data-icon="bookmark" aria-label="Favoritos" title="Favoritos"></a>
         <button id="appearance" class="glass" aria-label="Aparência e interesses" title="Aparência e interesses" data-icon="sun"></button>
         <button id="account-button" class="glass"><span data-icon="person"></span><span id="account-label">Entrar</span></button>
       </div>
     </header>
+    <div id="sync-status" role="status"></div>
     <main id="site-main">
       <div id="ug-links" hidden></div>
       <div id="universe" hidden></div>
@@ -72,7 +72,7 @@
         <section id="carta-grifo" hidden aria-labelledby="carta-title">
           <div><span class="ug-overline">Newsletter gratuita</span>
           <h2 id="carta-title">Carta do Grifo</h2>
-          <p>Uma vez por semana, receba os ensaios, vídeos, notícias e escolhas da Mira que separei para você.</p><a class="ug-link" href="carta/arquivo.html">Arquivo da Carta →</a></div>
+          <p>De vez em quando, envio uma seleção de ensaios, vídeos, notícias e escolhas da Mira. É grátis.</p><a class="ug-link" href="carta/arquivo.html">Arquivo da Carta →</a></div>
           <form id="carta-form" method="post">
             <div><label>E-mail<input disabled name="email" type="email" autocomplete="email" maxlength="254" required placeholder="voce@exemplo.com"></label>
             <input name="website" tabindex="-1" hidden autocomplete="off">

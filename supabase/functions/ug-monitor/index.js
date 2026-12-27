@@ -3,7 +3,7 @@ function requiredSetting(name) {
   if (!value) throw new Error('Falta configurar ' + name)
   return value
 }
-import {summarize,pending,isGrifoPage} from './signals.js';
+import {summarize,pending,isGrifoPage,incidentKey} from './signals.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const owner=requiredSetting("UG_OWNER_ID");
 const headers={'Cache-Control':'private, no-store',Vary:'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -87,13 +87,13 @@ async function scan(scheduled,previous){
   summary.items.push(await links);
   const incidents=summary.items.filter(i=>i.alert);
   const since={};
-  for(const i of incidents)since[i.id]=previous?.items.since?.[i.id]||data.now;
+  for(const i of incidents)since[incidentKey(i)]=previous?.items.since?.[incidentKey(i)]||data.now;
   const notified=(previous?.notified||[]).filter(id=>Object.hasOwn(since,id));
   const [row]=await db(checks,{items:{...summary,mail,since},notified});
-  // O cron só avisa após duas horas de falha contínua. Nunca reenviar um alerta já aceito.
-  const send=incidents.filter(i=>!notified.includes(i.id)&&Date.parse(data.now)-Date.parse(since[i.id])>=7200000);
+  // O backup tem prazo próprio. Os outros avisos aguardam duas horas. Nunca reenviar um alerta já aceito.
+  const send=incidents.filter(i=>!notified.includes(incidentKey(i))&&(i.id==='backup'||Date.parse(data.now)-Date.parse(since[incidentKey(i)])>=7200000));
   if(scheduled&&send.length&&await notify(send).catch(()=>false)){
-    await db(checks+'?id=eq.'+row.id,{notified:notified.concat(send.map(i=>i.id))},'PATCH');
+    await db(checks+'?id=eq.'+row.id,{notified:notified.concat(send.map(incidentKey))},'PATCH');
   }
   return row;
 }
@@ -137,7 +137,7 @@ async function handler(req){
   items.push(linkItem||{id:'links',title:'No Grifo · Central de links',state:'waiting',detail:'Aguardando a primeira verificação',more:[],at:null});
   for(const i of items){
     const saved=row.items.items.find(x=>x.id===i.id);
-    if(saved&&(i.id==='mail'||i.id==='editions'||saved.state==='warn'&&i.state==='ok'&&i.id!=='ig'&&i.id!=='cp'))Object.assign(i,saved);
+    if(saved&&(i.id==='mail'||i.id==='editions'||saved.state==='warn'&&i.state==='ok'&&i.id!=='backup'&&i.id!=='ig'&&i.id!=='cp'))Object.assign(i,saved);
   }
   if(Date.parse(d.now)-Date.parse(row.at)>3*3600000)items.unshift({id:'monitor',title:'Monitor de integrações',state:'error',detail:'Verificação automática atrasada',at:row.at,more:[]});
   if(action==='verify'&&section){

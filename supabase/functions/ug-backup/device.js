@@ -1,2 +1,2 @@
-// Desativado por padrão. Na implantação privada, fornecer somente o SHA-256 da chave local.
-export const digest='';
+// Resumo SHA-256 hexadecimal da chave de leitura, configurado fora do repositório.
+export const digest=Deno.env.get('UG_BACKUP_DIGEST')||'';

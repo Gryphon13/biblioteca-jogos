@@ -34,14 +34,15 @@ class Documentacao(unittest.TestCase):
                 self.assertIn(f'(../supabase/functions/{service.name})', (ROOT/'docs/FUNCIONAMENTO.md').read_text())
 
     def test_historico(self):
-        with TemporaryDirectory() as temp, patch.object(diario, 'render', side_effect=str):
+        ref=diario.BASE+'/tree/'+'1'*40+')'
+        with TemporaryDirectory() as temp, patch.object(diario, 'render', side_effect=lambda day,recorded:str(day)+ref):
             folder = Path(temp)
             for day in ('01', '04'):
-                (folder/f'2026-12-{day}.md').write_text('preservado')
+                (folder/f'2026-12-{day}.md').write_text('preservado'+ref)
             diario.close(folder, date(2026, 12, 12))
             self.assertEqual(len(list(folder.glob('20*.md'))), 9)
-            self.assertEqual((folder/'2026-12-02.md').read_text(), '2026-12-02')
-            self.assertEqual((folder/'2026-12-04.md').read_text(), 'preservado')
+            self.assertEqual((folder/'2026-12-02.md').read_text(), '2026-12-02'+ref)
+            self.assertEqual((folder/'2026-12-04.md').read_text(), 'preservado'+ref)
             diario.close(folder, date(2026, 12, 12))
             self.assertEqual(len(list(folder.glob('20*.md'))), 11)
             index = (folder/'README.md').read_text()
@@ -53,3 +54,10 @@ class Documentacao(unittest.TestCase):
             diario,'git',side_effect=['a'*40,'b'*40,'','docs/MANUAL.md','docs/DECISOES.md']):
             report = diario.render(date(2026, 12, 26))
             self.assertIn('/blob/'+'a'*40+'/docs/DECISOES.md', report)
+
+    def test_diario_conserva_fechamento_real(self):
+        with patch.object(diario,'snapshot',return_value='simulado'), patch.object(
+            diario,'git',side_effect=['a'*40,'b'*40+' Chegou tarde','','']) as git:
+            page=diario.render(date(2026,12,26),'c'*40)
+            self.assertIn('Chegou tarde',page)
+            self.assertEqual(git.call_args_list[1].args[-1],'c'*40+'..'+'a'*40)

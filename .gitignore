@@ -12,3 +12,11 @@ __pycache__/
 .env.*
 universo.json
 INVENTARIO-PRIVADO*
+mac/pasta.txt
+mac/device
+mac/estado.json
+mac/resultado.json
+mac/backups/
+mac/*.bookmark
+mac/*.log
+mac/lock

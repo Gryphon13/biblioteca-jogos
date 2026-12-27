@@ -1,6 +1,6 @@
-import {tableFacts} from './acervo.js?v=ios146';
+import {tableFacts} from './acervo.js?v=ug156';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
-import {destinations,platformNames,localRelease} from './agenda.js?v=ios59';
+import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
 import {shortDate} from './arte.js?v=ios146';

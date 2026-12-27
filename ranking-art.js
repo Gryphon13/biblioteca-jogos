@@ -26,12 +26,17 @@ export function checkRank(c){
   if(rows.length<2||c.items.length>19)return 'Use de 2 a 19 itens. A pergunta final ocupa uma página.';
   if(!c.headline.trim()||!c.caption.trim()||c.items.some(x=>!x.title?.trim()||!x.line?.trim()))return 'Complete título, legenda e textos de todas as páginas.';
   if(c.layout==='custom'&&!c.coverPhoto)return 'Escolha a imagem da abertura.';
-  if(rows.some(x=>!x.scene||x.scene.startsWith('tipo:')))return 'Falta a foto de uma página.';
+  const missing=rows.flatMap((x,i)=>!x.scene||x.scene.startsWith('tipo:')?[i+2]:[]);
+  if(missing.length)return missing.length===1?'Falta a foto do cartão '+missing[0]+'.':'Faltam as fotos dos cartões '+missing.join(', ')+'.';
   if(new Set(rows.map(x=>x.title.trim().toLowerCase())).size!==rows.length)return 'Confira os títulos repetidos.';
   if(new Set(rows.map(x=>x.scene)).size!==rows.length)return 'Confira as fotos repetidas.';
   if(rows.some(x=>x.score!=null&&x.score!==''&&(!Number.isFinite(+x.score)||x.score<0||x.score>Number(c.scale||100))))return 'Confira as notas e a escala.';
   if(new Blob([JSON.stringify(c)]).size>2195000)return 'As fotos ultrapassam o espaço disponível. Use imagens menores.';
   return '';
+}
+export function rankingLabel(data){
+ // Conservar a arte das edições anteriores à capa por categoria.
+ return data.kicker?.trim()||(data.categoryCover?data.kind?.trim().toLocaleUpperCase('pt-BR')||'RANKING':'RETROSPECTIVA');
 }
 function opening(canvas,data,pics,story,custom){
  const best=data.ranking!=='worst',items=entries(data),n=items.length;
@@ -53,7 +58,7 @@ function opening(canvas,data,pics,story,custom){
  c.fillStyle=light;c.save();c.translate(62,53);c.scale(1.44,1.44);
  c.fill(new Path2D('M1 5l22 8 8-5 13 5 3 8-9-3-8 6 8 1-5 12-11 7-9-10 10 3 5-7-12 2-9-8 16 2-18-9 16 2L1 5Z M5 4h25l-8 5z'));c.restore();
  letter('Universo Gryphon',144,100,37,740,ink,-1.3);
- letter(data.kicker||'RETROSPECTIVA',1016,98,24,750,light,3.8,'right');
+ letter(rankingLabel(data),1016,98,24,750,light,3.8,'right');
  const sy=story?50:0;
  c.save();c.translate(540,456+sy);c.rotate(-.065);
 

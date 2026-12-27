@@ -34,12 +34,12 @@ def snapshot(repo, branch, end):
     return f"[{sha[:7]}](https://github.com/{repo}/tree/{sha})"
 
 
-def render(day):
+def render(day, recorded=None):
     start = datetime.combine(day, time.min, BR)
     end = start + DAY - timedelta(seconds=1)
     def latest(before):
         return git("rev-list", "--first-parent", "-1", "--before="+before.isoformat(), "HEAD")
-    sha, previous = latest(end), latest(start-timedelta(seconds=1))
+    sha, previous = latest(end), recorded or latest(start-timedelta(seconds=1))
     if not sha:
         raise ValueError("Histórico local incompleto")
     changes = git("log", "--first-parent", "--reverse", "--format=%H %s",
@@ -85,7 +85,14 @@ def close(folder, today):
         dest = folder / (day.isoformat()+".md")
         with dest.open("x",encoding="utf-8") as f:
             try:
-                f.write(render(day))
+                prior = folder / ((day-DAY).isoformat()+".md")
+                if prior.exists():
+                    match = re.search(re.escape(BASE)+r"/tree/([0-9a-f]{40})\)",prior.read_text(encoding="utf-8"))
+                    if not match:
+                        raise ValueError("Não foi possível localizar a revisão do fechamento anterior")
+                    f.write(render(day,match.group(1)))
+                else:
+                    f.write(render(day))
             except Exception:
                 dest.unlink()
                 raise

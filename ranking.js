@@ -1,4 +1,4 @@
-import {entries,rank} from './ranking-art.js?v=ios146';
+import {entries,rank} from './ranking-art.js?v=ug156';
 // Só retiramos o rodapé automático antigo. O texto salvo continua intacto.
 export function withoutRankShortcut(message){
  return String(message??'').replace(/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/post-[a-f0-9]{8}(?:-\d+)?\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i,'');
@@ -13,8 +13,15 @@ export function rankingMessage(message,post){
 export const blank=()=>({title:'',line:'',tag:'',scene:'tipo:foto'});
 export function freshRanking(date,model={}){
  const {kind='Jogos',palette='azul',ranking='best',layout='mosaic',scale=100,scoreKind='',ascending=false,podium=true,ties=false,section='#biblioteca'}=model;
- return {rankingVersion:1,kind,date,editorial:true,delivery:'manual',ranking,palette,layout:layout==='custom'?'mosaic':layout,scale,scoreKind,ascending,podium,ties,section,
+ return {rankingVersion:1,categoryCover:true,kind,date,editorial:true,delivery:'manual',ranking,palette,layout:layout==='custom'?'mosaic':layout,scale,scoreKind,ascending,podium,ties,section,
    headline:'Novo ranking',subtitle:'',caption:'',sources:[],whatsapp:'Encontra lá no Grifo.',items:[blank(),blank()]};
+}
+// A capa individual acompanha a foto escolhida, inclusive quando outro item é excluído.
+export function moveRankItem(c,from,to){
+ const cover=c.items[c.single??0];
+ const [item]=c.items.splice(from,1);
+ if(to!=null)c.items.splice(to,0,item);
+ if(c.single!=null||c.layout==='single')c.single=Math.max(0,c.items.indexOf(cover));
 }
 export function rankEditor(root,c,api){
  const {change,preview,photo,reset,saveCopy,request,esc,toast,id}=api;
@@ -75,6 +82,7 @@ export function rankEditor(root,c,api){
     try{c.coverPhoto=await photo(e.target.files[0]);reset()}catch{toast('Foto inválida.')}
  };
  $('[data-single] select').value=c.single||0;
+ if(c.layout==='single')photoList.value=String(c.single||0);
  $('[data-single] select').onchange=e=>{c.single=+e.target.value;photoList.value=e.target.value;update()};
  $('[data-mix]').onclick=()=>{c.seed=Date.now()>>>0;update()};
  $('[data-original]').onclick=()=>{c.seed=0;c.layout='mosaic';reset()};
@@ -87,6 +95,8 @@ export function rankEditor(root,c,api){
  sources.value=(c.sources||[]).join('\n');
  sources.oninput=()=>{c.sources=sources.value.split('\n').map(s=>s.trim()).filter(Boolean);change()};
  function sequence(){
+   for(const field of [photoList,$('[data-single] select')])
+     rows.forEach((r,i)=>{field.options[i].textContent=r.title||'Página '+(i+1)});
    const list=$('.rank-sequence');
    list.innerHTML=rows.map((x,i)=>`<div draggable="true" data-row="${i}"><button type="button" data-go>${rank(c,i)} · ${esc(x.title||'Editar item')}</button>
    <button type="button" aria-label="Subir" data-up ${i?'':'disabled'}>↑</button><button type="button" aria-label="Descer" data-down ${i===rows.length-1?'disabled':''}>↓</button>
@@ -94,7 +104,7 @@ export function rankEditor(root,c,api){
    let start;
    function reorder(i,j){
      if(i===j||!Number.isInteger(i))return;
-     c.items.splice(j,0,c.items.splice(i,1)[0]);reset(j+1);
+     moveRankItem(c,i,j);reset(j+1,{row:j,action:j<i?'up':'down'});
    }
    for(const row of list.children){
      const i=+row.dataset.row;
@@ -104,7 +114,12 @@ export function rankEditor(root,c,api){
      row.querySelector('[data-go]').onclick=()=>api.goto(i+1);
      row.querySelector('[data-up]').onclick=()=>reorder(i,i-1);
      row.querySelector('[data-down]').onclick=()=>reorder(i,i+1);
-     row.querySelector('[data-remove]').onclick=()=>{if(confirm('Retirar este item do ranking?')){c.items.splice(i,1);reset()}};
+     row.querySelector('[data-remove]').onclick=()=>{
+       if(!confirm('Retirar este item do ranking?'))return;
+       moveRankItem(c,i);
+       const row=Math.min(i,rows.length-2);
+       reset(row+1,{row,action:'go'});
+     };
    }
  }
  $('[data-add]').disabled=c.items.length>=19;

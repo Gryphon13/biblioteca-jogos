@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {buildSearch,matches} from '../busca.js';
+import {buildSearch,matches,setupSearch} from '../busca.js';
+import {setupGrifo} from '../grifo.js';
 const data={
   works:[{id:'livro',kind:'Mangá',published:true,title:'LUA',creator:'Fábio',collected:true,recommended:true},
     {id:'secreto',title:'Lua Oculta',collected:true,published:false}],
@@ -30,3 +31,64 @@ const cards=buildSearch({...data,grifos:[
 ]});
 for(const term of ['TAKE five','album','brubeck'])assert.deepEqual(matches(cards,term)[2].items.map(r=>r.grifo),['1']);
 assert.doesNotMatch(JSON.stringify(cards),/proibido/);
+const edition={id:'edicao',revision:3,headline:'Jazz e cidade',published_at:'2026-12-01'};
+const reader={...edition,music:{title:'Take Five',artist:'Dave Brubeck'},items:Array.from({length:9},(_,i)=>
+  ({title:'Página '+i,line:i===8?'Música da cidade. '.repeat(9)+'Pra mim, Take Five…':'Outro assunto'}))};
+const indexed=buildSearch({...data,grifos:[{...edition,reader},{...edition,id:'antiga',revision:4,reader}]});
+const found=matches(indexed,'táke FIVE')[2].items;
+assert.equal(found.length,1);
+assert.match(found[0].detail,/Cartão 10 de 10.*Pra mim, Take Five/);
+assert.equal(found[0].card,9);
+assert.equal(matches(indexed,'Brubeck')[2].items[0].card,0);
+assert.equal(matches(indexed,'assunto Take Five')[2].items[0].card,undefined);
+assert.equal(matches(indexed,'página 2')[2].items[0].card,3);
+
+// A busca fica disponível quando uma leitura trava. Simulamos o vencimento sem esperar.
+const timeout=AbortSignal.timeout;
+let controller;
+AbortSignal.timeout=ms=>{
+  assert.ok(ms>0&&ms<=10000);
+  controller=new AbortController();
+  return controller.signal;
+};
+const wait=signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)));
+let stuck=true,repaint=0;
+const grifo=setupGrifo({
+  request:async(path,method,body,signal)=>stuck?wait(signal):[edition],
+  getAll:async(path,signal)=>stuck?wait(signal):[reader],
+  retry:()=>repaint++,esc:s=>s
+});
+const loading=grifo.load();controller.abort();await loading;
+assert(grifo.settled());assert.deepEqual(grifo.all(),[]);
+stuck=false;await grifo.load();
+stuck=true;const failed=grifo.searchCards();controller.abort();await assert.rejects(failed);
+stuck=false;await grifo.searchCards();
+AbortSignal.timeout=timeout;
+globalThis.location={hash:'#escolhas/edicao'};
+globalThis.requestAnimationFrame=()=>{};
+const output={},prev={},next={},box={isConnected:true,querySelector:q=>q==='output'?output:{children:[]},querySelectorAll:()=>[prev,next]};
+await grifo.hydrate(box,edition);next.onclick();
+assert.equal(output.textContent,'2 de 10');
+grifo.openResult(found[0]);
+assert.equal(repaint,1);
+await grifo.hydrate(box,edition);
+assert.equal(output.textContent,'10 de 10');
+grifo.openResult({...found[0],card:2,revision:1});
+await grifo.hydrate(box,edition);
+assert.equal(output.textContent,'10 de 10');
+
+// O aviso de consulta parcial permanece ao digitar e desaparece depois de uma leitura válida.
+const field={value:''},status={},out={replaceChildren(){}};
+const dialog=Object.assign(new EventTarget(),{showModal(){this.open=true},querySelector:q=>q==='input'?field:q==='[role=status]'?status:out});
+field.focus=()=>{};
+const open={};
+globalThis.scrollX=globalThis.scrollY=0;
+globalThis.history={pushState(){}};
+globalThis.window=new EventTarget();
+globalThis.document=Object.assign(new EventTarget(),{querySelector:q=>q==='#ug-search'?dialog:open});
+const refresh=setupSearch(()=>data,null,()=>false,{},()=>stuck?Promise.reject(Error()):Promise.resolve());
+stuck=true;await open.onclick();await new Promise(resolve=>setImmediate(resolve));
+field.value='xyz';field.oninput();assert.match(status.textContent,/não puderam ser consultados/);
+field.value='';field.oninput();assert.match(status.textContent,/não puderam ser consultados/);
+stuck=false;refresh();await new Promise(resolve=>setImmediate(resolve));
+assert.doesNotMatch(status.textContent,/não puderam ser consultados/);

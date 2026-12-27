@@ -139,8 +139,8 @@ Deno.serve(async req=>{
       if(row.limited)return error('Muitas inscrições agora, tente mais tarde',429);
       if(row.blocked)return error('Inscrições pausadas. Tente novamente amanhã.',429);
       if(row.token&&!await mail(email,'Confirme sua inscrição na Carta do Grifo',
-        'Você pediu para receber a seleção semanal gratuita de ensaios, notícias, vídeos e indicações do Universo Gryphon. Confirme em até 48 horas.\n\n'+
-        site+'/carta/?v=ios131#confirmar/'+await seal(row.token,email)+'\n\nSe não foi você, ignore esta mensagem. O pedido expira sozinho.',row.cancel).catch(()=>false)){
+        'Você pediu para receber a Carta do Grifo. De vez em quando, enviamos uma seleção gratuita de ensaios, notícias, vídeos e indicações do Universo Gryphon. Confirme em até 48 horas.\n\n'+
+        site+'/carta/?v=ug156#confirmar/'+await seal(row.token,email)+'\n\nSe não foi você, ignore esta mensagem. O pedido expira sozinho.',row.cancel).catch(()=>false)){
         await op('confirmation_failed',{token:row.token});
         return error('Falha ao enviar a confirmação. Tente novamente agora.',503);
       }

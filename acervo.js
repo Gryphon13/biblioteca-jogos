@@ -1,5 +1,5 @@
 import {hit,ref,norm,gameName,code,current,deal,group,priceText,lowest,isbnOf,denied,compatible} from './mercado.js?v=ios60';
-import {destinations} from './agenda.js?v=ios59';
+import {destinations} from './agenda.js?v=ug156';
 const esc=v=>String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const enc=encodeURIComponent;
 const day=s=>new Date(s).toLocaleDateString('pt-BR',{timeZone:'UTC'});

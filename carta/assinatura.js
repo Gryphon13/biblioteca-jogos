@@ -3,7 +3,7 @@ history.replaceState(null,'',location.pathname);
 const statusBox=document.querySelector('p'),button=document.querySelector('button');
 if(match){
   const cancel=match[1]==='sair';
-  statusBox.textContent='Confirme para receber a seleção semanal gratuita do Universo Gryphon. Você pode cancelar a qualquer momento.';
+  statusBox.textContent='Confirme para receber a Carta gratuita do Universo Gryphon de vez em quando. Você pode cancelar a qualquer momento.';
   button.hidden=false;
   button.onclick=async()=>{
     button.hidden=true;

@@ -1,3 +1,5 @@
+// O aviso de queda de volume não deve silenciar um atraso posterior.
+export const incidentKey=i=>i.id==='backup'?'backup-'+i.state:i.id;
 const hour=3600000;
 const feeds=[
  ['news','Notícias',4],['video','Vídeos do YouTube',4],['agenda','Agenda de lançamentos',8],['garimpo','Garimpo',8],
@@ -24,6 +26,13 @@ export function summarize(d,external,previous={}){
   add('import','Importação semanal',cp.running?'busy':cp.failed?'error':!cp.ig?'waiting':late(cp.ig,8*24)?'error':'ok',
     cp.running?'Aguardando resposta do Instagram':cp.failed?'Importação com erro. Tente novamente.':cp.ig?'Última consulta · '+fmt(cp.ig):'Aguardando a primeira consulta registrada',cp.ig,
     ['Segunda-feira às 09h. Novos textos entram como rascunhos.'],!!cp.ig&&!cp.failed&&late(cp.ig,192));
+  const backup=d.backup;
+  const overdue=!backup||!Number.isFinite(Date.parse(backup.at||backup.start))||now-Date.parse(backup.at||backup.start)>=48*hour;
+  add('backup','Backup do acervo',overdue?'error':backup.warning?'warn':backup.at?'ok':'waiting',
+    overdue?'Sem confirmação de cópia válida há 48 horas. Confira o Mac e o iCloud.':
+    backup.warning?'O volume diminuiu muito. Compare com o ZIP anterior.':
+    backup.at?'Última cópia validada no Mac · '+fmt(backup.at):'Aguardando a primeira cópia do Mac.',
+    backup?.at,['O Mac valida o ZIP na pasta local do iCloud Drive. Confira a sincronização na nuvem separadamente.'],overdue||!!backup?.warning);
   add('mac','Obsidian',desk.conflicts||late(cp.mac,26)?'error':desk.waiting?'waiting':'ok',
     (desk.total-desk.waiting)+' de '+desk.total+' textos em dia'+(desk.conflicts?' · '+desk.conflicts+' em conflito':''),cp.mac,
     ['Último contato do Mac · '+fmt(cp.mac),'Última sincronização de texto · '+fmt(desk.synced),desk.conflicts?'Compare as versões na curadoria do Contraponto.':desk.waiting||late(cp.mac,26)?'Confira o aplicativo no Mac e o acesso ao iCloud.':null]);

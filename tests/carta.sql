@@ -26,11 +26,20 @@ begin
  assert public.ug_letter_op('send',send_args)->>'blocked'='true';
  send_args:=send_args||a;
  assert public.ug_letter_op('send',send_args-'approval')->>'blocked'='true';
+ assert public.ug_letter_op('send',send_args)->>'blocked'='true';
+ insert into private.ug_letter_members(subscriber_ref,confirmed,contact_id)
+ select lpad(i::text,64,'0'),now(),i from generate_series(1,8) i;
+ assert public.ug_letter_op('send',send_args||'{"count":9}')->>'blocked'='true';
+ insert into private.ug_letter_members(subscriber_ref,confirmed,contact_id) values(lpad('9',64,'0'),now(),9);
+ send_args:=send_args||'{"count":10}';
  p:=public.ug_letter_op('send',send_args);
- assert jsonb_array_length(p->'ids')=1;
+ assert jsonb_array_length(p->'ids')=10;
+ delete from private.ug_letter_receipts where member in(select id from private.ug_letter_members where contact_id<10);
+ delete from private.ug_letter_members where contact_id<10;
+ p:=p||jsonb_build_object('ids',(select jsonb_agg(member) from private.ug_letter_receipts));
  assert public.ug_letter_op('send',send_args)->>'changed'='true';
  assert public.ug_letter_op('resume',send_args)->>'blocked'='true';
- send_args:=send_args||'{"approval":"RETOMAR"}';
+ send_args:=send_args||'{"approval":"RETOMAR","count":1}';
  assert public.ug_letter_op('resume',send_args)->'ids'=p->'ids';
  claim:=jsonb_build_object('week',p->>'week','id',p#>>'{ids,0}');
  assert public.ug_letter_op('claim',claim)->>'ref'=a->>'ref';

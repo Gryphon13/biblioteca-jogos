@@ -1,0 +1,45 @@
+project_id = "universo-gryphon"
+
+[functions.contraponto-import]
+verify_jwt = false
+entrypoint = "./functions/contraponto-import/index.js"
+
+[functions.cp-boletim]
+verify_jwt = false
+entrypoint = "./functions/cp-boletim/index.js"
+
+[functions.cp-obsidian]
+verify_jwt = false
+entrypoint = "./functions/cp-obsidian/index.js"
+
+[functions.ug-backup]
+verify_jwt = false
+entrypoint = "./functions/ug-backup/index.js"
+
+[functions.ug-carta]
+verify_jwt = false
+entrypoint = "./functions/ug-carta/index.js"
+
+[functions.ug-channel]
+verify_jwt = false
+entrypoint = "./functions/ug-channel/index.js"
+
+[functions.ug-contato]
+verify_jwt = false
+entrypoint = "./functions/ug-contato/index.ts"
+
+[functions.ug-instagram]
+verify_jwt = false
+entrypoint = "./functions/ug-instagram/index.js"
+
+[functions.ug-link-preview]
+verify_jwt = false
+entrypoint = "./functions/ug-link-preview/index.js"
+
+[functions.ug-monitor]
+verify_jwt = false
+entrypoint = "./functions/ug-monitor/index.js"
+
+[functions.ug-precos]
+verify_jwt = false
+entrypoint = "./functions/ug-precos/index.js"

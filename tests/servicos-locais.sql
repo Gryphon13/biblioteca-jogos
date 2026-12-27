@@ -12,3 +12,5 @@ create role anon; create role authenticated; create role service_role bypassrls;
     create table cron.job(id bigint generated always as identity, jobname text unique,schedule text,command text,active boolean default true);
     create function cron.schedule(text,text,text) returns bigint language sql as $$insert into cron.job(jobname,schedule,command) values($1,$2,$3) returning id$$;
     create function cron.alter_job(bigint,active boolean) returns void language sql as $$update cron.job set active=$2 where id=$1$$;
+
+create table storage.buckets(id text primary key,name text, public boolean,file_size_limit bigint,allowed_mime_types text[]);

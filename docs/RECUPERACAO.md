@@ -10,6 +10,10 @@
 4. Abra uma janela privada e compare o que está público. Se ainda entrar na sua conta, veja **Curadoria → Integrações**.
 5. Guarde uma cópia do estado atual e mantenha separada a última cópia boa. Avise quem vai ajudar se havia texto sem salvar ou envio em andamento.
 
+Se precisar de ajuda, procure quem mantém o site ou abra uma conversa privada com o assistente que conhece o projeto. Pode começar assim.
+
+> No Universo Gryphon, em [tela], tentei [ação] às [hora de Brasília] usando [aparelho]. Vi [aviso]. A última vez que funcionou foi [data]. Há [texto pendente ou possível envio]. Confira primeiro em leitura, preserve a última cópia e me explique o que faria antes de alterar algo.
+
 **Se alguém obteve acesso indevido**, use um aparelho confiável e a recuperação oficial da conta afetada. Revogue sessões e credenciais expostas. Confira alterações e destinatários. Não envie códigos de acesso, ZIP ou senhas em chamados públicos. Veja [segurança](../SECURITY.md).
 
 ## Perdi um jogo ou um texto
@@ -27,13 +31,38 @@
 
 O Mac verifica ao entrar na sessão e a cada hora cheia se falta a cópia das **22h de Brasília**. Se estiver desligado, a próxima execução usa os dados que encontrar ao voltar. Podem existir duas cópias na mesma data, por exemplo uma pela manhã e outra às 22h. Não escolha apenas pelo nome.
 
-**Para quem instala:** confirme o Python usado por [instalar.py](../mac/instalar.py), iCloud e permissões. A chave de leitura fica em `~/Library/Application Support/Universo Gryphon/backup.key`, com acesso só do usuário. Na substituição, gerar localmente 32 bytes aleatórios em hexadecimal e configurar somente o resumo SHA-256 da sequência sem quebra de linha no módulo privado de dispositivo de `ug-backup`. O [módulo público](../supabase/functions/ug-backup/device.js) vem vazio. A troca desativa a chave antiga. Não publicar a chave nem a cópia privada do módulo.
+### Se o backup der aviso
 
-Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele substitui a instalação local e inicia o agente `br.gryphon.acervo`. Compare a cópia instalada com [acervo.py](../mac/acervo.py). Confira a hora de `resultado.json`, `execucao.log` e `erros.log`. Um sucesso anterior pode continuar registrado após uma falha mais recente. Confirme a próxima execução devida e a sincronização do arquivo. Só então retire o agente br.gryphon.acervo do início da sessão do Mac antigo e confira que não voltou a rodar. Preserve os ZIPs já feitos.
+1. Abra **Curadoria → Integrações → Backup do acervo**. Se o Mac ficou desligado, entre na sua sessão, confira o acesso à pasta do iCloud Drive e aguarde a próxima verificação. **Obsidian** é um indicador separado.
+2. Sem confirmação por 48 horas, confira a data da última cópia e se ela abre no Mac e em outro aparelho. Antes da primeira confirmação, o prazo conta desde o início do acompanhamento. Um download pelo navegador não substitui a confirmação da tarefa.
+3. Se o volume caiu muito, preserve as duas cópias. Compare os totais de registros e de capas com os da última referência sem queda. Há aviso quando um grupo com dez ou mais registros perde pelo menos metade ou quando qualquer grupo com dados chega a zero. Um ZIP íntegro ainda pode conter poucos registros. Confira exclusões intencionais e uma amostra de itens recentes antes de decidir pela recuperação.
+4. Para o diagnóstico técnico, compare `resultado.json`, `execucao.log` e `erros.log` na pasta de suporte da rotina. Confira `attempt`, `ok` e `error`. Após falha, os dados do último arquivo podem continuar ali para comparação. `ConfirmacaoPendente` indica que o arquivo chegou ao Mac e falta confirmar ao servidor. A lista `reduced` identifica os grupos menores. Não apague a referência para silenciar o aviso.
+
+### Reinstalar as tarefas do Mac
+
+**Acervo**
+
+1. Confirme a versão de Python com `zoneinfo` usada por [instalar.py](../mac/instalar.py), a pasta do iCloud e as permissões. Guarde a chave exclusivamente em `~/Library/Application Support/Universo Gryphon/backup.key`, legível apenas pelo usuário.
+2. Se for preciso substituir a chave, gere localmente 32 bytes aleatórios em hexadecimal. Configure em `UG_BACKUP_DIGEST` nos segredos do Supabase apenas o resumo SHA-256 hexadecimal dos 64 caracteres da chave, sem quebra de linha. A substituição invalida a chave antiga. O [módulo público](../supabase/functions/ug-backup/device.js) lê essa variável. Uma nova implantação não exige editar o módulo.
+3. Crie a pasta **iCloud Drive → Universo Gryphon → Backups** se ela faltar. Com as ferramentas de desenvolvimento do Mac instaladas, execute `python3 mac/auxiliar.py`. Abra **Backup do Grifo** em **Aplicativos** da sua pasta de usuário. Selecione somente **Backups** dentro de **Universo Gryphon** e clique em **Autorizar Backups**. O [auxiliar](../mac/Backup.swift) recusa outras pastas. Não conceda acesso total ao disco. Repita a escolha se mudar de Mac ou se a autorização falhar.
+4. Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele substitui a instalação local e inicia o agente `br.gryphon.acervo`. Compare o código instalado com [acervo.py](../mac/acervo.py). O Mac relê o ZIP definitivo antes de confirmar a hora da exportação e o aviso de volume em `private.ug_backup_health`. A confirmação não comprova a sincronização na nuvem.
+5. Confira a próxima cópia devida, o indicador no site e o arquivo em outro aparelho. Só então retire o agente do início da sessão do Mac antigo. Preserve os ZIPs anteriores.
+
+Com o auxiliar, a rotina guarda o ZIP primeiro em `Pendentes` na pasta de suporte do Universo Gryphon. O auxiliar relê o arquivo na pasta autorizada e compara todos os bytes. Se a entrega falhar, não apague a fila. Abra **Backup do Grifo** para renovar o acesso e aguarde a próxima tentativa. Se `pendingOlder` estiver ativo, confira os arquivos anteriores que ainda não puderam ser entregues. A rotina tenta novamente sem baixar outra cópia da mesma noite.
+
+O arquivo `Ultima-copia-validada.zip` fica no Mac fora do iCloud. Uma cópia com queda acentuada vai para `Copia-para-revisao.zip`, preservando a anterior. Os dois arquivos estão no mesmo equipamento. Mantenha também uma cópia independente em local privado.
+
+**Obsidian e Contraponto**
+
+1. Pause a sincronização e preserve o cofre, a pasta privada do sincronizador e a configuração da tarefa `br.gryphon.contraponto`. Faça uma cópia independente antes de testar. Dois agentes atuando no mesmo cofre podem causar conflitos.
+2. Em pasta privada fora do Git, confira [sincronizar.py](../mac/sincronizar.py), o arquivo `estado.json` com a última base sincronizada e a pasta de versões `backups`. Preserve a base anterior. Se ela faltar, concilie manualmente o cofre e o servidor antes de iniciar a rotina.
+3. Na mesma pasta, `pasta.txt` deve conter apenas o caminho completo do cofre escolhido, dentro dos documentos do Obsidian no iCloud. O argumento passado ao programa deve apontar para esse mesmo cofre. Confira as subpastas **02 - Em desenvolvimento**, **03 - Em revisão** e **04 - Publicados**.
+4. O arquivo privado `device` contém a chave exclusiva do Obsidian, de 54 caracteres, sem quebra de linha. O servidor usa somente seu resumo SHA-256 hexadecimal em `CP_OBSIDIAN_DIGEST`. Não confunda com a chave de backup. Confira o Python, o Ruby e a pasta de trabalho da tarefa. Não envie caminhos pessoais ou arquivos de estado ao GitHub.
+5. Valide primeiro o vínculo e os conflitos em cópia controlada. A sincronização **pode alterar rascunhos**. Só religue a tarefa no destino autorizado, confira `resultado.json` da pasta do Contraponto e o indicador **Obsidian**. A publicação permanece na Curadoria.
 
 ## Notícias ou preços
 
-1. Compare uma notícia de duas fontes, depois a última data em **Integrações**. Se só uma falhou, verifique se a fonte ou o canal está ativo e se há publicação recente na origem.
+1. Compare uma notícia de duas fontes, depois a última data em **Integrações**. Em **Fontes de notícias**, procure **Falha na coleta**. Em **Canais de vídeo**, confira também **Ativo** ou **Pausado**. Verifique se houve publicação recente na origem.
 2. Se várias falharam, confira [Atualizar Gryphon Games](https://github.com/Gryphon13/biblioteca-jogos/actions/workflows/portal.yml) e a última alteração de [edicoes/data](https://github.com/Gryphon13/biblioteca-jogos/tree/edicoes/data). Abrir um relatório não força uma coleta.
 3. Se a edição está recente e a tela antiga, compare em outra janela e confira o cache. Em ofertas de uma única obra, verifique ISBN, plataforma, edição, loja e disponibilidade. Para preços físicos, conferir `ug-precos`, a tarefa de preços e o último resultado no banco.
 
@@ -47,6 +76,15 @@ Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele
 | Domínio vencido ou errado | Verificar os dois domínios no Registro.br, datas, responsável, servidores de nomes e os registros na zona responsável pelo DNS. Guardar a configuração antes de editar. | Conferir HTTPS com e sem www no site principal, domínio curto, cartão antigo e autenticação do e-mail. |
 | No Grifo falhou | Usar o endereço completo da publicação. Consultar [geração de prévias](FUNCIONAMENTO.md#no-grifo-e-prévias), depois [Cartões do No Grifo](https://github.com/Gryphon13/nogrifo/actions). | Testar um endereço antigo, um dinâmico, uma página com foto e um endereço inexistente. |
 | Supabase indisponível | Suspender edições e envios. Verificar o serviço e os pontos de restauração existentes. Guardar o ZIP antes de qualquer tentativa. | Só trocar o destino depois de validar o ambiente separado e conciliar dados posteriores à cópia. |
+
+### Restaurar o login por e-mail
+
+Este roteiro descreve o que o [site espera](../app.js). Confira e registre a configuração efetiva no painel de autenticação do Supabase antes da migração. O ZIP não contém esses ajustes.
+
+1. Confira o domínio principal em **Site URL**. Para o site atual, a referência é `https://www.universogryphon.com.br/`. Em **Redirect URLs**, permita somente as origens e caminhos autorizados. O pedido envia o endereço de origem e o caminho da página, sem a seção iniciada por `#`. Confira cada endereço que efetivamente oferece login. Não libere qualquer domínio.
+2. Confira a autenticação por e-mail e as regras de cadastro. Em SMTP, registre no inventário privado o servidor, a porta, a opção de conexão segura, o remetente e onde obter a credencial. Confira o remetente autorizado no serviço de e-mail. O acesso ao SMTP é independente do acesso às listas da Brevo.
+3. Confira os modelos de **Magic Link** e de confirmação de cadastro. O formulário do site aceita de seis a dez algarismos. O e-mail precisa mostrar o código de uso único, por exemplo `Seu código de acesso ao Universo Gryphon é {{ .Token }}.` Confira validade e prazo de reenvio no painel. Um modelo com apenas um link não orienta quem está na tela de código.
+4. Em ambiente autorizado de teste, use uma caixa controlada pelo responsável. Confira acesso inicial e retorno de conta existente. Uma conta comum não pode abrir a Curadoria. Não registre códigos, endereços de sessão ou credenciais em capturas ou relatórios.
 
 ### Renovar acessos sem repetir publicações
 
@@ -65,6 +103,7 @@ Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele
 3. Conferir a lista exclusiva e a permissão de contatos. Endereços ficam na Brevo. O banco guarda referências, vínculos, datas, confirmações, cancelamento e entregas. Só uma cópia protegida separada do banco pode trazer esses registros de volta. Não anexar assinantes ao ZIP do acervo.
 4. Reconciliar inscrições, cancelamentos e entregas antes de retomar. Antes da migração, conferir no painel de backup do banco a data disponível e a retenção. Em restauração protegida à parte, conferir referências, recibos e cancelamentos válidos sem reativar a entrega. Se só existe a lista da Brevo, manter a Carta suspensa até restabelecer confirmação e cancelamento válidos. Uma troca da chave de serviço exige revisar referências e confirmações em andamento.
 5. Conferir por leitura o relatório de cota, a edição, os recibos e o resultado de cada tentativa. O estado do formulário pode ficar guardado por dez minutos. Só liberar a linha de remetente após verificação. **Retomar pendentes** vale para reservas da edição original. Resultado incerto exige investigação. Não iniciar nova edição para repetir o lote.
+6. Não comprar créditos adicionais sem autorização expressa. A Carta é eventual. A decisão de iniciar com dez inscrições confirmadas não autoriza envio automático nem cria compromisso semanal.
 
 ## O que guardar separadamente
 
@@ -77,25 +116,46 @@ Execute `python3 mac/instalar.py` **somente no Mac que assumirá a tarefa**. Ele
 
 O ZIP não tem senha. Abra os CSVs em UTF-8, separador ponto e vírgula. Não publique ZIPs, dados pessoais ou o inventário preenchido. Use o [modelo vazio](INVENTARIO-MODELO.md) fora do repositório.
 
+**O que não volta pelo ZIP** inclui `result`, `media_id`, `container` e `files` de `ug_envios`, o campo `audience` das edições da Carta, a lista de leitores, os recibos de entrega e `ug_preview_cards`. Confira o histórico na plataforma antes de repetir qualquer ação. Prévias geradas podem ser refeitas. Guarde à parte eventuais ajustes manuais. A lista completa de exclusões justificadas fica no [teste de colunas](../tests/colunas.mjs).
+
 **Cópia do código:** para cada repositório público, faça um clone novo com `git clone --mirror URL PASTA.git` em uma pasta privada vazia. Execute `git -C PASTA.git fsck --full` e `git -C PASTA.git bundle create ../COPIA.bundle --branches` com nomes diferentes. Teste em pasta vazia com `git clone -b main COPIA.bundle cesta` e confira `git -C cesta branch -a`. Guarde uma cópia independente. Um espelho sincronizado sozinho pode reproduzir uma exclusão.
 
 ### Falta uma data no diário
 
-Confira o [índice de datas](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) e o último fechamento. O dia atual só entra depois da meia-noite de Brasília. Em Actions, abra **Histórico diário do Universo Gryphon** e confira o resultado da execução. Se necessário, use **Run workflow** na ramificação main e reveja o índice. A rotina recompõe até sete datas em falta por execução, inclusive entre dias existentes. Preserva os dias já fechados. Repita somente se ainda houver lacunas.
+Confira o [índice de datas](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) e o último fechamento. O dia atual só entra depois da meia-noite de Brasília. A execução agendada para 00h37 pode atrasar. A página anterior fornece o identificador da última versão registrada, para que uma alteração enviada ao GitHub após o fechamento ainda entre no período seguinte. Em Actions, abra **Histórico diário do Universo Gryphon** e confira o resultado da execução. Se necessário, use **Run workflow** na ramificação main e reveja o índice. A rotina recompõe até sete datas em falta por execução, inclusive entre dias existentes. Preserva os dias já fechados. Repita somente se ainda houver lacunas.
 
 Sem nenhum registro, a execução começa pela véspera. Dias anteriores ao primeiro arquivo existente precisam de apuração manual pelo histórico do Git. Se o índice inteiro tiver sumido, recupere primeiro a ramificação historico da cópia independente.
+
+## Testar, publicar e desfazer uma versão
+
+1. Leia [Decisões](DECISOES.md). Registre a versão pública atual, o código do último commit bom e as dependências de banco e funções. Trabalhe numa cópia limpa da versão atualizada. Preserve arquivos locais de outras pessoas.
+2. Ao mudar um arquivo do site em cache, atualize seu `?v=` em todos os lugares que o carregam, inclusive importações indiretas. Atualize também as referências dos arquivos que passaram a importar versões novas, até chegar ao HTML. Em [sw.js](../sw.js), confira as mesmas URLs e aumente o identificador do cache. Use o padrão `ug` seguido do número da versão. Não coloque dados privados entre os arquivos que o navegador guarda.
+3. **Mudou o banco?** Atualize [banco/](../banco/), revise a lista de colunas incluídas e excluídas do backup e rode `tests/esquema.mjs`, `tests/colunas.mjs` e o [ensaio integrado](#ensaio-integrado) em ambiente separado. Para um banco existente, prepare a mudança incremental e o plano de retorno. Nunca reinstale o esquema vazio sobre dados reais.
+4. Na raiz do repositório, com Node 24, Python 3.11 e PGlite 0.3.14, execute os comandos abaixo, um por vez. Ajuste o caminho do PGlite. As duas últimas linhas usam Chrome no Mac, perfis temporários e uma simulação local. Deixe livre a porta 8907. Repita nas larguras relevantes para a alteração.
+
+```sh
+bash tests/verificar.sh /caminho/pglite/dist/index.js
+node tests/navegacao.mjs local mobile auditoria 390
+node tests/navegacao.mjs local desktop auditoria 1366
+```
+
+5. Confira `git status --short`, `git diff --check` e as alterações selecionadas com `git diff --cached`. Inclua só os arquivos revisados. Confirme a identidade pública do autor e o endereço privado de commits do GitHub. Não inclua ZIP, credenciais, textos privados ou dados de leitores. Com autorização para publicar, envie a revisão testada para `main`. A [Verificação isolada](../.github/workflows/verificacao.yml) roda a bateria de testes do script em propostas de alteração e envios a `main`. Ela não roda os navegadores nem lê o ZIP privado. Aguarde o resultado e confira separadamente a publicação do Pages.
+6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
+7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
 ## Instalação em banco vazio
 
 **Sequência técnica oficial. Só em projeto novo, isolado e sem destinatários.** Os arquivos da raiz registram etapas históricas, exceto os dois complementos explicitamente listados abaixo. Não execute todos os SQLs em bloco. Nunca use o primeiro usuário cadastrado como critério de propriedade.
 
+**Não existe um carregador do ZIP para o banco real.** Os programas de ensaio usam um banco descartável em memória. Uma recuperação de produção exige uma migração assistida, testada em separado e autorizada pelo proprietário.
+
 1. Usar PostgreSQL 17, papel administrativo, serviços Auth e Storage, papéis `anon`, `authenticated` e `service_role`. Isolar API, automações, rotas públicas e saída para provedores. Confirmar Vault, pg_net, pg_cron e extensão http no esquema `ug_dispatch`, criando o esquema antes da extensão.
 2. Instalar [01-estrutura.sql](../banco/01-estrutura.sql). Rever privilégios padrão do provedor. O arquivo não traz dados de produção.
 3. Em instalação real futura, parametrizar `projeto.invalid` em cópia privada de [02-funcoes.sql](../banco/02-funcoes.sql). Em teste, preservar o destino inerte. Conferir URLs e a preferência opcional `ug.obra_preferida`. Aplicar as funções e [03-regras.sql](../banco/03-regras.sql).
-4. Aplicar [04-agenda.sql](../banco/04-agenda.sql) e confirmar **15 tarefas inativas**. Instalar [grifo-nosso.sql](../grifo-nosso.sql) e [previas-encadeadas.sql](../previas-encadeadas.sql), nessa ordem.
-5. Confirmar por canal independente a conta verificada do proprietário no destino, conferir o identificador e cadastrar somente esse vínculo em `library_owner`. Validar com uma segunda conta sem privilégios. Recriar o armazenamento `covers`, formatos, limites e políticas. Restaurar os objetos com os nomes do manifesto e conferir tamanhos e resumos SHA-256. As políticas exigem que a pasta comece pelo identificador do dono. Se ele mudar, planejar a troca dos caminhos e das URLs, preservar os links anteriores e testar leitura, edição e remoção de uma cópia fictícia em ambiente isolado.
+4. Aplicar [04-agenda.sql](../banco/04-agenda.sql) e confirmar **15 tarefas inativas**. Aplicar [05-inicial.sql](../banco/05-inicial.sql) para criar os espaços de arquivos e os registros iniciais de `private.cp_health`, `private.ug_letter_health`, `private.ug_letter_sender`, `public.ug_link_service`, `public.ug_price_runs` e os dois perfis pendentes em `public.ug_ig_access`. O acompanhamento do backup nasce em 01. Instalar [grifo-nosso.sql](../grifo-nosso.sql) e [previas-encadeadas.sql](../previas-encadeadas.sql), nessa ordem.
+5. Confirmar por canal independente a conta verificada do proprietário no destino, conferir o identificador e cadastrar somente esse vínculo em `library_owner`. Validar com uma segunda conta sem privilégios. Confirmar no Storage que `ug-posts` é privado, aceita apenas JPEG até 2 MiB e começa vazio. `covers` é público e aceita JPEG, PNG ou WebP até 5 MiB. Conferir as políticas. Restaurar as capas com os nomes do manifesto e conferir tamanhos e resumos SHA-256. As políticas exigem que a pasta comece pelo identificador do dono. Se ele mudar, planejar a troca dos caminhos e das URLs, preservar os links anteriores e testar leitura, edição e remoção de uma cópia fictícia em ambiente isolado.
 6. Antes de carregar os dados, preservar o estado original. Testar a ordem e os vínculos de [integral.mjs](../mac/integral.mjs) no ensaio descartável. Em migração assistida, tratar gatilhos que recriam mesas, filas e datas, respeitando chaves estrangeiras. Associar jogos e contribuições ao dono correto. Não criar autores fictícios para respostas sem comentário original. Não reativar ordens de publicação. Conferir restrições e revalidar permissões depois da carga.
-7. Conferir registros únicos de `private.cp_health`, `private.ug_letter_health`, `private.ug_letter_sender` e `public.ug_link_service`. Iniciar sem autenticação declarada e sem indicar sucesso prévio. Conferir `ug_mira` e os perfis de `ug_ig_access` sem duplicar registros recuperados. Configurar os [onze serviços](FUNCIONAMENTO.md#onze-funções-do-servidor), retornos de login, `ug_ig_worker` e os dois acessos do GitHub no Vault, apenas no destino autorizado. Sem copiar valores para o Git.
+7. Manter os registros iniciais sem autenticação declarada e sem indicar sucesso prévio. Conferir `ug_mira` e os perfis de `ug_ig_access` sem duplicar registros recuperados. Configurar os [onze serviços](FUNCIONAMENTO.md#onze-funções-do-servidor), o [login por e-mail](#restaurar-o-login-por-e-mail), `ug_ig_worker` e os dois acessos do GitHub no Vault apenas no destino autorizado. Não copiar valores secretos para o Git.
 8. Conferir diferenças de IDs, vínculos, datas, edições, exclusões, imagens, URLs absolutas e registros criados depois da cópia. Testar visitante, conta comum e proprietário. Conferir página pública e privada, sessões, edição e leitura de um link antigo em ambiente isolado. Reverter ao ambiente anterior se houver diferença sem explicação.
 9. Em recuperação real, obter a decisão de troca, manter possibilidade de retorno, liberar primeiro leitura e depois gravação. Reativar apenas tarefas conferidas, uma a uma, após reconciliar filas, acessos e destinatários. **O ensaio termina antes desta etapa.**
 
@@ -105,11 +165,13 @@ Use Node 24, Python 3 com `zoneinfo`, PGlite 0.3.14 confiável previamente insta
 
 ```sh
 node tests/esquema.mjs /caminho/pglite/dist/index.js
+node tests/colunas.mjs /caminho/pglite/dist/index.js
 node tests/recuperacao.mjs /caminho/pglite/dist/index.js
 node mac/recuperar.mjs "/pasta/privada/copia.zip" /caminho/pglite/dist/index.js --integral
 ```
 
-- O primeiro teste exercita a estrutura vazia e operações fictícias. O segundo simula um ZIP ausente e um incompleto e exige falha sem exposição de nomes privados. O último valida ZIP e planilhas, instala o esquema em memória, usa proprietário fictício e compara as colunas exportadas, datas, relações, cartões e imagens. Confere acesso de três perfis e bloqueio de tarefas. A pasta temporária é descartada ao terminar.
+- `esquema.mjs` exercita a instalação vazia. `colunas.mjs` compara o catálogo da instalação descartável com o exportador e a lista de exclusões justificadas. Verifica inclusive um atalho desativado. Esse teste não detecta mudanças que só existem no servidor. Confira separadamente se o banco real está representado em [banco/](../banco/).
+- `recuperacao.mjs` simula ZIP ausente e incompleto e exige falha sem divulgar dados privados. O último comando valida ZIP e planilhas, instala o esquema em memória, usa proprietário fictício e compara as colunas exportadas, datas, relações, cartões e imagens. Confere acessos de visitante, conta comum e dono, incluindo permissões por coluna, rascunhos, histórico, serviços privados e bloqueio das tarefas. A pasta temporária é descartada ao terminar.
 - Os serviços do provedor são simulados. O ensaio não autentica contas reais nem testa a rede, relógio, restauração completa de Auth, entrega, integrações ou reinstalação do serviço de arquivos. Ele restaura **o conteúdo do ZIP**. Uma categoria vazia prova somente o caso vazio.
 - Em caso de erro, preserve a cópia, anote a etapa, confira versão e compare com outra cópia. O modo sem `--integral` conserva o teste simplificado para versões anteriores. Uma aprovação desse modo não substitui o ensaio integrado.
 - A lista autorizada vem do [exportador](../supabase/functions/ug-backup/export.js). Repetir após mudança de esquema ou formato e antes de uma migração. Registrar data, versão, divergências e limites fora do repositório. Nunca enviar o ZIP para uma ferramenta pública.

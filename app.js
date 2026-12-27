@@ -1,12 +1,12 @@
 import {trackDialog,guardEditors,protectForm,mayLeave} from './edicao.js?v=ug153';
-import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ug154';
+import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ug156';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug153';
-import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ios146';
-import {startVisits,trackOpen} from './audiencia.js?v=ios144';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug156';
+import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug156';
+import {startVisits,trackOpen} from './audiencia.js?v=ug156';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug155';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug155';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug156';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug156';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -30,6 +30,7 @@ let previewObjectUrl = '';
 let session = null;
 let ownerAccess = false;
 let syncBusy = false;
+let syncFailure = '';
 let syncAgain = false;
 let toastTimer;
 let syncTimer;
@@ -41,7 +42,12 @@ const dirty = new Set(JSON.parse(localStorage.getItem('biblioteca-jogos-dirty-v1
 function ts(value) { const t=Date.parse(value||''); return Number.isFinite(t)?t:0; }
 function scheduleSync(delay=1500) { if(!session)return; clearTimeout(syncTimer); syncTimer=setTimeout(()=>sync(),delay); }
 function saveCache() { localStorage.setItem(STORE_KEY, JSON.stringify(games)); }
-function saveDirty() { localStorage.setItem('biblioteca-jogos-dirty-v1', JSON.stringify([...dirty])); }
+function showSyncStatus(){
+  const el=$('#sync-status');
+  const message=ownerAccess?(syncFailure||(dirty.size?'Sincronização pendente':'')):'';
+  if(el.textContent!==message)el.textContent=message;
+}
+function saveDirty() { localStorage.setItem('biblioteca-jogos-dirty-v1', JSON.stringify([...dirty])); showSyncStatus(); }
 function stamp(game,keepSeed=true) { if(keepSeed)game.console=consoleFor(game); game.updatedAt = new Date().toISOString(); dirty.add(game.id); saveDirty(); saveCache(); }
 const PLATFORMS=['PlayStation','Switch'];
 const CONSOLES=['PS5','PS4','PS3','PS Vita','Switch','Switch 2'];
@@ -588,7 +594,7 @@ function render(animate=false,keepLoaded=false) {
   $('#order-games').hidden=!ownerAccess;
   $('#share-games').hidden=!ownerAccess;
   $('#share-games').disabled=!groups.length;
-  $('#sync-status').textContent=ownerAccess?(dirty.size?'Sincronização pendente':'Sincronizado com sua conta'):'';
+  showSyncStatus();
   $('#account-label').textContent=session?'Minha conta':'Entrar';
   $('#account-button').setAttribute('aria-label',$('#account-label').textContent+($('#account-button').dataset.pending?' · '+$('#account-button').dataset.pending+($('#account-button').dataset.pending==='1'?' pendência':' pendências'):''));
   $('#add-button').hidden=!ownerAccess;
@@ -1001,7 +1007,17 @@ async function confirmCode(event){
   finally{submit.disabled=false}
 }
 async function handleAuthRedirect(){const hash=new URLSearchParams(location.hash.replace(/^#/,''));if(hash.has('error')){history.replaceState({},'',location.pathname);showToast('Link inválido ou expirado. Solicite outro em Entrar.');return}if(!hash.has('access_token'))return;const access_token=hash.get('access_token'),refresh_token=hash.get('refresh_token'),expires_in=Number(hash.get('expires_in')||3600);if(access_token&&refresh_token){const user=await api('/auth/v1/user',{headers:{Authorization:`Bearer ${access_token}`}}).catch(()=>null);saveSession({access_token,refresh_token,expires_at:Math.floor(Date.now()/1000)+expires_in,user});await verifyOwner();history.replaceState({},'',location.pathname+location.search);showToast('Conta conectada');}}
-async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>=ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();render();$('#sync-status').textContent=dirty.size?'Sincronização pendente':'Sincronizado agora';lastSyncAt=Date.now();finishGameLoad(true)}catch(err){finishGameLoad(false);$('#sync-status').textContent='Sem conexão · salvo aqui';console.error(err)}finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}}
+async function sync(){if(!configured||!session||!ownerAccess)return;if(syncBusy){syncAgain=true;return}syncBusy=true;try{if(!await ensureSession()||!ownerAccess)return;if(!session.user)session.user=await api('/auth/v1/user');const remote=await api('/rest/v1/games?select=id,data,updated_at&limit=1000',{headers:{Accept:'application/json'}});const remoteById=new Map(remote.map(row=>[row.id,row]));for(const game of games)if(!remoteById.has(game.id))dirty.add(game.id);saveDirty();for(const id of [...dirty]){const local=games.find(g=>g.id===id);if(!local){dirty.delete(id);continue}const other=remoteById.get(id);if(other&&ts(other.updated_at)>ts(local.updatedAt)){games=games.map(g=>g.id===id?normalized(other.data):g);dirty.delete(id);continue}const uploadStamp=local.updatedAt;await api('/rest/v1/games?on_conflict=owner_id,id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({id,owner_id:session.user.id,data:local,updated_at:uploadStamp||new Date().toISOString()})});if(games.find(g=>g.id===id)?.updatedAt===uploadStamp)dirty.delete(id)}saveDirty();for(const row of remote){if(!dirty.has(row.id)){const index=games.findIndex(g=>g.id===row.id);if(index<0)games.push(normalized(row.data));else if(ts(row.updated_at)>=ts(games[index].updatedAt))games[index]=normalized(row.data)}}saveCache();syncFailure='';render();lastSyncAt=Date.now();finishGameLoad(true)
+  }catch(err){
+    finishGameLoad(false);
+    syncFailure='Não foi possível sincronizar';
+    if(dirty.size&&!(err instanceof DOMException)){
+      syncFailure=!navigator.onLine||err instanceof TypeError?'Sem conexão · salvo aqui':'Falha na sincronização · salvo aqui';
+    }
+    showSyncStatus();
+    console.error(err);
+  }finally{syncBusy=false;if(syncAgain){syncAgain=false;queueMicrotask(sync)}}
+}
 async function loadPublic(){if(!configured||ownerAccess)return;try{const remote=await api('/rest/v1/game_cards?select=id,data,updated_at&limit=2000',{access:false,headers:{Accept:'application/json'}});if(!Array.isArray(remote))throw Error('Acervo indisponível');const byId=new Map(remote.map(r=>[r.id,normalized(r.data)]));games=games.map(g=>byId.get(g.id)||g);for(const [id,g] of byId)if(!games.some(x=>x.id===id))games.push(g);render();finishGameLoad(true)}catch(err){finishGameLoad(false);console.error(err)}}
 async function uploadCover(file,id,main){if(!ownerAccess||!configured||!session)throw new Error('Entre na sua conta para enviar uma capa.');if(!await ensureSession())throw new Error('Sua sessão expirou. Entre novamente.');if(file.size>5*1024*1024)throw new Error('A capa deve ter até 5 MB.');if(!['image/jpeg','image/png','image/webp'].includes(file.type))throw new Error('Para enviar pelo site, use JPG, PNG ou WebP.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg';const name=main?session.user.id+'/'+main.split('/').pop().replace(/\.webp$/,'-mini.webp'):`${session.user.id}/${id}-${Date.now()}.${ext}`;const response=await fetch(`${config.supabaseUrl}/storage/v1/object/covers/${name}`,{method:'POST',headers:{apikey:config.publishableKey,Authorization:`Bearer ${session.access_token}`,'Content-Type':file.type,'x-upsert':'false'},body:file});if(!response.ok){const result=await response.json().catch(()=>({}));throw new Error(result.message||'Não foi possível enviar a capa.')}return `${config.supabaseUrl}/storage/v1/object/public/covers/${name}`;}
 async function boot(){

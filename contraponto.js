@@ -1,9 +1,9 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
 import {protect,localCopy} from './edicao.js?v=ug153';
 import {publicPost} from './publicacao/substack.js?v=ios128';
-import {prepareManual,preparePublished} from './contraponto-kit.js?v=ios146';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug156';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
-import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug154';
+import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug156';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({

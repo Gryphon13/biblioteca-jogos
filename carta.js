@@ -221,12 +221,12 @@ export async function review(root,app){
     preview.querySelectorAll('img').forEach(img=>img.onerror=()=>{img.hidden=true;img.style.display='none';$('[data-warn]').textContent+=' · Imagem indisponível'});
     const batch=Math.min(20,available,(locked?state.reserved:count)||0);
     send.textContent=locked?'Retomar pendentes ('+batch+')':'Confirmar envio ('+batch+')…';
-    send.disabled=busy||dirty()||!issue?.version||!batch||invalid||expired;
+    send.disabled=(!locked&&count<10)||busy||dirty()||!issue?.version||!batch||invalid||expired;
     proof.disabled=busy||dirty()||!issue?.version||locked||!available||invalid;
     form.querySelector('[type=submit]').disabled=busy||locked||invalid;
     if(!busy)status.textContent=locked?'Aceitos pela Brevo · '+accepted+' de '+issue.audience+' · '+state.reserved+' pendentes · '+(state.uncertain||0)+' sem confirmação'+
       (stats?' · Últimos 30 dias · '+(stats.delivered??'—')+' entregas · '+(stats.clicks===1?'1 clique':(stats.clicks??'—')+' cliques'):''):
-      dirty()?'Salve a versão antes de enviar.':!count?'Ainda não há inscrições confirmadas.':!available?'Cota gratuita indisponível.':'Versão salva. Revise a prévia antes de confirmar.';
+      dirty()?'Salve a versão antes de enviar.':count<10?'O envio requer pelo menos 10 inscrições confirmadas. Você já pode revisar e receber uma prova.':!available?'Cota gratuita indisponível.':'Versão salva. Revise a prévia antes de confirmar.';
     $('[data-public]').hidden=!(locked&&accepted);
   }
   function load(){

@@ -30,6 +30,16 @@ export function records(posts,jobs,sources){
   return rows.concat(sources).sort((a,b)=>b.date.localeCompare(a.date));
 }
 const listDate=(row,state)=>state==='idea'&&row.reminder||row.date;
+export function reminderOnly(row,saved){
+  if(!saved||row.id!==saved.id||!['approved','draft'].includes(row.status)||
+    row.content.reminderAt===saved.content.reminderAt)return false;
+  const without=({reminderAt,...rest})=>JSON.stringify(rest);
+  return without(row.content)===without(saved.content);
+}
+export function todayOrder(a,b){
+  if(a.reminder&&b.reminder)return a.reminder.localeCompare(b.reminder);
+  return a.reminder?-1:b.reminder?1:b.date.localeCompare(a.date);
+}
 export function match(row,q){
   const date=listDate(row,q.state);
   return (q.state==='idea'?row.state==='idea'||row.reminder&&row.reminder<=q.today:q.state?row.state===q.state:true)
@@ -72,7 +82,7 @@ export async function siteRecords({getAll,legacy,app,isAdmin}){
   for(const p of legacy())add(p.title,'Grifo nosso',p.date,'sent','#escolhas/'+encodeURIComponent(p.id||''));
   return {sources,errors};
 }
-export function library(root,ctx,open){
+export function library(root,ctx,open,onFilter=()=>{}){
   const {esc,isAdmin}=ctx;
   const $=s=>root.querySelector(s);
   let rows=[],sources=[],posts=[],jobs=[],filter='',limit=30;
@@ -81,18 +91,25 @@ export function library(root,ctx,open){
     <div class="ce-query"><input type="search" aria-label="Buscar uma pauta" placeholder="Buscar uma pauta">
     <select aria-label="Quadro" data-kind></select>
     <details><summary>Filtros</summary><div><label>Plataforma<select data-platform><option value="">Todas</option><option>Site</option><option>Instagram</option><option>E-mail</option></select></label>
-    <label>De<input type="date" data-start></label><label>Até<input type="date" data-end></label></div></details></div>
+    <label>De<input type="date" data-start></label><label>Até<input type="date" data-end></label>
+    <button type="button" class="tool" data-clear-filters hidden>Limpar filtros</button></div></details></div>
     <small role="status" data-error>Conferindo o histórico…</small><div class="ce-list"></div>`;
   function paint(){
     if(!root.isConnected||!isAdmin())return;
     const q={state:filter,kind:$('[data-kind]').value,search:$('input').value,platform:$('[data-platform]').value,start:$('[data-start]').value,end:$('[data-end]').value,today:day(new Date().toISOString())};
     const show=rows.filter(r=>match(r,q));
-    if(filter==='idea')show.sort((a,b)=>listDate(b,filter).localeCompare(listDate(a,filter)));
+    const count=[q.platform,q.start,q.end].filter(Boolean).length;
+    $('.ce-query summary').textContent=count?'Filtros · '+count:'Filtros';
+    $('.ce-query [data-clear-filters]').hidden=!count;
+    onFilter(filter);
+    if(filter==='idea')show.sort(todayOrder);
     const empty=filter==='archived'&&!rows.some(r=>r.state==='archived')
       ?'<p>Nenhuma pauta arquivada.</p><small>As pautas que você arquivar aparecerão aqui. As publicações ficam em Publicados.</small>'
-      :'<p>Nenhuma pauta nesta seleção.</p>';
+      :'<p>Nenhuma pauta nesta seleção.</p>'+(count?'<button type="button" class="ug-link" data-clear-filters>Limpar filtros</button>':'');
     $('.ce-list').innerHTML=show.slice(0,limit).map(r=>{
-      const label=r.reminder&&filter==='idea'?(r.reminder<q.today?'Lembrete atrasado':'Lembrete'):r.state==='sent'?'Publicado':r.state==='archived'?'Arquivado':r.state==='idea'?'Sugestão':r.approved?'Aprovado':'Rascunho';
+      const label=r.reminder&&filter==='idea'?
+        (r.reminder<q.today?'Lembrete atrasado':'Lembrete')+(r.approved?' · Aprovado':' · Rascunho'):
+        r.state==='sent'?'Publicado':r.state==='archived'?'Arquivado':r.state==='idea'?'Sugestão':r.approved?'Aprovado':'Rascunho';
       const meta=[r.kind,r.platform,label,listDate(r,filter).split('-').reverse().join('/')].filter(Boolean).join(' · ');
       const img=/^data:image\/(jpeg|png|webp);base64,/.test(r.image||'')?`<img loading="lazy" src="${esc(r.image)}" alt="">`:'';
       const inner=img+'<span><b>'+esc(r.title||r.kind)+'</b><small>'+esc(meta)+'</small></span> <span aria-hidden="true">›</span>';
@@ -110,6 +127,10 @@ export function library(root,ctx,open){
   root.oninput=()=>{limit=30;paint()};
   root.onclick=async e=>{
     const b=e.target.closest('button');if(!b||!isAdmin())return;
+    if(b.hasAttribute('data-clear-filters')){
+      for(const input of root.querySelectorAll('.ce-query details :is(input,select)'))input.value='';
+      limit=30;paint();$('.ce-query summary').focus();return;
+    }
     if(b.hasAttribute('data-next-list')){limit+=30;paint();return}
     if(b.dataset.filter!=null){
       filter=b.dataset.filter;limit=30;

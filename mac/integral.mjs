@@ -15,7 +15,7 @@ export async function integral(db,data,counts){
   const recovered={};
   try{
     for(const file of ['tests/servicos-locais','banco/01-estrutura','banco/02-funcoes',
-      'banco/03-regras','banco/04-agenda','grifo-nosso','previas-encadeadas']){
+      'banco/03-regras','banco/04-agenda','banco/05-inicial','grifo-nosso','previas-encadeadas']){
       stage=file;
       await db.exec(sql(file));
     }
@@ -31,11 +31,15 @@ export async function integral(db,data,counts){
         set local test.uid='${owner}';
         create schema local;
         create table local.respostas(id uuid primary key,article text not null references cp_articles(id),reply text not null);
-        insert into private.cp_health(heartbeat) values(null);
-        insert into private.ug_letter_health default values;
-        insert into private.ug_letter_sender values(true,'bloqueado@example.invalid',false);
-        insert into public.ug_link_service default values;
       `);
+      await check(`exists(select from private.cp_health where heartbeat is null)
+        and exists(select from private.ug_letter_health where not ready)
+        and exists(select from private.ug_letter_sender where not authenticated)
+        and exists(select from public.ug_link_service where not ready)
+        and exists(select from public.ug_price_runs where started is null)
+        and (select count(*) from public.ug_ig_access where status='pending' and sealed is null)=2
+        and exists(select from storage.buckets where id='ug-posts' and not public)
+        and exists(select from storage.buckets where id='covers' and public)`,'inicialização em pausa');
       // Preservar datas e revisões. Só gatilhos de usuário nas tabelas de destino.
       // As chaves estrangeiras, restrições e o gerador de fichas públicas permanecem ativos.
       const order=new Set(['works','cp_articles','ug_grifo_desk','ug_divulgacao','ug_letter_issues',...Object.keys(columns)]);
@@ -68,19 +72,49 @@ export async function integral(db,data,counts){
       await check("not exists(select from ug_link_hits) and public.ug_letter_sender() is null and not exists(select from ug_link_service where ready)",'serviços inativos');
       await check("not exists(select from ug_envios where state in ('queued','running','sending'))",'envios pendentes, separar para reconciliação');
       await check("(select count(*) from cron.job where not active)=15 and not exists(select from cron.job where active) and not exists(select from ug_dispatch.cards_queue) and not exists(select from ug_dispatch.preview_queue) and not exists(select from private.ug_letter_members) and not exists(select from private.ug_letter_receipts)",'isolamento');
+      const restricted=['games','cp_desk','cp_history','ug_divulgacao','ug_grifo_desk','ug_grifo_history',
+        'ug_rank_versions','ug_envios','ug_story_captions','ug_links','ug_watch'];
+      // As permissões de ug_envios são por coluna. Checar só a tabela não é suficiente.
+      for(const role of ['anon','authenticated']){
+        await check(`not exists(select from pg_class c join pg_namespace n on n.oid=c.relnamespace
+          where (n.nspname in ('private','ug_dispatch','local')
+            or (n.nspname='public' and c.relname in ('ug_checks','ug_ig_access')))
+            and c.relkind in ('r','v') and has_any_column_privilege('${role}',c.oid,'select'))
+          and not has_function_privilege('${role}','public.ug_letter_op(text,jsonb)','execute')
+          and not has_function_privilege('${role}','public.ug_signals()','execute')`,'isolamento de serviços '+role);
+      }
+      const visible={
+        works:data.works.filter(r=>r.published).length,
+        ug_extra:data.ug_extra.filter(r=>r.published_at).length,
+        cp_articles:data.cp_articles.filter(r=>r.status==='published').length,
+        ug_channels:data.ug_channels.filter(r=>r.state==='active').length,
+        ug_grifos:counts.ug_grifos,ug_grifo_reader:counts.ug_grifos,game_cards:counts.games
+      };
       await tx.exec('set local role authenticated');
-      for(const name of ['games','cp_desk','ug_divulgacao','ug_grifo_desk','ug_extra']){
-        await check('(select count(*) from '+name+')='+counts[name],'dono '+name);
+      for(const name of [...restricted,'ug_extra','cp_articles','works','ug_channels','ug_grifos']){
+        await check('(select count('+ (name==='ug_envios'?'post':'*') +') from '+name+')='+counts[name],'dono '+name);
       }
       await tx.exec("set local test.uid='00000000-0000-4000-8000-000000000002'");
-      for(const name of ['games','cp_desk','ug_divulgacao','ug_grifo_desk']){
-        await check('not exists(select from '+name+')','outra conta '+name);
+      for(const name of [...restricted,'library_owner','ug_preview_cards','ug_link_service']){
+        await check('not exists(select '+(name==='ug_envios'?'post':'1')+' from '+name+')','outra conta '+name);
       }
-      await tx.exec("set local test.uid=''; set local role anon");
-      for(const name of ['games','cp_desk','ug_divulgacao','ug_grifo_desk','library_owner']){
-        await check("not has_table_privilege('anon','public."+name+"','select')",'visitante '+name);
+      for(const role of ['outra conta','visitante']){
+        if(role==='visitante'){
+          await tx.exec("set local test.uid=''; set local role anon");
+          for(const name of [...restricted,'library_owner','ug_preview_cards','ug_link_service']){
+            await check("not has_any_column_privilege('anon','public."+name+"','select')",'visitante '+name);
+          }
+        }
+        for(const [name,n] of Object.entries(visible)){
+          await check('(select count(*) from '+name+')='+n,role+' · '+name);
+        }
+        await check(`not exists(select from game_cards where data ? 'notes')
+          and not exists(select from ug_extra where published_at is null)
+          and not exists(select from cp_articles where status<>'published')
+          and not exists(select from works where not published)
+          and not exists(select from contributions where approved_at is null)
+          and not exists(select from ug_connections where state<>'approved')`,'leitura pública · '+role);
       }
-      await check("not exists(select from game_cards where data ? 'notes') and not exists(select from ug_extra where published_at is null) and not exists(select from cp_articles where status<>'published') and (select count(*) from ug_grifos)="+counts.ug_grifos,'leitura pública');
       await tx.exec('reset role');
     });
     return recovered;

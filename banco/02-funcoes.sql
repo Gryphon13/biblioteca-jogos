@@ -877,7 +877,7 @@ CREATE OR REPLACE FUNCTION private.ug_rank_history()
  SET search_path TO ''
 AS $function$
 begin
- if old.content?'ranking' and old.content is distinct from new.content then
+ if old.content?'ranking' and (old.content-'reminderAt') is distinct from (new.content-'reminderAt') then
    insert into public.ug_rank_versions values(old.id,old.revision,old.content,old.updated_at) on conflict do nothing;
  end if;
  return new;
@@ -948,6 +948,15 @@ CREATE OR REPLACE FUNCTION private.ug_revisar_divulgacao()
  SET search_path TO ''
 AS $function$
 begin
+  -- Apenas o lembrete pode mudar sem criar uma revisão editorial.
+  if new.status=old.status and old.status in ('approved','draft') and new.id=old.id
+     and new.content is distinct from old.content
+     and (new.content-'reminderAt')=(old.content-'reminderAt') then
+    new.revision:=old.revision;
+    new.approved_at:=old.approved_at;
+    new.updated_at:=clock_timestamp();
+    return new;
+  end if;
   if new.content is distinct from old.content then new.status := 'draft'; end if;
   new.revision := old.revision+1;
   new.updated_at := now();
@@ -1885,7 +1894,7 @@ begin
        on conflict(week) do update set subject=excluded.subject,body=excluded.body,layout=excluded.layout,version=gen_random_uuid()
        returning * into edition;
    else
-     if edition.version is null or args->>'approval' is distinct from 'ENVIAR' or (args->>'count')::int is distinct from n or n<1 or available<1 then return '{"blocked":true}'; end if;
+     if edition.version is null or args->>'approval' is distinct from 'ENVIAR' or (args->>'count')::int is distinct from n or n<10 or available<1 then return '{"blocked":true}'; end if;
      update private.ug_letter_issues set approved=now(),audience=n where week=w;
      insert into private.ug_letter_usage(quantity) values(least(n,available,20));
      insert into private.ug_letter_receipts(week,member) select w,id from private.ug_letter_members where confirmed is not null;
@@ -2216,6 +2225,7 @@ CREATE OR REPLACE FUNCTION public.ug_signals()
 AS $function$
 select jsonb_build_object(
  'now',now(),
+ 'backup',(select jsonb_build_object('start',started,'at',saved_at,'warning',warning) from private.ug_backup_health where singleton),
  'profiles',(select jsonb_object_agg(profile,jsonb_build_object('state',status,'at',checked_at,'rotation',rotation,'expiry',expires_at,'renewed',renewed_at,'estimated',estimated)) from public.ug_ig_access),
  'cp',(select jsonb_build_object('mac',heartbeat,'ig',instagram_at,'failed',instagram_error,'running',instagram_request is not null) from private.cp_health where singleton),
  'desk',(select jsonb_build_object('total',count(*),'waiting',count(*)filter(where synced_revision is distinct from revision),'synced',max(synced_at),

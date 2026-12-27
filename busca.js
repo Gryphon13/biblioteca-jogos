@@ -40,9 +40,11 @@ export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],con
     add(2,c.title,c.subtitle,{id},[c.original,c.expanded,c.tags,c.track,c.artist]);
   }
   for(const g of grifos){
-    const c=g.published_at&&g.reader;
-    const words=(c?.items||[]).flatMap(p=>[p.title,p.tag,p.line,p.alt]);
-    add(2,g.headline,'Grifo nosso',{grifo:g.id},[g.subtitle,c?.music?.title,c?.music?.artist,...words]);
+    if(!g.published_at&&!g.legacy)continue;
+    const c=g.published_at&&g.reader?.revision===g.revision?g.reader:null;
+    const cards=(c?.items||[]).map(p=>join([p.title,p.tag,p.line,p.alt]));
+    const cover=join([g.subtitle,c?.music?.title,c?.music?.artist]);
+    add(2,g.headline,'Grifo nosso',{grifo:g.id,revision:g.revision,cards,cover},[cover,...cards]);
   }
   for(const a of extras)if(a.published_at)add(2,a.title,'Grifo Extra',{extra:a.id},[a.body]);
   if(owner)for(const a of drafts){
@@ -63,19 +65,37 @@ export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],con
   }
   return groups;
 }
+function cardResult(item,words){
+  if(!item.cards?.length)return item;
+  const has=text=>words.every(word=>text.includes(word));
+  if(has(item.key)||has(fold(item.detail)))return item;
+  // A faixa da capa também pode ser citada no corpo. Preferir o cartão que a comenta.
+  const index=item.cards.findIndex(text=>has(fold(text)));
+  if(index<0){
+    if(has(fold(item.cover)))return {...item,card:0,detail:join([item.detail,'Capa',item.cover])};
+    return {...item,detail:join([item.detail,'Termos em partes diferentes da edição'])};
+  }
+  const text=item.cards[index].replace(/\s+/g,' ');
+  const word=words.reduce((a,b)=>a.length>=b.length?a:b);
+  const hit=[...text.matchAll(/[\p{L}\p{N}]+/gu)].find(m=>fold(m[0]).includes(word));
+  const start=Math.max(0,(hit?.index||0)-35);
+  const end=start+125;
+  const snippet=(start?'…':'')+text.slice(start,end).trim()+(end<text.length?'…':'');
+  return {...item,card:index+1,detail:join([item.detail,'Cartão '+(index+2)+' de '+(item.cards.length+1),snippet])};
+}
 export function matches(groups,query){
   const key=fold(query),words=key.split(' ');
   const rank=item=>item.key===key?0:item.key.startsWith(key)?1:item.key.includes(key)?2:3;
   return groups.map(({name,items})=>({name,items:key?items.filter(item=>words.every(word=>item.text.includes(word)))
-    .sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'pt-BR')):[]}));
+    .sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'pt-BR')).map(item=>cardResult(item,words)):[]}));
 }
-export function setupSearch(source,openWork,isOwner,app,searchCards){
+export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
-  let index,owner,expiry;
+  let index,owner,expiry,warning='';
   const el=(tag,value='')=>{const e=document.createElement(tag);e.textContent=value;return e};
   function clear(){
-    clearTimeout(expiry);index=null;field.value='';out.replaceChildren();status.textContent='';
+    clearTimeout(expiry);index=null;warning='';field.value='';out.replaceChildren();status.textContent='';
   }
   function close(){clear();dialog.close()}
   function draw(){
@@ -83,7 +103,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards){
     if(owner!==isOwner()){close();return}
     const query=field.value.trim();
     out.replaceChildren();out.scrollTop=0;
-    if(!fold(query)){status.textContent='Busque no acervo, indicações, ensaios, conexões, notícias e vídeos.';return}
+    if(!fold(query)){status.textContent='Busque no acervo, indicações, ensaios, conexões, notícias e vídeos.'+warning;return}
     const results=matches(index,query);
     let total=0;
     results.forEach(({name,items},i)=>{
@@ -104,7 +124,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards){
             if(owner!==isOwner()){close();return}
             close();
             if(item.draft)location.hash='contraponto/editar/'+encodeURIComponent(item.draft);
-            else if(item.grifo)location.hash="escolhas/"+encodeURIComponent(item.grifo);
+            else if(item.grifo)openGrifo(item);
             else if(item.extra)location.hash='extras/'+encodeURIComponent(item.extra);
             else openWork(item.id);
           };
@@ -116,18 +136,24 @@ export function setupSearch(source,openWork,isOwner,app,searchCards){
       }
       more.onclick=page;page();out.append(group);
     });
-    status.textContent=total?total+(total===1?' resultado':' resultados'):'Nenhum resultado. Tente outro termo.';
+    status.textContent=(total?total+(total===1?' resultado':' resultados'):'Nenhum resultado. Tente outro termo.')+warning;
   }
   function refresh(){
     if(!dialog.open)return;
-    index=buildSearch(source());draw();
+    index=buildSearch(source());
     const before=index;
-    searchCards()?.then(()=>{
+    const pending=searchCards();
+    if(!pending)warning='';
+    draw();
+    pending?.then(()=>{
       if(dialog.open&&before===index&&owner===isOwner()){
-        index=buildSearch(source());draw();
+        warning='';index=buildSearch(source());draw();
       }
     }).catch(()=>{
-      if(dialog.open&&before===index)status.textContent+=' Os textos dos cartões não puderam ser consultados.';
+      if(dialog.open&&before===index){
+        warning=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
+        draw();
+      }
     });
   }
   document.querySelector('#ug-search-open').onclick=async()=>{

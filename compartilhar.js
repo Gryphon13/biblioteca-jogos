@@ -1,6 +1,6 @@
 import {smartLink,cardTools} from './cartoes.js?v=ios147';
 import {canGroup,groupPicker,groupLink} from './grupos.js?v=ios137';
-import {trackShare,taggedLink} from './audiencia.js?v=ios144';
+import {trackShare,taggedLink} from './audiencia.js?v=ug156';
 // Derive links from public routes only. Never copy the browser URL or session.
 const site='https://www.universogryphon.com.br/#';
 const paths=new Map(Object.entries({
@@ -118,10 +118,9 @@ export async function preferredLink(url,kind,version){
   if(kind!=='pick'||!version||best!==url||!/^#escolhas\/[a-f0-9-]{36}$/.test(route))return best;
   const path='/extra/grifo-'+route.slice(10)+'/';
   const page=site.slice(0,-2)+path;
-  try{
-    const res=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(3000)});
-    if(res.ok&&(await res.text()).includes('<meta property="og:image" content="'+page+version+'-0.jpg">'))return page;
-  }catch{}
+  const res=await fetch(path,{cache:'no-cache',signal:AbortSignal.timeout(3000)});
+  if(!res.ok&&res.status!==404)throw Error('Não foi possível consultar a prévia.');
+  if(res.ok&&(await res.text()).includes('<meta property="og:image" content="'+page+version+'-0.jpg">'))return page;
   return site+route.slice(1);
 }
 export async function sharePublic(url,title,text='',kind='page',paragraphs=[],version){
@@ -133,7 +132,8 @@ export async function sharePublic(url,title,text='',kind='page',paragraphs=[],ve
     url=pageURL(route)||url;
   }
   const direct=url;
-  url=await preferredLink(url,kind,version);
+  try{url=await preferredLink(url,kind,version)}
+  catch{alert('Não foi possível consultar o link. Confira a conexão e tente novamente.');return}
   if(kind==='pick'&&version&&url.startsWith(site+'escolhas/')){
     alert('A prévia com a capa está em preparação. Tente compartilhar novamente em alguns minutos.');
     return;

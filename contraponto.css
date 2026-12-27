@@ -4,7 +4,7 @@
 #cp-more{display:flex;min-width:44px;align-items:center;justify-content:center;gap:6px;color:inherit;font-size:13px;font-weight:550;padding:8px 9px;border-radius:30px}
 #cp-more svg{width:18px;height:18px}
 #cp-more:hover{background-color:#90caff2e}
-[data-section=extras] #cp-more{background:var(--selected);color:var(--ink)}
+:root:is([data-section=escolhas],[data-section=extras],[data-section=sobre],[data-section=contato]) #cp-more{background:var(--selected);color:var(--ink)}
 .cp-menu-grid .cp-compact{display:none}
 @media(min-width:761px) and (max-width:1379px){#cp-more svg{display:none}}
 @media(min-width:1101px) and (max-width:1180px){.topbar>nav a[href],#cp-more{padding-inline:5px}}
@@ -101,6 +101,7 @@
 @media(max-width:760px),(max-height:500px) and (pointer:coarse){
   .topbar nav{grid-template-columns:.85fr .9fr 1fr 1.35fr .7fr}
   .topbar nav .cp-wide{display:none}
+  :root:is([data-section=noticias],[data-section=analises],[data-section=indica],[data-section=comunidade],[data-section=favoritos]) #cp-more{background:var(--selected);color:var(--ink)}
   .cp-menu-grid .cp-compact{display:block}
   .cp-menu-grid a[href="#extras"]{flex-basis:100%}
   #cp-more svg{display:block;width:23px;height:23px}

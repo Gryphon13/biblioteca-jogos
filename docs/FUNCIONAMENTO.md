@@ -10,6 +10,10 @@
 4. **Você decide se o leitor já pode ver.** No Grifo nosso, publicar cria uma versão pública. É possível preparar a próxima revisão sem alterar a que está no ar.
 5. **Você escolhe onde divulgar.** A Central aproveita as imagens e o texto para montar o carrossel. Você pode adaptar a legenda sem reescrever o original. Publicar no site, publicar no Instagram e enviar uma Carta são decisões separadas.
 
+Se você **mudar só o lembrete**, a pauta mantém a aprovação. Se editar o texto ou a arte, volte a conferir o material. O relógio da Central usa a hora de Brasília e nunca dispara uma publicação.
+
+A **Carta do Grifo** chega de vez em quando. Fábio pretende começar quando houver pelo menos dez inscrições confirmadas. Atingir essa quantidade não inicia o envio. Ele escolhe quando há material e confirma cada edição. Se a cota gratuita acabar, aguarde a renovação. Qualquer compra de créditos exige autorização prévia de Fábio.
+
 ![Grifo nosso na Curadoria. O aviso explica que salvar mantém as alterações privadas](imagens/grifo.png)
 
 ## O que cada pessoa consegue fazer
@@ -40,14 +44,20 @@
 | Registro.br | Administra os nomes dos sites. As configurações de endereço também influenciam o e-mail da Carta. | Confira renovação e endereços antes de trocar qualquer registro. |
 | Brevo | Entrega mensagens, guarda os contatos da Carta e informa quais envios aceitou. | Aceite significa que o serviço recebeu o pedido. A entrega ainda pode falhar. |
 | Instagram e Substack | Têm suas próprias publicações e acessos. | Confira diretamente o perfil e a publicação antes de repetir uma ação. |
-| Mac e iCloud | O Mac pede uma cópia do acervo. O iCloud sincroniza o arquivo com os aparelhos. | Confira a data dentro da cópia e se o arquivo abre em outro aparelho. |
+| Mac e iCloud | O Mac pede uma cópia do acervo e verifica o ZIP salvo. O iCloud cuida da sincronização entre aparelhos. | Confira **Integrações → Backup do acervo** e abra o arquivo em outro aparelho. O indicador **Obsidian** acompanha apenas os textos. |
+
+### Como saber se a cópia deu certo?
+
+1. Em **Curadoria → Integrações**, procure **Backup do acervo**. O horário é o dos dados exportados para a última cópia que o Mac confirmou. Baixar o ZIP pelo site não atualiza esse indicador.
+2. Se passar **48 horas sem confirmação** ou aparecer um aviso de queda de volume, guarde o ZIP atual e o anterior. Confira as quantidades antes de concluir que perdeu alguma coisa. Um aviso também pode surgir depois de uma reorganização feita por você.
+3. Abra **iCloud Drive → Universo Gryphon → Backups** em outro aparelho. Mesmo com o indicador em dia, o envio à nuvem ainda pode estar pendente. Guarde outra cópia fora do iCloud. Veja [como investigar um aviso](RECUPERACAO.md#se-o-backup-der-aviso).
 
 ## Por que uma notícia pode estar atrasada?
 
 As notícias chegam em rodadas. O site procura a edição mais recente e pode usar uma anterior se a consulta falhar. Se uma única fonte parar, as demais ainda podem aparecer normalmente.
 
 1. Abra **Curadoria → Integrações**. Compare os últimos horários e observe qual serviço está com aviso.
-2. Se o problema for de um veículo, abra **Fontes de notícias**. Para um único canal, use **Canais de vídeo**. Confira se está ativo.
+2. Se o problema for de um veículo, abra **Fontes de notícias** e procure **Falha na coleta**. Em **Canais de vídeo**, confira também se o canal está **Ativo** ou **Pausado**.
 3. Se todas as fontes estiverem antigas, anote quando foi a última atualização e siga [Notícias ou preços](RECUPERACAO.md#notícias-ou-preços).
 4. Se abriu o conteúdo e ele está correto, mas a imagem na conversa ainda é antiga, confira a prévia abaixo.
 
@@ -56,7 +66,7 @@ As notícias chegam em rodadas. O site procura a edição mais recente e pode us
 Ao colar um link, o WhatsApp tenta ler o título e a imagem disponíveis naquele endereço. O texto depois do símbolo **#** ajuda o navegador a abrir a tela certa, mas pode não chegar ao programa que monta o cartão.
 
 1. Publique a edição e teste a leitura sem login.
-2. Espere a geração da página individual. Volte ao botão de compartilhar e copie o endereço atualizado.
+2. Se aparecer **Prévia com a capa em preparação**, aguarde a geração da página individual. Se não foi possível consultar o link, confira a conexão e toque em **Tentar novamente** na aba WhatsApp da Central.
 3. Cole em uma conversa, sem enviar. Veja se o título e a foto são os da matéria. Se for só o símbolo do site, aguarde e consulte a Central de links.
 4. Um aplicativo pode guardar uma prévia antiga. A correção da página não garante que mensagens antigas mudem.
 
@@ -84,23 +94,51 @@ Cada nome leva à pasta de implantação. Inclua os arquivos importados por cada
 | [contraponto-import](../supabase/functions/contraponto-import) | Importa o perfil profissional. Verificar `CONTRAPONTO_INSTAGRAM_TOKEN`, autorização da rotina e deduplicação por origem. |
 | [cp-boletim](../supabase/functions/cp-boletim) | Avisos editoriais. Conferir `UG_SENDER`, Brevo e autorização do pedido. |
 | [cp-obsidian](../supabase/functions/cp-obsidian) | Sincronização privada do Mac. Conferir `CP_OBSIDIAN_DIGEST`, versões e conflitos. |
-| [ug-backup](../supabase/functions/ug-backup) | Exportação consistente. Exige acesso ao banco, Storage e validação do proprietário ou dispositivo. O verificador de dispositivo público vem desativado. |
+| [ug-backup](../supabase/functions/ug-backup) | Exportação e confirmação da cópia validada. Exige banco, Storage e validação do proprietário ou do dispositivo. Sem `UG_BACKUP_DIGEST`, o acesso do Mac é recusado. |
 | [ug-carta](../supabase/functions/ug-carta) | Inscrição, confirmação, cancelamento, prévia e lotes. Conferir `contacts.js`, `layout.js`, remetente, lista, autorização e cota. |
 | [ug-channel](../supabase/functions/ug-channel) | Gestão de canais. Verificar `UG_OWNER_ID` e sessão. |
 | [ug-contato](../supabase/functions/ug-contato) | Formulário. Verificar `UG_CONTACT_API_KEY`, `UG_SENDER`, `UG_CONTACT_TO` e Brevo. |
 | [ug-instagram](../supabase/functions/ug-instagram) | Artes, acesso dos perfis e publicação. Revisar identificador fixo do dono, `UG_INSTAGRAM_ID`, `UG_INSTAGRAM_TOKEN`, `UG_META_APP_SECRET`, leitura profissional e Brevo. |
 | [ug-link-preview](../supabase/functions/ug-link-preview) | Título e imagem de endereços públicos. Validar `UG_OWNER_ID`, sessão, limites e redirecionamentos. |
-| [ug-monitor](../supabase/functions/ug-monitor) | Estado dos serviços, avisos e resumo de tarefas. Conferir `UG_OWNER_ID` e autorização das rotinas. |
-| [ug-precos](../supabase/functions/ug-precos) | Preços físicos e notificações. Conferir lojas, autorização e Brevo. |
+| [ug-monitor](../supabase/functions/ug-monitor) | Estado dos serviços, avisos e resumo de tarefas. Conferir `UG_OWNER_ID`, autorização das rotinas e sinal de `private.ug_backup_health`, separado do Obsidian. |
+| [ug-precos](../supabase/functions/ug-precos) | Preços físicos e notificações. Conferir lojas, autorização, identificador fixo do destinatário e Brevo. |
 
-Conferir as variáveis do provedor usadas por cada pasta, a chave transacional `CP_BREVO_KEY` quando aplicável e o modo de autenticação do gateway. Manter validações internas. Uma mudança só no painel não entra no Git. Guardar a versão sanitizada e a razão junto da alteração.
+O [arquivo de implantação](../supabase/config.toml) especifica o arquivo inicial das onze funções e `verify_jwt = false` em cada uma. Isso dispensa a verificação automática do token na entrada do serviço. Cada função precisa conferir por conta própria a autorização de cada ação. Verificar especialmente operações de administrador, de dispositivos e de tarefas agendadas. Nunca copiar credenciais para o navegador ou o repositório.
+
+### Implantar uma função
+
+1. Confirme o projeto, a função e a versão em uso. Guarde uma cópia privada da versão anterior. Um envio do site ao GitHub não instala as funções no Supabase.
+2. Em projeto isolado, mantenha tarefas e envios suspensos. Configure no painel de segredos apenas os valores autorizados para esse ambiente. Verifique as variáveis lidas pela função e pelos módulos importados, inclusive `CP_BREVO_KEY` quando aplicável. As chaves de dispositivos ficam no Mac. No servidor entram os resumos.
+3. Na raiz do projeto, com a ferramenta de linha de comando do Supabase autenticada, substitua `REFERENCIA_DO_PROJETO` pelo identificador conferido. Para implantar somente o monitor, use `supabase functions deploy ug-monitor --project-ref REFERENCIA_DO_PROJETO`. Para outra função, troque o nome pelo da tabela. Confira os arquivos importados e o modo de autenticação no destino.
+4. Teste com dados fictícios e saídas externas bloqueadas. Verifique que uma conta comum não acessa ações privadas. Em produção autorizada, confira a versão e o estado em **Integrações** sem disparar publicações. Na troca do backup, instale primeiro a estrutura e as funções do banco, depois `ug-backup` e `ug-monitor`, e por último o programa do Mac.
+5. Se necessário, reimplante a versão anterior compatível com a estrutura do banco. Mantenha acesso e envios suspensos enquanto restar dúvida sobre permissões ou pedidos já processados. Registre a mudança no Git sem valores secretos.
+
+### Identificadores fixos e mudança de projeto
+
+Registre os valores conferidos no [inventário privado](INVENTARIO-MODELO.md). Eles identificam contas e serviços e devem corresponder aos do destino.
+
+| Vínculo | Onde conferir |
+|---|---|
+| Proprietário | `library_owner.owner_id`, `UG_OWNER_ID`, `ownerId` em [ug-instagram](../supabase/functions/ug-instagram/index.js) e o identificador na consulta a `/auth/v1/admin/users/` de [ug-precos](../supabase/functions/ug-precos/index.js). Trocar o e-mail não muda automaticamente esses vínculos. |
+| Aplicativo Meta | Constante `app` em [access.js](../supabase/functions/ug-instagram/access.js). Conferir o aplicativo dono da credencial antes de renovar. |
+| Perfil profissional de leitura | `userId` e `handle` em [contraponto-import](../supabase/functions/contraponto-import/index.js), o identificador de leitura em `ug-instagram/index.js` e o perfil `fabiosouza.psi` no banco. |
+| Perfil de publicação | `UG_INSTAGRAM_ID` e o perfil `universo.gryphon` em `ug_ig_access`. Conferir separadamente leitura e publicação. |
+
+Antes de migrar, faça uma busca nos **dois repositórios** atualizados. Troque os caminhos e os termos em maiúsculas pelas referências públicas antigas. Nunca pesquise chaves ou senhas pela linha de comando. O resultado mostra apenas nomes de arquivos.
+
+```sh
+git -C /caminho/biblioteca-jogos grep -ilE 'PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
+git -C /caminho/nogrifo grep -ilE 'PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
+```
+
+Revise o código de origem, os endereços de retorno do login, o domínio de cada cópia instalada no Mac e as permissões dos serviços. Gere novamente as páginas derivadas. Repita a busca no destino e explique eventuais referências antigas mantidas por compatibilidade.
 
 ### No Grifo e prévias
 
 1. O [gerador](../publicacao/previas.mjs) usa conteúdo público. A [rotina principal](../.github/workflows/previas.yml) sincroniza `obra/`, `ensaio/` e `extra/`, mais `previas.json` e `sitemap.xml`. `extra/grifo-…` corresponde ao Grifo nosso. Despublicar retira a página na próxima geração. O histórico e o cache das redes podem conservar cópias. Não editar saídas geradas.
 2. Depois do aceite do pedido, a [fila encadeada](../previas-encadeadas.sql) espera ao menos 90 segundos antes de pedir cartões ao [No Grifo](https://github.com/Gryphon13/nogrifo). Aceite do pedido não prova que a página já existe.
 3. O segundo repositório usa `cartoes.py`, `direto.js` e páginas próprias para cartões estáticos. `404.html` e `go.js` resolvem atalhos dinâmicos. Manter [ir/go.js](../ir/go.js) em sintonia com o domínio curto. Verificar destino, origem e imagem antes de preferir um atalho.
-4. Na troca de projeto, localizar referências ao domínio anterior e ao proprietário nos dois repositórios. Incluir `boot.js`, `index.html`, `ir/go.js`, `mac/acervo.py`, `scripts/acervo.py`, gerador, funções, banco e `cartoes.py`.
+4. Na mudança de projeto, siga a [busca nos dois repositórios](#identificadores-fixos-e-mudança-de-projeto) para incluir páginas de retorno, arquivo da Carta, geradores e redirecionamentos.
 
 ### Quando as tarefas rodam
 
@@ -109,6 +147,6 @@ Horários previstos em Brasília. Há atrasos possíveis. Conferir [agenda SQL](
 - Portal nos minutos 12 e 42. A rodada de 12 inclui agenda e ofertas rápidas. Catálogos completos têm intervalo próprio. Preços físicos no minuto 17 e monitor no 36.
 - Filas de prévias, cartões e Instagram a cada minuto. Lembretes não alimentam publicação automática. A geração principal tem reserva às 01h26 e 13h26. Cartões têm reserva nos minutos 08 e 38.
 - Segunda-feira, conexões às 3h, importação do Contraponto às 9h e resumo às 9h30. Pautas às segundas e quintas às 10h.
-- O [diário](../.github/workflows/historico.yml) fecha o dia anterior às 00h37. Consulta versões públicas e referencia o registro de decisões. Até sete datas por execução. Consulte o [plano de continuidade](RECUPERACAO.md) se houver lacunas.
+- O [diário](../.github/workflows/historico.yml) está agendado para 00h37. Na amostra da auditoria, foi executado entre 7h31 e 14h40. Não há garantia de horário. Fecha até sete datas por execução a partir da versão registrada na página anterior. Consulte [o que fazer se faltar um dia](RECUPERACAO.md#falta-uma-data-no-diário).
 
 [Consulta detalhada](CONSULTA.md) · [Registro de decisões](DECISOES.md) · [Histórico diário](https://github.com/Gryphon13/biblioteca-jogos/tree/historico)

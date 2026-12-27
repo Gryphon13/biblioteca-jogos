@@ -39,6 +39,7 @@ export function sourceOf(search,referrer,standalone){
     if(Object.hasOwn(placements,tag))return tag;
   }
   if(Object.hasOwn(sources,src))return src;
+  if(params.get('via')==='ig')return 'instagram';
   if(standalone)return 'app';
   if(!referrer)return 'direto';
   let ref;
@@ -155,7 +156,8 @@ export function startVisits({api,owner,essay}){
   let readingTimer,visitSource='direto',read=false,clicked=false;
   const originKey='ug-origem-visita';
   const landingEssay=route().match(/^#contraponto\/ler\/([\w-]+)$/)?.[1];
-  const via=entry.searchParams.get('utm_source');
+  const campaign=entry.searchParams.get('utm_source')?.toLowerCase();
+  const via=tag==='ig'&&!Object.hasOwn(sources,campaign)?'instagram':campaign;
   const channel=tag==='leitor'?'leitor':tag==='wa'||tag==='grifo'&&via==='whatsapp'?
     (validGroup(group)?group:'whatsapp'):['instagram','facebook','youtube','substack','qr'].includes(via)?via:tag==='grifo'?'grifo':'';
   let counted=false;

@@ -690,7 +690,7 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .ug-results{overflow-y:auto;overscroll-behavior:contain;min-height:0}
 .ug-results summary{padding:14px 0;cursor:pointer;color:var(--sky);font-weight:750;border-top:1px solid var(--edge)}
 .ug-results :is(button,a){display:grid;text-align:left;width:100%;min-height:44px;border:0;background:none;text-decoration:none;gap:4px;color:var(--text);font:inherit;overflow-wrap:anywhere;padding:10px;border-radius:12px}
-.ug-results :is(button,a):is(:hover,:focus-visible){background:var(--selected);color:var(--sky)}
+.ug-results :is(button,a):is(:hover,:focus-visible){background:var(--selected);color:var(--ink)}
 
 .extra-call,.extra-row,.extra-reader,.extra-form{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere;color:var(--text);text-decoration:none}
 .extra-call{grid-template-columns:32% minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,42px);padding-block:18px;border-block:1px solid var(--edge);margin-bottom:22px}
@@ -717,7 +717,7 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 /* Grifo nosso · as páginas ocupam a mesma célula, sem mover a navegação ao trocar. */
 .ug-hero.gn-wait,.gn-reader:has(.gn-page>h1){min-height:clamp(365px,41vw,510px)}
 @media(max-width:760px){.ug-hero.gn-wait,.gn-reader:has(.gn-page>h1){min-height:clamp(420px,125vw,580px)}}
-.ug-hero.gn-reader{display:block;padding:26px clamp(16px,4vw,56px) 14px;color:#f8faff;background:radial-gradient(ellipse at top right,#384569,transparent 75%),#101829;container-type:inline-size}
+.ug-hero.gn-reader{--gn-top:26px;--gn-photo:clamp(155px,55cqw,275px);display:block;padding:var(--gn-top) clamp(16px,4vw,56px) 14px;color:#f8faff;background:radial-gradient(ellipse at top right,#384569,transparent 75%),#101829;container-type:inline-size}
 .gn-page{display:grid;grid-template-columns:minmax(0,1fr);touch-action:pan-y pinch-zoom}
 .gn-page article{grid-area:1/1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:5%;opacity:1}
 .gn-page article[aria-hidden=true]{visibility:hidden;opacity:0;pointer-events:none}
@@ -735,12 +735,13 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .gn-links button.ug-public-share:not(.tool){margin:0}
 .gn-reader a,.gn-reader .ug-public-share{display:inline-flex;align-items:center;min-height:44px;color:#9bddff;font-size:14px;font-weight:650}
 .gn-nav button:not(.ug-public-share){border-radius:50%;border:1px solid #ffffff45;color:white;width:44px;height:44px;display:grid;place-content:center;padding:0;font-size:28px;line-height:1;background:#08122666}
-.gn-nav output{font-variant-numeric:tabular-nums;white-space:nowrap}
+.gn-nav output{font-variant-numeric:tabular-nums;white-space:nowrap;width:8ch;text-align:center}
 @container(max-width:500px){
  .gn-nav{flex-direction:column-reverse}
  .gn-links{width:100%;justify-content:center;gap:0 10px}
  .gn-steps{margin:0}
 }
+.gn-entry{padding-block:16px;border-top:1px solid var(--ug-rule)}
 .gn-entry>a{flex:1;display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px}
 .gn-entry img{width:84px;aspect-ratio:1;object-fit:cover;border-radius:12px}
 .gn-entry small,.gn-entry strong{display:block}
@@ -755,21 +756,22 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .gn-actions input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
 .gn-actions label:focus-within{outline:2px solid var(--accent)}
 .gn-form summary{cursor:pointer;line-height:44px;color:var(--accent)}
-#ug-modal:has(.gn-reader:not(.gn-form *)){width:min(1120px,94vw);max-width:94vw}
+#ug-modal:has(.gn-reader:not(.gn-form *)){width:min(1120px,94vw);max-width:94vw;margin-block:5vh auto}
 @container(max-width:675px){
- .gn-page article{grid-template-columns:minmax(0,1fr);align-content:start;gap:16px}
- .gn-page figure{grid-row:1;height:clamp(155px,55cqw,275px)}
- .gn-page figure img{max-height:clamp(155px,55cqw,275px)}
- .gn-nav{gap:4px;font-size:12px}
+ /* Uma faixa de 44 px entre a imagem e o texto mantém as setas sob o dedo. */
+ .gn-page article{grid-template-columns:minmax(0,1fr);align-content:start;gap:68px}
+ .gn-page figure{grid-row:1;height:var(--gn-photo)}
+ .gn-page figure img{max-height:var(--gn-photo)}
+ .gn-nav{justify-content:center;font-size:12px}
+ .gn-page:has(article)+.gn-nav .gn-steps{position:absolute;inset:calc(var(--gn-top) + var(--gn-photo) + 12px) 0 auto;justify-content:center;margin:0}
  .gn-reader .gn-links>a{font-size:12px}
  .gn-reader .gn-links{column-gap:6px}
- /* Manter uma reserva curta sem deixar o maior cartão ditar todo o vão. */
- .gn-page article[aria-hidden=true]{max-height:calc(clamp(155px,55cqw,275px) + 168px);overflow:hidden}
+ .gn-page article[aria-hidden=true]{max-height:var(--gn-photo);overflow:hidden}
  .gn-page .ug-overline{font-size:12px}
 }
-@media(max-width:600px){.ug-hero.gn-reader{padding:16px 14px 8px}.gn-actions{gap:6px}.gn-actions .tool{padding:8px 10px}}
+@media(max-width:600px){.ug-hero.gn-reader{--gn-top:16px;padding:var(--gn-top) 14px 8px}.gn-actions{gap:6px}.gn-actions .tool{padding:8px 10px}}
 
 .topic-strip{display:flex;align-items:center;gap:4px;min-width:0}
 .topic-strip .topics{min-width:0;flex:1}
-.topic-strip>button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rim);color:var(--accent);background:var(--selected);font-size:24px;padding:0;line-height:1}
+.topic-strip>button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rim);color:var(--ink);background:var(--selected);font-size:24px;padding:0;line-height:1}
 .topic-strip>button[hidden]{display:none}

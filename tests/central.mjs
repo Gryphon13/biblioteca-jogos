@@ -45,3 +45,14 @@ const period={state:'idea',today:'2026-12-23',start:'2026-12-22',end:'2026-12-22
 assert.equal(match(reminder,period),true);
 assert.equal(match(reminder,{...period,state:'draft'}),false);
 assert.equal(match(reminder,{...period,today:'2026-12-21'}),false);
+
+import {reminderOnly,todayOrder} from '../central.js';
+const prior={id:'x',status:'approved',content:{caption:'Texto',items:[{title:'A'}]}};
+const scheduled={...prior,content:{...prior.content,reminderAt:'2026-12-25T17:00:00Z'}};
+assert.equal(reminderOnly(scheduled,prior),true);
+assert.equal(reminderOnly(prior,scheduled),true);
+assert.equal(reminderOnly(prior,prior),false);
+assert.equal(reminderOnly({...scheduled,status:'archived'},prior),false);
+assert.equal(reminderOnly({...scheduled,content:{...scheduled.content,caption:'Novo'}},prior),false);
+const suggestions=[{date:'2026-12-25'},{date:'2026-12-23'},{date:'2026-12-24',reminder:'2026-12-23'},reminder];
+assert.deepEqual(suggestions.sort(todayOrder).map(r=>r.reminder||r.date),['2026-12-22','2026-12-23','2026-12-25','2026-12-23']);

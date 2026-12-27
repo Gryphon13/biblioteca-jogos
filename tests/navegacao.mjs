@@ -138,7 +138,7 @@ assert.ok(await inspect("[...document.querySelectorAll('#picks img')].every(img=
 console.log('Início sem banners. Biblioteca com destaque e miniaturas.');
 
 if('auditoria'===process.argv[4]){
-  await (await import('./auditoria.mjs')).surfaces({inspect,until,go,click,wait},false);
+  await (await import('./auditoria.mjs')).surfaces({send,inspect,until,go,click,wait},false);
 }
 // Segunda visita local. Credenciais e respostas fictícias, sem acesso ao serviço real.
 const owner='curador-mock';

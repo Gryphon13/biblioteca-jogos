@@ -1,5 +1,5 @@
-import {review} from './carta.js?v=ug153';
-import {privateMarket} from './acervo.js?v=ios146';
+import {review} from './carta.js?v=ug156';
+import {privateMarket} from './acervo.js?v=ug156';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
 import {manageLinks,loadLinks,linkState} from './links.js?v=ios147';
@@ -199,7 +199,7 @@ const groups=[
   ['Instagram e textos','feather','rose',['ig','feed','cp','import','mac','substack']],
   ['Conteúdo do site','book','blue',['news','video','agenda','garimpo','connections','editions','scores']],
   ['Ofertas','tag','amber',['Steam','PS Store','psn','Xbox','xbox','Nintendo','Humble']],
-  ['Serviços','pulse','mint',['db','mail','links','monitor']]
+  ['Serviços','pulse','mint',['db','backup','mail','links','monitor']]
 ];
 function operation(i){
   if(i.id==='import'&&i.state==='error')return '<button data-check="import">Tentar importar novamente</button>';

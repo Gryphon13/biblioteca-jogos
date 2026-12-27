@@ -1,7 +1,7 @@
-import {setupGrifo} from './grifo.js?v=ug155';
+import {setupGrifo} from './grifo.js?v=ug156';
 let grifo;
-import {setupExtra} from './extra.js?v=ug155';
-import {setupSearch} from './busca.js?v=ug155';
+import {setupExtra} from './extra.js?v=ug156';
+import {setupSearch} from './busca.js?v=ug156';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug153';
 import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -9,22 +9,22 @@ import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug153';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug154';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug153';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug156';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug156';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ios146';
-import {fromInstagram} from './agenda.js?v=ios59';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug156';
+import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ios40';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug153';
-import {mountStudio} from './divulgacao.js?v=ug155';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug156';
+import {mountStudio} from './divulgacao.js?v=ug156';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug154';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ios144';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug156';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug156';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -79,14 +79,14 @@ function communityScore(id){
   const {votes,mean}=summary(id);
   return votes?`★ ${mean.toLocaleString('pt-BR',{maximumFractionDigits:1})} de 5 · ${votes} ${votes===1?'voto':'votos'}`:'Ainda sem avaliações';
 }
-async function request(path,method='GET',body){
+async function request(path,method='GET',body,signal){
   if(method!=='GET'&&!await app.ensureSession())throw Error('Entre novamente para continuar.');
-  return app.api('/rest/v1/'+path,{method,body:body&&JSON.stringify(body),access:method!=='GET'||isAdmin()});
+  return app.api('/rest/v1/'+path,{method,body:body&&JSON.stringify(body),access:method!=='GET'||isAdmin(),signal});
 }
-async function getAll(path){
+async function getAll(path,signal){
   const rows=[];
   for(;;){
-    const batch=await request(path+'&limit=500&offset='+rows.length);
+    const batch=await request(path+'&limit=500&offset='+rows.length,'GET',undefined,signal);
     rows.push(...batch);
     if(batch.length<500)return rows;
   }
@@ -118,9 +118,15 @@ export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
   extra.load();
-  const grifosReady=grifo.load();
-  loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   const owner=isAdmin();
+  const grifosReady=grifo.load().then(()=>{
+    // O acervo público já pode estar disponível mesmo com o Grifo ainda carregando.
+    if(generation!==seq||owner!==isAdmin()||!worksLoaded)return;
+    if(screen==='inicio')homeChoice();
+    if(screen==='escolhas')paint();
+    refreshSearch?.();
+  });
+  loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   refreshBadge(app);
   if(!owner){
     connections=connections.filter(c=>c.state==='approved');
@@ -150,7 +156,7 @@ export async function updateUniverse(){
     if(generation!==seq)return;
     offline=true;
   }
-  await grifosReady;
+  if(owner)await grifosReady; // A Curadoria usa a seleção completa para montar a Carta.
   if(generation!==seq||owner!==isAdmin())return;
   worksLoaded=true;refreshSearch?.();
   loadMarket({...app,openWork},works,request);
@@ -1066,7 +1072,7 @@ function paint(){
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
         <h3>Carta do Grifo</h3>
-        <p>O Universo Gryphon usa a Brevo para enviar a confirmação e a Carta semanal gratuita. A lista é independente do Substack. O endereço da inscrição fica na Brevo, que processa os envios. No banco da Carta guardamos identificadores de controle, as datas do pedido e da confirmação e os códigos de confirmação e cancelamento. O link de confirmação contém o endereço cifrado. Não incluímos a lista no backup do acervo. O pedido expira em 48 horas e a limpeza é diária. A inscrição confirmada dura até você clicar em “Cancelar inscrição” no rodapé de qualquer edição. O clique retira você da lista da Carta na Brevo e remove o registro da inscrição no site. O cancelamento não apaga registros de entrega da Brevo nem afeta outras listas.</p>
+        <p>O Universo Gryphon usa a Brevo para enviar a confirmação e a Carta gratuita, sem frequência fixa. A lista é independente do Substack. O endereço da inscrição fica na Brevo, que processa os envios. No banco da Carta guardamos identificadores de controle, as datas do pedido e da confirmação e os códigos de confirmação e cancelamento. O link de confirmação contém o endereço cifrado. Não incluímos a lista no backup do acervo. O pedido expira em 48 horas e a limpeza é diária. A inscrição confirmada dura até você clicar em “Cancelar inscrição” no rodapé de qualquer edição. O clique retira você da lista da Carta na Brevo e remove o registro da inscrição no site. O cancelamento não apaga registros de entrega da Brevo nem afeta outras listas.</p>
         <p>Para limitar abusos, guardamos um identificador da rede por 24 horas, com limpeza diária. Por até 90 dias após a semana da edição, mantemos o identificador interno da inscrição e o estado do envio para evitar repetições. O histórico editorial e as contagens gerais não incluem o endereço.</p>
         <h3>Acessos</h3>
         <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço nos ensaios e no Grifo Extra, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. No Grifo Extra, contamos também a origem das aberturas e das leituras por texto. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
@@ -1711,7 +1717,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug153';
+import {signup} from './carta.js?v=ug156';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();
@@ -1723,10 +1729,10 @@ export function setupUniverse(context){
   grifo=setupGrifo({app,request,getAll,retry:()=>{if(screen==='escolhas')paint();refreshSearch?.()},isAdmin,esc,modal,close,works:()=>[...works.filter(w=>w.published),...allGames().filter(g=>!g.game.private)],refresh:()=>{refreshSearch?.();homeChoice()}});
   extra=setupExtra({app,isAdmin,esc,modal,close,refresh:()=>refreshSearch?.()});
   refreshSearch=setupSearch(()=>({
-    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
+    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,legacy:true,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
-  }),openWork,isAdmin,app,grifo.searchCards);
+  }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);
