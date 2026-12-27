@@ -50,7 +50,7 @@ export function rankEditor(root,c,api){
  <div class="rank-sequence"></div>
  <button type="button" data-add>Adicionar item</button>
  <button type="button" data-end>${c.items.at(-1).question?'Remover pergunta':'Incluir pergunta final'}</button>
- <small>Selecione a página para editar imagem, título, fonte e comentário. Arraste as linhas ou use as setas para ordenar.</small>
+ <small>Toque no título para editar. Escolha a posição na sequência, arraste as linhas ou use as setas para ordenar.</small>
  <div class="rank-actions"><button type="button" data-copy>Duplicar</button><button type="button" data-model>Salvar modelo</button><button type="button" data-history-rank>Retomar versão</button></div>
  <div data-revisions></div><small role="status" data-auto></small></div></details>`;
  const photoList=$('[data-photo]'),crop=$('[data-crop]'),zoom=$('[data-zoom]');
@@ -99,12 +99,13 @@ export function rankEditor(root,c,api){
      rows.forEach((r,i)=>{field.options[i].textContent=r.title||'Página '+(i+1)});
    const list=$('.rank-sequence');
    list.innerHTML=rows.map((x,i)=>`<div draggable="true" data-row="${i}"><button type="button" data-go>${rank(c,i)} · ${esc(x.title||'Editar item')}</button>
+   <select data-position aria-label="Posição na sequência de ${esc(x.title||'item '+(i+1))}">${rows.map((_,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}</option>`).join('')}</select>
    <button type="button" aria-label="Subir" data-up ${i?'':'disabled'}>↑</button><button type="button" aria-label="Descer" data-down ${i===rows.length-1?'disabled':''}>↓</button>
    <button type="button" aria-label="Remover" data-remove ${rows.length<=2?'disabled':''}>×</button></div>`).join('');
    let start;
-   function reorder(i,j){
-     if(i===j||!Number.isInteger(i))return;
-     moveRankItem(c,i,j);reset(j+1,{row:j,action:j<i?'up':'down'});
+   function reorder(i,j,action){
+     if(i===j||!Number.isInteger(i)||!Number.isInteger(j)||j<0||j>=rows.length)return;
+     moveRankItem(c,i,j);reset(j+1,{row:j,action:action||(j<i?'up':'down')});
    }
    for(const row of list.children){
      const i=+row.dataset.row;
@@ -112,6 +113,7 @@ export function rankEditor(root,c,api){
      row.ondragover=e=>e.preventDefault();
      row.ondrop=e=>{e.preventDefault();reorder(start,i)};
      row.querySelector('[data-go]').onclick=()=>api.goto(i+1);
+     row.querySelector('[data-position]').onchange=e=>reorder(i,+e.target.value,'position');
      row.querySelector('[data-up]').onclick=()=>reorder(i,i-1);
      row.querySelector('[data-down]').onclick=()=>reorder(i,i+1);
      row.querySelector('[data-remove]').onclick=()=>{

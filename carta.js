@@ -213,7 +213,8 @@ export async function review(root,app){
     if(expired)warnings.push('Há uma oferta vencida. Retire ou atualize antes de enviar.');
     if(invalid)warnings.push('Confira títulos, links HTTPS e o limite de 16.000 caracteres.');
     $('[data-warn]').textContent=warnings.join(' · ');
-    $('[data-count]').textContent=(week===regular?'Semana de ':'Edição de ')+date(week)+' · '+(count===1?'1 inscrição confirmada':count+' inscrições confirmadas')+' · '+available+' envios disponíveis com margem de segurança';
+    const audience=!locked&&count<10?count+' de 10 inscrições confirmadas para iniciar o envio':count===1?'1 inscrição confirmada':count+' inscrições confirmadas';
+    $('[data-count]').textContent=(week===regular?'Semana de ':'Edição de ')+date(week)+' · '+audience+' · '+available+' envios disponíveis com margem de segurança';
     for(const el of form.elements)el.disabled=locked||busy;
     select.disabled=busy;$('[data-new]').disabled=busy;
     $('h3').textContent=subject.value;$('[data-summary]').textContent=layout.preheader;

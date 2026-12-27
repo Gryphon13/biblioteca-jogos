@@ -1,5 +1,10 @@
 // O aviso de queda de volume não deve silenciar um atraso posterior.
-export const incidentKey=i=>i.id==='backup'?'backup-'+i.state:i.id;
+export const incidentKey=i=>i.key||(i.id==='backup'?'backup-'+i.state:i.id);
+// Não confundir o encerramento de um alerta com o início de outro.
+export function incidentsOf(item){
+  if(item.id!=='backup'||!item.events?.length)return [item];
+  return item.events.map(({key,detail})=>({...item,key,detail}));
+}
 const hour=3600000;
 const feeds=[
  ['news','Notícias',4],['video','Vídeos do YouTube',4],['agenda','Agenda de lançamentos',8],['garimpo','Garimpo',8],
@@ -28,11 +33,21 @@ export function summarize(d,external,previous={}){
     ['Segunda-feira às 09h. Novos textos entram como rascunhos.'],!!cp.ig&&!cp.failed&&late(cp.ig,192));
   const backup=d.backup;
   const overdue=!backup||!Number.isFinite(Date.parse(backup.at||backup.start))||now-Date.parse(backup.at||backup.start)>=48*hour;
-  add('backup','Backup do acervo',overdue?'error':backup.warning?'warn':backup.at?'ok':'waiting',
-    overdue?'Sem confirmação de cópia válida há 48 horas. Confira o Mac e o iCloud.':
-    backup.warning?'O volume diminuiu muito. Compare com o ZIP anterior.':
-    backup.at?'Última cópia validada no Mac · '+fmt(backup.at):'Aguardando a primeira cópia do Mac.',
-    backup?.at,['O Mac valida o ZIP na pasta local do iCloud Drive. Confira a sincronização na nuvem separadamente.'],overdue||!!backup?.warning);
+  const review=backup?.review||{},changes=Object.entries(review.alerts||{}),events=[];
+  if(overdue)events.push({key:'backup-error',detail:'Sem confirmação de cópia válida há 48 horas. Confira o Mac e o iCloud.'});
+  if(review.empty)events.push({key:'backup-empty-'+review.empty,detail:'Exportação recusada. A tabela de jogos ou a de fichas está vazia. Preserve a última cópia e investigue.'});
+  for(const [group,a] of changes){
+    events.push({key:'backup-volume-'+group+'-'+a.id,detail:group==='setup'?'Confira a referência inicial do backup.':
+      'Confira a alteração em '+group+' · de '+a.before+' para '+a.current+' (mínimo de '+a.low+').'});
+  }
+  if(backup?.warning&&!changes.length)events.push({key:'backup-warn',detail:'O volume diminuiu muito. Compare com o ZIP anterior.'});
+  const detail=overdue||review.empty?events[0].detail:changes.length?
+    (changes.length===1?'1 alteração para conferir':changes.length+' alterações para conferir'):
+    events[0]?.detail||(backup?.at?'Última cópia validada no Mac · '+fmt(backup.at):'Aguardando a primeira cópia do Mac.');
+  add('backup','Backup do acervo',overdue||review.empty?'error':events.length?'warn':backup?.at?'ok':'waiting',
+    detail,backup?.at,['O Mac valida o ZIP na pasta local do iCloud Drive. Confira a sincronização na nuvem separadamente.',
+    overdue&&review.empty?events[1].detail:null],!!events.length);
+  items.at(-1).events=events;
   add('mac','Obsidian',desk.conflicts||late(cp.mac,26)?'error':desk.waiting?'waiting':'ok',
     (desk.total-desk.waiting)+' de '+desk.total+' textos em dia'+(desk.conflicts?' · '+desk.conflicts+' em conflito':''),cp.mac,
     ['Último contato do Mac · '+fmt(cp.mac),'Última sincronização de texto · '+fmt(desk.synced),desk.conflicts?'Compare as versões na curadoria do Contraponto.':desk.waiting||late(cp.mac,26)?'Confira o aplicativo no Mac e o acesso ao iCloud.':null]);

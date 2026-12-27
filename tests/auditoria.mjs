@@ -17,6 +17,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   };
   for(const [route,selector] of [['painel/carta','#cr-carta textarea[name=intro]'],['contraponto/editar/privado','#cp-form [name=original]']]){
     await go(route);await edit(selector);
+    if(route==='painel/carta')assert.match(await inspect("document.querySelector('#cr-carta [data-count]').textContent"),/9 de 10 inscrições/);
     await block(()=>go('inicio'),selector);
     assert.equal(await inspect('location.hash'),'#'+route);
     await go('painel');await go(route);
@@ -88,11 +89,19 @@ export async function audit({send,inspect,until,go,click,wait}){
   console.log('Voltar, ficha protegida, #obra e posição da lista OK');
   await inspect(`window.writes=[];allow=true;window.gamesFetch=fetch;
     window.fetch=(url,opts)=>String(url).includes('/rest/v1/games?')&&opts?.method==='POST'
-      ?Promise.reject(new TypeError('offline')):gamesFetch(url,opts);`);
+      ?new Promise((_,reject)=>window.failGame=()=>reject(new TypeError('offline'))):gamesFetch(url,opts);`);
   await click('.game-card [data-details]');await click('#info [data-edit]');await click('#delete-button');
   const status="document.querySelector('#sync-status')";
+  assert.equal(await inspect(status+".textContent"),'');
+  const gridY=await inspect("document.querySelector('#game-grid').getBoundingClientRect().top+scrollY");
   await until(status+".textContent==='Sincronização pendente' && "+status+".offsetHeight>0");
+  await until("!!window.failGame");await inspect('window.failGame()');
   await until(status+".textContent==='Sem conexão · salvo aqui' && "+status+".offsetHeight>0");
+  assert.equal(await inspect("document.querySelector('#game-grid').getBoundingClientRect().top+scrollY"),gridY);
+  assert.ok(await inspect(`(()=>{
+    const s=document.querySelector('#sync-status').getBoundingClientRect(),t=document.querySelector('#toast').getBoundingClientRect();
+    return s.top>0&&s.bottom<=t.top&&t.bottom<=innerHeight&&(innerWidth>760||t.bottom<=document.querySelector('.topbar nav').getBoundingClientRect().top);
+  })()`),'Aviso de sincronização e Desfazer visíveis e separados');
   await inspect("window.fetch=gamesFetch;window.dispatchEvent(new Event('online'))");
   await until('window.writes.some(row=>row.data.deletedAt)');
   await until(status+".offsetHeight===0");
@@ -158,6 +167,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.equal(await inspect("getComputedStyle(document.querySelector('#ce-source .gn-page :is(h1,h2)')).marginBottom"),'10px');
   assert.ok(await inspect("document.querySelector('#ce-source').offsetWidth>0 && document.documentElement.scrollWidth<=innerWidth"));
   await until("!!document.querySelector('.ce-placement [data-gn-action=publish]')");
+  assert.equal(await inspect("getComputedStyle(document.querySelector('.ce-placement .gn-row h3')).marginBottom"),'16px');
   await inspect("window.siteLive=true;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
   await until("gnSaved.content.caption.includes('/extra/grifo-'+gnSaved.content.grifoId+'/?via=ig')");
   assert.equal(await inspect("document.querySelector('#studio-text').value"),await inspect('gnSaved.content.caption'));
@@ -335,15 +345,16 @@ async function checkPreviewSteps(ctx,root){
 }
 async function grifoBar(inspect,root){
   assert.ok(await inspect(`(()=>{
-    const nav=document.querySelector('${root} .gn-nav');
+    const nav=document.querySelector('${root} .gn-reader');
     const center=selector=>{
       const r=nav.querySelector(selector).getBoundingClientRect();
       return r.y+r.height/2;
     };
-    const count=center('output'),below=center('a');
+    const count=center('output'),below=center('.gn-links a');
     return nav.querySelector('output').textContent==='10 de 10'&&
       Math.abs(center('[aria-label="Anterior"]')-count)<1&&Math.abs(center('[aria-label="Próximo"]')-count)<1&&
-      Math.abs(center('.ug-public-share')-below)<1&&(innerWidth>360||below>count)&&nav.scrollWidth<=nav.clientWidth;
+      Math.abs(center('.ug-public-share')-below)<1&&(innerWidth>360||below>count)&&
+      ['.gn-nav','.gn-steps'].every(q=>nav.querySelector(q).scrollWidth<=nav.querySelector(q).clientWidth);
   })()`),'Grifo nosso · controle do último cartão em '+root);
 }
 async function editorialLayout({inspect,until,go,click,wait}){
@@ -426,8 +437,18 @@ export async function surfaces({send,inspect,until,go,click,wait},owner){
     assert.ok(await inspect(`performance.getEntriesByType('resource').some(r=>r.name.includes('/extra/grifo-')&&r.name.endsWith('-${i}.jpg')&&r.responseStatus===404)`));
   }
   await grifoBar(inspect,'#choice');
+  assert.ok(await inspect(`(()=>{
+    const steps=document.querySelector('#choice .gn-steps'),next=steps.lastElementChild;
+    if(innerWidth<=414&&!(steps.compareDocumentPosition(document.querySelector('#choice .gn-links'))&Node.DOCUMENT_POSITION_FOLLOWING))return false;
+    next.focus({preventScroll:true});next.click();
+    return next.getAttribute('aria-disabled')==='true'&&document.activeElement===next;
+  })()`),'Ordem e foco das setas');
+  await click('#ug-search-open');
+  await inspect("(()=>{const f=document.querySelector('#ug-search input');f.value='orquestra';f.dispatchEvent(new Event('input'))})()");
+  await until("document.querySelector('#ug-search .ug-results mark')?.textContent==='orquestra'");
+  await click('#ug-search .icon-button');
   await click('#choice .gn-more');
-  await until("document.querySelector('#universe .gn-nav output')?.textContent==='10 de 10'");
+  await until("document.querySelector('#universe .gn-steps output')?.textContent==='10 de 10'");
   await inspect("document.querySelector('#universe .gn-page article:nth-child(9) p').textContent='Texto de teste. '.repeat(34)");
   const prev=await steps({send,inspect,until},'#universe','Anterior');
   for(let i=9;i>=1;i--)await prev(i+' de 10');
@@ -435,15 +456,21 @@ export async function surfaces({send,inspect,until,go,click,wait},owner){
   for(let i=2;i<=9;i++)await forward(i+' de 10');
   await inspect('history.back()');
   await until("document.querySelector('#choice output')?.textContent==='9 de 10'");
-  await click('#choice .gn-nav [aria-label=Próximo]');
+  await click('#choice .gn-steps [aria-label=Próximo]');
   console.log('Grifo nosso · dez fotos visíveis após 404',owner?'dono':'visitante');
   if(owner){
     const edition=await inspect("document.querySelector('#choice .gn-more').hash.slice(1)");
     for(const place of ['archive','draft','error','featured']){
       await inspect(`window.placement='${place}';import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse()).then(()=>window.placeReady='${place}');true`);
       await until(`window.placeReady==='${place}'`);
+      if(place==='error')await until("!!document.querySelector('#choice [role=status] button')");
       assert.equal(await inspect("document.querySelector('#choice h1').textContent"),place==='featured'?'Um jogo e uma cidade':'Lateralus');
       if(place==='error'){
+        await inspect("window.placement='featured'");
+        await click('#choice [role=status] button');
+        await until("!!document.querySelector('#choice .gn-page article')");
+        await inspect("window.placement='error';import(performance.getEntriesByType('resource').find(r=>r.name.includes('/universo.js?')).name).then(m=>m.updateUniverse());true");
+        await until("!!document.querySelector('#choice [role=status] button')");
         await go(edition);
         await until("!!document.querySelector('#universe [role=status] button')");
         await inspect("window.placement='featured'");
@@ -465,7 +492,9 @@ export async function surfaces({send,inspect,until,go,click,wait},owner){
   await until("location.hash==='#escolhas'&&!!document.querySelector('#universe h1')");
   const moreActive=`(()=>{
     const swatch=document.createElement('span');swatch.style.color='var(--selected)';document.body.append(swatch);
-    const active=getComputedStyle(document.querySelector('#cp-more')).backgroundColor===getComputedStyle(swatch).color;
+    const style=getComputedStyle(document.querySelector('#cp-more'));
+    const active=innerWidth>760?style.backgroundColor===getComputedStyle(swatch).color:
+      style.backgroundImage.includes('gradient')||style.backgroundColor==='rgba(113, 180, 255, 0.26)';
     swatch.remove();return active;
   })()`;
   await until(moreActive);
@@ -476,10 +505,10 @@ export async function surfaces({send,inspect,until,go,click,wait},owner){
     await go('escolhas');
     await until("document.title==='Grifo nosso · Universo Gryphon'");
     await click('.gn-entry a');
-    await until("document.querySelector('.gn-nav output')?.textContent==='10 de 10'&&document.title==='Um jogo e uma cidade · Universo Gryphon'");
-    await click('.gn-nav button[aria-label="Anterior"]');
-    await until("document.querySelector('.gn-nav output')?.textContent==='9 de 10'");
-    await click('.gn-nav button[aria-label="Próximo"]');
+    await until("document.querySelector('.gn-steps output')?.textContent==='10 de 10'&&document.title==='Um jogo e uma cidade · Universo Gryphon'");
+    await click('.gn-steps button[aria-label="Anterior"]');
+    await until("document.querySelector('.gn-steps output')?.textContent==='9 de 10'");
+    await click('.gn-steps button[aria-label="Próximo"]');
     await grifoBar(inspect,'#universe');
     assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && !document.querySelector('[data-gn-action]')"));
   }

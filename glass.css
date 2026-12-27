@@ -7,7 +7,11 @@ a{color:inherit;text-decoration:none}
 .brand svg,.brand b{color:#89d9ff}
 [data-theme=light] .brand :is(svg,b){color:#1359a6}
 .header-actions{margin:0;gap:8px}
-[data-access=owner] #sync-status:not(:empty){margin:8px 0;padding:10px 14px;border-radius:14px;background:var(--selected);color:var(--ink);font-size:14px;font-weight:600}
+#notices{position:fixed;inset:auto 6vw var(--dock-space,22px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:30;pointer-events:none;overflow-wrap:anywhere}
+#notices #toast{position:static;max-width:100%;transform:none;transition:opacity .2s}
+#notices #toast:not(.show){position:absolute;bottom:0}
+#sync-status:empty,:root:not([data-access=owner]) #sync-status{display:none}
+#sync-status{max-width:100%;padding:10px 14px;border-radius:14px;background:var(--selected);color:var(--ink);font-size:14px;font-weight:600;box-shadow:var(--shine)}
 :where(.topbar)>nav,.pane,.glass,.topics button,.subnav,.toolrow :is(input,select),.game-card,.game-card:hover,.suggest button,#feature,dialog[open]{
  border:1px solid var(--rim);box-shadow:var(--shine);background:var(--film)}
 :where(.topbar)>nav,.pane,.glass,.subnav,.topics button,.toolrow :is(input,select),dialog[open]{backdrop-filter:blur(24px) saturate(155%);-webkit-backdrop-filter:blur(24px) saturate(155%)}
@@ -196,7 +200,6 @@ summary{cursor:pointer}
   .scores{gap:5px}
   .scores span{gap:4px}
   .card-body .scores b{font-size:12px;padding:3px;min-width:21px}
-  #toast{bottom:var(--dock-space)}
 }
 @keyframes sheet-in{from{transform:translateY(85%)}}
 @media(display-mode:standalone){.install{display:none}}

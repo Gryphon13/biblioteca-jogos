@@ -77,9 +77,10 @@ function cardResult(item,words){
   }
   const text=item.cards[index].replace(/\s+/g,' ');
   const word=words.reduce((a,b)=>a.length>=b.length?a:b);
-  const hit=[...text.matchAll(/[\p{L}\p{N}]+/gu)].find(m=>fold(m[0]).includes(word));
-  const start=Math.max(0,(hit?.index||0)-35);
-  const end=start+125;
+  const hit=[...text.matchAll(/\S+/gu)].find(m=>fold(m[0]).includes(word));
+  const start=text.lastIndexOf(' ',Math.max(0,(hit?.index||0)-35))+1;
+  const limit=Math.max(start+125,(hit?.index||0)+(hit?.[0].length||0));
+  const end=limit>=text.length?text.length:text.lastIndexOf(' ',limit);
   const snippet=(start?'…':'')+text.slice(start,end).trim()+(end<text.length?'…':'');
   return {...item,card:index+1,detail:join([item.detail,'Cartão '+(index+2)+' de '+(item.cards.length+1),snippet])};
 }
@@ -128,7 +129,13 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
             else if(item.extra)location.hash='extras/'+encodeURIComponent(item.extra);
             else openWork(item.id);
           };
-          link.append(el('strong',item.title+(item.url?' ↗':'')),el('small',item.detail));
+          const detail=el('small',item.detail);
+          if(item.card!=null){
+            const words=fold(query).split(' ');
+            detail.replaceChildren(...item.detail.split(/([\p{L}\p{M}\p{N}]+)/u).map(part=>
+              words.some(word=>fold(part).includes(word))?el('mark',part):part));
+          }
+          link.append(el('strong',item.title+(item.url?' ↗':'')),detail);
           group.append(link);
         }
         pos+=6;
@@ -136,7 +143,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
       }
       more.onclick=page;page();out.append(group);
     });
-    status.textContent=(total?total+(total===1?' resultado':' resultados'):'Nenhum resultado. Tente outro termo.')+warning;
+    status.textContent=(total?total+(total===1?' resultado.':' resultados.'):'Nenhum resultado. Tente outro termo.')+warning;
   }
   function refresh(){
     if(!dialog.open)return;
@@ -150,9 +157,9 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
         warning='';index=buildSearch(source());draw();
       }
     }).catch(()=>{
-      if(dialog.open&&before===index){
+      if(dialog.open&&before===index&&owner===isOwner()){
         warning=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
-        draw();
+        index=buildSearch(source());draw();
       }
     });
   }

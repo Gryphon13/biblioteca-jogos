@@ -99,6 +99,11 @@
 .rank-fields button{min-height:44px;min-width:44px;background:var(--control-bg);color:var(--accent);border-radius:14px;border:1px solid var(--ug-rule);padding:7px}
 .rank-sequence>div{margin:6px 0;cursor:grab}
 .rank-sequence [data-go]{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+#ug-studio .rank-sequence [data-position]{width:58px;min-height:44px;padding:6px}
+#ug-studio .ce-conflict{margin-top:10px;padding:12px;border:1px solid var(--cr-amber);border-radius:14px}
+.ce-conflict .ce-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.ce-conflict label{min-width:0}
+#extra-review summary,.ce-toolbar,.ce-conflict{scroll-margin-top:92px}
 
 @media(min-width:761px){
   .studio-art{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow-y:auto;grid-template-columns:minmax(0,1fr)}
@@ -172,6 +177,9 @@
 .ug-public-look #portal :is(.ug-pin,.ug-feed-actions,.ug-video-controls,.order-handle,[data-arrange],[data-prepare-extra],[data-mira-edit],[data-mira-pin]){display:none!important}
 @media(max-width:760px){
  #studio-editor{grid-template-columns:minmax(0,1fr);gap:12px}
+ .rank-sequence>div{display:grid;grid-template-columns:1fr repeat(3,44px);margin-block:12px}
+ .rank-sequence [data-go]{grid-column:1/-1}
+ #ug-studio .rank-sequence [data-position]{width:100%}
  .ce-tabs,.ce-filters{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;gap:8px}
  .ce-tabs button,.ce-filters button{font-size:14px;flex:none}
  .ce-query{grid-template-columns:minmax(0,1fr) auto;gap:8px}

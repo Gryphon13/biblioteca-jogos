@@ -57,7 +57,7 @@ const dragMira=async (trash,byCard=false)=>{
   await event(2,tx,ty);await wait(1000);
   assert.equal(await inspect("!!document.querySelector('.order-bin,.order-ghost')"),false);
 };
-await send('Emulation.setDeviceMetricsOverride',{width:Number(process.argv[5])||(process.argv[3]==='desktop'?1366:375),height:844,deviceScaleFactor:1,mobile:true});
+await send('Emulation.setDeviceMetricsOverride',{width:Number(process.argv[5])||(process.argv[3]==='desktop'?1366:375),height:844,deviceScaleFactor:1,mobile:process.argv[3]!=='desktop'});
 
 
 await send('Network.enable');
@@ -71,7 +71,7 @@ const visitorExtra={id:'visita',title:'Extra da visita',body:'Subtítulo',alt:'F
   updated_at:'2026-12-22',published_at:'2026-12-22',revision:1};
 const grifoTeste={id:'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa',headline:'Um jogo e uma cidade',subtitle:'Música',published_at:'2026-01-01',updated_at:'2026-01-01',revision:1};
 window.placement='featured';
-const testReader={...grifoTeste,albumCover:{},items:Array.from({length:9},(_,i)=>({title:'Cartão '+(i+2),line:'Visita pública'}))};
+const testReader={...grifoTeste,albumCover:{},items:Array.from({length:9},(_,i)=>({title:'Cartão '+(i+2),tag:'Teste',line:i===8?'Visita pública à orquestra':'Visita pública'}))};
 const originalPhoto=document.createElement('canvas').toDataURL('image/jpeg');
 window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includes('ug_grifos?')?
   String(url).includes('ug_grifos?id=eq.')&&!String(url).includes(grifoTeste.id)?Promise.resolve(Response.json([])):
@@ -233,7 +233,7 @@ window.fetch=async (input,opts)=>{
     return Response.json({id:data.post_id,revision:1});
   }
   if(url.includes('/rest/v1/ug_divulgacao?')&&url.includes('cp-manual-'))return Response.json(window.savedKit?[window.savedKit]:[]);
-  if(window.savedKit&&url.includes('/rest/v1/ug_story_captions?'))return Response.json([{caption:window.savedStory}]);
+  if(url.includes('/rest/v1/ug_story_captions?'))return Response.json(window.savedKit&&new URL(url).searchParams.get('post')==='eq.'+savedKit.id?[{post:savedKit.id,caption:window.savedStory}]:[]);
   if(window.savedKit&&url.includes('/rest/v1/ug_kit_email?'))return Response.json([{accepted:'2026-12-22'}]);
   if(window.savedKit&&url.includes('/rest/v1/ug_story_email?'))return Response.json([]);
   if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',revision:3,status:'published',published_at:'2026-12-21',content:{...window.publishKit.essay,title:'Título público'}}]);
@@ -315,7 +315,7 @@ window.fetch=async (input,opts)=>{
     (window.letters??=[]).push(data.action);
     if(data.action==='health')return Response.json({ready:true});
     if(data.action==='save')window.issue={subject:data.subject,body:data.body,version:'mock'};
-    return Response.json({week:'2026-12-21',count:3,available:42,issue:window.issue});
+    return Response.json({week:'2026-12-21',count:9,available:42,issue:window.issue});
   }
   if(url.endsWith('/ug-monitor'))return Response.json({items:[],issues:0,tasks:{community:0,works:0,comments:0,essays:0,studio:0,conflicts:0}});
   return Response.json([]);
@@ -352,7 +352,8 @@ await go('painel/carta');
 await until("document.querySelector('#cr-carta textarea')?.value.includes('Carta do Grifo')");
 assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disabled"));
 await click('#cr-carta [type=submit]');
-await until("document.querySelector('#cr-carta [data-send]')?.disabled===false");
+await until("document.querySelector('#cr-carta [data-proof]')?.disabled===false");
+assert.ok(await inspect("document.querySelector('#cr-carta [data-send]').disabled"));
 assert.ok(await inspect('document.documentElement.scrollWidth<=innerWidth'));
 assert.deepEqual(await inspect("window.letters"),['review','save']);
 await go('painel/catalogar');

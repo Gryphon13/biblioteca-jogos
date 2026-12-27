@@ -1,8 +1,8 @@
-import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug156';
-import {library,summaries,reminderOnly} from './central.js?v=ug156';
+import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug157';
+import {library,summaries,reminderOnly,readStory,writeStory} from './central.js?v=ug157';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,dateGuard} from './edicao-link.js?v=ug156';
+import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,dateGuard,conflict} from './edicao-link.js?v=ug157';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
@@ -10,7 +10,7 @@ import {pageURL,preferredLink} from './compartilhar.js?v=ug156';
 import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug156';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
-import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ug156';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut} from './ranking.js?v=ug157';
 import {paint,checkRank} from './ranking-art.js?v=ug156';
 import {money,shortDate,deadline} from './arte.js?v=ios146';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
@@ -141,9 +141,12 @@ export async function mountStudio(root,ctx){
   const box=root.querySelector("#ug-studio"),$=q=>box.querySelector(q),select=$('#studio-list'),editor=$('#studio-editor');
   let saved=[],ideas=[],current,prices,story=false,dirty=false,busy=false,file=null;
   const active=()=>isAdmin()&&box.isConnected;
-  const source=()=>saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
+  let feedConflict,storyConflict;
+  const source=()=>feedConflict?.base||saved.find(r=>r.id===current?.id)||ideas.find(r=>r.id===current?.id);
   const pending=()=>ideas.filter(r=>!saved.some(s=>s.id===r.id));
-  const storyTexts=new Map(),storyEdits=new Map();
+  const storyTexts=new Map(),storyEdits=new Map(),unavailableStories=new Set();
+  const storyReady=id=>!unavailableStories.has(id)&&storyTexts.get(id)!==undefined&&!storyConflict;
+  const storyUnavailable='Não consegui conferir a legenda do Story. Tente novamente antes de editar ou enviar.';
   let saving=null;
   function unsaved(destination){
     // Apenas o retorno à lista aguarda a gravação. Fechar a aba ainda pede confirmação.
@@ -160,19 +163,31 @@ export async function mountStudio(root,ctx){
   async function openEntry(id,original=false){
     if(busy||!active())return;
     const seq=++opening;
+    const reopening=current?.id===id&&!!feedConflict;
+    if(reopening)editor.inert=true;
     const post=saved.find(row=>row.id===id);
-    if(post?.partial){
+    if(post){
       box.setAttribute('aria-busy','true');
       try{
-        const [row]=await request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id));
+        const [[row],caption]=await Promise.all([
+          request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id)),
+          readStory(request,id).catch(()=>undefined)
+        ]);
         if(!active()||seq!==opening)return;
-        if(!row)return missingEntry();
+        if(!row&&!current)return missingEntry();
+        if(!row)throw Error();
         if(row.id!==id||!row.content)throw Error();
         saved=saved.map(p=>p.id===id?row:p);
+        if(!storyEdits.has(id)){
+          unavailableStories.delete(id);
+          storyTexts.set(id,caption);
+          storyConflict=null;
+        }
       }catch{if(active()&&seq===opening)app.toast('Não consegui carregar esta pauta. Tente novamente.');return}
-      finally{if(seq===opening)box.removeAttribute('aria-busy')}
+      finally{if(reopening)editor.inert=false;if(seq===opening)box.removeAttribute('aria-busy')}
     }
     if(!active()||busy||seq!==opening)return;
+    feedConflict=null;
     edit(id,null,0,original);
     if(original)format('content');
   }
@@ -182,7 +197,8 @@ export async function mountStudio(root,ctx){
   });
   let mode='feed',editing=false;
   function returnList(message=''){
-    opening++;box.removeAttribute('aria-busy');
+    opening++;editor.inert=false;box.removeAttribute('aria-busy');
+    feedConflict=storyConflict=null;
     clearTimeout(autosave);dirty=false;storyEdits.clear();loading++;batch=null;current=null;
     editor.replaceChildren();editor.hidden=true;
     $('#ce-library').hidden=false;$('#ce-back').hidden=true;$('#ig-history').hidden=false;
@@ -344,9 +360,11 @@ export async function mountStudio(root,ctx){
     $('#story-sticker').hidden=!showLink;
     $('#studio-files p').hidden=story||!showLink;
     const longStory=$('#story-text').value.length>90;
-    $('#story-save').disabled=busy||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
-    $('#story-text').readOnly=busy;
-    $('#story-email').disabled=current.status!=='approved'||!story||!savedPost||busy||problem||longStory||!file;
+    const ready=storyReady(current.id);
+    $('#story-copy').disabled=!oneLine($('#story-text').value);
+    $('#story-save').disabled=busy||!ready||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
+    $('#story-text').readOnly=busy||!ready;
+    $('#story-email').disabled=!ready||current.status!=='approved'||!story||!savedPost||busy||problem||longStory||!file;
     const storySent=storyKits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#story-hint').textContent=!savedPost?'Volte ao Feed e salve o rascunho para enviar o Story.':
       problem?($('#studio-alert').textContent?'':'Conclua a revisão no Feed para enviar a arte.'):storySent?'Story enviado em '+dateTime(storySent)+' (Brasília).':
@@ -658,7 +676,7 @@ export async function mountStudio(root,ctx){
     const archived=current.status==='archived';
     $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
     const overflow=excess(c);
-    $('#studio-alert').textContent=sourceError||overflow||note||(dirty&&current.status==='approved'&&!onlyDate?'Salvar esta alteração devolve o post à revisão.':'');
+    $('#studio-alert').textContent=feedConflict?'Confira as duas versões da pauta.':sourceError||overflow||note||(dirty&&current.status==='approved'&&!onlyDate?'Salvar esta alteração devolve o post à revisão.':'');
     const tags=hashtagCount(c.caption);
     $('#studio-hashtags').textContent=tags+' / 5 hashtags';
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
@@ -682,12 +700,13 @@ export async function mountStudio(root,ctx){
   }
   async function syncCaption(link){
     const row=current,c=row.content;
-    if(row.status!=='draft'||locked(row.id)||busy||!c.caption)return;
+    if(row.status!=='draft'||locked(row.id)||busy||feedConflict||!c.caption)return;
     const next=editionText(c,link);
     const warning=$('#ce-link-warning');
     warning.textContent='';
     if(next.caption===c.caption&&next.manualEditionLink===c.manualEditionLink)return;
     if(next.caption.length>2200){
+      warning.dataset.link=link;
       warning.textContent='Encurte a legenda para incluir o link do site sem ultrapassar 2.200 caracteres.';return;
     }
     // Não salve outras edições automaticamente. Se há alterações locais,
@@ -700,7 +719,8 @@ export async function mountStudio(root,ctx){
         saved=saved.map(r=>r.id===row.id?{...result,content:next}:r);
         row.revision=result.revision;row.updated_at=result.updated_at;
       }catch(err){
-        warning.textContent=err.message;
+        if(err.message===conflict)await changedFeed(row);
+        else warning.textContent=err.message;
         return;
       }finally{finishBusy();controls()}
     }
@@ -755,6 +775,30 @@ export async function mountStudio(root,ctx){
     warning.id='ce-link-warning';warning.setAttribute('role','status');
     if(current.status==='draft')warning.textContent=editionIssue(current.id);
     header.append(warning);
+    header.insertAdjacentHTML('beforeend',`<p id="ce-lookup" role="status" hidden>Não foi possível consultar o link do site. Você pode continuar a revisão ou tentar de novo. <button class="tool">Tentar novamente</button></p>
+      <p id="story-unavailable" role="status" hidden>${storyUnavailable} <button class="tool" id="story-retry">Tentar novamente</button></p>`);
+    $('#ce-lookup button').onclick=()=>readGrifo?.();
+    $('#story-retry').onclick=reloadStory;
+    for(const key of ['ce','story']){
+      const vertical=key==='story';
+      header.insertAdjacentHTML('beforeend',`<div class="ce-conflict" id="${key}-conflict" hidden>
+        <div role="alert">${vertical?'A legenda do Story mudou em outra aba. Copie o que escreveu antes de reabrir.':conflict}</div>
+        <details><summary id="${key}-compare">Comparar versões</summary><div class="ce-versions">
+        <label>Nesta aba<textarea readonly></textarea></label><label>Versão salva<textarea readonly></textarea></label></div></details>
+        <button class="tool" id="${key}-copy-local">Copiar ${vertical?'minha legenda':'meus textos'}</button>
+        <button class="tool" id="${key}-reopen">Reabrir ${vertical?'legenda':'pauta'}</button></div>`);
+      const panel=$('#'+key+'-conflict');
+      $('#'+key+'-copy-local').onclick=async()=>{
+        const field=panel.querySelector('textarea');
+        try{await navigator.clipboard.writeText(field.value);app.toast('Texto copiado.')}
+        catch{panel.querySelector('details').open=true;field.focus();field.select();app.toast('Texto selecionado. Toque em Copiar.')}
+      };
+      $('#'+key+'-reopen').onclick=()=>{
+        if(busy||((vertical?storyEdits.has(current.id):dirty)&&!confirm(vertical?'Descartar a legenda desta aba e abrir a versão salva?':'Descartar as alterações da pauta nesta aba e abrir a versão salva?')))return;
+        if(vertical)return reloadStory();
+        openEntry(current.id);
+      };
+    }
     if($('#studio-wa')){
       const wa=document.createElement('div');wa.id='ce-wa';
       wa.append(...[$('#studio-wa').parentElement,$('#studio-wa-hint'),$('#studio-copy-wa')].filter(Boolean));
@@ -828,6 +872,71 @@ export async function mountStudio(root,ctx){
     $('#studio-approve').classList.add('ce-proxy');
     $('#studio-save').classList.add('ce-proxy');
   }
+  function postText({content:c,status,revision}){
+    return ['Versão '+revision+' · '+statusNames[status],c.reminderAt?'Lembrete em Brasília · '+dateTime(c.reminderAt):'Sem lembrete',
+      c.kind,c.headline,c.subtitle,c.caption,c.whatsapp,c.storyHeadline,c.storySubtitle,...Object.values(c.music||{}),
+      ...(c.sources||[]),...c.items.map((item,i)=>[i+1,item.title,item.line,item.tag,item.score,item.award].filter(v=>v!=null&&v!=='').join(' · '))].filter(Boolean).join('\n\n');
+  }
+  function compare(key,state,local){
+    const panel=$('#'+key+'-conflict');
+    panel.hidden=!state;
+    if(!state)return;
+    const [mine,theirs]=panel.querySelectorAll('textarea');
+    mine.value=local();theirs.value=state.remote;
+    panel.querySelector('button:last-child').disabled=busy;
+  }
+  async function changedFeed(target){
+    const base=source(),id=target.id;
+    const rows=await request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id)).catch(()=>[]);
+    const row=rows?.[0];
+    if(!active()||current!==target)return;
+    const valid=row?.id===id&&Array.isArray(row.content?.items);
+    feedConflict={base,remote:valid?postText(row):'Versão indisponível. Tente reabrir a pauta.'};
+    if(valid){saved=saved.map(r=>r.id===id?row:r);list()}
+    controls();$('#ce-conflict').scrollIntoView({block:'nearest'});
+  }
+  async function reloadStory(){
+    if(busy||!current||!active())return;
+    const target=current,{id}=target;
+    busy=true;controls();
+    try{
+      const value=await readStory(request,id);
+      if(!active()||current!==target)return;
+      unavailableStories.delete(id);
+      if(storyEdits.has(id)&&!storyConflict&&value!==oneLine(storyEdits.get(id))){
+        if(value===storyTexts.get(id)){
+          $('#story-status').textContent='Conexão recuperada. Sua edição continua aqui para salvar.';
+          return;
+        }
+        storyConflict={remote:value??'Sem legenda salva.'};
+        return;
+      }
+      storyTexts.set(id,value);storyEdits.delete(id);storyConflict=null;
+      const field=$('#story-text');
+      field.value=value??storyCaption(target.content);
+      field.dispatchEvent(new Event('input',{bubbles:true}));
+      $('#story-status').textContent=value===null?'Ainda sem legenda salva. Esta é uma sugestão.':'Legenda atualizada.';
+    }catch{app.toast(storyUnavailable)}
+    finally{finishBusy();controls()}
+  }
+  async function checkStory(id){
+    const live=await readStory(request,id).catch(()=>undefined);
+    if(!active()||current?.id!==id)return false;
+    if(live===undefined){
+      unavailableStories.add(id);
+      if(!storyEdits.has(id))$('#story-text').value='';
+      return false;
+    }
+    unavailableStories.delete(id);
+    if(live===storyTexts.get(id))return true;
+    if(storyEdits.has(id)&&live===oneLine(storyEdits.get(id))){
+      storyTexts.set(id,live);storyEdits.delete(id);
+      return true;
+    }
+    storyConflict={remote:live??'Sem legenda salva.'};
+    controls();$('#story-conflict').scrollIntoView({block:'nearest'});
+    return false;
+  }
   function refreshEditor(){
     const action=$('#ce-action');
     if(!action)return;
@@ -853,12 +962,19 @@ export async function mountStudio(root,ctx){
     $('#ce-record').hidden=$('#ig-record').hidden;
     $('#ig-history').hidden=true;
     $('#ce-source').hidden=!original;
+    $('#ce-link-warning').hidden=!feed;
+    $('#ce-lookup').hidden=!feed||!grifoFailed;
+    $('#ce-lookup button').disabled=busy;
+    $('#story-unavailable').hidden=!story||storyReady(id)||!!storyConflict;
+    $('#story-retry').disabled=busy;
+    compare('ce',feedConflict,()=>postText(current));
+    compare('story',storyConflict,()=>$('#story-text').value);
     if($('#ce-wa')){
       $('#ce-wa').hidden=!wa;
       $('#ce-retry-link').hidden=!grifoFailed&&!grifoPending;
       $('#ce-retry-link').disabled=busy;
-      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':grifoFailed?'Não foi possível consultar o link. Confira a conexão e tente novamente.':grifoPending?'Prévia com a capa em preparação. Volte à aba WhatsApp em alguns minutos.':c.grifoId&&!grifoLink&&!publishedLink(jobFor(id),id,revision)?
-        'Sem link público para esta revisão. A mensagem será copiada sem acrescentar um endereço.':
+      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':grifoFailed?'Não foi possível consultar o link. Confira a conexão e tente novamente.':grifoPending?'Prévia com a capa em preparação. Volte à aba WhatsApp em alguns minutos.':c.grifoId&&!grifoLink?
+        'Sem link público para esta revisão. O endereço da edição ainda não abre. '+(publishedLink(jobFor(id),id,revision)?'Confira o endereço antes de compartilhar.':'O texto será copiado como está.'):
         c.grifoId&&grifoLink?'Link disponível · '+grifoLink:'';
     }
     $('.studio-art').hidden=original||wa;
@@ -892,6 +1008,8 @@ export async function mountStudio(root,ctx){
       action.onclick=fn;
     };
     const via=(text,button)=>show(text,()=>button.click(),button.disabled);
+    if(feedConflict||story&&storyConflict)return show('Comparar versões',()=>$('#'+(story&&storyConflict?'story':'ce')+'-compare').click());
+    if(story&&!storyReady(id))return show('Conferir legenda',reloadStory);
     if(original){
       const src=c.grifoId?grifoSource:extraSource,target=$('.ce-preview');
       $('#studio-state').textContent=sourceError?'Divulgação bloqueada':c.grifoId?
@@ -926,8 +1044,8 @@ export async function mountStudio(root,ctx){
     if(feed&&c.extraId&&!$('#extra-review').hidden)return show('Revisar material',()=>{
       editing=true;refreshEditor();
       const review=$('#extra-review');review.open=true;
-      const target=review.querySelector('button');
-      target.focus({preventScroll:true});target.scrollIntoView({block:'center'});
+      const target=review.querySelector('summary');
+      target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
     });
     if(!approved)return story?show('Revisar no Feed',()=>format('feed')):via('Revisar post →',$('#studio-approve'));
     if(story)return via('Receber Story',$('#story-email'));
@@ -938,12 +1056,13 @@ export async function mountStudio(root,ctx){
   }
   function reviewPost(){
     const target=current,c=current.content;
-    if(!active()||busy||dirty||locked(target.id)||$('#studio-approve').disabled||target.status!=='draft')return;
+    if(!active()||busy||dirty||feedConflict||locked(target.id)||$('#studio-approve').disabled||target.status!=='draft')return;
     ctx.modal('Revisar post',`<div class="ce-review">
       <canvas aria-label="Prévia do Feed"></canvas>
       <div class="ce-row"><button class="tool" data-prev>‹ Anterior</button><span></span><button class="tool" data-next>Próximo ›</button></div>
       <details><summary>Legenda e publicação</summary><p>${esc(c.caption)}</p>
       <p>${esc($('#ce-music summary small').textContent)}</p></details>
+      ${grifoFailed?'<small>Não foi possível consultar o link do site. Confira a legenda antes de aprovar.</small>':''}
       <small>A aprovação libera a exportação. A publicação é uma etapa separada.</small>
       <button class="tool ce-main" data-approve>Concluir revisão</button></div>`);
     const node=document.querySelector('#ug-body .ce-review');
@@ -967,11 +1086,11 @@ export async function mountStudio(root,ctx){
     if(!active()||busy||dirty||target.status!=='approved'||!historyReady||$('#studio-alert').textContent)return;
     const sent=bag=>bag.find(k=>k.post===id&&k.revision===revision)?.accepted;
     const feedAllowed=!locked(id)&&hashtagCount(content.caption)<=5&&(!musicMode(content)||content.music?.title?.trim());
-    const storyAllowed=!storyEdits.has(id)&&$('#story-text').value.length<=90;
+    const storyAllowed=storyReady(id)&&!storyEdits.has(id)&&$('#story-text').value.length<=90;
     const opt=(name,title,when,ok,on)=>`<label><input type="checkbox" name="${name}" ${ok?'':'disabled'} ${ok&&on?'checked':''}> ${title} · ${when?'já enviado em '+dateTime(when):'sem envio registrado'}</label>`;
     ctx.modal('Receber no iPhone',`<div class="ce-review">${opt('feed','Feed',sent(kits),feedAllowed,!vertical)}
       ${opt('story','Story',sent(storyKits),storyAllowed,vertical)}
-      <small>${storyAllowed?'Um e-mail por formato selecionado.':'Salve a legenda do Story antes de enviar.'} A postagem no Instagram fica com você.</small>
+      <small>${storyAllowed?'Um e-mail por formato selecionado.':'Confira e salve a legenda na aba Story antes de enviar.'} A postagem no Instagram fica com você.</small>
       <button class="tool ce-main">Confirmar envio</button></div>`);
     const form=document.querySelector('#ug-body .ce-review');
     form.querySelector('button').onclick=async()=>{
@@ -983,6 +1102,10 @@ export async function mountStudio(root,ctx){
       busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
       msg.textContent='Preparando as artes…';
       try{
+        if(vertical&&!await checkStory(id)){
+          reports.push(storyConflict?'A legenda mudou. Compare as versões antes de enviar.':storyUnavailable);
+          return;
+        }
         for(const action of [feed&&'email',vertical&&'story'].filter(Boolean)){
           if(!active()||target!==current||dirty||current.revision!==revision||$('#studio-alert').textContent)break;
           const name=action==='email'?'Feed':'Story';
@@ -997,12 +1120,16 @@ export async function mountStudio(root,ctx){
               paint(canvas,content,true,0,pictures,customImage);
               body.pages=[canvas.toDataURL('image/jpeg',.92).split(',')[1]];
               body.storyCaption=oneLine($('#story-text').value);
+              body.storyBase=storyTexts.get(id);
               body.sticker=$('#story-sticker-name').textContent;
             }
             const {accepted}=await instagram(body);
             (action==='email'?kits:storyKits).unshift({post:id,revision,accepted});
             reports.push(name+' · envio aceito pela Brevo.');
-          }catch(e){reports.push(name+' · '+(e.message||'Confira o e-mail antes de repetir.'))}
+          }catch(e){
+            if(action==='story')await checkStory(id);
+            reports.push(name+' · '+(e.message||'Confira o e-mail antes de repetir.'));
+          }
         }
       }finally{
         msg.textContent=reports.join(' ');
@@ -1012,9 +1139,10 @@ export async function mountStudio(root,ctx){
   }
   let readGrifo;
   function edit(id,working=null,start=0,original=false){
-    opening++;box.removeAttribute('aria-busy');
+    opening++;editor.inert=false;box.removeAttribute('aria-busy');
     const entering=current?.id!==id;
     if(entering){
+      feedConflict=storyConflict=null;
       if(!current&&!routeId())listTop=window.scrollY;
       if(!routePending&&routeId()!==id){
         const push=!routeId();
@@ -1027,7 +1155,8 @@ export async function mountStudio(root,ctx){
     }
     $('#ce-library').hidden=true;$('#ce-back').hidden=false;editor.hidden=false;readGrifo=null;
     clearTimeout(autosave);
-    current=structuredClone([...saved,...ideas].find(r=>r.id===id));
+    current=structuredClone(feedConflict?.base||[...saved,...ideas].find(r=>r.id===id));
+    if(current.status==='idea')storyTexts.set(id,null);
     if(working)current.content=working;
     grifoSource=null;grifoLink='';grifoPending=false;sourceError='';extraSource=null;rankingTools=null;customImage=null;
     grifoFailed=false;onlyDate=false;
@@ -1150,36 +1279,35 @@ export async function mountStudio(root,ctx){
       if(!extraSource?.published_at||busy||locked(id))return;
       c.extraStamp=extraSource.updated_at;delete c.extraStale;
       change();preview();
+      $('#ce-action').focus({preventScroll:true});$('.ce-toolbar').scrollIntoView({block:'start',behavior:'instant'});
     };
     $('#story-email').onclick=()=>prepareMail(true);
     const field=$('#story-text'),feedback=$('#story-status');
-    field.value=storyEdits.get(id)??storyTexts.get(id)??storyCaption(c);
-    function storyCount(){
-      const text=oneLine(field.value);
-      $('#story-copy').disabled=!text;
-      $('#story-save').disabled=busy||current.status==='idea'||field.value.length>90||!text||!storyEdits.has(id);
-    }
+    field.value=storyEdits.get(id)??(storyTexts.get(id)===null?storyCaption(c):storyTexts.get(id)??'');
     field.oninput=()=>{
       field.value=field.value.replace(/[\r\n]+/g,' ');
-      if(field.value===(storyTexts.get(id)??storyCaption(c)))storyEdits.delete(id);else storyEdits.set(id,field.value);storyCount();controls();
+      if(field.value===(storyTexts.get(id)??storyCaption(c)))storyEdits.delete(id);else storyEdits.set(id,field.value);
+      controls();
       feedback.textContent=current.status==='idea'?'Salve a pauta primeiro para guardar esta legenda.':'Alteração só no Story. Salve para usar em outro aparelho.';
     };
-    storyCount();
     $('#story-save').onclick=async()=>{
       const caption=oneLine(field.value);
-      if(!caption||busy||current.status==='idea'||!field.reportValidity())return;
+      if(!caption||busy||!storyReady(id)||current.status==='idea'||!field.reportValidity())return;
       beginSave(true);
       let failed=true;
       try{
         if(!await app.ensureSession()||!active())throw Error();
-        const rows=await app.api('/rest/v1/ug_story_captions?on_conflict=post',{method:'POST',body:JSON.stringify({post:id,caption}),headers:{Prefer:'resolution=merge-duplicates,return=representation'}});
-        if(rows?.[0]?.caption!==caption)throw Error();
+        await writeStory(app,id,storyTexts.get(id),caption);
         storyTexts.set(id,caption);
         if(oneLine(storyEdits.get(id))===caption)storyEdits.delete(id);
         failed=false;
         feedback.textContent='Legenda do Story salva. O feed continua igual.';
-      }catch{feedback.textContent='Não consegui salvar. O texto continua aqui para você copiar.'}
-      finally{finishBusy('',failed);if(field.isConnected){storyCount();controls()}}
+      }catch{
+        const checked=await checkStory(id);
+        failed=!(checked&&storyTexts.get(id)===caption);
+        feedback.textContent=failed?'Não consegui salvar. O texto continua aqui para você copiar.':'Legenda do Story salva. O feed continua igual.';
+      }
+      finally{finishBusy('',failed);if(field.isConnected)controls()}
     };
     async function storyCopy(text,caption=false){
       if(!text)return;
@@ -1340,7 +1468,12 @@ export async function mountStudio(root,ctx){
     $('#ig-send').onclick=()=>enqueue();
     $('#ig-cancel').onclick=()=>enqueue(true);
     $('#studio-head').oninput=()=>{change();preview()};
-    $('#studio-text').oninput=()=>{change();if(!dirty)preview()};
+    $('#studio-text').oninput=()=>{
+      change();
+      const warning=$('#ce-link-warning');
+      if(warning.dataset.link&&editionText(c,warning.dataset.link).caption.length<=2200)warning.textContent='';
+      if(!dirty)preview();
+    };
     $('#studio-save').onclick=()=>persist('draft');
     $('#studio-archive').onclick=()=>{if(confirm('Mover esta pauta para Arquivados?'))persist('archived')};
     $('#studio-reset').onclick=()=>persist('draft');
@@ -1483,7 +1616,7 @@ export async function mountStudio(root,ctx){
     return active()&&!busy&&!$('#studio-files').hidden;
   }
   async function persist(status){
-    if(!active()||busy||excess(current.content)||status==='approved'&&(dirty||warning(current.content,prices)))return;
+    if(!active()||busy||feedConflict||excess(current.content)||status==='approved'&&(dirty||warning(current.content,prices)))return;
     const reminder=status==='draft'&&onlyDate&&reminderOnly(current,source());
     beginSave();
     let failed=true;
@@ -1495,6 +1628,7 @@ export async function mountStudio(root,ctx){
         const path=insert?'':'?id=eq.'+encodeURIComponent(row.id)+'&revision=eq.'+row.revision+dateGuard(row);
         const body=insert?{id:row.id,content:row.content}:reminder?{content:row.content}:{content:restoredContent(row,next,extraSource),status:next};
         const rows=await app.api('/rest/v1/ug_divulgacao'+path,{method:insert?'POST':'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify(body)});
+        if(!insert&&Array.isArray(rows)&&!rows.length)throw Error(conflict);
         if(!rows?.length)throw Error();
         return rows[0];
       }
@@ -1507,7 +1641,10 @@ export async function mountStudio(root,ctx){
       edit(row.id,null,page);list();
       if(keepStory){story=true;preview();controls()}
       app.toast(reminder?(row.content.reminderAt?'Lembrete salvo.':'Lembrete removido.'):status==='approved'?'Aprovado. Você já pode salvar a arte.':status==='archived'?'Arquivado.':'Rascunho salvo.');
-    }catch{if(active())app.toast('Não foi possível salvar. Confira a conexão e recarregue para ver a última versão.')}
+    }catch(err){
+      if(active()&&err.message===conflict)await changedFeed(current);
+      else if(active())app.toast('Não foi possível salvar. O texto continua aqui. Confira a conexão e tente novamente.');
+    }
     finally{finishBusy('',failed);controls()}
   }
   async function rankPhoto(file){
@@ -1532,7 +1669,7 @@ export async function mountStudio(root,ctx){
       if(!await app.ensureSession())throw Error();
       const [row]=await app.api('/rest/v1/ug_divulgacao',{method:'POST',headers:{Prefer:'return=representation'},body:JSON.stringify({id,content:copy})});
       if(!active()||!row?.id)return;
-      saved.unshift(row);list();
+      saved.unshift(row);storyTexts.set(row.id,null);list();
       if(model)app.toast('Modelo salvo na pauta. Duplique para usar.');else edit(row.id);
     }catch{app.toast('Não foi possível criar o rascunho.')}
     finally{$('#new-rank').disabled=$('#ce-create').disabled=false}
@@ -1545,7 +1682,6 @@ export async function mountStudio(root,ctx){
   try{
     saved=await summaries(ctx.getAll);
     if(!active())return;
-    for(const row of await request('ug_story_captions?select=post,caption').catch(()=>[]))storyTexts.set(row.post,row.caption);
     [kits,storyKits]=await Promise.all(['ug_kit_email','ug_story_email'].map(table=>request(table+'?select=post,revision,accepted').catch(()=>[])));
     if(!active())return;
     await history();

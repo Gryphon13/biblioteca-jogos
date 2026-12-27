@@ -1,12 +1,44 @@
 const masters=[
-  ['Nobres','Aurelio Torretti','As Serpentes Douradas','Aurelio compra uma carta e força um adversário a perder dois pontos de Vitae. Uma só ação mexe nas duas reservas.','aurelio-torretti.0ab7e42aa94d'],
-  ['Eruditos','Obscurus','O Pacto Manchado de Tinta','Dez pontos de Corrupção costumam eliminar um Mestre. Obscurus sobrevive e vence a partida se chegar a vinte.','obscurus.f485bf727221'],
-  ['Guerreiros','Sir Aldric Mourne','A Irmandade de Ferro','Aldric fortalece suas tropas no combate. Vale preparar o campo antes de partir para o ataque.','aldric-mourne.0f908f87b0e2'],
-  ['Sangue de Fera','Wulfric Drathe','A Caçada Feral','Wulfric pode sacrificar uma criatura para fortalecer outra. Qual delas você manteria em campo?','wulfric-drathe.f7c1a5ea1fac'],
-  ['Portadores da Praga','Magister Vauquelin','A Pestilência Carmesim','Quando uma das suas criaturas causa dano de combate a um jogador, o Mestre dele ganha Corrupção.','magister-vauquelin.9245af30fe73'],
-  ['Sombras','Lucretia Voss','A Moeda Silenciosa','Com a habilidade Elusive, Lucretia consegue atravessar a defesa adversária sem ser bloqueada.','lucretia-voss.5de764cf961c']
+  ['Nobres','Aurelio Torretti','As Serpentes Douradas','Aurelio compra uma carta e força um adversário a perder dois pontos de Vitae. Uma só ação mexe nas duas reservas.','aurelio-torretti.70719cb3f27f'],
+  ['Eruditos','Obscurus','O Pacto Manchado de Tinta','Dez pontos de Corrupção costumam eliminar um Mestre. Obscurus sobrevive e vence a partida se chegar a vinte.','obscurus.6dfc6376a5fe'],
+  ['Guerreiros','Sir Aldric Mourne','A Irmandade de Ferro','Aldric fortalece suas tropas no combate. Vale preparar o campo antes de partir para o ataque.','aldric-mourne.5f25614ca408'],
+  ['Sangue de Fera','Wulfric Drathe','A Caçada Feral','Wulfric pode sacrificar uma criatura para fortalecer outra. Qual delas você manteria em campo?','wulfric-drathe.33d30611ebd2'],
+  ['Portadores da Praga','Magister Vauquelin','A Pestilência Carmesim','Quando uma das suas criaturas causa dano de combate a um jogador, o Mestre dele ganha Corrupção.','magister-vauquelin.edfe85907e39'],
+  ['Sombras','Lucretia Voss','A Moeda Silenciosa','Com a habilidade Elusive, Lucretia consegue atravessar a defesa adversária sem ser bloqueada.','lucretia-voss.dae46b006b87']
 ];
-const image=file=>'https://nodawntcg.com/assets/launch/card-'+file+'.webp';
+// A página do jogo e o kit de imprensa versionam as cartas separadamente.
+const kit={
+  'aurelio-torretti':'aurelio-torretti-the-gilded-serpent.d9accae21ec3',
+  'obscurus':'obscurus-the-ink-stained-hierophant.6b7dafbf02e1',
+  'aldric-mourne':'sir-aldric-mourne-the-iron-crown.51f1d856beb8',
+  'wulfric-drathe':'wulfric-drathe-the-pale-alpha.2a43fa0e33c0',
+  'magister-vauquelin':'magister-vauquelin-the-crimson-pall.8a9df615495f',
+  'lucretia-voss':'lucretia-voss-the-silent-coin.a740bc7ef1f5'
+};
+const alternate=new Map();
+const image=file=>alternate.get(file)||'https://nodawntcg.com/assets/launch/card-'+file+'.webp';
+document.addEventListener('error',e=>{
+  const img=e.target;
+  if(!img.matches?.('.nd-picker img,.nd-card img'))return;
+  const file=masters.find(row=>image(row[4])===img.src)?.[4];
+  if(!file)return;
+  const url=alternate.has(file)?null:'https://nodawntcg.com/assets/creators-pack/preview-nodawn-card-'+kit[file.split('.')[0]]+'.webp';
+  if(url)alternate.set(file,url);
+  const previous=img.src;
+  for(const node of document.querySelectorAll('.nd-picker img,.nd-card img')){
+    if(node.src!==previous)continue;
+    const anchor=node.closest('a[data-enlarge]');
+    if(url){
+      if(anchor)anchor.href=url;
+      node.src=url;
+    }else if(anchor){
+      anchor.href='https://nodawntcg.com/creators';
+      anchor.removeAttribute('data-enlarge');
+      anchor.removeAttribute('aria-label');
+      anchor.textContent='Ver cartas no site oficial ↗';
+    }else node.hidden=true;
+  }
+},true);
 const link=(url,text)=>`<a class="ug-link" target="_blank" rel="noopener noreferrer" href="${url}">${text} ↗</a>`;
 function card(i){
   const [line,name,house,text,file]=masters[i];

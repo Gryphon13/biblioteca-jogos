@@ -39,6 +39,7 @@ const found=matches(indexed,'táke FIVE')[2].items;
 assert.equal(found.length,1);
 assert.match(found[0].detail,/Cartão 10 de 10.*Pra mim, Take Five/);
 assert.equal(found[0].card,9);
+assert.match(found[0].detail,/…(?:Música|da|cidade\.) /);
 assert.equal(matches(indexed,'Brubeck')[2].items[0].card,0);
 assert.equal(matches(indexed,'assunto Take Five')[2].items[0].card,undefined);
 assert.equal(matches(indexed,'página 2')[2].items[0].card,3);
@@ -47,7 +48,7 @@ assert.equal(matches(indexed,'página 2')[2].items[0].card,3);
 const timeout=AbortSignal.timeout;
 let controller;
 AbortSignal.timeout=ms=>{
-  assert.ok(ms>0&&ms<=10000);
+  assert.equal(ms,20000);
   controller=new AbortController();
   return controller.signal;
 };
@@ -55,23 +56,38 @@ const wait=signal=>new Promise((_,reject)=>signal.addEventListener('abort',()=>r
 let stuck=true,repaint=0;
 const grifo=setupGrifo({
   request:async(path,method,body,signal)=>stuck?wait(signal):[edition],
-  getAll:async(path,signal)=>stuck?wait(signal):[reader],
+  getAll:async(path,deadline)=>stuck?wait(deadline()):[reader],
   retry:()=>repaint++,esc:s=>s
 });
 const loading=grifo.load();controller.abort();await loading;
 assert(grifo.settled());assert.deepEqual(grifo.all(),[]);
-stuck=false;await grifo.load();
+stuck=false;
+let lists=0,reads=0;
+const stale=setupGrifo({
+  request:async()=>{if(++lists===1)throw Error();return [{...edition,revision:lists===2?2:3}]},
+  getAll:async()=>{reads++;return [reader]}
+});
+await stale.load();
+assert.ok(stale.failed());
+const recovery=stale.searchCards();
+assert.equal(recovery,stale.searchCards());
+await recovery;
+assert.equal(stale.searchable()[0].reader,reader);
+assert.equal(lists,3);assert.equal(reads,1);
+await grifo.load();
 stuck=true;const failed=grifo.searchCards();controller.abort();await assert.rejects(failed);
 stuck=false;await grifo.searchCards();
 AbortSignal.timeout=timeout;
 globalThis.location={hash:'#escolhas/edicao'};
 globalThis.requestAnimationFrame=()=>{};
-const output={},prev={},next={},box={isConnected:true,querySelector:q=>q==='output'?output:{children:[]},querySelectorAll:()=>[prev,next]};
+const output={},prev={setAttribute(){}},next={setAttribute(k,v){this[k]=v}},box={isConnected:true,querySelector:q=>q==='output'?output:{children:[]},querySelectorAll:()=>[prev,next]};
 await grifo.hydrate(box,edition);next.onclick();
 assert.equal(output.textContent,'2 de 10');
 grifo.openResult(found[0]);
 assert.equal(repaint,1);
 await grifo.hydrate(box,edition);
+assert.equal(output.textContent,'10 de 10');
+assert.equal(next['aria-disabled'],'true');next.onclick();
 assert.equal(output.textContent,'10 de 10');
 grifo.openResult({...found[0],card:2,revision:1});
 await grifo.hydrate(box,edition);

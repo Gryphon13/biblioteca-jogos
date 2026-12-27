@@ -1,7 +1,7 @@
-import {setupGrifo} from './grifo.js?v=ug156';
+import {setupGrifo} from './grifo.js?v=ug157';
 let grifo;
-import {setupExtra} from './extra.js?v=ug156';
-import {setupSearch} from './busca.js?v=ug156';
+import {setupExtra} from './extra.js?v=ug157';
+import {setupSearch} from './busca.js?v=ug157';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug153';
 import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -18,10 +18,10 @@ import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,m
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
-import {noDawn} from './nodawn.js?v=ios40';
+import {noDawn} from './nodawn.js?v=ug157';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug156';
-import {mountStudio} from './divulgacao.js?v=ug156';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug157';
+import {mountStudio} from './divulgacao.js?v=ug157';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug156';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug156';
@@ -83,10 +83,10 @@ async function request(path,method='GET',body,signal){
   if(method!=='GET'&&!await app.ensureSession())throw Error('Entre novamente para continuar.');
   return app.api('/rest/v1/'+path,{method,body:body&&JSON.stringify(body),access:method!=='GET'||isAdmin(),signal});
 }
-async function getAll(path,signal){
+async function getAll(path,deadline){
   const rows=[];
   for(;;){
-    const batch=await request(path+'&limit=500&offset='+rows.length,'GET',undefined,signal);
+    const batch=await request(path+'&limit=500&offset='+rows.length,'GET',undefined,deadline?.());
     rows.push(...batch);
     if(batch.length<500)return rows;
   }
@@ -561,19 +561,33 @@ export function homeChoice(){
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
     ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os lançamentos do No radar <b aria-hidden="true">→</b></span></a>':'';
   const intro=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p>`;
-  if(!grifo?.settled()){
-    box.innerHTML=intro+'<div class="ug-hero gn-wait" aria-busy="true" aria-label="Carregando Grifo nosso"></div>';
-    return;
+  const wait=()=>{box.innerHTML=intro+'<div class="ug-hero gn-wait" aria-busy="true" aria-label="Carregando Grifo nosso"></div>'};
+  if(!grifo?.settled())return wait();
+  if(box.querySelector('[data-gn-retrying]'))return;
+  function failure(){
+    inaugural(box,intro);
+    box.querySelector('.ug-hero').classList.add('gn-fallback');
+    grifo.retryNotice(box,'Não consegui carregar o destaque. Mostrando o Grifo inaugural.',()=>show(false));
   }
-  const featured=grifo.feature();
-  if(featured){
+  async function retry(){
+    // Manter a reserva de espaço até terminar a segunda tentativa.
+    wait();
+    const loading=box.querySelector('.gn-wait');
+    loading.dataset.gnRetrying='';
+    await grifo.load();
+    if(loading.isConnected)show(false);
+  }
+  function show(allowRetry){
+    if(grifo.failed())return allowRetry?retry():failure();
+    const featured=grifo.feature();
+    if(!featured)return inaugural(box,intro);
     if(box.querySelector('[data-gn]')?.dataset.stamp===featured.id+':'+featured.revision)return;
     box.innerHTML=intro+grifo.hero(featured,true);
     const el=box.querySelector('[data-gn]');
     el.dataset.stamp=featured.id+':'+featured.revision;
-    grifo.hydrate(el,featured,()=>inaugural(box,intro));return;
+    grifo.hydrate(el,featured,allowRetry?retry:failure);
   }
-  inaugural(box,intro);
+  show(true);
 }
 function inaugural(box,intro){
   const pick=picks.find(p=>p.work_id===album.id&&byId(p.work_id)?.published)||initial;
@@ -1717,7 +1731,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug156';
+import {signup} from './carta.js?v=ug157';
 export function setupUniverse(context){
   signup(context);
   compactQuotes();

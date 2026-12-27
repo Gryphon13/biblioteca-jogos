@@ -7,7 +7,15 @@ const issues=new Map();
 export const editionIssue=id=>issues.get(id)||'';
 export const dateGuard=row=>row.updated_at?'&updated_at=eq.'+encodeURIComponent(row.updated_at):'';
 const tooLong='Encurte a legenda para incluir o link do site sem ultrapassar 2.200 caracteres.';
-const conflict='A pauta mudou em outra edição. Reabra a pauta para conferir o link.';
+export const conflict='Esta pauta mudou em outra aba. Copie o que escreveu antes de reabrir.';
+function variants(addresses){
+  return [...new Set(addresses.flatMap(url=>{
+    const parsed=new URL(url);
+    if(parsed.pathname!=='/')parsed.pathname=parsed.pathname.endsWith('/')?parsed.pathname.slice(0,-1):parsed.pathname+'/';
+    else if(parsed.hash)parsed.hash=parsed.hash.endsWith('/')?parsed.hash.slice(0,-1):parsed.hash+'/';
+    return [url,parsed.href].flatMap(s=>[s,s.replace(/^https:\/\//,''),s.replace(/^https:\/\/www\./,'')]);
+  }))];
+}
 function locate(text,url){
   // Pontuação externa pode delimitar um endereço. Não trocar o prefixo de outro.
   const tokens=[...text.matchAll(/\S+/g)];
@@ -26,11 +34,18 @@ export function essayCaption(c,link){
 export function editionMessage(c,link,post){
   const text=c.whatsapp;
   const address=link?taggedLink(link,'wa'):post;
-  for(const url of [site+c.section,site+'?via=wa'+c.section]){
+  if(!address)return text;
+  for(const url of variants([site+c.section,site+'?via=wa'+c.section])){
     const at=locate(text,url);
-    if(at!=null)return (text.slice(0,at)+(address||'')+text.slice(at+url.length)).trim();
+    if(at!=null)return link?text.slice(0,at)+address+text.slice(at+url.length):text;
   }
-  return !address||/https?:/.test(text)?text:text+'\n'+address;
+  const aliases=[address];
+  if(link)aliases.push(link,taggedLink(link,'ig'),site+'?via=ig'+c.section);
+  if(c.grifoId||c.extraId){
+    const page=site+'extra/'+(c.grifoId?'grifo-'+c.grifoId:c.extraId)+'/';
+    aliases.push(page,taggedLink(page,'ig'),taggedLink(page,'wa'));
+  }
+  return /https?:/.test(text)||variants(aliases).some(u=>locate(text,u)!=null)?text:text+'\n'+address;
 }
 
 export function editionText(content,link){
@@ -51,17 +66,20 @@ export function editionText(content,link){
     if(old){
       const i=find(old);
       // Se o autor incorporou o endereço numa frase, mantenha a frase intacta.
-      if((i&&!/\s/.test(c.caption[i-1]))||/\S/.test(c.caption[i+old.length]||''))return c;
-      c.caption=c.caption.slice(0,i).replace(/(?:\r?\n\r?\n|^)(?:Veja no site · )?$/,'')+c.caption.slice(i+old.length);
+      const left=c.caption.slice(0,i),right=c.caption.slice(i+old.length);
+      const paragraph=/(?:\r?\n\r?\n|^)(?:Veja no site · )?$/;
+      const standalone=!right||/^\r?\n\r?\n/.test(right)||/^\r?\n(?:#[^\s#]+\s*)+$/u.test(right);
+      if(!paragraph.test(left)||!standalone||locate(left,old)!=null)return c;
+      c.caption=left.replace(paragraph,'')+right;
       delete c.editionLink;
     }
     return c;
   }
   const url=taggedLink(link,'ig');
-  const previous=tracked||[url,link,direct,page,taggedLink(page,'ig'),site+'?via=ig'+c.section].find(s=>find(s)!=null);
+  const previous=tracked||variants([url,link,direct,page,taggedLink(page,'ig'),site+'?via=ig'+c.section]).find(s=>find(s)!=null);
   if(previous){
-    if(previous.startsWith('https://nogrifo.com.br/')&&!url.startsWith('https://nogrifo.com.br/'))return c;
-    if(!new URL(previous).hash&&new URL(url).hash)return c;
+    if(/^(?:https:\/\/)?nogrifo\.com\.br\//.test(previous)&&!url.startsWith('https://nogrifo.com.br/'))return c;
+    if(!previous.includes('#')&&new URL(url).hash)return c;
     const i=find(previous);
     c.caption=c.caption.slice(0,i)+url+c.caption.slice(i+previous.length);
     if(old)c.editionLink=url;

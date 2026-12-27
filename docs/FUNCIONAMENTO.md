@@ -49,7 +49,7 @@ A **Carta do Grifo** chega de vez em quando. Fábio pretende começar quando hou
 ### Como saber se a cópia deu certo?
 
 1. Em **Curadoria → Integrações**, procure **Backup do acervo**. O horário é o dos dados exportados para a última cópia que o Mac confirmou. Baixar o ZIP pelo site não atualiza esse indicador.
-2. Se passar **48 horas sem confirmação** ou aparecer um aviso de queda de volume, guarde o ZIP atual e o anterior. Confira as quantidades antes de concluir que perdeu alguma coisa. Um aviso também pode surgir depois de uma reorganização feita por você.
+2. O sistema compara cada grupo com sua própria referência. Se o grupo chegar a zero ou cair pela metade a partir de dez registros, o aviso fica aberto até você conferir. Uma nova queda em outro grupo ou um novo mínimo gera outro alerta. Guarde a última cópia boa e a que gerou o aviso. Se todos os registros de jogos ou de fichas sumirem do banco, a exportação é recusada. O aviso de atraso é separado e conta 48 horas desde a hora dos dados da última cópia confirmada ou desde o início da medição.
 3. Abra **iCloud Drive → Universo Gryphon → Backups** em outro aparelho. Mesmo com o indicador em dia, o envio à nuvem ainda pode estar pendente. Guarde outra cópia fora do iCloud. Veja [como investigar um aviso](RECUPERACAO.md#se-o-backup-der-aviso).
 
 ## Por que uma notícia pode estar atrasada?
@@ -61,16 +61,26 @@ As notícias chegam em rodadas. O site procura a edição mais recente e pode us
 3. Se todas as fontes estiverem antigas, anote quando foi a última atualização e siga [Notícias ou preços](RECUPERACAO.md#notícias-ou-preços).
 4. Se abriu o conteúdo e ele está correto, mas a imagem na conversa ainda é antiga, confira a prévia abaixo.
 
+### Por que uma carta do No Dawn pode sumir?
+
+As seis cartas vêm do [site do jogo](https://nodawntcg.com/pt-br). Quando a equipe muda o endereço de uma delas, o Universo Gryphon tenta a imagem correspondente no [kit para criadores](https://nodawntcg.com/creators). Ela pode ser menor. Se as duas falharem, escolha a linhagem e use o link para abrir o kit.
+
+Para a manutenção, confira os dois endereços em `nodawn.js`. Abra as seis miniaturas e amplie cada carta. Um endereço antigo pode responder com sucesso e devolver uma página de texto em vez da foto.
+
 ## Por que o WhatsApp às vezes mostra o símbolo do site?
 
 Ao colar um link, o WhatsApp tenta ler o título e a imagem disponíveis naquele endereço. O texto depois do símbolo **#** ajuda o navegador a abrir a tela certa, mas pode não chegar ao programa que monta o cartão.
 
-1. Publique a edição e teste a leitura sem login.
+1. Se o original já estiver publicado, teste a leitura numa janela sem login. Se estiver em rascunho, aguarde a decisão de publicar.
 2. Se aparecer **Prévia com a capa em preparação**, aguarde a geração da página individual. Se não foi possível consultar o link, confira a conexão e toque em **Tentar novamente** na aba WhatsApp da Central.
 3. Cole em uma conversa, sem enviar. Veja se o título e a foto são os da matéria. Se for só o símbolo do site, aguarde e consulte a Central de links.
 4. Um aplicativo pode guardar uma prévia antiga. A correção da página não garante que mensagens antigas mudem.
 
 ---
+
+### Quando duas pessoas ou aparelhos editam a mesma pauta
+
+A Central compara a versão aberta com a salva ao gravar. A legenda do Story é independente do Feed. Se houver conflito, mantenha a tela aberta e use **Comparar versões**. Antes de reabrir, preserve cada texto em uma nota privada. Uma falha ao consultar a legenda do Story impede usá-la como se nunca tivesse sido salva.
 
 ## Para quem mantém o site
 
@@ -127,8 +137,8 @@ Registre os valores conferidos no [inventário privado](INVENTARIO-MODELO.md). E
 Antes de migrar, faça uma busca nos **dois repositórios** atualizados. Troque os caminhos e os termos em maiúsculas pelas referências públicas antigas. Nunca pesquise chaves ou senhas pela linha de comando. O resultado mostra apenas nomes de arquivos.
 
 ```sh
-git -C /caminho/biblioteca-jogos grep -ilE 'PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
-git -C /caminho/nogrifo grep -ilE 'PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
+git -C /caminho/biblioteca-jogos grep -ilE 'Gryphon13/(biblioteca-jogos|nogrifo)|PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
+git -C /caminho/nogrifo grep -ilE 'Gryphon13/(biblioteca-jogos|nogrifo)|PROJETO_ANTIGO|ID_DONO|ID_APP_META|ID_PERFIL|supabase[.]co|universogryphon[.]com[.]br|nogrifo[.]com[.]br|gryphon13[.]github[.]io|fabiosouza[.]psi|universo[.]gryphon' HEAD
 ```
 
 Revise o código de origem, os endereços de retorno do login, o domínio de cada cópia instalada no Mac e as permissões dos serviços. Gere novamente as páginas derivadas. Repita a busca no destino e explique eventuais referências antigas mantidas por compatibilidade.

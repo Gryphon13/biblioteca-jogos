@@ -1,5 +1,49 @@
 import assert from 'node:assert/strict';
 import {records,match,summaries,siteRecords} from '../central.js';
+import {readStory,writeStory} from '../central.js';
+{
+  const post='pauta-teste';
+  let stored=null;
+  const writes=[];
+  const request=async path=>{
+    assert.equal(path,'ug_story_captions?select=post,caption&post=eq.'+post);
+    return stored===null?[]:[{post,caption:stored}];
+  };
+  const app={api:async(path,{method,headers,body})=>{
+    const {searchParams}=new URL(path,'https://teste.invalid');
+    const values=JSON.parse(body);writes.push(method);
+    assert.equal(headers.Prefer,'return=representation');
+    if(method==='POST'){
+      assert.equal(path,'/rest/v1/ug_story_captions');
+      assert.equal(values.post,post);
+      if(stored!==null)throw Error('duplicada');
+    }else{
+      assert.equal(method,'PATCH');
+      assert.equal(searchParams.get('post'),'eq.'+post);
+      assert.deepEqual(Object.keys(values),['caption']);
+      if(searchParams.get('caption')!=='eq.'+stored)return [];
+    }
+    stored=values.caption;
+    return [{post,caption:stored}];
+  }};
+  for(const rows of [undefined,{},[null],[{caption:'Texto'}],[{post,caption:'  '}],[{post,caption:'x'.repeat(91)}],[{post,caption:'a\nb'}],[{post,caption:'a'},{post,caption:'b'}]]){
+    await assert.rejects(readStory(async()=>rows,post));
+  }
+  await assert.rejects(readStory(async()=>{throw Error('Sem rede')},post));
+  await assert.rejects(writeStory(app,post,undefined,'Não gravar'));
+  assert.deepEqual(writes,[]);
+  const first=await readStory(request,post);
+  assert.equal(first,null);
+  const sentence='Um & dois + 10%? #disco, “olá”.';
+  await writeStory(app,post,first,sentence);
+  await assert.rejects(writeStory(app,post,first,'Aba atrasada'),/duplicada/);
+  const old=await readStory(request,post);
+  assert.equal(old,sentence);
+  await writeStory(app,post,old,'Edição mais nova');
+  await assert.rejects(writeStory(app,post,old,'Aba atrasada'));
+  assert.equal(await readStory(request,post),'Edição mais nova');
+  assert.deepEqual(writes,['POST','POST','PATCH','PATCH']);
+}
 import {extraPost,extraWarning} from '../extra-post.js';
 const posts=await summaries(async path=>{
   assert.ok(path.includes('t18:content->items->18->>title'));

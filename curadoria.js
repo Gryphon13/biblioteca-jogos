@@ -1,4 +1,4 @@
-import {review} from './carta.js?v=ug156';
+import {review} from './carta.js?v=ug157';
 import {privateMarket} from './acervo.js?v=ug156';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
@@ -211,12 +211,38 @@ function operation(i){
   if(['error','warn'].includes(i.state))return '<button data-check="verify">Verificar novamente</button>';
   return '';
 }
+const volumeNames={
+  games:'Jogos guardados, inclusive excluídos',active_games:'Jogos ativos',works:'Fichas do acervo',covers:'Imagens de capas',
+  cp_articles:'Ensaios publicados',cp_desk:'Textos do Contraponto',cp_history:'Versões do Contraponto',cp_images:'Imagens do Contraponto',
+  ug_grifo_desk:'Edições do Grifo nosso',ug_grifos:'Grifos publicados',ug_grifo_history:'Versões do Grifo nosso',ug_extra:'Grifo Extra',
+  ug_letter_issues:'Edições da Carta',ug_letter_history:'Versões da Carta',ug_rank_versions:'Versões dos rankings',
+  ug_envios:'Registros de publicação',ug_wa_groups:'Grupos de WhatsApp',cp_replies:'Respostas no Contraponto',
+  own_contributions:'Contribuições próprias',picks:'Escolhas da capa',pinned_news:'Notícias fixadas',ug_channels:'Canais',
+  ug_connections:'Conexões',ug_divulgacao:'Pautas',ug_editorial_links:'Links editoriais',ug_mira:'Mira',ug_hidden_video:'Vídeos ocultos',
+  ug_links:'Atalhos',ug_market_links:'Links das lojas',ug_news_sources:'Fontes de notícias',ug_story_captions:'Legendas de Story',
+  ug_watch:'Itens acompanhados',setup:'Referência inicial'
+};
+export function backupReview(r){
+  if(!r?.stamp||!r.counts)return '';
+  const changes=Object.entries(r.alerts||{});
+  const cards=changes.map(([group,a])=>{
+    const label=volumeNames[group]||group;
+    const text=group==='setup'?'Confira os totais abaixo com uma cópia anterior confiável.':
+      'Referência '+a.before+' · menor total '+a.low+' · agora '+a.current;
+    return `<div class="cr-volume"><div><strong>${esc(label)}</strong><p>${esc(text)}</p></div>
+      <button type="button" data-accept-volume="${esc(group)}" data-stamp="${esc(r.stamp)}" data-event="${esc(a.id)}" data-info="${esc(label+' · '+text)}">Reconhecer alteração</button></div>`;
+  }).join('');
+  const totals=Object.entries(r.counts).map(([group,n])=>`<div><dt>${esc(volumeNames[group]||group)}</dt><dd>${esc(String(n))}</dd></div>`).join('');
+  return `<section class="cr-volume-report"><strong>Cópia de ${esc(fmt(r.stamp))} · Brasília</strong>
+    ${cards?'<p>Compare com a última cópia boa. Se não esperava a mudança, preserve os dois arquivos e investigue antes de reconhecer.</p>'+cards:''}
+    <details><summary>Conferir todos os totais</summary><dl>${totals}</dl></details></section>`;
+}
 function line(i){
   const notes=i.more.map(t=>t.replace('Sem itens válidos na consulta ·','Sem itens para publicar nesta edição (isso não indica falha) ·'));
   if(i.detail==='Coleta atrasada'&&['news','video'].includes(i.id))notes.unshift('O GitHub ainda não entregou uma nova edição. Consultar este registro não inicia a coleta.');
   const at=i.at?'<small>'+fmt(i.at)+'</small>':'';
   return `<details data-integration="${esc(i.id)}" class="cr-item" ${i.state==='error'?'open':''}><summary><div><strong>${esc(i.title)}</strong><small>${esc(i.detail)}</small></div>${badge(i.state)}${at}</summary>
-    <div class="cr-note">${notes.map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>O histórico aparecerá quando a coleta enviar os primeiros dados.</p>'}${operation(i)}<p role="status" class="cr-feedback"></p></div></details>`;
+    <div class="cr-note">${notes.map(t=>'<p>'+esc(t)+'</p>').join('')||'<p>O histórico aparecerá quando a coleta enviar os primeiros dados.</p>'}${i.id==='backup'?backupReview(i.review):''}${operation(i)}<p role="status" class="cr-feedback"></p></div></details>`;
 }
 function history(records){
   const days=new Map(records.map(r=>[r.day,r]));
@@ -366,6 +392,34 @@ export function bindPanel(app){
   }
   root.onclick=e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.acceptVolume){
+      if(out.getAttribute('aria-busy')==='true'||b.disabled)return;
+      const {acceptVolume:group,stamp,event:id,info}=b.dataset;
+      if(!confirm(info+'\nCópia de '+fmt(stamp)+'. Usar o total atual como referência? Só este aviso será encerrado. Nenhum arquivo será apagado.'))return;
+      const note=b.closest('.cr-note').querySelector('.cr-feedback');
+      b.disabled=true;
+      note.textContent='Registrando…';
+      (async()=>{
+        if(!app.owner()||!await app.ensureSession()||!app.owner())throw Error();
+        const res=await app.api('/functions/v1/ug-backup',{method:'POST',body:JSON.stringify({action:'accept',group,stamp,id}),signal:AbortSignal.timeout(15000)});
+        if(!res?.accepted)throw Error();
+        if(!root.isConnected)return;
+        const restore=b===document.activeElement||document.activeElement===document.body;
+        receipts.delete('backup');
+        await check('read');
+        if(root.isConnected){
+          const feedback=out.querySelector('[data-integration="backup"] .cr-feedback');
+          if(feedback&&!feedback.textContent)feedback.textContent='Alteração reconhecida. A próxima cópia usará a nova referência.';
+          if(feedback&&restore&&document.activeElement===document.body){
+            feedback.tabIndex=-1;feedback.focus();
+          }
+        }
+      })().catch(()=>{
+        note.textContent='Não foi possível confirmar. Atualize Integrações e confira se chegou uma cópia mais recente.';
+        b.disabled=false;
+      });
+      return;
+    }
     if(b.dataset.day)selectDay(b);
     if(b.dataset.check)check(b.dataset.check,b);
   };

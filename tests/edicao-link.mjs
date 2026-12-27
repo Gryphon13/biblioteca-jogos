@@ -10,6 +10,10 @@ const upgraded=editionText(editionText(linked,full),short);
 assert.equal(upgraded.caption,'Minha frase.\n\nVeja no site · '+short+'?via=ig\n\n#teste #jazz');
 assert.deepEqual(editionText(upgraded,short),upgraded);
 assert.deepEqual(editionText(upgraded,null),content);
+for(const caption of ['Texto\n#teste','Texto\r\n#teste #outro','Texto\n\n#teste\n#outra']){
+  const initial={...content,caption};
+  assert.deepEqual(editionText(editionText(initial,short),null),initial);
+}
 assert.equal(editionText({...upgraded,caption:'Alterei.'},short).caption,'Alterei.');
 assert.equal(editionText({...content,caption:'Texto '+direct},short).caption,'Texto '+short+'?via=ig');
 const extra=editionText({extraId:id,section:'#extras/'+id,caption:'Texto'},short);
@@ -27,12 +31,32 @@ await assert.rejects(()=>saveEditionLink(app,{...draft,content:{...content,capti
 await updateDrafts(app,'grifoId',{id,revision:4},true);
 assert.deepEqual(calls,['/rest/v1/ug_divulgacao?id=eq.privado&status=eq.draft&revision=eq.2']);
 import {essayCaption,editionMessage} from '../edicao-link.js';
+for(const caption of ['Consulte '+upgraded.editionLink+' antes de sair', 'Consulte '+upgraded.editionLink,upgraded.caption+'\n\n'+upgraded.editionLink])
+  assert.equal(editionText({...upgraded,caption},null).caption,caption);
+for(const u of [full.slice(12,-1),short.slice(8)+'?via=ig',short.slice(8)+'/?via=wa']){
+  const whatsapp='Confira ('+u+').';
+  assert.equal(editionMessage({...content,whatsapp},short),whatsapp);
+}
+assert.equal(editionMessage({...content,whatsapp:'  '+direct+'  '},short),'  '+short+'?via=wa  ');
 const essay={section:'#contraponto/ler/teste',caption:'Confira. Link na bio.'};
 essayCaption(essay,short+'?via=wa');
 assert.equal(essay.caption,'Confira. '+short+'?via=ig');
 for(const whatsapp of ['Texto','Texto\n'+direct,'Texto\n'+base+'?via=wa'+content.section])
   assert.equal(editionMessage({...content,whatsapp},short),'Texto\n'+short+'?via=wa');
 assert.equal(editionMessage({...content,whatsapp:'Texto https://example.org'},short),'Texto https://example.org');
+for(const whatsapp of ['Olha isso: '+direct+'.','Confira ('+direct+')','  '+direct+'  ','Minha edição']){
+  assert.equal(editionMessage({...content,whatsapp},null,null),whatsapp);
+}
+assert.equal(editionMessage({...content,whatsapp:direct},null,'https://www.instagram.com/p/teste/'),direct);
+for(const address of [full.slice(0,-1),full.slice(8,-1),direct.slice(8),direct+'/',short.slice(8),short+'/',short.slice(8)+'/?via=ig']){
+  const once=editionText({...content,caption:'Confira ('+address+').'},short);
+  assert.equal(once.caption,'Confira ('+short+'?via=ig).');
+  assert.deepEqual(editionText(once,null),once);
+  assert.deepEqual(editionText(once,short),once);
+}
+assert.equal(editionMessage({...content,whatsapp:'Olha '+short.slice(8)},short),'Olha '+short.slice(8));
+assert.equal(editionText({...content,caption:'Outra '+short.slice(8)+'-dois'},short).caption,
+  'Outra '+short.slice(8)+'-dois\n\nVeja no site · '+short+'?via=ig');
 
 // Extra anterior à inclusão de editionLink, com o endereço automático ao fim.
 import {extraPost} from '../extra-post.js';

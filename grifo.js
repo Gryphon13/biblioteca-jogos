@@ -1,5 +1,5 @@
 import {openPost} from './extra-post.js?v=ug155';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug156';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug157';
 import {shareButton,pageURL} from './compartilhar.js?v=ug156';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
@@ -57,27 +57,29 @@ async function prepare(source,app,scale=1,x=50,y=50){
 
 function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,retry}){
 
-  let published=[],loaded=false,settled=false,sequence=0;
+  let published=[],loaded=false,settled=false,listRequest;
   const list='id,revision,headline:content->>headline,subtitle:content->>subtitle,works:content->works,updated_at';
   const find=id=>published.find(r=>r.id===id);
   // Só leituras públicas têm prazo. Uma falha não cancela a edição nem uma publicação.
-  const deadline=()=>AbortSignal.timeout(7000);
+  const deadline=()=>AbortSignal.timeout(20000);
   const read=path=>request(path,'GET',undefined,deadline());
   const desk=id=>request('ug_grifo_desk?id=eq.'+id+'&select=*').then(a=>a[0]);
   const action=(name,row,fields={})=>request('rpc/ug_grifo_edit','POST',{action:name,item:row?.id||null,expected:row?.revision||null,fields});
   const share=r=>shareButton(pageURL('escolhas/'+r.id),'Grifo nosso · '+r.headline,'','', 'pick')
     .replace('data-public-url=',`data-grifo-version="${stamp(r)}" data-public-url=`);
-  async function load(){
-    const seq=++sequence;
-    try{
-      const rows=await read('ug_grifos?select='+list+',published_at,featured&order=published_at.desc');
-      if(seq!==sequence)return;
+  function load(force=false){
+    if(listRequest&&!force)return listRequest;
+    const pending=read('ug_grifos?select='+list+',published_at,featured&order=published_at.desc').then(rows=>{
+      if(pending!==listRequest)return listRequest;
       published=rows;loaded=true;
-    }catch{
-      if(seq!==sequence)return;
+    }).catch(()=>{
+      if(pending!==listRequest)return listRequest;
       published=[];loaded=false;
-    }
-    settled=true;
+    }).finally(()=>{
+      if(pending===listRequest){settled=true;listRequest=null}
+    });
+    listRequest=pending;
+    return pending;
   }
   const all=()=>published;
   // Busca sob demanda, apenas na versão pública e sem baixar as imagens dos cartões.
@@ -96,18 +98,25 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     });
   }
   function searchCards(){
-    if(settled&&!loaded)return Promise.reject(Error('Arquivo indisponível'));
-    if(!published.length||published.every(r=>texts.has(keyOf(r))))return;
     if(searchRequest)return searchRequest;
-    searchRequest=getAll('ug_grifo_reader?select=*&order=id',deadline()).then(rows=>{
-      for(const c of rows){
-        if(find(c.id)?.revision!==c.revision)continue;
-        texts.set(keyOf(c),c);
-        cache.set(keyOf(c),Promise.resolve([c]));
-      }
-      if(published.some(r=>!texts.has(keyOf(r))))throw Error('Textos incompletos');
-    }).finally(()=>{searchRequest=null});
+    if(!listRequest&&loaded&&published.every(r=>texts.has(keyOf(r))))return;
+    searchRequest=readCards().finally(()=>{searchRequest=null});
     return searchRequest;
+  }
+  async function readCards(){
+    if(listRequest||!loaded)await load();
+    if(!loaded)throw Error('Arquivo indisponível');
+    if(published.every(r=>texts.has(keyOf(r))))return;
+    const rows=await getAll('ug_grifo_reader?select=*&order=id',deadline);
+    // Uma edição pode mudar entre as duas consultas. Reconciliar uma única vez.
+    if(rows.length!==published.length||rows.some(c=>find(c.id)?.revision!==c.revision))await load();
+    if(!loaded)throw Error('Arquivo indisponível');
+    for(const c of rows){
+      if(find(c.id)?.revision!==c.revision)continue;
+      texts.set(keyOf(c),c);
+      cache.set(keyOf(c),Promise.resolve([c]));
+    }
+    if(published.some(r=>!texts.has(keyOf(r))))throw Error('Textos incompletos');
   }
   function hero(r,home=false){
     return `<section class="gn-reader ug-hero" data-gn="${esc(r.id)}" aria-label="Grifo nosso" aria-roledescription="carrossel">
@@ -130,6 +139,17 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
   function reader(box,r,c,startAt=0){
     const cards=[{...c.albumCover,title:c.headline,line:c.subtitle},...c.items],area=box.querySelector('.gn-page');
     const [prev,next]=box.querySelectorAll('.gn-steps button');
+    // A ordem do teclado acompanha as setas quando passam para baixo da foto.
+    if(globalThis.ResizeObserver){
+      const steps=prev.parentElement,nav=steps.parentElement;
+      new ResizeObserver(([entry])=>{
+        const compact=entry.contentRect.width<=675;
+        if(compact===(steps.parentElement===box))return;
+        const focus=steps.contains(document.activeElement)&&document.activeElement;
+        if(compact)box.prepend(steps);else nav.append(steps);
+        if(focus)focus.focus({preventScroll:true});
+      }).observe(box);
+    }
     const pool=c.works?.length?works():[];
     const related=(c.works||[]).map(id=>pool.find(x=>x.id===id)).filter(Boolean);
     const link=(url,text)=>external(url)?`<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${esc(text)} ↗</a>`:'';
@@ -143,6 +163,8 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     let current=0,start;
     function show(n){
       if(n<0||n>=cards.length)return;
+      if(n!==current&&area.children[current]?.contains(document.activeElement))
+        (n>current?next:prev).focus({preventScroll:true});
       current=n;
       if(r.published_at)positions.set(keyOf(r),n);
       Array.from(area.children).forEach((node,i)=>{
@@ -157,7 +179,8 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
         }
       });
       box.querySelector('output').textContent=(n+1)+' de '+cards.length;
-      prev.disabled=!n;next.disabled=n===cards.length-1;
+      prev.setAttribute('aria-disabled',String(!n));
+      next.setAttribute('aria-disabled',String(n===cards.length-1));
     }
     show(Math.min(startAt,c.items.length));
     prev.onclick=()=>show(current-1);next.onclick=()=>show(current+1);
@@ -178,7 +201,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     try{
       if(!cache.has(key))cache.set(key,read('ug_grifo_reader?id=eq.'+r.id+'&revision=eq.'+r.revision+'&select=*'));
       const [c]=await cache.get(key);
-      if(!c)throw Error();
+      if(!c||c.id!==r.id||c.revision!==r.revision)throw Error();
       texts.set(key,c);
       if(box.isConnected)reader(box,r,c,positions.get(key)||0);
     }catch{
@@ -189,7 +212,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       retryNotice(box,'Não consegui abrir este grifo.');
     }
   }
-  function retryNotice(root,text){
+  function retryNotice(root,text,again=retry){
     const notice=document.createElement('p');
     notice.setAttribute('role','status');
     notice.textContent=text+' ';
@@ -197,7 +220,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     button.type='button';button.className='ug-link';button.textContent='Tentar novamente';
     button.onclick=async()=>{
       button.disabled=true;button.textContent='Carregando…';
-      await load();retry();
+      await load();if(button.isConnected)again();
     };
     notice.append(button);root.prepend(notice);
   }
@@ -415,7 +438,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
           if(!confirm(msg[a]+(['publish','feature'].includes(a)?' A prévia irá para o repositório público e poderá permanecer no histórico mesmo após despublicar. Nenhum post será enviado.':'')))return;
           await action(a,r);
           if(a==='delete')localCopy(app.user(),'grifo:'+id,app.toast).clear();
-          await load();refresh();panel();
+          await load(true);refresh();panel();
           if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
           app.toast('Grifo atualizado.');
           if(!only&&['feature','publish','withdraw'].includes(a)){
@@ -435,7 +458,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     target.innerHTML=hero({id:'preview',headline:content.headline});
     reader(target.firstElementChild,{},content,index);
   }
-  return {open,preview,load,settled:()=>settled,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  return {open,preview,load,settled:()=>settled,failed:()=>settled&&!loaded,retryNotice,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

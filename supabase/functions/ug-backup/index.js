@@ -1,3 +1,4 @@
+import {saved,confirmChange,confirmation} from './review.js';
 import {columns,contents} from './export.js';
 import postgres from 'npm:postgres@3.4.7';
 import {digest} from './device.js';
@@ -65,22 +66,36 @@ Deno.serve(async req=>{
     if(!mac&&!id)return fail();
     const owner=(await read('/rest/v1/library_owner?select=owner_id&limit=1'))[0]?.owner_id;
     if(!owner||(!mac&&id!==owner))return fail();
-    if(mac){
-      const body=await req.json();
-      if(body.action==='saved'){
-        const at=Date.parse(body.exportedAt);
-        if(!Number.isFinite(at)||at>Date.now()+60000||at<Date.now()-48*3600000||typeof body.warning!=='boolean')return fail(400);
-        const db=postgres(Deno.env.get('SUPABASE_DB_URL'),{prepare:false,max:1,connect_timeout:8});
-        try{
-          await db`update private.ug_backup_health set saved_at=${new Date(at).toISOString()},warning=${body.warning}
-            where singleton and (saved_at is null or saved_at<=${new Date(at).toISOString()})`.then(rows=>{if(!rows.count)throw Error()});
-        }finally{await db.end({timeout:1})}
-        return fail(204);
-      }
-      if(body.action)return fail(400);
+    const body=await req.json().catch(()=>null);
+    if(mac&&!body)return fail(400);
+    if(body?.action){
+      if(body.action!==(mac?'saved':'accept'))return fail();
+      const db=postgres(Deno.env.get('SUPABASE_DB_URL'),{prepare:false,max:1,connect_timeout:8});
+      try{
+        const result=await db.begin(async sql=>{
+          const [row]=await sql`select saved_at,warning,review from private.ug_backup_health where singleton for update`;
+          const {review,error}=mac?saved(row,body):confirmChange(row.review,body);
+          if(error)return {error};
+          const receipt=confirmation(review,body.exportedAt);
+          const [written]=await sql`update private.ug_backup_health set saved_at=${review.stamp},warning=${receipt.hold},
+            review=${db.json(review)} where singleton returning review->>'stamp' as stamp`;
+          if(written?.stamp!==review.stamp)throw Error('Confirmação do backup incompleta');
+          return mac?receipt:{accepted:true};
+        });
+        return result.error?fail(result.error):Response.json(result,{headers});
+      }finally{await db.end({timeout:1})}
     }
     const stamp=new Date().toISOString(),{data,objects}=await snapshot(owner);
-    if(!data.games.length||!data.works.length)throw Error();
+    if(!data.games.length||!data.works.length){
+      // A exportação recusada não vale como entrega e não apaga outros alertas.
+      const db=postgres(Deno.env.get('SUPABASE_DB_URL'),{prepare:false,max:1,connect_timeout:8});
+      try{
+        await db`update private.ug_backup_health set review=review||jsonb_build_object('empty',coalesce(review->>'empty',${stamp}::text),
+            'emptyLast',greatest(review->>'emptyLast',${stamp}::text))
+          where singleton and (saved_at is null or saved_at<${stamp}::timestamptz)`;
+      }finally{await db.end({timeout:1})}
+      return fail(503);
+    }
     const files={},covers=[];
     for(let i=0;i<objects.length;i+=4) covers.push(...await Promise.all(objects.slice(i,i+4).map((o,j)=>download(o,i+j,files))));
     for(const [k,v] of Object.entries(contents(data,stamp,covers)))files[k]=strToU8(v);

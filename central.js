@@ -1,5 +1,22 @@
 // A lista é uma projeção dos registros privados. Abrir uma aba nunca muda o estado de uma pauta.
 const states={draft:'Rascunhos',sent:'Publicados',archived:'Arquivados',idea:'Para hoje'};
+// Só uma leitura bem-sucedida e vazia autoriza a sugestão e o primeiro INSERT.
+export async function readStory(request,id){
+  const rows=await request('ug_story_captions?select=post,caption&post=eq.'+encodeURIComponent(id));
+  if(!Array.isArray(rows)||rows.length>1)throw Error();
+  if(!rows.length)return null;
+  const row=rows[0];
+  if(row?.post!==id||typeof row.caption!=='string'||!row.caption.trim()||[...row.caption.trim()].length>90||/\p{Cc}/u.test(row.caption))throw Error();
+  return row.caption;
+}
+export async function writeStory(app,id,before,caption){
+  if(before!==null&&typeof before!=='string')throw Error();
+  const insert=before===null;
+  const filter=insert?'':'?post=eq.'+encodeURIComponent(id)+'&caption=eq.'+encodeURIComponent(before);
+  const rows=await app.api('/rest/v1/ug_story_captions'+filter,{method:insert?'POST':'PATCH',
+    headers:{Prefer:'return=representation'},body:JSON.stringify(insert?{post:id,caption}:{caption})});
+  if(!Array.isArray(rows)||rows.length!==1||rows[0]?.post!==id||rows[0]?.caption!==caption)throw Error();
+}
 const normal=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
 const day=value=>!value?'':/^\d{4}-\d{2}-\d{2}$/.test(value)?value:
   Number.isFinite(Date.parse(value))?new Date(value).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):'';

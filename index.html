@@ -26,12 +26,12 @@
   <script src="boot.js?v=ios27"></script>
   <script type="module" src="rolagem.js?v=ios27"></script>
   <script type="module" src="contadores.js?v=ios129"></script>
-  <script type="module" src="app.js?v=ug156"></script>
-  <link rel="stylesheet" href="glass.css?v=ug156">
-  <link rel="stylesheet" href="universo.css?v=ug156">
-  <link rel="stylesheet" href="contraponto.css?v=ug156">
-  <link rel="stylesheet" href="divulgacao.css?v=ug156">
-  <link rel="stylesheet" href="curadoria.css?v=ug156">
+  <script type="module" src="app.js?v=ug157"></script>
+  <link rel="stylesheet" href="glass.css?v=ug157">
+  <link rel="stylesheet" href="universo.css?v=ug157">
+  <link rel="stylesheet" href="contraponto.css?v=ug157">
+  <link rel="stylesheet" href="divulgacao.css?v=ug157">
+  <link rel="stylesheet" href="curadoria.css?v=ug157">
   <link rel="stylesheet" href="editoria.css?v=ios49">
   <link rel="stylesheet" href="acervo.css?v=ios107">
 </head>
@@ -57,7 +57,6 @@
         <button id="account-button" class="glass"><span data-icon="person"></span><span id="account-label">Entrar</span></button>
       </div>
     </header>
-    <div id="sync-status" role="status"></div>
     <main id="site-main">
       <div id="ug-links" hidden></div>
       <div id="universe" hidden></div>
@@ -163,6 +162,9 @@
   <a href="#sobre" id="ug-about"><span data-draw="info"></span>Sobre o Universo Gryphon</a>
   <button id="logout-button" type="button" hidden><span data-draw="exit"></span>Sair da conta</button><p id="account-message" class="account-message" role="status"></p></dialog>
   <dialog id="triage-dialog" class="editor-dialog triage-dialog"><div class="dialog-head"><div><span class="eyebrow">CLASSIFICAÇÃO RÁPIDA</span><h2 id="triage-progress"></h2></div><button id="close-triage" class="icon-button" type="button" aria-label="Fechar">×</button></div><div id="triage-game" class="triage-game"></div><div class="triage-body"><div id="triage-main" class="chip-form"></div><div id="triage-extra" class="chip-form"></div><label class="triage-notes-label">Anotações<textarea id="triage-notes" rows="3" maxlength="4000" placeholder="O que achou, onde parou, o que falta fazer..."></textarea></label></div><p class="triage-hint">Tudo é salvo na hora. Toque de novo numa opção marcada para desmarcar.</p><div class="dialog-actions"><button id="triage-prev" class="ghost-button" type="button">← Anterior</button><div><button id="triage-edit" class="ghost-button" type="button">Editor completo</button><button id="triage-next" class="primary-button" type="button">Próximo →</button></div></div></dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="notices">
+    <div id="sync-status" role="status"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </div>
 </body>
 </html>

@@ -7,7 +7,8 @@ revoke all on schema ug_dispatch from public, anon, authenticated, service_role;
 
 create table private.ug_backup_health (
   singleton boolean primary key default true check (singleton),
-  started timestamptz not null default now(), saved_at timestamptz, warning boolean not null default false
+  started timestamptz not null default now(), saved_at timestamptz, warning boolean not null default false,
+  review jsonb not null default '{}'::jsonb
 );
 alter table private.ug_backup_health enable row level security;
 revoke all on private.ug_backup_health from public, anon, authenticated, service_role;

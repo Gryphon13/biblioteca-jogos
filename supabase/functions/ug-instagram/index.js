@@ -296,6 +296,19 @@ async function action(req){
           'https://www.universogryphon.com.br/ir/?l='+link.slug+'&via=ig';
       }
     }
+    if(story){
+      // A legenda tem vida própria. A revisão do Feed não detecta outra aba no Story.
+      const rows=await db('ug_story_captions?select=post,caption&post=eq.'+enc(data.id)).catch(()=>null);
+      const valid=Array.isArray(rows)&&(!rows.length||rows.length===1&&rows[0]?.post===data.id&&
+        typeof rows[0].caption==='string'&&rows[0].caption.trim()&&[...rows[0].caption.trim()].length<=90&&!/\p{Cc}/u.test(rows[0].caption));
+      check(valid,'Não consegui conferir a legenda do Story. Tente novamente.');
+      const saved=rows[0]?.caption??null;
+      // Kits do Contraponto já gravam a legenda junto com o material.
+      const expected=data.storyBase===undefined?data.storyCaption:data.storyBase;
+      check(expected===saved&&typeof data.storyCaption==='string'&&data.storyCaption.trim()&&
+        (saved===null||saved.replace(/\s+/gu,' ').trim()===data.storyCaption),
+        'A legenda do Story mudou. Reabra a pauta e confira antes de enviar.');
+    }
     const pack=kit(row.content,data.pages,story,shortcut,data.storyCaption,data.sticker);
     check(pack,'Confira a música e as imagens antes de enviar.');
     check(await db(story?'rpc/ug_reservar_story':'rpc/ug_reservar_kit','POST',{p:data.id,v:data.revision}),'Aguarde um minuto antes de reenviar esta versão.');

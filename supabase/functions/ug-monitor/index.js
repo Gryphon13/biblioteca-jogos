@@ -3,7 +3,7 @@ function requiredSetting(name) {
   if (!value) throw new Error('Falta configurar ' + name)
   return value
 }
-import {summarize,pending,isGrifoPage,incidentKey} from './signals.js';
+import {summarize,pending,isGrifoPage,incidentKey,incidentsOf} from './signals.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const owner=requiredSetting("UG_OWNER_ID");
 const headers={'Cache-Control':'private, no-store',Vary:'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
@@ -85,7 +85,7 @@ async function scan(scheduled,previous){
   data.connections=await scanInfo().catch(()=>null);
   const summary=summarize(data,{report,mail},previous?.items);
   summary.items.push(await links);
-  const incidents=summary.items.filter(i=>i.alert);
+  const incidents=summary.items.filter(i=>i.alert).flatMap(incidentsOf);
   const since={};
   for(const i of incidents)since[incidentKey(i)]=previous?.items.since?.[incidentKey(i)]||data.now;
   const notified=(previous?.notified||[]).filter(id=>Object.hasOwn(since,id));
@@ -133,6 +133,9 @@ async function handler(req){
   const d=await rpc('signals'),tasks=pending(d);
   d.connections=await scanInfo().catch(()=>null);
   const {items}=summarize(d,{report:row?.items.report,mail:row?.items.mail},row?.items);
+  // As contagens para conferência só são entregues ao dono autenticado.
+  const backup=items.find(i=>i.id==='backup');
+  if(backup&&d.backup?.review?.stamp)backup.review=d.backup.review;
   const linkItem=row.items.items.find(x=>x.id==='links');
   items.push(linkItem||{id:'links',title:'No Grifo · Central de links',state:'waiting',detail:'Aguardando a primeira verificação',more:[],at:null});
   for(const i of items){

@@ -14,6 +14,20 @@ func check(_ url: URL) throws {
           try url.resourceValues(forKeys:[.isDirectoryKey]).isDirectory == true
     else { throw CocoaError(.fileWriteNoPermission) }
 }
+// Não há como identificar o autor dos antigos .UUID.part. Só remover
+// temporários com a nossa marca, muito depois do prazo de cópia (120 s).
+func cleanParts(in folder: URL) {
+    let pattern = #"^\.BackupGrifo-[A-F0-9]{8}(?:-[A-F0-9]{4}){3}-[A-F0-9]{12}\.part\z"#
+    guard let names = try? fm.contentsOfDirectory(atPath:folder.path) else { return }
+    for name in names where name.range(of:pattern,options:.regularExpression) != nil {
+        let path = folder.appendingPathComponent(name).path
+        var info = stat()
+        guard lstat(path,&info) == 0, info.st_mode & S_IFMT == S_IFREG,
+              info.st_uid == getuid(), info.st_nlink == 1,
+              time(nil) - info.st_mtimespec.tv_sec > 86400 else { continue }
+        _ = unlink(path)
+    }
+}
 do {
     if CommandLine.arguments.count == 1 {
         let app = NSApplication.shared
@@ -47,10 +61,15 @@ do {
         let dest = folder.appendingPathComponent(name)
         let zip = FileHandle.standardInput.readDataToEndOfFile()
         guard zip.starts(with:[80,75,3,4]) else {exit(4)}
+        cleanParts(in:folder)
         if !fm.fileExists(atPath:dest.path) {
-            let tmp = folder.appendingPathComponent("."+UUID().uuidString+".part")
-            try zip.write(to:tmp,options:.withoutOverwriting)
-            defer {try? fm.removeItem(at:tmp)}
+            let tmp = folder.appendingPathComponent(".BackupGrifo-"+UUID().uuidString+".part")
+            let fd = open(tmp.path,O_WRONLY | O_CREAT | O_EXCL,0o600)
+            guard fd >= 0 else { throw CocoaError(.fileWriteUnknown) }
+            defer { _ = unlink(tmp.path) }
+            let handle = FileHandle(fileDescriptor:fd,closeOnDealloc:true)
+            try handle.write(contentsOf:zip)
+            try handle.close()
             try fm.moveItem(at:tmp,to:dest)
         }
         guard try dest.resourceValues(forKeys:[.isRegularFileKey,.isSymbolicLinkKey]).isRegularFile == true,

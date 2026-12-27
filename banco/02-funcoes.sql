@@ -2225,7 +2225,7 @@ CREATE OR REPLACE FUNCTION public.ug_signals()
 AS $function$
 select jsonb_build_object(
  'now',now(),
- 'backup',(select jsonb_build_object('start',started,'at',saved_at,'warning',warning) from private.ug_backup_health where singleton),
+ 'backup',(select jsonb_build_object('start',started,'at',saved_at,'warning',warning,'review',review) from private.ug_backup_health where singleton),
  'profiles',(select jsonb_object_agg(profile,jsonb_build_object('state',status,'at',checked_at,'rotation',rotation,'expiry',expires_at,'renewed',renewed_at,'estimated',estimated)) from public.ug_ig_access),
  'cp',(select jsonb_build_object('mac',heartbeat,'ig',instagram_at,'failed',instagram_error,'running',instagram_request is not null) from private.cp_health where singleton),
  'desk',(select jsonb_build_object('total',count(*),'waiting',count(*)filter(where synced_revision is distinct from revision),'synced',max(synced_at),

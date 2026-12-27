@@ -60,6 +60,17 @@ Fábio confirmou as decisões abaixo em 26/12/2026. Estão em vigor. Consulte o 
 | UG-031 | Continuidade. Autorizar o auxiliar do Mac somente para a pasta Backups. Manter cópia privada independente, registrar no servidor a confirmação de validação do Mac e avisar sobre atraso ou redução acentuada. | A data de um ZIP não basta. Conferir permissões, conteúdo, restauração isolada e sincronização na nuvem separadamente. |
 | UG-032 | Identidade no Git. Usar o endereço privado fornecido pelo GitHub para alterações futuras, sem reescrever os commits antigos. | Preservar a autoria sem publicar o endereço pessoal. Conferir autor e responsável pelo commit antes de enviar. |
 
+## Deliberações da ug157
+
+Aprovadas por Fábio em 27/12/2026. Complementam as decisões anteriores.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-033 | Acompanhar cada grupo do backup de forma independente. Preservar até a perda de um único registro que deixe um grupo vazio. Só o dono pode reconhecer uma redução conferida. | Complementa UG-031. Simular uma retirada intencional, uma queda de jogos ativos, agravamento, confirmação interrompida e troca de Mac. Preservar a última cópia boa. |
+| UG-034 | Manter edição da pauta e da legenda do Story em caso de conflito. Permitir comparar e copiar antes de reabrir. | Complementa UG-021. Testar duas abas e uma leitura recusada. Uma sugestão não deve substituir uma legenda salva. |
+| UG-035 | Proteger os endereços e as palavras escritos pelo autor. Separar falha de consulta de ausência de publicação. | Complementa UG-003 e UG-016. Testar endereço sem protocolo, pontuação e cópia sem destino confirmado. |
+| UG-036 | Conservar posição, legibilidade e acesso pelo teclado nos controles. Conferir site e guias em duas equipes, cada uma com revisão cética. | Complementa UG-026. Testar toques repetidos, contraste, último cartão, aviso de sincronização e orientações de recuperação. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

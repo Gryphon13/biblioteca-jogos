@@ -25,7 +25,7 @@ Quer descobrir um disco ou achar um jogo? Comece pela lupa. Quer cuidar da cole�
 3. Toque no título ou na capa. Numa pilha de livros, escolha o volume. Num jogo, confira a plataforma.
 4. Toque na **seta que sai do quadrado** para compartilhar. Escolha o aplicativo ou copie o endereço. Antes de enviar, abra o link numa janela privada para ver o que o leitor verá.
 
-**Procurando um trecho de um Grifo nosso?** Digite, por exemplo, “Take Five”. No grupo **Ensaios**, confira o trecho e o número do cartão. Toque no resultado para ir direto a ele, mesmo que tenha parado antes em outro cartão. Quando as palavras aparecem em partes diferentes, o resultado leva à edição. Se a busca avisar que não conseguiu consultar os cartões, feche a lupa e abra de novo com conexão.
+**Procurando um trecho de um Grifo nosso?** Digite, por exemplo, “Take Five”. No grupo **Ensaios**, confira o trecho e o número do cartão. Toque no resultado para ir direto a ele, mesmo que tenha parado antes em outro cartão. Quando as palavras aparecem em partes diferentes, o resultado leva à edição. Se a busca avisar que não conseguiu consultar os cartões, confira a conexão. Feche a lupa e abra de novo para repetir a consulta. Enquanto o aviso estiver na tela, pode faltar uma edição. Se estiver escrevendo em outra aba, deixe-a aberta.
 
 No celular, procure em **Mais** as seções que não aparecem na barra inferior. O botão fica realçado enquanto você navega por elas. Em **Notícias** ou **Vídeos**, use a seta ao lado dos assuntos para ver outras categorias. No Grifo nosso, em uma tela estreita, use **Anterior** e **Próximo** logo abaixo da imagem. **Arquivo de grifos** leva às outras edições.
 
@@ -130,20 +130,26 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Um ranking já salvo, com arte pronta, sem pendências ou alterações, também permite baixar a arte antes da aprovação. Até aqui nada foi postado no Instagram.
 5. Para publicar pelo celular, toque em **Receber no iPhone**. Marque **Feed**, **Story** ou ambos. Toque em **Confirmar envio**. Você recebe um e-mail por formato, só na sua caixa editorial. Confira as artes e a legenda. No Instagram, escolha os arquivos na ordem, acrescente a música se quiser e publique quando decidir.
 6. Copie o endereço da publicação no Instagram. Volte à mesma pauta, toque em **Já publiquei** ou abra **Feed → ••• → Registrar publicação**. **Cole o endereço em Link do post para o Story antes de confirmar.** O campo desaparece depois do registro. Confira a colaboração e toque em **Já publiquei no Instagram**. Isso registra o que você fez.
-7. Em **Story**, confira o formato vertical, a legenda curta e o adesivo. **Receber Story** envia o material por e-mail após confirmação. Na aba **WhatsApp**, quando disponível, confira o texto antes de copiar.
+7. Em **Story**, confira o formato vertical, a legenda curta e o adesivo. Se editar a legenda, toque em **Salvar legenda** e aguarde a confirmação. Salvar o Feed não guarda a legenda do Story. Se a leitura falhar, tente novamente antes de editar ou pedir o material. **Receber Story** envia o material por e-mail após confirmação. Na aba **WhatsApp**, quando disponível, confira o texto antes de copiar.
 
 **Para publicar diretamente**, abra **Música e colaboração** e escolha **Pelo site · confirmar na hora** quando disponível. Confira a revisão e use **Publicar agora** somente se quiser enviar de verdade.
 
 **Para editar um ranking**
 
 1. Entre em **+ Criar → Criar ranking** ou abra um rascunho. Em **Feed → Editar cartão → Ranking e versões**, preencha **Categoria** e confira como aparece na capa e no Story.
-2. Toque no nome do item para editar o título e a foto. Para mudar a ordem, use as setas. Se faltar uma imagem, confira o número do cartão no aviso. A capa conta como cartão 1.
+2. Toque no nome do item para editar o título e a foto. Para mudar a ordem, escolha a posição na sequência ao lado do título. As setas também movem o item uma casa por vez. Se faltar uma imagem, confira o número do cartão no aviso. A capa conta como cartão 1.
 3. Salve, revise e publique o carrossel quando quiser. Registre o endereço na mesma revisão. Sem ele, o Story e o WhatsApp ficam sem o link da lista.
 
 **Para conferir o endereço de uma matéria**
 
-- Quando a edição entra no site, confira o link na legenda do rascunho correspondente. Se a pauta indicar que passou de 2.200 caracteres, encurte a legenda e salve. Se indicar que a versão mudou, preserve sua edição e reabra a pauta antes de continuar.
-- Em **WhatsApp**, aguarde a prévia com capa. Se a consulta falhar, toque em **Tentar novamente**. Prefira o endereço curto quando mostrar a mesma publicação e a mesma imagem.
+- Em **Feed**, confira se a edição já publicada ganhou o endereço correto. O limite de 2.200 caracteres vale para essa legenda. Encurte o texto se preciso. Se a consulta falhar, ainda é possível revisar. Confira o destino antes de publicar.
+- Em **WhatsApp**, aguarde a prévia com capa. Se a consulta falhar, toque em **Tentar novamente**. Se ainda não houver endereço confirmado, confira qualquer link que você mesmo escreveu antes de compartilhar. Cole em uma nota e teste em janela privada.
+
+**Quando duas versões da pauta ou do Story forem diferentes**
+
+1. Deixe a tela aberta e toque em **Comparar versões**. Compare **Nesta aba** com **Versão salva**.
+2. Use **Copiar meus textos** ou **Copiar minha legenda**. Cole em uma nota privada, confira a cópia e anote também mudanças de ordem, imagens e horários. Se editou o Feed e o Story, guarde os dois antes de sair.
+3. Só então escolha **Reabrir pauta** ou **Reabrir legenda** e confirme. Reaplique à versão mais recente apenas o que falta e salve. Se a versão não estiver disponível, preserve a nota e [peça ajuda](#se-algo-der-errado).
 
 ## Arquivar ou marcar um lembrete
 
@@ -182,7 +188,10 @@ Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se d
 
 1. Abra **Curadoria → Integrações** e procure **Backup do acervo**. Veja a data da última cópia confirmada pelo Mac. O indicador do Obsidian acompanha outra tarefa.
 2. Após 48 horas sem confirmação, procure o ZIP em **Finder → iCloud Drive → Universo Gryphon → Backups**. Confira se o Mac estava ligado e conectado. A confirmação local não garante que o arquivo chegou à nuvem. Confira também pelo iCloud em outro aparelho. Se o Mac perder a permissão, abra **Backup do Grifo** e [autorize somente a pasta Backups](RECUPERACAO.md#reinstalar-as-tarefas-do-mac). Os arquivos que aguardam entrega ficam guardados no Mac.
-3. Se houver alerta de redução, preserve os dois ZIPs. Compare as planilhas e a pasta de capas com a cópia anterior. O aviso aparece se um conjunto que tinha registros ficar vazio ou se um conjunto de 10 ou mais cair pela metade ou mais. Se você não esperava a queda, [peça ajuda](#se-algo-der-errado) antes de apagar ou substituir qualquer cópia.
+3. Toque em **Backup do acervo → Conferir todos os totais**. Compare os números com os da última cópia boa. **Jogos guardados** inclui os que você excluiu. **Jogos ativos** mostra quantos registros continuam disponíveis, inclusive edições diferentes do mesmo título.
+4. Se você retirou de propósito todas as notícias fixadas, por exemplo, confira se o aviso se refere a elas e à cópia esperada. Toque em **Reconhecer alteração** nessa linha e confirme. Só esse grupo ganha uma nova referência. Confira o resultado na próxima cópia.
+5. Se não reconhecer a mudança, preserve os arquivos datados de antes e depois da queda, fora do iCloud. Mesmo um único texto pode ser importante. [Peça ajuda](#se-algo-der-errado) antes de aceitar ou apagar algo. Se a exportação foi recusada, investigue imediatamente.
+6. Se aparecer **Referência inicial**, compare todos os totais com uma cópia confiável antes de confirmar. Em caso de dúvida, mantenha o alerta aberto.
 
 **Como baixar uma segunda cópia**
 
@@ -196,6 +205,11 @@ Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se d
 5. Abra uma planilha no Numbers ou Excel e confira um cadastro recente. Preserve o ZIP original. Para um teste completo, veja [recuperação e troca de Mac](RECUPERACAO.md).
 
 ## Se algo der errado
+
+- **O texto não salva.** Mantenha a tela aberta, copie o texto para uma nota privada e confira a cópia. Se houver duas versões, compare antes de reabrir.
+- **O jogo parece ter sumido.** Confira filtros, a conta usada e o aviso de sincronização. Se a exclusão acabou de acontecer, use **Desfazer**.
+- **Não sei se um envio terminou.** Consulte o histórico e o destino antes de repetir. Uma falha na tela pode ocorrer depois de o serviço ter aceitado o pedido.
+- **A cópia parece incompleta.** Guarde também a última versão boa. Não tente reinstalar a rotina para eliminar um aviso.
 
 - **Sumiu uma pauta?** O número junto a **Filtros** indica quantos critérios continuam ativos mesmo com o painel fechado. Toque em **Limpar filtros** para retirar plataforma e datas. Se precisar, volte a **Todas**, apague a busca e escolha **Todos os quadros**.
 - **Sumiu um texto?** Volte ao mesmo aparelho e conta. Antes de limpar dados do navegador, verifique a recuperação local e as versões.

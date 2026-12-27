@@ -5,8 +5,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug156';
 import {startVisits,trackOpen} from './audiencia.js?v=ug156';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug156';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug156';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug157';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug157';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -34,6 +34,7 @@ let syncFailure = '';
 let syncAgain = false;
 let toastTimer;
 let syncTimer;
+let pendingTimer;
 let lastSyncAt = 0;
 let triageList = [];
 let triageIndex = 0;
@@ -44,7 +45,15 @@ function scheduleSync(delay=1500) { if(!session)return; clearTimeout(syncTimer);
 function saveCache() { localStorage.setItem(STORE_KEY, JSON.stringify(games)); }
 function showSyncStatus(){
   const el=$('#sync-status');
-  const message=ownerAccess?(syncFailure||(dirty.size?'Sincronização pendente':'')):'';
+  const message=ownerAccess?syncFailure:'';
+  if(ownerAccess&&dirty.size&&!message){
+    if(!pendingTimer&&!el.textContent)pendingTimer=setTimeout(()=>{
+      pendingTimer=null;
+      if(ownerAccess&&dirty.size&&!syncFailure)el.textContent='Sincronização pendente';
+    },3000);
+    return;
+  }
+  clearTimeout(pendingTimer);pendingTimer=null;
   if(el.textContent!==message)el.textContent=message;
 }
 function saveDirty() { localStorage.setItem('biblioteca-jogos-dirty-v1', JSON.stringify([...dirty])); showSyncStatus(); }
