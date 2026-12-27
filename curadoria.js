@@ -1,3 +1,4 @@
+import {volumeNames} from './supabase/functions/ug-monitor/volume-names.js?v=ug158';
 import {review} from './carta.js?v=ug157';
 import {privateMarket} from './acervo.js?v=ug156';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
@@ -211,23 +212,12 @@ function operation(i){
   if(['error','warn'].includes(i.state))return '<button data-check="verify">Verificar novamente</button>';
   return '';
 }
-const volumeNames={
-  games:'Jogos guardados, inclusive excluídos',active_games:'Jogos ativos',works:'Fichas do acervo',covers:'Imagens de capas',
-  cp_articles:'Ensaios publicados',cp_desk:'Textos do Contraponto',cp_history:'Versões do Contraponto',cp_images:'Imagens do Contraponto',
-  ug_grifo_desk:'Edições do Grifo nosso',ug_grifos:'Grifos publicados',ug_grifo_history:'Versões do Grifo nosso',ug_extra:'Grifo Extra',
-  ug_letter_issues:'Edições da Carta',ug_letter_history:'Versões da Carta',ug_rank_versions:'Versões dos rankings',
-  ug_envios:'Registros de publicação',ug_wa_groups:'Grupos de WhatsApp',cp_replies:'Respostas no Contraponto',
-  own_contributions:'Contribuições próprias',picks:'Escolhas da capa',pinned_news:'Notícias fixadas',ug_channels:'Canais',
-  ug_connections:'Conexões',ug_divulgacao:'Pautas',ug_editorial_links:'Links editoriais',ug_mira:'Mira',ug_hidden_video:'Vídeos ocultos',
-  ug_links:'Atalhos',ug_market_links:'Links das lojas',ug_news_sources:'Fontes de notícias',ug_story_captions:'Legendas de Story',
-  ug_watch:'Itens acompanhados',setup:'Referência inicial'
-};
 export function backupReview(r){
   if(!r?.stamp||!r.counts)return '';
   const changes=Object.entries(r.alerts||{});
   const cards=changes.map(([group,a])=>{
     const label=volumeNames[group]||group;
-    const text=group==='setup'?'Confira os totais abaixo com uma cópia anterior confiável.':
+    const text=group==='setup'?'Falta o histórico de comparação. Peça ajuda antes de reconhecer os totais.':
       'Referência '+a.before+' · menor total '+a.low+' · agora '+a.current;
     return `<div class="cr-volume"><div><strong>${esc(label)}</strong><p>${esc(text)}</p></div>
       <button type="button" data-accept-volume="${esc(group)}" data-stamp="${esc(r.stamp)}" data-event="${esc(a.id)}" data-info="${esc(label+' · '+text)}">Reconhecer alteração</button></div>`;
@@ -395,7 +385,8 @@ export function bindPanel(app){
     if(b.dataset.acceptVolume){
       if(out.getAttribute('aria-busy')==='true'||b.disabled)return;
       const {acceptVolume:group,stamp,event:id,info}=b.dataset;
-      if(!confirm(info+'\nCópia de '+fmt(stamp)+'. Usar o total atual como referência? Só este aviso será encerrado. Nenhum arquivo será apagado.'))return;
+      const question=group==='setup'?'Você conferiu todos os totais com uma cópia confiável e ajuda técnica?':'Usar o total atual deste grupo como referência?';
+      if(!confirm(info+'\nCópia de '+fmt(stamp)+'. '+question+'\nSó este aviso será encerrado. Depois do último aviso, a próxima cópia sem alerta substituirá a última cópia boa. Os ZIPs datados serão mantidos.'))return;
       const note=b.closest('.cr-note').querySelector('.cr-feedback');
       b.disabled=true;
       note.textContent='Registrando…';

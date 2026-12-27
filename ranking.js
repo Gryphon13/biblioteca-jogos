@@ -50,7 +50,7 @@ export function rankEditor(root,c,api){
  <div class="rank-sequence"></div>
  <button type="button" data-add>Adicionar item</button>
  <button type="button" data-end>${c.items.at(-1).question?'Remover pergunta':'Incluir pergunta final'}</button>
- <small>Toque no título para editar. Escolha a posição na sequência, arraste as linhas ou use as setas para ordenar.</small>
+ <small>Toque no título para editar. Escolha o lugar no ranking ou mova a linha pelas setas. Por padrão, o primeiro lugar aparece no fim.</small>
  <div class="rank-actions"><button type="button" data-copy>Duplicar</button><button type="button" data-model>Salvar modelo</button><button type="button" data-history-rank>Retomar versão</button></div>
  <div data-revisions></div><small role="status" data-auto></small></div></details>`;
  const photoList=$('[data-photo]'),crop=$('[data-crop]'),zoom=$('[data-zoom]');
@@ -99,7 +99,7 @@ export function rankEditor(root,c,api){
      rows.forEach((r,i)=>{field.options[i].textContent=r.title||'Página '+(i+1)});
    const list=$('.rank-sequence');
    list.innerHTML=rows.map((x,i)=>`<div draggable="true" data-row="${i}"><button type="button" data-go>${rank(c,i)} · ${esc(x.title||'Editar item')}</button>
-   <select data-position aria-label="Posição na sequência de ${esc(x.title||'item '+(i+1))}">${rows.map((_,j)=>`<option value="${j}" ${i===j?'selected':''}>${j+1}</option>`).join('')}</select>
+   <select data-position ${c.ties?'data-ties':''} aria-label="${c.ties?'Ordem do cartão':'Lugar no ranking'} de ${esc(x.title||'item '+(i+1))}">${rows.map((_,j)=>`<option value="${j}" ${i===j?'selected':''}>${c.ties?'Ordem '+(j+1):c.ascending?j+1:rows.length-j}</option>`).join('')}</select>
    <button type="button" aria-label="Subir" data-up ${i?'':'disabled'}>↑</button><button type="button" aria-label="Descer" data-down ${i===rows.length-1?'disabled':''}>↓</button>
    <button type="button" aria-label="Remover" data-remove ${rows.length<=2?'disabled':''}>×</button></div>`).join('');
    let start;

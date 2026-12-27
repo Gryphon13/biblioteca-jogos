@@ -90,6 +90,10 @@ Enquanto houver pendência, evite editar o mesmo jogo em outro aparelho ou apaga
 
 Para corrigir, escolha **Editar destaque**. Para trocar a ordem, use **Ordenar na capa** e as setas. **Desafixar** retira o destaque. Confira o resultado voltando ao início.
 
+## Antes de retomar um texto
+
+Nos editores de **Grifo nosso**, **Grifo Extra**, **Carta** e **Contraponto**, se aparecer uma oferta de recuperação, leia antes de continuar. Ao recusar e voltar a digitar, a próxima gravação local pode substituir a cópia anterior. Se tiver dúvida, recupere e copie o texto para uma nota privada antes de começar outra versão. Salve o rascunho no site para que ele entre no backup.
+
 ## Criar um Grifo nosso
 
 Exemplo de uso: contar em cartões como um jogo apresentou você a um gênero musical.
@@ -136,20 +140,25 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 **Para editar um ranking**
 
-1. Entre em **+ Criar → Criar ranking** ou abra um rascunho. Em **Feed → Editar cartão → Ranking e versões**, preencha **Categoria** e confira como aparece na capa e no Story.
-2. Toque no nome do item para editar o título e a foto. Para mudar a ordem, escolha a posição na sequência ao lado do título. As setas também movem o item uma casa por vez. Se faltar uma imagem, confira o número do cartão no aviso. A capa conta como cartão 1.
-3. Salve, revise e publique o carrossel quando quiser. Registre o endereço na mesma revisão. Sem ele, o Story e o WhatsApp ficam sem o link da lista.
+1. Entre em **+ Criar → Criar ranking** ou abra um rascunho. Na aba **Feed**, entre em **Editar cartão** se estiver no celular. Abra **Ranking e versões**, preencha **Categoria** e confira como aparece na capa e no Story.
+2. Comece com dois itens. Toque em **Adicionar item** para ampliar a lista. Cada item precisa de título, texto e foto. Cada título e cada foto precisam ser diferentes. Preencha também o título do ranking e a legenda do Feed. Se escolher **Foto independente**, inclua uma imagem de abertura.
+3. Antes de ordenar, escolha se quer começar pelo primeiro ou pelo último. O número de **Lugar no ranking** fica ao lado do título no computador e abaixo dele no celular. Toque no número para mudar a colocação. Por padrão, uma lista de dez começa pelo décimo colocado e termina com o vencedor. Ou seja, o primeiro cartão depois da capa mostra o décimo lugar. Se preferir abrir com o vencedor, marque **Começar pelo primeiro** antes de ordenar. Essa opção renumera as linhas sem mover os itens e pode mudar o vencedor. As setas movem uma linha por vez.
+4. Notas são opcionais. Use valores de zero até a escala escolhida. Com **Mesma posição para notas iguais**, dois itens podem exibir o mesmo lugar, embora continuem em cartões diferentes. Nesse modo o seletor mostra **Ordem**, a sequência dos itens depois da capa. Se incluir uma pergunta final, preencha o título e o texto dela. Cabem 19 itens, ou 18 com pergunta, além da capa.
+5. Na prévia, a capa conta como cartão 1. Confira as imagens, salve e revise. Quando publicar, registre o endereço na mesma revisão. Sem ele, o Story e o WhatsApp ficam sem o link da lista.
 
 **Para conferir o endereço de uma matéria**
 
-- Em **Feed**, confira se a edição já publicada ganhou o endereço correto. O limite de 2.200 caracteres vale para essa legenda. Encurte o texto se preciso. Se a consulta falhar, ainda é possível revisar. Confira o destino antes de publicar.
+- Em **Feed**, confira se a edição já publicada ganhou o endereço correto. Se você escreveu o endereço sozinho no fim da legenda de um Grifo, ele permanece mesmo ao despublicar. Confira se o destino ainda abre. O limite de 2.200 caracteres vale para essa legenda. Encurte o texto se preciso. Se a consulta falhar, ainda é possível revisar. Confira o destino antes de publicar.
 - Em **WhatsApp**, aguarde a prévia com capa. Se a consulta falhar, toque em **Tentar novamente**. Se ainda não houver endereço confirmado, confira qualquer link que você mesmo escreveu antes de compartilhar. Cole em uma nota e teste em janela privada.
 
 **Quando duas versões da pauta ou do Story forem diferentes**
 
-1. Deixe a tela aberta e toque em **Comparar versões**. Compare **Nesta aba** com **Versão salva**.
+A pauta de divulgação e a legenda do Story **não têm cópia de recuperação neste aparelho**. Se a gravação falhar, deixe a aba aberta. Copie cada texto para uma nota privada antes de recarregar. Uma sugestão também pode ter sido salva por outra aba.
+
+1. Deixe a tela aberta e toque em **Comparar versões**. Veja primeiro o que mudou. Compare **Nesta aba** com **Versão salva**.
 2. Use **Copiar meus textos** ou **Copiar minha legenda**. Cole em uma nota privada, confira a cópia e anote também mudanças de ordem, imagens e horários. Se editou o Feed e o Story, guarde os dois antes de sair.
-3. Só então escolha **Reabrir pauta** ou **Reabrir legenda** e confirme. Reaplique à versão mais recente apenas o que falta e salve. Se a versão não estiver disponível, preserve a nota e [peça ajuda](#se-algo-der-errado).
+3. **Copiar meus textos** não inclui fotos. Para guardar as imagens e o texto do Feed desta aba, use **Duplicar como rascunho**. Aguarde **Cópia salva em Rascunhos** e permaneça na aba atual até terminar a comparação. O lembrete e a legenda separada do Story não acompanham a duplicação.
+4. Só então escolha **Reabrir pauta** ou **Reabrir legenda** e confirme. Reaplique à versão mais recente apenas o que falta e salve. Se a versão não estiver disponível, preserve a nota e [peça ajuda](#se-algo-der-errado).
 
 ## Arquivar ou marcar um lembrete
 
@@ -187,11 +196,13 @@ Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se d
 **Como conferir a rotina do Mac**
 
 1. Abra **Curadoria → Integrações** e procure **Backup do acervo**. Veja a data da última cópia confirmada pelo Mac. O indicador do Obsidian acompanha outra tarefa.
-2. Após 48 horas sem confirmação, procure o ZIP em **Finder → iCloud Drive → Universo Gryphon → Backups**. Confira se o Mac estava ligado e conectado. A confirmação local não garante que o arquivo chegou à nuvem. Confira também pelo iCloud em outro aparelho. Se o Mac perder a permissão, abra **Backup do Grifo** e [autorize somente a pasta Backups](RECUPERACAO.md#reinstalar-as-tarefas-do-mac). Os arquivos que aguardam entrega ficam guardados no Mac.
+2. Se já passaram 48 horas desde a hora dos dados da última cópia confirmada, procure o ZIP em **Finder → iCloud Drive → Universo Gryphon → Backups**. Confira se o Mac estava ligado e conectado. A confirmação local não garante que o arquivo chegou à nuvem. Confira também pelo iCloud em outro aparelho. Se o Mac perder a permissão, abra **Backup do Grifo** em **Aplicativos** dentro da sua pasta de usuário do Mac. Escolha **iCloud Drive → Universo Gryphon → Backups** e clique em **Autorizar Backups**. Se faltar o aplicativo, [peça ajuda](#se-algo-der-errado). Os arquivos que aguardam entrega ficam guardados no Mac.
 3. Toque em **Backup do acervo → Conferir todos os totais**. Compare os números com os da última cópia boa. **Jogos guardados** inclui os que você excluiu. **Jogos ativos** mostra quantos registros continuam disponíveis, inclusive edições diferentes do mesmo título.
-4. Se você retirou de propósito todas as notícias fixadas, por exemplo, confira se o aviso se refere a elas e à cópia esperada. Toque em **Reconhecer alteração** nessa linha e confirme. Só esse grupo ganha uma nova referência. Confira o resultado na próxima cópia.
+4. Se você retirou de propósito todas as notícias fixadas, por exemplo, confira se o aviso se refere a elas e à cópia esperada. Toque em **Reconhecer alteração** nessa linha e confirme. Só esse grupo ganha uma nova referência. Depois do último aviso, a próxima cópia sem alerta substitui a última cópia boa no Mac. Os ZIPs datados continuam na pasta.
 5. Se não reconhecer a mudança, preserve os arquivos datados de antes e depois da queda, fora do iCloud. Mesmo um único texto pode ser importante. [Peça ajuda](#se-algo-der-errado) antes de aceitar ou apagar algo. Se a exportação foi recusada, investigue imediatamente.
-6. Se aparecer **Referência inicial**, compare todos os totais com uma cópia confiável antes de confirmar. Em caso de dúvida, mantenha o alerta aberto.
+6. Se aparecer **Referência inicial**, **não reconheça por conta própria**. O aviso geral abrange 32 totais. Encerrá-lo não altera os números nem fecha os avisos de cada grupo. [Peça ajuda](#se-algo-der-errado) para comparar com uma cópia anterior confiável. Mantenha o aviso aberto até lá.
+
+Uma redução gradual pode passar sem aviso. Se houver uma suspeita, compare também com um ZIP mais antigo, mesmo quando a tela estiver em dia.
 
 **Como baixar uma segunda cópia**
 
@@ -206,6 +217,7 @@ Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se d
 
 ## Se algo der errado
 
+- **Não foi possível sincronizar.** Se não editou nada nem há alterações pendentes, confira a internet e recarregue a página. Se editou algo ou vir “salvo aqui”, preserve esse aparelho e o que digitou antes de pedir ajuda.
 - **O texto não salva.** Mantenha a tela aberta, copie o texto para uma nota privada e confira a cópia. Se houver duas versões, compare antes de reabrir.
 - **O jogo parece ter sumido.** Confira filtros, a conta usada e o aviso de sincronização. Se a exclusão acabou de acontecer, use **Desfazer**.
 - **Não sei se um envio terminou.** Consulte o histórico e o destino antes de repetir. Uma falha na tela pode ocorrer depois de o serviço ter aceitado o pedido.

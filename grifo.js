@@ -1,5 +1,5 @@
 import {openPost} from './extra-post.js?v=ug155';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug157';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug158';
 import {shareButton,pageURL} from './compartilhar.js?v=ug156';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
@@ -57,11 +57,12 @@ async function prepare(source,app,scale=1,x=50,y=50){
 
 function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,retry}){
 
-  let published=[],loaded=false,settled=false,listRequest;
+  let published=[],loaded=false,settled=false,listRequest,canRetry=false;
   const list='id,revision,headline:content->>headline,subtitle:content->>subtitle,works:content->works,updated_at';
   const find=id=>published.find(r=>r.id===id);
   // Só leituras públicas têm prazo. Uma falha não cancela a edição nem uma publicação.
   const deadline=()=>AbortSignal.timeout(20000);
+  const quickFailure=started=>performance.now()-started<10000;
   const read=path=>request(path,'GET',undefined,deadline());
   const desk=id=>request('ug_grifo_desk?id=eq.'+id+'&select=*').then(a=>a[0]);
   const action=(name,row,fields={})=>request('rpc/ug_grifo_edit','POST',{action:name,item:row?.id||null,expected:row?.revision||null,fields});
@@ -69,12 +70,14 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     .replace('data-public-url=',`data-grifo-version="${stamp(r)}" data-public-url=`);
   function load(force=false){
     if(listRequest&&!force)return listRequest;
+    const started=performance.now();
+    canRetry=false;
     const pending=read('ug_grifos?select='+list+',published_at,featured&order=published_at.desc').then(rows=>{
       if(pending!==listRequest)return listRequest;
       published=rows;loaded=true;
     }).catch(()=>{
       if(pending!==listRequest)return listRequest;
-      published=[];loaded=false;
+      published=[];loaded=false;canRetry=quickFailure(started);
     }).finally(()=>{
       if(pending===listRequest){settled=true;listRequest=null}
     });
@@ -197,7 +200,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
   const cache=new Map();
   async function hydrate(box,r,onFailure){
     if(!box)return;
-    const key=keyOf(r);
+    const key=keyOf(r),started=performance.now();
     try{
       if(!cache.has(key))cache.set(key,read('ug_grifo_reader?id=eq.'+r.id+'&revision=eq.'+r.revision+'&select=*'));
       const [c]=await cache.get(key);
@@ -207,7 +210,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     }catch{
       cache.delete(key);
       if(!box.isConnected)return;
-      if(onFailure)return onFailure();
+      if(onFailure)return onFailure(quickFailure(started));
       box.replaceChildren();
       retryNotice(box,'Não consegui abrir este grifo.');
     }
@@ -231,10 +234,12 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       hydrate(root.firstElementChild,r);
       return;
     }
-    if(settled&&!loaded){
+    if(!settled){
+      root.insertAdjacentHTML('afterbegin','<p role="status">Carregando o arquivo…</p>');
+    }else if(!loaded){
       retryNotice(root,'Não consegui carregar o arquivo de grifos.');
     }else if(/^[a-f0-9-]{36}$/.test(id)&&![...root.querySelectorAll('[data-grifo]')].some(a=>a.dataset.grifo===id)){
-      root.insertAdjacentHTML('afterbegin',`<p role="status">${loaded?'Edição indisponível.':'Carregando o arquivo…'}</p>`);
+      root.insertAdjacentHTML('afterbegin','<p role="status">Edição indisponível.</p>');
     }
     const rows=published.map(r=>`<article class="ug-archive gn-entry"><a href="#escolhas/${r.id}"><img loading="lazy" alt="">
       <span><strong>${esc(r.headline)}</strong><small>${day(r.published_at)}${r.featured?' · Na capa':''}</small>${esc(r.subtitle)}</span></a>${share(r)}</article>`).join('');
@@ -458,7 +463,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
     target.innerHTML=hero({id:'preview',headline:content.headline});
     reader(target.firstElementChild,{},content,index);
   }
-  return {open,preview,load,settled:()=>settled,failed:()=>settled&&!loaded,retryNotice,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
+  return {open,preview,load,settled:()=>settled,failed:()=>settled&&!loaded,canRetry:()=>canRetry,retryNotice,all,searchCards,searchable,openResult,feature,hero,hydrate,archive,panel,convert,newFrom:w=>edit(null,w?{headline:w.title,works:w.game?.private||w.published===false?[]:[w.id]}:null)};
 
 }
 export {setupGrifo,checkGrifo,studioDraft};

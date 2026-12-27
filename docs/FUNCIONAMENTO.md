@@ -49,7 +49,7 @@ A **Carta do Grifo** chega de vez em quando. Fábio pretende começar quando hou
 ### Como saber se a cópia deu certo?
 
 1. Em **Curadoria → Integrações**, procure **Backup do acervo**. O horário é o dos dados exportados para a última cópia que o Mac confirmou. Baixar o ZIP pelo site não atualiza esse indicador.
-2. O sistema compara cada grupo com sua própria referência. Se o grupo chegar a zero ou cair pela metade a partir de dez registros, o aviso fica aberto até você conferir. Uma nova queda em outro grupo ou um novo mínimo gera outro alerta. Guarde a última cópia boa e a que gerou o aviso. Se todos os registros de jogos ou de fichas sumirem do banco, a exportação é recusada. O aviso de atraso é separado e conta 48 horas desde a hora dos dados da última cópia confirmada ou desde o início da medição.
+2. O sistema compara cada grupo com sua própria referência. Sem alerta ela acompanha a cópia seguinte. Uma sequência de perdas graduais pode passar despercebida. Se o grupo chegar a zero ou cair pela metade a partir de dez registros, o aviso fica aberto até você conferir. Uma nova queda em outro grupo ou um novo mínimo gera outro alerta. Guarde a última cópia boa e a que gerou o aviso. Se todos os registros de jogos ou de fichas sumirem do banco, a exportação é recusada. O aviso de atraso é separado e conta 48 horas desde a hora dos dados da última cópia confirmada ou desde o início da medição.
 3. Abra **iCloud Drive → Universo Gryphon → Backups** em outro aparelho. Mesmo com o indicador em dia, o envio à nuvem ainda pode estar pendente. Guarde outra cópia fora do iCloud. Veja [como investigar um aviso](RECUPERACAO.md#se-o-backup-der-aviso).
 
 ## Por que uma notícia pode estar atrasada?
@@ -65,7 +65,7 @@ As notícias chegam em rodadas. O site procura a edição mais recente e pode us
 
 As seis cartas vêm do [site do jogo](https://nodawntcg.com/pt-br). Quando a equipe muda o endereço de uma delas, o Universo Gryphon tenta a imagem correspondente no [kit para criadores](https://nodawntcg.com/creators). Ela pode ser menor. Se as duas falharem, escolha a linhagem e use o link para abrir o kit.
 
-Para a manutenção, confira os dois endereços em `nodawn.js`. Abra as seis miniaturas e amplie cada carta. Um endereço antigo pode responder com sucesso e devolver uma página de texto em vez da foto.
+Para a manutenção, confira o catálogo `nodawn-cartas.js`, usado por `nodawn.js` na leitura e por `pauta.js` na sugestão da Central. As alternativas ficam em `nodawn.js`. Abra as seis miniaturas e amplie cada carta. Um endereço antigo pode responder com sucesso e devolver uma página de texto em vez da foto.
 
 ## Por que o WhatsApp às vezes mostra o símbolo do site?
 
@@ -80,7 +80,7 @@ Ao colar um link, o WhatsApp tenta ler o título e a imagem disponíveis naquele
 
 ### Quando duas pessoas ou aparelhos editam a mesma pauta
 
-A Central compara a versão aberta com a salva ao gravar. A legenda do Story é independente do Feed. Se houver conflito, mantenha a tela aberta e use **Comparar versões**. Antes de reabrir, preserve cada texto em uma nota privada. Uma falha ao consultar a legenda do Story impede usá-la como se nunca tivesse sido salva.
+A Central compara a versão aberta com a salva ao gravar, inclusive na primeira gravação de uma sugestão. Se os dados forem iguais, a gravação pode ser reconhecida sem criar outra versão. A legenda do Story é independente do Feed. Se houver conflito, mantenha a tela aberta e use **Comparar versões**. Antes de reabrir, preserve cada texto em uma nota privada. Uma falha ao consultar a legenda do Story impede usá-la como se nunca tivesse sido salva.
 
 ## Para quem mantém o site
 

@@ -1,4 +1,4 @@
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug156';
+import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug158';
 import {draw} from './arte.js?v=ios146';
 
 // No public lookup of an unpublished article. Build the two formats locally.

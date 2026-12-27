@@ -15,6 +15,14 @@ function countsOf(obj,partial=false){
 }
 export function saved(state,body,now=Date.now()){
   const at=Date.parse(body.exportedAt);
+  const reduced=body.reduced??[],interrupted=body.interrupted??[];
+  for(const list of [reduced,interrupted]){
+    if(!Array.isArray(list)||list.length>groups.length||new Set(list).size!==list.length||list.some(k=>!groups.includes(k)))return {error:400};
+  }
+  const lostAt=Date.parse(body.interruptedAt);
+  const lows=countsOf(body.interruptedLows??{},true);
+  if(!lows||Object.keys(lows).some(k=>!interrupted.includes(k)))return {error:400};
+  if(interrupted.length&&(!Number.isFinite(lostAt)||lostAt>=at))return {error:400};
   const counts=countsOf(body.counts),local=countsOf(body.baseline,true);
   if(!counts||!local||typeof body.warning!=='boolean'||!Number.isFinite(at)||at>now+60000)return {error:400};
   const prev=state.review||{},last=state.saved_at instanceof Date?state.saved_at.getTime():Date.parse(state.saved_at);
@@ -33,9 +41,14 @@ export function saved(state,body,now=Date.now()){
   for(const k of groups){
     const n=counts[k],before=reference[k]??n,open=alerts[k];
     const drop=before>0&&(n===0||(before>=10&&n*2<=before));
-    if(open||drop){
-      const worse=!open||n<open.low||(open.current>=before&&drop);
-      alerts[k]={id:worse?stamp:open.id,before,current:n,low:worse?n:open.low};
+    // Manter os alertas do Mac ao reconstruir o servidor. Uma alteração
+    // já reconhecida não deve reabrir quando a resposta se perde.
+    const lost=interrupted.includes(k)&&(!Number.isFinite(last)||lostAt>last);
+    const recovered=(!prev.baseline&&reduced.includes(k))||lost;
+    if(open||drop||recovered){
+      const low=lost?Math.min(n,lows[k]??n):n;
+      const worse=!open||low<open.low||(open.current>=before&&drop);
+      alerts[k]={id:worse?stamp:open.id,before,current:n,low:worse?low:open.low};
       baseline[k]=before;
     }else baseline[k]=n;
   }

@@ -78,6 +78,23 @@ await grifo.load();
 stuck=true;const failed=grifo.searchCards();controller.abort();await assert.rejects(failed);
 stuck=false;await grifo.searchCards();
 AbortSignal.timeout=timeout;
+// Só uma falha rápida justifica outra leitura automática da capa.
+const clock=globalThis.performance;
+let now=0;
+globalThis.performance={now:()=>now};
+try{
+  for(const delay of [9999,10000,20000]){
+    const slow=setupGrifo({request:async()=>{now+=delay;throw Error('Sem conexão')}});
+    await slow.load();
+    assert.ok(slow.failed());
+    assert.equal(slow.canRetry(),delay<10000);
+    assert.equal(await slow.hydrate({isConnected:true},edition,quick=>quick),delay<10000);
+  }
+}finally{globalThis.performance=clock}
+globalThis.location={hash:'#escolhas'};
+let message='';
+setupGrifo({}).archive({querySelector:()=>null,querySelectorAll:()=>[],insertAdjacentHTML:(_,html)=>message=html});
+assert.match(message,/Carregando o arquivo/);
 globalThis.location={hash:'#escolhas/edicao'};
 globalThis.requestAnimationFrame=()=>{};
 const output={},prev={setAttribute(){}},next={setAttribute(k,v){this[k]=v}},box={isConnected:true,querySelector:q=>q==='output'?output:{children:[]},querySelectorAll:()=>[prev,next]};
@@ -94,17 +111,32 @@ await grifo.hydrate(box,edition);
 assert.equal(output.textContent,'10 de 10');
 
 // O aviso de consulta parcial permanece ao digitar e desaparece depois de uma leitura válida.
-const field={value:''},status={},out={replaceChildren(){}};
+const marked=[];
+const field={value:''},status={},out={replaceChildren(){marked.length=0},append(){}};
 const dialog=Object.assign(new EventTarget(),{showModal(){this.open=true},querySelector:q=>q==='input'?field:q==='[role=status]'?status:out});
 field.focus=()=>{};
 const open={};
 globalThis.scrollX=globalThis.scrollY=0;
 globalThis.history={pushState(){}};
 globalThis.window=new EventTarget();
-globalThis.document=Object.assign(new EventTarget(),{querySelector:q=>q==='#ug-search'?dialog:open});
-const refresh=setupSearch(()=>data,null,()=>false,{},()=>stuck?Promise.reject(Error()):Promise.resolve());
+globalThis.document=Object.assign(new EventTarget(),{querySelector:q=>q==='#ug-search'?dialog:open,
+  createElement:tag=>({tag,append(){},remove(){},replaceChildren(...parts){
+    marked.push(...parts.filter(p=>p.tag==='mark').map(p=>p.textContent));
+  }})});
+let release;
+const refresh=setupSearch(()=>({...data,grifos:[{...edition,reader}]}),null,()=>false,{},()=>stuck?Promise.reject(Error()):new Promise(resolve=>release=resolve));
 stuck=true;await open.onclick();await new Promise(resolve=>setImmediate(resolve));
 field.value='xyz';field.oninput();assert.match(status.textContent,/não puderam ser consultados/);
 field.value='';field.oninput();assert.match(status.textContent,/não puderam ser consultados/);
-stuck=false;refresh();await new Promise(resolve=>setImmediate(resolve));
+stuck=false;refresh();
+field.value='xyz';field.oninput();
+assert.equal(status.textContent,'Ainda consultando os textos dos cartões.');
+field.value='a take';field.oninput();
+assert.match(status.textContent,/1 resultado\. Ainda consultando/);
+assert.deepEqual(marked,['Take']);
+field.value='página 2';field.oninput();
+assert.deepEqual(marked,['Página','2']);
+field.value='xyz';field.oninput();
+release();await new Promise(resolve=>setImmediate(resolve));
+assert.equal(status.textContent,'Nenhum resultado. Tente outro termo.');
 assert.doesNotMatch(status.textContent,/não puderam ser consultados/);

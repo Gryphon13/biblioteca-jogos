@@ -73,3 +73,29 @@ const migrated=saved({},{exportedAt:iso(3),warning:true,counts:{...baseline,pick
 const partial=confirmChange(migrated,accept(migrated,'pinned_news')).review;
 assert.ok(partial.alerts.setup);
 assert.ok(confirmation(partial,iso(3)).hold);
+
+// Limite inclusivo, noite anterior, reabertura e arquivo perdido sem confirmação.
+const original=receive(null,1,{picks:1});
+assert.ok(!receive(original,2,{picks:1,works:51}).alerts.works);
+const half=receive(original,2,{picks:1,works:50});
+assert.equal(half.alerts.works.before,100);
+assert.equal(half.alerts.works.current,50);
+assert.equal(saved({saved_at:half.stamp,review:half},{exportedAt:original.stamp,baseline,counts:original.counts,warning:false}).error,409);
+const repeat=receive(receive(half,3,{picks:1,works:100}),4,{picks:1,works:50});
+assert.notEqual(half.alerts.works.id,repeat.alerts.works.id);
+assert.notDeepEqual(keys(half),keys(repeat));
+const restore=saved({},{exportedAt:iso(5),warning:true,counts:{...baseline,picks:60,pinned_news:0},
+  reduced:['picks','pinned_news'],baseline:{...baseline,picks:100,pinned_news:100}}).review;
+assert.equal(restore.baseline.picks,100);
+assert.equal(restore.alerts.picks.current,60);
+assert.ok(restore.alerts.pinned_news);
+assert.ok(confirmChange(restore,accept(restore,'pinned_news')).review.alerts.picks);
+const loss={exportedAt:iso(4),baseline,counts:baseline,warning:true,reduced:['picks'],interrupted:['picks'],interruptedAt:iso(2)};
+assert.ok(saved({saved_at:original.stamp,review:original},loss).review.alerts.picks);
+assert.equal(saved({saved_at:original.stamp,review:original},{...loss,interruptedLows:{picks:0}}).review.alerts.picks.low,0);
+assert.ok(!saved({saved_at:iso(2),review:original},loss).review.alerts.picks);
+assert.equal(saved({},{...loss,reduced:['unknown']}).error,400);
+const data={now:iso(6),desk:{},cp:{},feed:{},mail:{},games:{},backup:{at:restore.stamp,warning:true,review:restore}};
+const msg=summarize(data,{report:{checks:{}}}).items.find(i=>i.id==='backup').events.map(e=>e.detail).join(' ');
+assert.match(msg,/Escolhas da capa/);
+assert.doesNotMatch(msg,/picks|pinned_news/);

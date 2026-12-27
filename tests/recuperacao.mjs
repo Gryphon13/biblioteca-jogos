@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {columns,contents} from '../supabase/functions/ug-backup/export.js';
+if(!process.argv[2]?.endsWith('index.js'))throw Error('Informe o caminho do módulo PGlite (dist/index.js).');
 if(process.argv[2]){
   const dir=mkdtempSync(join(tmpdir(),'ug-negativo-'));
   const file=join(dir,'nome-reservado.zip');

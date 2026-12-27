@@ -1,7 +1,7 @@
-import {setupGrifo} from './grifo.js?v=ug157';
+import {setupGrifo} from './grifo.js?v=ug158';
 let grifo;
-import {setupExtra} from './extra.js?v=ug157';
-import {setupSearch} from './busca.js?v=ug157';
+import {setupExtra} from './extra.js?v=ug158';
+import {setupSearch} from './busca.js?v=ug158';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug153';
 import {setupCards} from './cartoes.js?v=ios147';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -18,12 +18,12 @@ import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,m
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
-import {noDawn} from './nodawn.js?v=ug157';
+import {noDawn} from './nodawn.js?v=ug158';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug157';
-import {mountStudio} from './divulgacao.js?v=ug157';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug158';
+import {mountStudio} from './divulgacao.js?v=ug158';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug156';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug158';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug156';
 import {gallery} from './midia.js?v=ios27';
 const $=s=>document.querySelector(s);
@@ -561,7 +561,7 @@ export function homeChoice(){
   const shortcut=fromInstagram(location.search,document.referrer,navigator.userAgent)
     ? '<a class="agenda-radar" href="#lancamentos/radar"><strong>No radar</strong><span>Ver os lançamentos do No radar <b aria-hidden="true">→</b></span></a>':'';
   const intro=`${shortcut}<p class="ug-intro">O que o Gryphon anda jogando, lendo, ouvindo e assistindo.</p>`;
-  const wait=()=>{box.innerHTML=intro+'<div class="ug-hero gn-wait" aria-busy="true" aria-label="Carregando Grifo nosso"></div>'};
+  const wait=()=>{box.innerHTML=intro+'<div class="ug-hero gn-wait" role="status" aria-busy="true">Carregando Grifo nosso…</div>'};
   if(!grifo?.settled())return wait();
   if(box.querySelector('[data-gn-retrying]'))return;
   function failure(){
@@ -578,14 +578,14 @@ export function homeChoice(){
     if(loading.isConnected)show(false);
   }
   function show(allowRetry){
-    if(grifo.failed())return allowRetry?retry():failure();
+    if(grifo.failed())return allowRetry&&grifo.canRetry()?retry():failure();
     const featured=grifo.feature();
     if(!featured)return inaugural(box,intro);
     if(box.querySelector('[data-gn]')?.dataset.stamp===featured.id+':'+featured.revision)return;
     box.innerHTML=intro+grifo.hero(featured,true);
     const el=box.querySelector('[data-gn]');
     el.dataset.stamp=featured.id+':'+featured.revision;
-    grifo.hydrate(el,featured,allowRetry?retry:failure);
+    grifo.hydrate(el,featured,quick=>allowRetry&&quick?retry():failure());
   }
   show(true);
 }
@@ -1095,7 +1095,8 @@ function paint(){
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
-    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Grifo inaugural')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title,'','','pick'):''}</p></article>`).join('')+(!grifo.all().length&&published.length===1?'<p>Este é o primeiro grifo do arquivo.</p>':'');
+    const first=grifo.settled()&&!grifo.failed()&&!grifo.all().length&&published.length===1;
+    html=heading('Arquivo','Grifo nosso')+published.map((p,i)=>`<article class="ug-archive" data-grifo="${esc(p.id)}" tabindex="-1">${row(byId(p.work_id),(i?'':' · Grifo inaugural')+(p.picked_at?' · '+date(p.picked_at):''))}<p>“${esc(p.quote)}”${p.id?shareButton(pageURL('escolhas/'+encodeURIComponent(p.id)),'Grifo nosso · '+byId(p.work_id).title,'','','pick'):''}</p></article>`).join('')+(first?'<p>Este é o primeiro grifo do arquivo.</p>':'');
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}

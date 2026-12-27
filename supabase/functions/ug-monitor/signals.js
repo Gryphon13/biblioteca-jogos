@@ -1,3 +1,4 @@
+import {volumeNames} from './volume-names.js';
 // O aviso de queda de volume não deve silenciar um atraso posterior.
 export const incidentKey=i=>i.key||(i.id==='backup'?'backup-'+i.state:i.id);
 // Não confundir o encerramento de um alerta com o início de outro.
@@ -34,11 +35,11 @@ export function summarize(d,external,previous={}){
   const backup=d.backup;
   const overdue=!backup||!Number.isFinite(Date.parse(backup.at||backup.start))||now-Date.parse(backup.at||backup.start)>=48*hour;
   const review=backup?.review||{},changes=Object.entries(review.alerts||{}),events=[];
-  if(overdue)events.push({key:'backup-error',detail:'Sem confirmação de cópia válida há 48 horas. Confira o Mac e o iCloud.'});
+  if(overdue)events.push({key:'backup-error',detail:'Nenhuma cópia confirmada com dados das últimas 48 horas. Confira o Mac e o iCloud.'});
   if(review.empty)events.push({key:'backup-empty-'+review.empty,detail:'Exportação recusada. A tabela de jogos ou a de fichas está vazia. Preserve a última cópia e investigue.'});
   for(const [group,a] of changes){
     events.push({key:'backup-volume-'+group+'-'+a.id,detail:group==='setup'?'Confira a referência inicial do backup.':
-      'Confira a alteração em '+group+' · de '+a.before+' para '+a.current+' (mínimo de '+a.low+').'});
+      'Confira a alteração em '+(volumeNames[group]||'um grupo do acervo')+' · de '+a.before+' para '+a.current+' (mínimo de '+a.low+').'});
   }
   if(backup?.warning&&!changes.length)events.push({key:'backup-warn',detail:'O volume diminuiu muito. Compare com o ZIP anterior.'});
   const detail=overdue||review.empty?events[0].detail:changes.length?

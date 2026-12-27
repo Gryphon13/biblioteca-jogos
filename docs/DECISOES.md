@@ -71,6 +71,14 @@ Aprovadas por Fábio em 27/12/2026. Complementam as decisões anteriores.
 | UG-035 | Proteger os endereços e as palavras escritos pelo autor. Separar falha de consulta de ausência de publicação. | Complementa UG-003 e UG-016. Testar endereço sem protocolo, pontuação e cópia sem destino confirmado. |
 | UG-036 | Conservar posição, legibilidade e acesso pelo teclado nos controles. Conferir site e guias em duas equipes, cada uma com revisão cética. | Complementa UG-026. Testar toques repetidos, contraste, último cartão, aviso de sincronização e orientações de recuperação. |
 
+## Deliberação da ug158
+
+Em 27/12/2026, Fábio confirmou a manutenção dos endereços escritos por ele.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-037 | Na legenda do Feed do Grifo nosso e do Grifo Extra, só retirar automaticamente o link marcado como inserido pela Central. Na dúvida, manter o que foi escrito. | Complementa UG-035. Conferir o último parágrafo de um Extra antigo, inclusive um endereço sem www ou digitado de novo. Ao despublicar, o autor continua responsável por avaliar se o destino abre. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

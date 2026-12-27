@@ -33,10 +33,16 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 def validate(path, *, previous=False):
     with zipfile.ZipFile(path) as archive:
+        # zipfile tolera prefixos arbitrários. O auxiliar só entrega ZIPs
+        # iniciados pelo cabeçalho do primeiro arquivo.
+        archive.fp.seek(0)
+        if archive.fp.read(4)!=b'PK\x03\x04':
+            raise ValueError('Assinatura do ZIP inválida')
         names=set(archive.namelist())
         if archive.testzip() or len(names)!=len(archive.namelist()):
             raise ValueError('ZIP inválido')
         doc = json.loads(archive.read('universo.json'))
+        timestamp(doc['exportedAt'])
         data = doc['data']
         counts = {k:len(rows) for k,rows in data.items()}
         if (doc['format']!='universo-gryphon-2' or not (TABLES-({'ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'} if previous else set())).issubset(counts) or counts!=doc['counts']
@@ -84,6 +90,33 @@ def record(status, receipt):
 
 
 GROUPS = TABLES | {'covers','active_games'}
+# Mesma lista de caracteres aceita pelo auxiliar. Duplicatas criadas pelo Finder
+# e cópias renomeadas à mão não entram na fila automática.
+ZIP_NAME = re.compile(r'Universo Gryphon [0-9 -][0-9h -]*[.]zip')
+
+
+def fingerprint(path):
+    digest=hashlib.sha256()
+    with path.open('rb') as source:
+        for chunk in iter(lambda:source.read(1024*1024),b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def separate(path):
+    # Mover um homônimo para conferência sem sobrescrever nenhuma versão.
+    folder=path.parent/'Conferir'
+    folder.mkdir(mode=0o700,exist_ok=True)
+    if folder.is_symlink():
+        raise ValueError('Pasta indireta')
+    dest=folder/path.name
+    while True:
+        try:
+            os.link(path,dest)
+            break
+        except FileExistsError:
+            dest=folder/(path.stem+' '+str(int.from_bytes(os.urandom(8),'big'))+'.zip')
+    path.unlink()
 
 
 def volumes(receipt):
@@ -98,7 +131,7 @@ def volumes(receipt):
 
 
 def reference(last):
-    if last.get('confirming'):
+    if last.get('confirming') and isinstance(last.get('baseline'),dict):
         return last['baseline']
     source=last.get('baseline',{} if last.get('error')=='ConfirmacaoPendente' else last)
     baseline=volumes(source) if isinstance(source,dict) else {}
@@ -127,8 +160,12 @@ def acknowledge(receipt):
     counts=volumes(receipt)
     if counts.keys()!=GROUPS:
         raise ValueError('Contagens incompletas')
-    payload=json.dumps(dict(action='saved',exportedAt=receipt['exportedAt'],counts=counts,
-                            baseline=receipt['baseline'],warning=bool(receipt['reduced']))).encode()
+    body=dict(action='saved',exportedAt=receipt['exportedAt'],counts=counts,
+              baseline=receipt['baseline'],reduced=receipt['reduced'],warning=bool(receipt['reduced']))
+    if receipt.get('interrupted') and timestamp(receipt['interruptedAt'])<timestamp(receipt['exportedAt']):
+        body.update(interrupted=receipt['interrupted'],interruptedAt=receipt['interruptedAt'],
+                    interruptedLows=receipt.get('interruptedLows',{}))
+    payload=json.dumps(body).encode()
     request=urllib.request.Request(ENDPOINT,method='POST',data=payload,
             headers={'x-ug-backup':key,'Content-Type':'application/json'})
     with urllib.request.build_opener(NoRedirect).open(request,timeout=15) as reply:
@@ -150,8 +187,19 @@ def acknowledge(receipt):
 
 def transfer(file):
     # O auxiliar só recebe o ZIP e o nome. O Mac continua responsável pela chave.
-    with file.open('rb') as source:
-        subprocess.run([str(HELPER),'--copiar',file.name],stdin=source,check=True,timeout=120)
+    name=file.name
+    for attempt in range(3):
+        try:
+            with file.open('rb') as source:
+                subprocess.run([str(HELPER),'--copiar',name],stdin=source,check=True,timeout=120)
+            return name
+        except subprocess.CalledProcessError as err:
+            # Código 5 indica destino divergente. O sufixo é estável nas
+            # repetições, inclusive se a confirmação no servidor falhar.
+            if err.returncode!=5 or attempt==2:
+                raise
+            suffix=int(fingerprint(file)[:16],16)
+            name=f'{file.stem} {suffix}-{attempt+1}.zip'
 
 
 def run(now,force=False):
@@ -181,10 +229,20 @@ def run(now,force=False):
 
 
 def timestamp(value):
-    result=datetime.fromisoformat(value.replace('Z','+00:00'))
-    if result.tzinfo is None:
-        raise ValueError('Data sem fuso horário')
-    return result
+    # fromisoformat aceita qualquer separador entre data e hora. O servidor
+    # e o Mac usam T, segundos, fuso e frações de 3 ou 6 casas quando presentes.
+    if not isinstance(value,str) or not re.fullmatch(
+            r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}'
+            r'(?:[.][0-9]{3}(?:[0-9]{3})?)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])',value):
+        raise ValueError('Data ISO com fuso horário inválida')
+    return datetime.fromisoformat(value.replace('Z','+00:00'))
+
+
+def valid_stamp(value, now):
+    try:
+        return timestamp(value)<=now+timedelta(minutes=1)
+    except ValueError:
+        return False
 
 
 def obtain(folder, now, cutoff, staged, force):
@@ -205,7 +263,7 @@ def obtain(folder, now, cutoff, staged, force):
             raise ValueError('Resposta inesperada')
         payload=reply.read()
     receipt=validate(io.BytesIO(payload))
-    if timestamp(receipt['exportedAt'])<cutoff:
+    if not valid_stamp(receipt['exportedAt'],now) or timestamp(receipt['exportedAt'])<cutoff:
         raise ValueError('Cópia desatualizada')
     f=tempfile.NamedTemporaryFile(dir=folder,delete=False)
     tmp=Path(f.name)
@@ -223,8 +281,10 @@ def obtain(folder, now, cutoff, staged, force):
                 tmp.replace(dest)
     finally:
         tmp.unlink(missing_ok=True)
-    if validate(dest)!=receipt:
+    digest=hashlib.sha256(payload).hexdigest()
+    if validate(dest)!=receipt or fingerprint(dest)!=digest:
         raise ValueError('Cópia local divergente')
+    receipt['sha256']=digest
     return dest,receipt
 
 
@@ -239,22 +299,32 @@ def backup(now, force, last, staged=False):
     folder.mkdir(parents=True,exist_ok=True,mode=0o700)
     # Migrar inclusive a confirmação interrompida na versão anterior.
     waiting=last.get('confirming') or last.get('error')=='ConfirmacaoPendente'
+    # O Python antigo tolerava separadores que o servidor rejeita. Conservar
+    # os grupos, sem inventar uma hora para um incidente sem data válida.
+    if ('interruptedAt' in last or last.get('interrupted')) and not valid_stamp(last.get('interruptedAt'),now):
+        last['reduced']=sorted((set(last.get('reduced',[]))|set(last.pop('interrupted',[]))) & GROUPS)
+        last.pop('interruptedAt',None)
+        last.pop('interruptedLows',None)
     confirmed=last.get('confirmedAt')
-    if not waiting and not confirmed:
+    if not waiting and 'confirmedAt' not in last:
         confirmed=last.get('exportedAt')
     try:
         recent=timestamp(confirmed or last.get('saved',''))>=cutoff
     except (ValueError,AttributeError):
         confirmed=None
         recent=False
-    done=(recent and not force and not waiting and last.get('ok') and TABLES.issubset(last.get('tables',{}))
+    done=(recent and not force and not waiting and not last.get('interrupted')
+          and last.get('ok') and TABLES.issubset(last.get('tables',{}))
           and (not staged or last.get('assisted') and not (LOCAL/'verificar').exists()))
     if done and not staged and not last.get('directPending'):
         return
     direct=set(last.get('directPending',[]))
-    if waiting and not last.get('assisted'):
-        direct.add(last['file'])
-    files={TARGET/name for name in direct if re.fullmatch(r'Universo Gryphon [0-9h -]+[.]zip',name)}
+    expected=None
+    if waiting and ZIP_NAME.fullmatch(last.get('file','')):
+        expected=(LOCAL/'Pendentes' if last.get('assisted') else TARGET)/last['file']
+        if expected.parent==TARGET:
+            direct.add(expected.name)
+    files={TARGET/name for name in direct if ZIP_NAME.fullmatch(name)}
     if staged:
         files.update(folder.glob('Universo Gryphon *.zip'))
     elif not force:
@@ -262,20 +332,51 @@ def backup(now, force, last, staged=False):
     queue=[]
     pending=False
     for path in sorted(files):
+        if not ZIP_NAME.fullmatch(path.name):
+            continue
         try:
-            if path.is_symlink():
+            if path.is_symlink() or not path.is_file():
                 raise ValueError('Arquivo indireto')
             receipt=validate(path)
+            receipt['sha256']=fingerprint(path)
             at=timestamp(receipt['exportedAt'])
             if at>now+timedelta(minutes=1):
                 raise ValueError('Data futura')
             if path.parent==TARGET and path.name not in direct and at<cutoff:
                 continue
+            if path==expected and (receipt['exportedAt']!=last['exportedAt']
+                    or not volumes(last).items()<=volumes(receipt).items()
+                    or last.get('sha256',receipt['sha256'])!=receipt['sha256']):
+                # Um homônimo válido não comprova a entrega do ZIP original.
+                if path.parent!=TARGET:
+                    separate(path)
+                pending=True
+                continue
             queue.append((at,path,receipt))
         except Exception:
             # Uma cópia ilegível fica separada e não bloqueia outra noite.
             pending=True
-    current=any(at>=cutoff for at,path,item in queue)
+    if waiting and not any(path==expected for _,path,_ in queue):
+        # O ZIP pode ter sumido após uma tentativa sem resposta. Preservar a
+        # referência e distinguir perdas novas de avisos herdados do servidor.
+        waiting=False
+        pending=True
+        direct.discard(last.get('file'))
+        baseline=reference(last)
+        # Antes da ug158 o recibo guardava só reduced, sem separar novos avisos.
+        lost=set(last.get('newDrops',last.get('reduced',[]))) & GROUPS
+        if lost and valid_stamp(last.get('exportedAt'),now):
+            lows=last.setdefault('interruptedLows',{})
+            for group,n in volumes(last).items():
+                if group in lost:
+                    lows[group]=min(lows.get(group,n),n)
+            last.update(interrupted=sorted(set(last.get('interrupted',[]))|lost),
+                        interruptedAt=max(last.get('interruptedAt',last['exportedAt']),last['exportedAt'],key=timestamp))
+        last.update(confirming=False,confirmedAt=confirmed,baseline=baseline,
+                    ok=False,error='CopiaIndisponivel',pendingOlder=True,directPending=sorted(direct))
+        record(status,last)
+    interrupted_at=timestamp(last['interruptedAt']) if last.get('interrupted') else None
+    current=any(at>=cutoff and (not interrupted_at or at>interrupted_at) for at,path,item in queue)
     failure=None
     if force or not done and not current:
         try:
@@ -290,7 +391,9 @@ def backup(now, force, last, staged=False):
         assisted=path.parent!=TARGET
         if assisted:
             try:
-                transfer(path)
+                delivered=transfer(path)
+                if isinstance(delivered,str) and delivered!=path.name:
+                    item['deliveredFile']=delivered
                 (LOCAL/'verificar').unlink(missing_ok=True)
             except Exception as err:
                 pending=True
@@ -306,7 +409,7 @@ def backup(now, force, last, staged=False):
             # Uma entrega antiga nunca volta a ser a referência.
             if assisted:
                 if ('hold' in last and last.get('file')==path.name and last.get('exportedAt')==item['exportedAt']
-                        and volumes(last)==volumes(item)):
+                        and volumes(last)==volumes(item) and last.get('sha256',item['sha256'])==item['sha256']):
                     promote(path,last)
                     last['ok']=True
                     last.pop('error',None)
@@ -314,15 +417,29 @@ def backup(now, force, last, staged=False):
                     path.unlink()
             direct.discard(path.name)
             continue
-        if delivery_blocked or blocked or waiting and (path.name!=last['file'] or item['exportedAt']!=last['exportedAt']):
+        if delivery_blocked or blocked or waiting and path!=expected:
             pending=True
             continue
-        if waiting and not volumes(last).items()<=volumes(item).items():
-            blocked=True
+        if interrupted_at and at==interrupted_at:
+            # Um segundo ZIP com o horário do extraviado não pode substituí-lo.
+            pending=True
+            if assisted:
+                separate(path)
             continue
         baseline=reference(last)
         # O servidor é o único que pode encerrar um aviso já registrado.
-        drops=sorted(set(reduced(baseline,item)).union(last.get('reduced',[])))
+        previous=set(last.get('reduced',[]))
+        current_drops=set(reduced(baseline,item))
+        drops=sorted(current_drops|previous)
+        previous_counts=volumes(last)
+        counts=volumes(item)
+        # Um grupo já em alerta pode piorar antes de recebermos outra confirmação.
+        changed={k for k in current_drops if k not in previous or
+                 k not in previous_counts or counts[k]<previous_counts[k]}
+        item['newDrops']=sorted(last.get('newDrops',previous) if waiting else changed)
+        if last.get('interrupted'):
+            item.update(interrupted=last['interrupted'],interruptedAt=last['interruptedAt'],
+                        interruptedLows=last.get('interruptedLows',{}))
         item.update(ok=False,assisted=assisted,day=str(now.date()),saved=now.isoformat(),
                     file=path.name,baseline=baseline,reduced=drops,attempt=now.isoformat(),
                     confirming=True,confirmedAt=confirmed,hold=True,directPending=sorted(direct))
@@ -342,17 +459,32 @@ def backup(now, force, last, staged=False):
         confirmed=item['exportedAt']
         direct.discard(path.name)
         last.update(result,ok=True,confirming=False,confirmedAt=confirmed,directPending=sorted(direct))
+        last.pop('newDrops',None)
+        if interrupted_at and at<interrupted_at:
+            # Uma cópia anterior reapareceu. A referência da queda continua
+            # valendo até uma confirmação posterior à interrupção.
+            last['hold']=True
+            last['reduced']=sorted(set(last['reduced'])|set(last['interrupted']))
+            for group in last['interrupted']:
+                if group in baseline:
+                    last['baseline'][group]=baseline[group]
+        else:
+            last.pop('interrupted',None)
+            last.pop('interruptedAt',None)
+            last.pop('interruptedLows',None)
+            interrupted_at=None
         record(status,last)
         if assisted:
             promote(path,last)
         if last['hold'] or last['reduced']:
             print('Atenção: confira a cópia anterior e o aviso no site.',file=sys.stderr)
+    pending_changed=bool(last.get('pendingOlder'))!=pending
     last.update(pendingOlder=pending,directPending=sorted(direct))
     if blocked or waiting:
         raise ConfirmacaoPendente()
     if failure:
         raise failure
-    if queue:
+    if queue or pending_changed:
         record(status,last)
         print(json.dumps(last,ensure_ascii=False))
 

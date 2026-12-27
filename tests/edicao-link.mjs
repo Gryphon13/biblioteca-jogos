@@ -58,11 +58,11 @@ assert.equal(editionMessage({...content,whatsapp:'Olha '+short.slice(8)},short),
 assert.equal(editionText({...content,caption:'Outra '+short.slice(8)+'-dois'},short).caption,
   'Outra '+short.slice(8)+'-dois\n\nVeja no site · '+short+'?via=ig');
 
-// Extra anterior à inclusão de editionLink, com o endereço automático ao fim.
+// Somente endereços marcados pela Central podem sair ao despublicar.
 import {extraPost} from '../extra-post.js';
 const post=extraPost({id,title:'Texto',published_at:'2026-12-22'},'Trecho',['Trecho']);
 const publicExtra=base+'extra/'+id+'/';
-for(const initial of [post,{...post,editionLink:undefined},{...post,editionLink:undefined,caption:'Texto\n\nTrecho\n\n'+publicExtra}]){
+for(const initial of [post]){
   const ready=editionText(editionText(initial,publicExtra),short);
   assert.equal(ready.caption,'Texto\n\nTrecho\n\n'+short+'?via=ig');
   assert.equal(editionText(ready,null).caption,'Texto\n\nTrecho');
@@ -121,3 +121,18 @@ for(const shape of [{extraId:'demo',section:'#extras/demo'},{grifoId:'demo',sect
     assert.equal(await saveEditionLink({...app,api},written,direct),undefined);
   }
 }
+
+// Nunca inferir autoria pelo formato ou pela posição do parágrafo.
+for(const u of [publicExtra,base+post.section,publicExtra.replace('www.',''),post.editionLink,short]){
+ const manual={...post,editionLink:undefined,caption:'Meu texto\n\n'+u};
+ assert.deepEqual(editionText(manual,null),manual);
+ const published=editionText(manual,short);
+ assert.equal(published.caption,manual.caption);
+ assert.equal(published.editionLink,undefined);
+ assert.equal(published.caption.split('\n\n').length,2);
+ assert.deepEqual(editionText(published,null),published);
+}
+
+import {hasSingleEditionLink} from '../edicao-link.js';
+assert.ok(hasSingleEditionLink(upgraded.caption,upgraded.editionLink));
+assert.ok(!hasSingleEditionLink(upgraded.caption+'\n\n'+upgraded.editionLink,upgraded.editionLink));

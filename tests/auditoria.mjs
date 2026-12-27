@@ -40,6 +40,37 @@ export async function audit({send,inspect,until,go,click,wait}){
   if(await inspect("innerWidth<=760"))await click('#ce-edit');
   await inspect("document.querySelector('#ce-caption').open=true");
   await edit('#studio-text');await block(()=>go('inicio'),'#studio-text');
+  // Duas abas gravam a mesma sugestão. O POST da segunda é recusado.
+  await inspect(`window.beforeConflict=fetch;
+    window.fetch=async(url,opts)=>{
+      if(String(url).endsWith('/ug_divulgacao')&&opts?.method==='POST'){
+        const data=JSON.parse(opts.body);
+        if(data.id.startsWith('copia-')){
+          window.privateCopy={...data,status:'draft',revision:1};
+          return Response.json([privateCopy]);
+        }
+        window.otherTab={...data,status:'draft',revision:1};
+        window.localPhoto=data.content.items[0].scene;
+        otherTab.content.caption='Legenda da outra aba';
+        otherTab.content.items[0].scene='tipo:frase';
+        return Response.json({},{status:409});
+      }
+      if(window.otherTab&&String(url).includes('/ug_divulgacao?select=*&id=eq.'+otherTab.id))return Response.json([otherTab]);
+      return beforeConflict(url,opts);
+    }`);
+  await click('#studio-save');
+  await until("document.querySelector('#ce-conflict')?.hidden===false");
+  await click('#ce-action');
+  assert.match(await inspect("document.querySelector('#ce-conflict .ce-differences').textContent"),/Legenda do Feed/);
+  assert.equal(await inspect("document.querySelector('#ce-conflict textarea').value.includes('Texto de teste')"),true);
+  await click('#ce-save-copy');
+  await until("window.privateCopy&&document.querySelector('#ce-copy-result')?.textContent.includes('Cópia salva')");
+  assert.equal(await inspect("privateCopy.content.caption"),'Texto de teste');
+  assert.ok(await inspect("privateCopy.content.items[0].scene===localPhoto"));
+  assert.ok(await inspect('!privateCopy.content.reminderAt && otherTab.content.caption==="Legenda da outra aba"'));
+  await click('#ce-reopen');
+  await until("document.querySelector('#studio-text')?.value==='Legenda da outra aba'");
+  await inspect('window.fetch=beforeConflict');
   await go('inicio');
   async function dialog(id,field){
     await edit(field);
@@ -119,6 +150,7 @@ export async function audit({send,inspect,until,go,click,wait}){
     window.fetch=async (url,opts)=>{
       const path=String(url);
       if(path.includes('/ug_grifo_desk?'))return Response.json(window.noOriginal?[]:[row]);
+      if(path.includes('/ug_story_captions?')&&window.newStory)return Response.json([{post:gnSaved.id,caption:newStory}]);
       if(path.includes('ug_grifos?id=eq.'+row.id))return window.linkDown?Response.json({},{status:503}):Response.json(window.siteLive?[row]:[]);
       if(path==='/extra/grifo-'+row.id+'/')return new Response('<meta property="og:image" content="https://www.universogryphon.com.br'+path+Date.parse(row.updated_at)+'-0.jpg">');
       if(path.includes('/ug_divulgacao?')&&opts?.method==='PATCH'){
@@ -172,6 +204,25 @@ export async function audit({send,inspect,until,go,click,wait}){
   await until("gnSaved.content.caption.includes('/extra/grifo-'+gnSaved.content.grifoId+'/?via=ig')");
   assert.equal(await inspect("document.querySelector('#studio-text').value"),await inspect('gnSaved.content.caption'));
   assert.equal(await inspect('gnSaved.status'),'draft');
+  await inspect(`(()=>{
+    const field=document.querySelector('#studio-text');
+    window.originalCaption=field.value;
+    window.automaticURL=gnSaved.content.editionLink;
+    field.value=field.value.replace(automaticURL,'');
+    field.dispatchEvent(new Event('input',{bubbles:true}));
+  })()`);
+  await click('#studio-save');
+  await until("gnSaved.content.manualEditionLink===automaticURL&&!gnSaved.content.editionLink&&!gnSaved.content.caption.includes(automaticURL)");
+  await until("document.querySelector('#studio-alert').textContent===''&&!document.querySelector('#ce-action').disabled");
+  assert.ok(await inspect("!document.querySelector('#studio-text').value.includes(automaticURL)"));
+  await inspect("document.querySelector('#studio-text').value=originalCaption;document.querySelector('#studio-text').dispatchEvent(new Event('input',{bubbles:true}))");
+  await click('#studio-save');
+  await until("gnSaved.content.caption===originalCaption&&gnSaved.content.manualEditionLink===automaticURL&&!gnSaved.content.editionLink");
+  await inspect("window.siteLive=false;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
+  await until("document.querySelector('#ng-story')?.textContent.includes('Sem link do site')");
+  assert.equal(await inspect("document.querySelector('#studio-text').value"),await inspect('originalCaption'));
+  await inspect("window.siteLive=true;document.querySelector('#ug-studio').dispatchEvent(new Event('source-saved'))");
+  await until("document.querySelector('#ng-story')?.textContent.includes('Link da edição')");
   await click('[data-format=content]');
   await click('#ce-action');
   await until("!!document.querySelector('#ug-modal[open] .gn-form')");
@@ -212,7 +263,13 @@ export async function audit({send,inspect,until,go,click,wait}){
   await click('#ce-action');
   await until("document.querySelectorAll('#ug-modal[open] .ce-review input').length===2");
   await click('#ug-modal input[name=story]');
-  await click('#ug-modal [aria-label="Fechar"]');
+  await inspect("window.newStory='Legenda da outra aba'");
+  await click('#ug-modal .ce-review button');
+  await until("document.querySelector('#ig-message').textContent.includes('Nada foi enviado')");
+  await click('#story-reopen');
+  await until("document.querySelector('#story-status').textContent==='Legenda atualizada.'");
+  assert.equal(await inspect("document.querySelector('#ig-message').textContent"),'');
+  await inspect("delete window.newStory");
   assert.ok(await inspect("!window.unexpectedDelivery"));
   await click('#ce-back');
   await until("location.hash==='#divulgacao'&&!document.querySelector('#ce-library').hidden");
@@ -390,6 +447,14 @@ async function editorialLayout({inspect,until,go,click,wait}){
   await inspect("document.querySelector('#ranking-panel').parentElement.open=true");
   await click('#ranking-panel [data-add]');
   await until("document.querySelectorAll('#ranking-panel [data-row]').length===3");
+  const places="Array.from(document.querySelectorAll('#ranking-panel [data-position]'),s=>s.selectedOptions[0].textContent)";
+  assert.deepEqual(await inspect(places),['3','2','1']);
+  await click('#ranking-panel [data-key="ascending"]');
+  assert.deepEqual(await inspect(places),['1','2','3']);
+  await click('#ranking-panel [data-key="ascending"]');
+  await click('#ranking-panel [data-key="ties"]');
+  assert.deepEqual(await inspect(places),['Ordem 1','Ordem 2','Ordem 3']);
+  await click('#ranking-panel [data-key="ties"]');
   await click('#ranking-panel [data-row="1"] [data-go]');
   assert.ok(await inspect("document.activeElement.id==='studio-slide'&&document.activeElement.getBoundingClientRect().top>=0&&document.activeElement.getBoundingClientRect().bottom<=innerHeight"),'Foco no título do cartão');
   await inspect("document.querySelector('#ranking-panel [data-row=\"1\"]').scrollIntoView({block:'center',behavior:'instant'})");

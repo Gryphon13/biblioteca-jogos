@@ -93,18 +93,20 @@ export function matches(groups,query){
 export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
-  let index,owner,expiry,warning='';
+  let index,owner,expiry,reading=false,warning='';
   const el=(tag,value='')=>{const e=document.createElement(tag);e.textContent=value;return e};
   function clear(){
-    clearTimeout(expiry);index=null;warning='';field.value='';out.replaceChildren();status.textContent='';
+    clearTimeout(expiry);index=null;reading=false;warning='';field.value='';out.replaceChildren();status.textContent='';
   }
   function close(){clear();dialog.close()}
   function draw(){
     if(!dialog.open)return;
     if(owner!==isOwner()){close();return}
-    const query=field.value.trim();
+    const query=field.value.trim(),key=fold(query);
+    const notice=reading?' Ainda consultando os textos dos cartões.':warning;
     out.replaceChildren();out.scrollTop=0;
-    if(!fold(query)){status.textContent='Busque no acervo, indicações, ensaios, conexões, notícias e vídeos.'+warning;return}
+    if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, notícias e vídeos.'+notice;return}
+    const words=key.split(' ').filter((word,_,all)=>all.length===1||!/^\p{L}$/u.test(word));
     const results=matches(index,query);
     let total=0;
     results.forEach(({name,items},i)=>{
@@ -131,7 +133,6 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
           };
           const detail=el('small',item.detail);
           if(item.card!=null){
-            const words=fold(query).split(' ');
             detail.replaceChildren(...item.detail.split(/([\p{L}\p{M}\p{N}]+)/u).map(part=>
               words.some(word=>fold(part).includes(word))?el('mark',part):part));
           }
@@ -143,21 +144,23 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
       }
       more.onclick=page;page();out.append(group);
     });
-    status.textContent=(total?total+(total===1?' resultado.':' resultados.'):'Nenhum resultado. Tente outro termo.')+warning;
+    const count=total?total+(total===1?' resultado.':' resultados.'):reading?'':'Nenhum resultado. Tente outro termo.';
+    status.textContent=(count+notice).trim();
   }
   function refresh(){
     if(!dialog.open)return;
     index=buildSearch(source());
     const before=index;
     const pending=searchCards();
-    if(!pending)warning='';
+    reading=!!pending;warning='';
     draw();
     pending?.then(()=>{
       if(dialog.open&&before===index&&owner===isOwner()){
-        warning='';index=buildSearch(source());draw();
+        reading=false;index=buildSearch(source());draw();
       }
     }).catch(()=>{
       if(dialog.open&&before===index&&owner===isOwner()){
+        reading=false;
         warning=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
         index=buildSearch(source());draw();
       }

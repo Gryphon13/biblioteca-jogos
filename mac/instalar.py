@@ -4,6 +4,7 @@ import os
 import plistlib
 import shutil
 import subprocess
+import time
 
 os.umask(0o077)
 root=Path.home()/'Library'
@@ -24,4 +25,12 @@ spec=dict(Label=label,ProgramArguments=['/usr/bin/python3',str(script)],
 if plist.exists():
     subprocess.run(['launchctl','bootout',domain+'/'+label],check=False)
 plist.write_bytes(plistlib.dumps(spec))
-subprocess.run(['launchctl','bootstrap',domain,str(plist)],check=True)
+# O encerramento da instalação anterior pode terminar depois do bootout.
+for attempt in range(3):
+    try:
+        subprocess.run(['launchctl','bootstrap',domain,str(plist)],check=True)
+        break
+    except subprocess.CalledProcessError:
+        if attempt==2:
+            raise
+        time.sleep(attempt+1)

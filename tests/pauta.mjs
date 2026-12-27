@@ -70,3 +70,7 @@ assert.ok(!JSON.stringify(game).includes('segredo'));
 const pictures=pauta({...essayInput,articles:[{id:'e',content:{title:'Título',original:'Um parágrafo.\nOutro parágrafo.',images:2}}]})[0].content;
 assert.deepEqual(pictures.items.map(i=>i.scene),['cp:e','cp:e:1']);
 assert.equal(pictures.montage,true);
+
+import {cardImage} from '../nodawn-cartas.js';
+const indie=pauta({works:[{id:'no-dawn',link:'https://example.org'}],games:[],articles:[],news:[],releases:[],rules:{},date,week:1,pick:(_,list)=>list[0],recent:new Set()}).find(x=>x.id==='indie-1');
+assert.deepEqual(indie.content.items.slice(1,3).map(i=>i.scene),['aurelio-torretti','lucretia-voss'].map(cardImage));

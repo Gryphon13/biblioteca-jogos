@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+if(!process.argv[2]?.endsWith('index.js'))throw Error('Informe o caminho do módulo PGlite (dist/index.js).');
 if(process.argv[2]?.endsWith('index.js')){
   const {PGlite}=await import(pathToFileURL(process.argv[2]));
   const db=new PGlite();

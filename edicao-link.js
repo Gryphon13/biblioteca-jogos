@@ -13,7 +13,7 @@ function variants(addresses){
     const parsed=new URL(url);
     if(parsed.pathname!=='/')parsed.pathname=parsed.pathname.endsWith('/')?parsed.pathname.slice(0,-1):parsed.pathname+'/';
     else if(parsed.hash)parsed.hash=parsed.hash.endsWith('/')?parsed.hash.slice(0,-1):parsed.hash+'/';
-    return [url,parsed.href].flatMap(s=>[s,s.replace(/^https:\/\//,''),s.replace(/^https:\/\/www\./,'')]);
+    return [url,parsed.href].flatMap(s=>[s,s.replace(/^https:\/\/www\./,'https://'),s.replace(/^https:\/\//,''),s.replace(/^https:\/\/www\./,'')]);
   }))];
 }
 function locate(text,url){
@@ -24,6 +24,10 @@ function locate(text,url){
     if(part.startsWith(url)&&/^[)\]}"'”’».,;:!?…]*$/u.test(part.slice(url.length)))
       return m.index+m[0].length-part.length;
   }
+}
+export function hasSingleEditionLink(text,url){
+  const i=url?locate(text,url):undefined;
+  return i!=null&&locate(text.slice(0,i),url)==null;
 }
 export function essayCaption(c,link){
   if(!/^#contraponto\/ler\/[^/?#]+$/.test(c.section)||!link)return;
@@ -54,10 +58,8 @@ export function editionText(content,link){
   if(!route||c.section!==route)return c;
   const direct=site+c.section;
   const page=site+'extra/'+(c.grifoId?'grifo-'+c.grifoId:c.extraId)+'/';
-  // Nas pautas antigas do Extra, o endereço automático era o último parágrafo.
-  const legacy=c.extraId&&!c.manualEditionLink&&[direct,page,taggedLink(direct,'ig'),taggedLink(page,'ig')]
-    .find(s=>c.caption.endsWith('\n\n'+s));
-  const old=c.editionLink||legacy;
+  // Sem uma marca explícita da Central, até o último parágrafo pertence ao autor.
+  const old=c.editionLink;
   // Só trocar o endereço inteiro. Outro link escrito pelo autor pode ter o mesmo prefixo.
   const find=url=>locate(c.caption,url);
   const tracked=old||c.manualEditionLink;
@@ -78,9 +80,13 @@ export function editionText(content,link){
   const url=taggedLink(link,'ig');
   const previous=tracked||variants([url,link,direct,page,taggedLink(page,'ig'),site+'?via=ig'+c.section]).find(s=>find(s)!=null);
   if(previous){
+    const i=find(previous);
+    if(!old&&/(?:^|\n)[ \t]*$/.test(c.caption.slice(0,i))&&/^[ \t]*(?:\r?\n|$)/.test(c.caption.slice(i+previous.length))){
+      c.manualEditionLink=previous;
+      return c;
+    }
     if(/^(?:https:\/\/)?nogrifo\.com\.br\//.test(previous)&&!url.startsWith('https://nogrifo.com.br/'))return c;
     if(!previous.includes('#')&&new URL(url).hash)return c;
-    const i=find(previous);
     c.caption=c.caption.slice(0,i)+url+c.caption.slice(i+previous.length);
     if(old)c.editionLink=url;
     else c.manualEditionLink=url; // Reconhecer o atalho ao reabrir, sem removê-lo ao despublicar.

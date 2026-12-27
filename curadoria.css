@@ -12,7 +12,7 @@
 #account-dialog .dialog-head{align-items:center}
 #account-dialog h2{font-size:1.76em}
 #account-dialog p,#account-dialog label{font-size:max(15px,.94em)!important;line-height:1.5}
-#account-dialog :is(#manage,#ug-about,#logout-button,#close-account),#account-dialog #backup-actions button,#curadoria :is(.cr-tools button,.cr-pin button,[data-check]){
+#account-dialog :is(#manage,#ug-about,#logout-button,#close-account),#account-dialog #backup-actions button,#curadoria :is(.cr-tools button,.cr-pin button,[data-check],[data-accept-volume]){
   color:var(--text);min-height:46px;font-family:inherit;font-size:.96em;font-weight:600;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:10px;
   border:1px solid var(--ug-rule);border-radius:14px;background:var(--cr-hover);padding:11px 14px;text-align:center;white-space:normal;cursor:pointer
 }
@@ -268,5 +268,5 @@
 .cr-volume{flex-wrap:wrap}
 .cr-volume-report strong{color:var(--text)}
 .cr-volume-report .cr-volume button,.cr-volume-report dd{margin:0}
-.cr-volume-report dd{font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
+.cr-volume-report dd{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--text);font-weight:700}
 #curadoria .cr-volume-report summary{display:flex;align-items:center;min-height:44px;padding:0;color:var(--cr-blue);cursor:pointer}

@@ -52,6 +52,7 @@ function compare(rows,model){
   }
   assert.deepEqual([...expected.keys()],[],'Tabela nova precisa de decisão sobre o backup.');
 }
+if(!process.argv[2]?.endsWith('index.js'))throw Error('Informe o caminho do módulo PGlite (dist/index.js).');
 if(process.argv[2]){
   const {PGlite}=await import(pathToFileURL(process.argv[2]));
   const db=new PGlite();

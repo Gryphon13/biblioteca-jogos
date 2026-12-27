@@ -99,10 +99,14 @@
 .rank-fields button{min-height:44px;min-width:44px;background:var(--control-bg);color:var(--accent);border-radius:14px;border:1px solid var(--ug-rule);padding:7px}
 .rank-sequence>div{margin:6px 0;cursor:grab}
 .rank-sequence [data-go]{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+#ug-studio .rank-sequence [data-position][data-ties]{width:110px;max-width:100%}
 #ug-studio .rank-sequence [data-position]{width:58px;min-height:44px;padding:6px}
 #ug-studio .ce-conflict{margin-top:10px;padding:12px;border:1px solid var(--cr-amber);border-radius:14px}
 .ce-conflict .ce-versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
 .ce-conflict label{min-width:0}
+#ug-studio .ce-conflict button{white-space:normal;margin:4px 0}
+#ug-studio .ce-conflict .ce-differences{color:var(--text);font-weight:600}
+#ce-copy-result:not(:empty){display:block;margin-block:8px}
 #extra-review summary,.ce-toolbar,.ce-conflict{scroll-margin-top:92px}
 
 @media(min-width:761px){
@@ -197,7 +201,8 @@
  #ce-source .ce-preview{padding:4px}
 }
 .ce-placement>:is(.gn-actions,.ug-actions),.ce-placement [data-gn-action=delete],.ce-placement [data-gn-action=studio],.ce-placement [data-action=delete],.ce-placement [data-prepare-extra]{display:none}
-#ug-studio[aria-busy=true] #ce-index:before{content:'Abrindo pauta…';display:block;color:var(--accent)}
+#ce-opening:empty{display:none}
+#ce-opening{position:fixed;z-index:25;left:50%;top:40%;transform:translateX(-50%);padding:12px 18px;border:1px solid var(--accent);border-radius:16px;background:var(--panel);color:var(--text);font-weight:600;pointer-events:none}
 #studio-editor #ce-options[hidden],#studio-editor #ce-feed-more[hidden]{display:none}
 #studio-editor .ce-frame canvas{box-shadow:0 10px 22px #050a1533}
 #ug-studio .ce-main,#ug-modal .ce-main{color:#0c1d2d}

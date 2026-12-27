@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict';
 import {records,match,summaries,siteRecords} from '../central.js';
-import {readStory,writeStory} from '../central.js';
+import {readStory,writeStory,checkPost,feedDifferences} from '../central.js';
+{
+  const id='sugestao-ficticia';
+  const content={kind:'Independentes',headline:'Um teste',caption:'Mesmo texto',
+    items:[{scene:'foto-a',title:'A'},{scene:'foto-b',title:'B'}]};
+  const row={id,revision:2,status:'draft',content};
+  const request=async path=>{
+    assert.equal(path,'ug_divulgacao?select=*&id=eq.'+id);
+    return [row];
+  };
+  const reordered={...content,items:[{title:'A',scene:'foto-a'},content.items[1]]};
+  assert.equal((await checkPost(request,id,'draft',reordered)).matched,true);
+  assert.equal((await checkPost(request,id,'approved',content)).matched,false);
+  assert.equal((await checkPost(request,id,'draft',{...content,items:[...content.items].reverse()})).matched,false);
+  const local=structuredClone(row);
+  local.content.caption='Minha legenda';
+  local.content.items[1].scene='outra';
+  const found=await checkPost(request,id,'draft',local.content);
+  assert.equal(found.matched,false);
+  assert.deepEqual(feedDifferences(local,found.row),['Legenda do Feed','Cartão 3 · foto']);
+  for(const rows of [[],{},[null],[row,row],[{...row,id:'outra'}],[{...row,content:{}}]]){
+    await assert.rejects(checkPost(async()=>rows,id,'draft',content));
+  }
+  await assert.rejects(checkPost(async()=>{throw Error('Sem rede')},id,'draft',content));
+}
 {
   const post='pauta-teste';
   let stored=null;

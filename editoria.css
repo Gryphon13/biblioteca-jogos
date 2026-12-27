@@ -40,7 +40,7 @@
 .nd-story p{margin:10px 0;color:var(--muted)}
 .nd-intro{display:grid;grid-template-columns:1fr 1fr;gap:6%;padding-block:26px;border-top:1px solid var(--ug-rule)}
 .nd-picker{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0}
-.nd-picker button{position:relative;background:var(--cr-pane);border:1px solid var(--ug-rule);border-radius:14px;overflow:hidden;padding:0 0 10px;color:var(--text);line-height:1.25;cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:10px;font-family:inherit;font-size:15px;font-weight:600}
+.nd-picker button{min-height:44px;position:relative;background:var(--cr-pane);border:1px solid var(--ug-rule);border-radius:14px;overflow:hidden;padding:0 0 10px;color:var(--text);line-height:1.25;cursor:pointer;display:flex;align-items:center;flex-direction:column;gap:10px;font-family:inherit;font-size:15px;font-weight:600}
 .nd-picker img{width:100%;height:clamp(72px,11cqw,125px);object-fit:cover;object-position:50% 25%;opacity:.77}
 .nd-picker button:hover img,.nd-picker button[aria-pressed=true] img{opacity:1}
 .nd-picker button[aria-pressed=true]{border-color:var(--cr-amber);color:var(--cr-amber);box-shadow:0 0 0 1px var(--cr-amber)}

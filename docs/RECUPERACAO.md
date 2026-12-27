@@ -10,7 +10,7 @@
 4. Abra uma janela privada e compare o que está público. Se ainda entrar na sua conta, veja **Curadoria → Integrações**.
 5. Guarde uma cópia do estado atual e mantenha separada a última cópia boa. Avise quem vai ajudar se havia texto sem salvar ou envio em andamento.
 
-Se precisar de ajuda, procure quem mantém o site ou abra uma conversa privada com o assistente que conhece o projeto. Pode começar assim.
+Se precisar de ajuda, procure quem mantém o site ou abra a conversa do projeto no Codex. Pode começar assim.
 
 > No Universo Gryphon, em [tela], tentei [ação] às [hora de Brasília] usando [aparelho]. Vi [aviso]. A última vez que funcionou foi [data]. Há [texto pendente ou possível envio]. Confira primeiro em leitura, preserve a última cópia e me explique o que faria antes de alterar algo.
 
@@ -21,6 +21,13 @@ Se precisar de ajuda, procure quem mantém o site ou abra uma conversa privada c
 - **Jogo:** se ainda houver aviso, use **Desfazer**. Depois, anote o nome, console e horário. A planilha de jogos mostra os ativos. O arquivo completo conserva inclusive registros marcados como excluídos.
 - **Texto:** volte à mesma conta, no mesmo navegador e aparelho. Confira a recuperação local, revisões e rascunhos. Compare antes de aceitar uma versão. A publicação pode ser mais antiga que a edição em andamento.
 - **Para assistência:** localizar o identificador em cópia privada, comparar datas e versões com o registro atual e testar a correção isolada. Recuperar só o registro atingido, com autorização e uma cópia anterior. Não importar tudo para recuperar uma única nota.
+
+## Se o Mac for perdido ou roubado
+
+1. Em outro aparelho confiável, siga as [orientações da Apple para perda ou roubo](https://support.apple.com/pt-br/102481). Se o Buscar estava ativo, localize o Mac e marque-o como perdido. Proteja o e-mail e a Conta Apple. Registre a ocorrência se houve roubo.
+2. Avise a manutenção imediatamente. **A chave de backup basta para baixar o ZIP inteiro.** Revogue as sessões e os acessos do aparelho perdido, inclusive os do GitHub e do Supabase. Confira acessos ao iCloud, alterações de conteúdo e publicações desde a perda. Evite incluir dados privados no pedido de ajuda.
+3. Com assistência, substitua no servidor os dois resumos, `UG_BACKUP_DIGEST` e `CP_OBSIDIAN_DIGEST`, por resumos de **duas chaves novas e diferentes**. Siga as instruções de [vínculo do Mac](#reinstalar-as-tarefas-do-mac) abaixo. A primeira protege o acervo, a segunda permite sincronizar o Contraponto. Faça a troca mesmo que ainda não tenha outro Mac. Guarde as novas chaves em local privado, fora do repositório e do aparelho perdido.
+4. Confira em leitura se os acessos antigos foram recusados. Preserve uma cópia anterior à perda em outro local privado. No novo Mac, valide o ZIP isoladamente e confira os rascunhos antes de religar a sincronização do Obsidian. Confira primeiro o destino do backup e depois os indicadores separados em Integrações. Considere ainda expostos os arquivos já baixados pelo aparelho perdido.
 
 ## Trocar de Mac
 
@@ -33,6 +40,11 @@ Se precisar de ajuda, procure quem mantém o site ou abra uma conversa privada c
 O Mac verifica ao entrar na sessão e a cada hora cheia se falta a cópia das **22h de Brasília**. Se estiver desligado, a próxima execução usa os dados que encontrar ao voltar. Podem existir duas cópias na mesma data, por exemplo uma pela manhã e outra às 22h. Não escolha apenas pelo nome.
 
 ### Se o backup der aviso
+
+**Referência inicial** significa que falta histórico para confiar na comparação. Não reconheça sozinho. Peça à manutenção que compare os 32 totais com os de uma cópia independente. Reconhecer essa referência não encerra avisos específicos de cada grupo.
+
+**Limite da comparação.** Uma queda de 100 para 70 e depois para 45 itens pode não disparar alerta. Cada noite é comparada com a referência anterior. Verifique ZIPs datados mais antigos se suspeitar de perda gradual. Ao encerrar o último alerta, a próxima cópia válida sem redução substitui a última boa no Mac.
+
 
 1. Abra **Curadoria → Integrações → Backup do acervo**. Se o Mac ficou desligado, entre na sua sessão, confira o acesso à pasta do iCloud Drive e aguarde a próxima verificação. **Obsidian** é um indicador separado.
 2. Se a última cópia confirmada foi gerada há 48 horas ou mais, confira a data da última cópia e se ela abre no Mac e em outro aparelho. Entregar hoje um ZIP antigo não reinicia o prazo. Antes da primeira confirmação, o prazo conta desde o início do acompanhamento. Um download pelo navegador não substitui a confirmação da tarefa.
@@ -54,7 +66,25 @@ Com o auxiliar, a rotina guarda o ZIP primeiro em `Pendentes` na pasta de suport
 
 O arquivo `Ultima-copia-validada.zip` fica no Mac fora do iCloud. Uma cópia com queda acentuada vai para `Copia-para-revisao.zip`, preservando a anterior. Os dois arquivos estão no mesmo equipamento. Mantenha também uma cópia independente em local privado.
 
-Ao atualizar para ug157, aplique primeiro a coluna privada `review` e a definição de `ug_signals` da versão, depois as funções `ug-backup` e `ug-monitor` e a rotina do Mac. Implante também `ug-instagram` com a interface. A função compara a base da legenda do Story (`storyBase`) antes de preparar o envio. A resposta de confirmação do backup agora inclui as referências e os avisos pendentes. Versões incompatíveis podem reter o ZIP na fila. Não apague essa fila para desfazer uma versão. Preserve os dados da conferência e mantenha o par servidor e cliente compatível.
+**Se uma confirmação ficou presa**
+
+1. Guarde cópias privadas de `resultado.json`, dos ZIPs e de `Pendentes` antes de intervir. No Finder, use **Ir → Ir para a pasta** e abra `~/Library/Application Support/Universo Gryphon`. Não edite o resultado nem marque uma entrega manualmente.
+2. Se o arquivo sumiu ou ficou ilegível, a ug158 permite confirmar a próxima noite válida, preservando a referência anterior. Os ilegíveis ficam separados da fila efetiva. Verifique também `Pendentes/Conferir` para arquivos de mesmo nome com conteúdo diferente. A identificação por conteúdo vale a partir da gravação da primeira impressão digital pela ug158. Para pendências antigas, a conferência usa data e contagens disponíveis.
+3. Compare `file` com `deliveredFile` em `resultado.json`. O segundo pode indicar um nome alternativo quando o destino já continha outro ZIP. Nomes como “cópia.zip” são ignorados. Não force a entrada de um arquivo renomeando-o.
+4. Peça à manutenção para validar cada arquivo separado pelo [ensaio integrado](#ensaio-integrado). Se ele contiver dados que faltam, preserve-o à parte e avalie uma recuperação seletiva. Confira a hora dos dados e os alertas da nova entrega em Integrações antes de tratar o caso como resolvido.
+
+**Atualização de instalações existentes**
+
+1. Se partir da ug156, faça primeiro a alteração abaixo em ambiente de ensaio e confira a instalação. Ela acrescenta a coluna privada usada desde a ug157. Em uma instalação nova, siga a sequência do banco vazio. Na ug157 a coluna já existe.
+
+```sql
+alter table private.ug_backup_health
+  add column if not exists review jsonb not null default '{}'::jsonb;
+```
+
+2. Para a migração da ug156, aplique também o bloco de `public.ug_signals()` em [02-funcoes.sql](../banco/02-funcoes.sql), do `CREATE OR REPLACE` até o `grant execute` exclusivo de `service_role`, incluindo a revogação. Confira que `select public.ug_signals()->'backup' ? 'review';` retorna verdadeiro com a conta de manutenção. Não execute o arquivo inteiro sobre a instalação em uso.
+3. Implante primeiro `ug-backup` e `ug-monitor` com seus módulos locais. Para quem vem da ug156, atualize também `ug-instagram` com a interface da ug157 ou posterior, que compara a legenda anterior do Story. Veja [implantação](FUNCIONAMENTO.md#implantar-uma-função).
+4. **Somente na implantação autorizada**, confira a chave e o destino fixo em `mac/acervo.py`. O instalador inicia a tarefa de imediato. Em ensaios use apenas os testes simulados, sem executar o auxiliar ou o instalador. No Mac já vinculado, preserve os arquivos e a fila. Execute `python3 mac/auxiliar.py` **antes** de `python3 mac/instalar.py`. Entre os dois passos, confira a permissão limitada à pasta Backups. O instalador tenta iniciar a tarefa até três vezes. Só prossiga depois de confirmar uma entrega completa, as contagens e a conferência do ZIP. A interface precisa da versão compatível do servidor. Não apague a fila para voltar de versão.
 
 O auxiliar ignora temporários desconhecidos. Ele só remove sobras próprias identificadas, antigas e regulares. Não apague arquivos ocultos em lote.
 

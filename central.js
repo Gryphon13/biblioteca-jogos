@@ -1,5 +1,37 @@
 // A lista é uma projeção dos registros privados. Abrir uma aba nunca muda o estado de uma pauta.
 const states={draft:'Rascunhos',sent:'Publicados',archived:'Arquivados',idea:'Para hoje'};
+// O banco pode devolver as chaves do JSON em outra ordem. A ordem dos cartões importa.
+const canonical=value=>JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+  ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+export async function checkPost(request,id,status,content){
+  const rows=await request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id));
+  const row=rows?.[0];
+  if(!Array.isArray(rows)||rows.length!==1||row?.id!==id||!Number.isInteger(row.revision)||
+    !['draft','approved','archived'].includes(row.status)||!Array.isArray(row.content?.items))throw Error();
+  return {row,matched:row.status===status&&canonical(row.content)===canonical(content)};
+}
+export function feedDifferences(local,remote){
+  const a=local.content,b=remote.content,changes=[];
+  function compare(label,x,y){
+    if(canonical(x)!==canonical(y))changes.push(label);
+  }
+  const fields={headline:'Título',subtitle:'Subtítulo',caption:'Legenda do Feed',whatsapp:'WhatsApp',
+    kind:'Categoria',storyHeadline:'Título do Story',storySubtitle:'Subtítulo do Story',music:'Música',
+    reminderAt:'Lembrete',sources:'Fontes',delivery:'Forma de publicação',inviteProfessional:'Colaboração',
+    palette:'Paleta',layout:'Montagem',coverPhoto:'Foto de abertura',albumCover:'Capa'};
+  for(const [key,label] of Object.entries(fields))compare(label,a[key],b[key]);
+  for(let i=0;i<Math.max(a.items.length,b.items.length);i++){
+    const item=a.items[i],saved=b.items[i],label='Cartão '+(i+2);
+    if(!item||!saved){changes.push(label+(item?' só nesta aba':' só na versão salva'));continue}
+    const {scene,originalScene,...rest}=item,{scene:other,originalScene:prior,...others}=saved;
+    compare(label+' · foto',[scene,originalScene],[other,prior]);
+    compare(label+' · texto ou dados',rest,others);
+  }
+  const rest=c=>Object.fromEntries(Object.entries(c).filter(([key])=>key!=='items'&&!Object.hasOwn(fields,key)));
+  compare('Outros ajustes da pauta',rest(a),rest(b));
+  compare('Estado da pauta',local.status,remote.status);
+  return changes;
+}
 // Só uma leitura bem-sucedida e vazia autoriza a sugestão e o primeiro INSERT.
 export async function readStory(request,id){
   const rows=await request('ug_story_captions?select=post,caption&post=eq.'+encodeURIComponent(id));

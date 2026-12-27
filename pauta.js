@@ -1,3 +1,4 @@
+import {cardImage} from './nodawn-cartas.js?v=ug158';
 import {tableFacts} from './acervo.js?v=ug156';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
@@ -198,8 +199,8 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
   const indie=works.find(w=>w.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus   ·   Jogo de cartas','#games',[
     card('Uma partida no escuro','Em No Dawn, seis linhagens de vampiros disputam a partida. Duas cartas mostram como dá para ameaçar a reserva de Vitae do adversário de jeitos diferentes.','covers/no-dawn.webp','No Dawn',indie.link),
-    card('Nobres','Aurelio compra uma carta e faz o adversário perder dois pontos de Vitae. A mesma jogada mexe nas duas reservas.','https://nodawntcg.com/assets/launch/card-aurelio-torretti.0ab7e42aa94d.webp','Aurelio Torretti',indie.link),
-    card('Sombras','Lucretia consegue passar pela defesa sem ser bloqueada. Qual das duas linhagens combina mais com você?','https://nodawntcg.com/assets/launch/card-lucretia-voss.5de764cf961c.webp','Lucretia Voss',indie.link)
+    card('Nobres','Aurelio compra uma carta e faz o adversário perder dois pontos de Vitae. A mesma jogada mexe nas duas reservas.',cardImage('aurelio-torretti'),'Aurelio Torretti',indie.link),
+    card('Sombras','Lucretia consegue passar pela defesa sem ser bloqueada. Qual das duas linhagens combina mais com você?',cardImage('lucretia-voss'),'Lucretia Voss',indie.link)
   ],'Comprar uma carta e tirar dois pontos de Vitae ou passar pela defesa sem ser bloqueado? Aurelio e Lucretia são duas das cartas de No Dawn, da PixelLocus. As seis linhagens e o trailer estão no site.','vinho');
   for(const row of rows){
     const c=row.content;

@@ -5,8 +5,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug156';
 import {startVisits,trackOpen} from './audiencia.js?v=ug156';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug157';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug157';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug158';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug158';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -32,7 +32,7 @@ let ownerAccess = false;
 let syncBusy = false;
 let syncFailure = '';
 let syncAgain = false;
-let toastTimer;
+let toastTimer,toastNode;
 let syncTimer;
 let pendingTimer;
 let lastSyncAt = 0;
@@ -118,8 +118,27 @@ function matchesDevice(g,platform,consoleFilter){
 function consoleFor(game) { return game.console || (!game.updatedAt && seedConsoles.get(game.id)) || ''; }
 function initials(title) { return title.split(/\s+/).filter(w => !/^(the|of|a|de|do|da|e)$/i.test(w)).slice(0,2).map(w => w[0]).join('').toUpperCase(); }
 function showToast(message,undo) {
-  const t=$('#toast');
+  const t=toastNode??= $('#toast');
   clearTimeout(toastTimer);
+  const dialog=document.activeElement?.closest('dialog[open]')||Array.from(document.querySelectorAll('dialog[open]')).at(-1);
+  const home=()=>{
+    if(t.parentElement!==dialog)return;
+    t.removeAttribute('popover');
+    $('#notices').append(t);
+    dialog.removeEventListener('close',home);
+  };
+  if(dialog){
+    // Os avisos e a ação Desfazer precisam estar na janela ativa para aceitar o toque.
+    if(t.parentElement!==dialog)dialog.append(t);
+    if(t.showPopover){
+      t.popover='manual';
+      if(!t.matches(':popover-open'))t.showPopover();
+    }
+    dialog.addEventListener('close',home,{once:true});
+  }else if(!t.closest('#notices')){
+    t.removeAttribute('popover');
+    $('#notices').append(t);
+  }
   t.textContent=message;
   if(typeof undo==='function'){
     const button=document.createElement('button');
@@ -129,7 +148,10 @@ function showToast(message,undo) {
     t.append(button);
   }
   t.classList.add('show');
-  toastTimer=setTimeout(()=>{t.classList.remove('show');t.querySelector('button')?.remove()},undo?5500:2700);
+  toastTimer=setTimeout(()=>{
+    t.classList.remove('show');t.querySelector('button')?.remove();
+    if(dialog)home();
+  },undo?5500:2700);
 }
 function applyTheme(theme, persist = true) {
   const selected = THEMES.includes(theme) ? theme : 'original';
