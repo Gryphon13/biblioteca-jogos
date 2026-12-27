@@ -1,5 +1,5 @@
 import {articleBody} from './publicacao/texto.js?v=ios138';
-import {marker,splitAt} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
+import {marker,splitAt,trailingTags} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
 import {cardImage} from './nodawn-cartas.js?v=ug158';
 import {tableFacts} from './acervo.js?v=ug156';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
@@ -229,13 +229,18 @@ export function themeDraft(row,links,date,week,url){
 
 // O texto do Instagram é uma cópia editorial. Nunca altere o original para fazê-lo caber.
 export function essayFeed(d){
-  const tags=d.original?.match(/\n+((?:#[^\s#]+\s*)+)$/u);
-  const moveTags=tags&&!d.expanded&&d.extra?.trim();
-  const source=moveTags?{...d,original:d.original.slice(0,tags.index)}:d;
-  const full=articleBody(source).trim()+(moveTags?'\n\n'+tags[1].trim():'');
+  // Um ensaio importado pode trazer as hashtags antes do texto complementar.
+  const original=!d.expanded&&d.extra?.trim()?trailingTags(d.original):null;
+  const source=original?.tags?{...d,original:original.body}:d;
+  const full=articleBody(source).trim()+(original?.tags?'\n\n'+original.tags:'');
   if(full.length<=2200)return {caption:full||d.title,firstComment:''};
-  const [start,firstComment]=splitAt(full,2200-marker.length-2);
-  return {caption:start+'\n\n'+marker,firstComment};
+  const {body,tags}=trailingTags(full);
+  const footer='\n\n'+marker+(tags?' '+tags:'');
+  const limit=2200-footer.length;
+  // Se as próprias tags não couberem, preservar o texto e pedir revisão pelo limite da legenda.
+  if(limit<2||body.length<=limit)return {caption:body+'\n\n'+tags,firstComment:''};
+  const [start,firstComment]=splitAt(body,limit);
+  return {caption:start+footer,firstComment};
 }
 
 // A prévia privada só monta os textos. A publicação depende de confirmação.

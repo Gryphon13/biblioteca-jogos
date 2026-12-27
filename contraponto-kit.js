@@ -1,5 +1,5 @@
-import {comments,continuationWarning} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug161';
+import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
+import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug162';
 import {draw} from './arte.js?v=ug161';
 
 // No public lookup of an unpublished article. Build the two formats locally.
@@ -122,9 +122,9 @@ export function prepareManual(app,row,finish,context=null){
   }
   function commentInfo(){
     const n=comments(f.firstComment.value).length;
-    $('#cp-comment-note').textContent=n>1?'A continuação vai em '+n+' comentários numerados no e-mail.':
+    $('#cp-comment-note').textContent=tagHint(f.firstComment.value)||(n>1?'A continuação vai em '+n+' comentários numerados no e-mail.':
       n?'O e-mail separa a legenda do comentário. Publique e fixe o comentário manualmente.':
-      resuming&&last.content.firstComment==null?'Versão antiga. Para trazer o texto completo, use “Gerar nova do ensaio publicado”.':'Se o ensaio couber na legenda, deixe o comentário vazio.';
+      resuming&&last.content.firstComment==null?'Versão antiga. Para trazer o texto completo, use “Gerar nova do ensaio publicado”.':'Se o ensaio couber na legenda, deixe o comentário vazio.');
   }
   function historyNote(){
     if(!published)return;

@@ -1,4 +1,4 @@
-import {comments,continuationWarning} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
+import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
@@ -8,7 +8,7 @@ import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
 import {pageURL,preferredLink} from './compartilhar.js?v=ug156';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug161';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug162';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug161';
@@ -1054,8 +1054,8 @@ export async function mountStudio(root,ctx){
     $('#ce-original').hidden=!grifoSource||locked(id)||archived||!!page&&!grifoSource.content.items[page-1];
     const pieces=c.kind==='Contraponto'?comments(c.firstComment):[];
     $('#ce-caption summary small').textContent=c.caption.length+' caracteres · '+hashtagCount(c.caption)+' hashtags'+(pieces.length?' · '+pieces.length+(pieces.length===1?' comentário':' comentários'):'');
-    if($('#ce-comment-note'))$('#ce-comment-note').textContent=pieces.length>1?'O e-mail separa a continuação em '+pieces.length+' comentários.':
-      pieces.length?'Depois de postar, publique e fixe o primeiro comentário.':c.firstComment==null?'Versão anterior. Confira se a legenda traz o ensaio completo antes de enviar.':'Deixe em branco se a legenda já estiver completa.';
+    if($('#ce-comment-note'))$('#ce-comment-note').textContent=tagHint(c.firstComment)||(pieces.length>1?'O e-mail separa a continuação em '+pieces.length+' comentários.':
+      pieces.length?'Depois de postar, publique e fixe o primeiro comentário.':c.firstComment==null?'Versão anterior. Confira se a legenda traz o ensaio completo antes de enviar.':'Deixe em branco se a legenda já estiver completa.');
     $('#ce-music summary small').textContent=[musicMode(c)&&c.music?.title,c.inviteProfessional?'Com colaboração':'Só @universo.gryphon'].filter(Boolean).join(' · ');
     $('#ce-music').hidden=sent;
     const arrows=$('.ce-frame').querySelectorAll('button');

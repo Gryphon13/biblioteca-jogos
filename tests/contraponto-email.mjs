@@ -3,7 +3,7 @@ import {essayFeed,themeDraft,pauta} from '../pauta.js';
 import {manualMaterials} from '../contraponto-kit.js';
 import {draw,essayByline} from '../arte.js';
 import {feedDifferences} from '../central.js';
-import {comments,marker,splitAt,continuationWarning} from '../supabase/functions/ug-instagram/continuacao.js';
+import {comments,marker,splitAt,continuationWarning,tagHint} from '../supabase/functions/ug-instagram/continuacao.js';
 import {kit} from '../supabase/functions/ug-instagram/kit.js';
 
 const start='a'.repeat(2082)+'.', end='b'.repeat(1510)+'.';
@@ -38,8 +38,8 @@ for(const c of [fresh,themeDraft(row,[],date,1,url).content,idea.content]){
   assert.equal(sub.map(l=>l.t).join(' '),d.subtitle);
   assert.ok(sub.at(-1).t.includes(' '));
   assert.ok(!art(c,true).some(l=>l.t.includes('Uma pergunta')));
-  assert.equal(c.caption,start+'\n\n'+marker);
-  assert.equal(c.firstComment,end+'\n\n'+d.extra+'\n\n#teste');
+  assert.equal(c.caption,start+'\n\n'+marker+' #teste');
+  assert.equal(c.firstComment,end+'\n\n'+d.extra);
   const pics=Array(c.items.length+1).fill('/9j/');
   for(const inviteProfessional of [false,true]){
     const pack=kit({...c,inviteProfessional},pics);
@@ -57,6 +57,34 @@ assert.deepEqual(d,original);
 assert.equal(essayFeed({original:'Primeira parte.\n\n'+marker,extra:'Última parte.'}).caption,'Primeira parte.\n\nÚltima parte.');
 assert.equal(essayFeed({original:'Uma versão.',expanded:'Versão pública.'}).caption,'Versão pública.');
 assert.equal(essayFeed({original:'x'.repeat(2200)}).firstComment,'');
+const tags='#música #ficção #obra_2 #arte #exemplo';
+const footer='\n\n'+marker+' '+tags;
+const room=2200-footer.length;
+const exact='x'.repeat(room);
+const prose=exact+'\n\n'+end;
+for(const source of [
+  {expanded:prose+'\n\n'+tags,original:'Outra versão.'},
+  {original:prose+' '+tags},
+  {original:exact+'\n\n'+marker+' '+tags,extra:end},
+  {original:exact,extra:end+'\n'+tags.split(' ').join('\r\n')},
+  {transcript:prose+'\n'+tags}
+]){
+  const feed=essayFeed(source);
+  assert.equal(feed.caption,exact+footer);
+  assert.equal(feed.caption.length,2200);
+  assert.equal(feed.firstComment,end);
+}
+const moved=essayFeed({original:exact+'🎵texto\n\n'+end+'\n\n'+tags});
+assert.equal(moved.caption,exact+footer);
+assert.equal(moved.firstComment,'🎵texto\n\n'+end);
+assert.equal(essayFeed({original:prose}).caption,exact+'\n\n'+marker);
+assert.deepEqual(essayFeed({original:'Breve.\n'+tags}),{caption:'Breve.\n'+tags,firstComment:''});
+for(const tail of ['https://example.org/#obra','# Capítulo','Uma #ideia no meio.']){
+  assert.ok(essayFeed({original:prose+'\n'+tail}).firstComment.endsWith(tail));
+}
+assert.ok(tagHint(end+'\n'+tags));
+assert.equal(tagHint(end),'');
+assert.ok(continuationWarning({kind:'Contraponto',caption:moved.caption,firstComment:' '}));
 assert.equal(splitAt('x'.repeat(2199)+'🎵',2200)[1],'🎵');
 const long=comments('🎵'.repeat(3000));
 assert.ok(long.every(x=>x.length<=2200));

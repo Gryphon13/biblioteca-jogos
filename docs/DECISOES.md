@@ -103,6 +103,14 @@ Em 27/12/2026, Fábio definiu a apresentação do subtítulo no carrossel do Con
 |---|---|---|
 | UG-040 | Na capa do carrossel do Contraponto, manter a assinatura acima do título e mostrar o subtítulo do ensaio abaixo dele, quando houver. | Complementa UG-039. A assinatura antes ocupava o lugar do subtítulo. Conferir o primeiro cartão na preparação manual e nas sugestões da Central. Preservar a legenda, o comentário e o Story. Rascunhos já salvos mantêm as edições do autor. |
 
+## Deliberação da ug162
+
+Em 27/12/2026, Fábio definiu a posição das hashtags no carrossel do Contraponto.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-041 | Ao dividir o texto do Contraponto para o Instagram, reservar espaço dentro dos 2.200 caracteres da legenda para o aviso “(continua no primeiro comentário)” e as hashtags finais, na mesma linha e nessa ordem. | Complementa UG-039. Manter as hashtags na legenda para facilitar a busca. Conferir um texto que caiba exatamente, outro que exija antecipar o corte e um sem hashtags. Preservar as escolhas manuais, o ensaio, o Story e os demais quadros. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.
