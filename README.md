@@ -1,9 +1,10 @@
 # Histórico diário do Universo Gryphon
 
-[Manual do site](https://github.com/Gryphon13/biblioteca-jogos/blob/main/docs/MANUAL.md) · [Histórico técnico](https://github.com/Gryphon13/biblioteca-jogos/commits/main/)
+[Manual do site](https://github.com/Gryphon13/biblioteca-jogos/blob/main/docs/MANUAL.md) · [Decisões](https://github.com/Gryphon13/biblioteca-jogos/blob/main/docs/DECISOES.md) · [Histórico técnico](https://github.com/Gryphon13/biblioteca-jogos/commits/main/)
 
 Escolha uma data para consultar as mudanças e recuperar o código. As datas seguem o horário de Brasília.
 
+- [26/12/2026](2026-12-26.md)
 - [25/12/2026](2026-12-25.md)
 - [24/12/2026](2026-12-24.md)
 - [23/12/2026](2026-12-23.md)
