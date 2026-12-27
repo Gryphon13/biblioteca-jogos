@@ -1,41 +1,5 @@
 [
  {
-  "title": "Hollow Knight: Silksong – Sea of Sorrow",
-  "date": "2026-12-11",
-  "platform": "PC, OSX, LIN, Switch, Switch 2, PS4, PS5, XBO, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Hollow_Knight:_Silksong_–_Sea_of_Sorrow",
-  "context": "Metroidvania · Team Cherry",
-  "image": "https://upload.wikimedia.org/wikipedia/en/8/8a/Silksong_Sea_of_Sorrow.png",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Hollow_Knight%3A_Silksong_%E2%80%93_Sea_of_Sorrow",
-  "artChecked": "2026-12-18",
-  "summary": "Hollow Knight: Silksong – Sea of Sorrow is a 2026 free expansion for the 2025 Metroidvania game Hollow Knight: Silksong, developed and…",
-  "linksChecked": "2026-12-22",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "Path of Exile 2",
-  "date": "2026-12-11",
-  "platform": "PC, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Path_of_Exile_2",
-  "context": "RPG de ação · Grinding Gear Games",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/4de5b38ea6defe96eb537cc99c001075aefd94a3/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2694490/29a8f70e50291aa9fab22a51ec8334f3eedeb267/ss_29a8f70e50291aa9fab22a51ec8334f3eedeb267.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/2694490/",
-  "artChecked": "2026-12-18",
-  "summary": "O Path of Exile 2 é um RPG de Ação da nova geração criado pela Grinding Gear Games.",
-  "studio": "Grinding Gear Games",
-  "steamBR": "2026-12-11",
-  "earlyAccess": false,
-  "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/path-of-exile-2/9ND8N4RW5GHX",
-   "PS5": "https://store.playstation.com/pt-br/product/UP4781-PPSA22040_00-0829857219534790"
-  },
-  "linksChecked": "2026-12-22",
-  "psChecked": "2026-12-25"
- },
- {
   "title": "Dome Keeper",
   "date": "2026-12-14",
   "platform": "Switch, PS5",
@@ -109,7 +73,7 @@
   "platform": "Switch 2",
   "url": "https://en.wikipedia.org/wiki/Commandos:_Origins",
   "context": "RTS · Claymore Game Studios, Engine Software",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Commandos: Origins is a real-time tactics video game, developed by Claymore Game Studios and published by Kalypso Media for PlayStation 5, Xbox…",
   "stores": {
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/commandos-origins-deluxe-edition-switch-2/"
@@ -263,7 +227,7 @@
   "date": "2026-12-17",
   "platform": "PS5",
   "url": "https://en.wikipedia.org/wiki/Ao_Oni",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Ao Oni (青鬼; lit. 'Blue Demon'), occasionally spelt as Aooni is a Japanese freeware horror game developed by noprops. It was first…",
   "psChecked": "2026-12-25"
  },
@@ -304,7 +268,7 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/Uta_no_Prince-sama",
   "context": "Rhythm · Broccoli",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Uta no Prince-sama (Japanese: うたの☆プリンスさまっ♪, Hepburn: Uta no☆Purinsu-sama♪; lit. \"Princes of Song\") is a Japanese multimedia franchise by Broccoli. The original game…",
   "linksChecked": "2026-12-22"
  },
@@ -729,7 +693,7 @@
   "platform": "Switch, Switch 2",
   "url": "https://en.wikipedia.org/wiki/Fitness_Boxing",
   "context": "Fitness, Rhythm, Esporte · Imagineer",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Fitness Boxing is a fitness video game developed and published by Imagineer for the Nintendo Switch. The game was released on December…",
   "linksChecked": "2026-12-21"
  },
@@ -798,7 +762,7 @@
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Cook,_Serve,_Delicious!",
   "context": "Cooking · Vertigo Gaming",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Cook, Serve, Delicious! is a restaurant simulation video game released in 2012, developed and published by Vertigo Gaming. The player controls the…"
  },
  {
@@ -879,7 +843,7 @@
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Simulação · Easy Fox",
-  "artChecked": "2026-12-19"
+  "artChecked": "2026-12-27"
  },
  {
   "title": "Titan Quest II",
@@ -938,7 +902,7 @@
   "platform": "Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/Storyteller_(video_game)",
   "context": "Quebra-cabeça, Aventura · Daniel Benmergui",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Storyteller is a puzzle video game designed by Daniel Benmergui and published by Annapurna Interactive. The game was released on March 23…",
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/storyteller-special-edition/9NF3F10R67PC"
@@ -1218,7 +1182,7 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/Temtem",
   "context": "Ação, Roguelike · Crema, GGTech Studios",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Temtem is a massively multiplayer online role-playing game (MMORPG) developed by Spanish developer Crema, and published by Humble Bundle. It was released…",
   "stores": {
    "Switch": "https://www.nintendo.com/pt-br/store/products/temtem-swarm-switch/"
@@ -1525,7 +1489,7 @@
   "platform": "Switch, PS4, PS5",
   "url": "https://en.wikipedia.org/wiki/Karous",
   "context": "Tiro com rolagem vertical · RS34",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Karous (カラス, karasu, \"crows\") is a vertical-scrolling shooter video game developed by MileStone Inc. for the Sega NAOMI platform and released in…",
   "linksChecked": "2026-12-21",
   "psChecked": "2026-12-22"
@@ -1536,7 +1500,7 @@
   "platform": "PC, Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · Entergram",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "linksChecked": "2026-12-21",
   "psChecked": "2026-12-22"
  },
@@ -1546,7 +1510,7 @@
   "platform": "Switch, PS5",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Plataforma · Dream Potion Games, Resistance Studio",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "linksChecked": "2026-12-21",
   "psChecked": "2026-12-22"
  },
@@ -1559,7 +1523,7 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/9/93/MetroidRavenous.jpeg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Metroid_Ravenous",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Metroid Ravenous is an upcoming action-adventure game developed by MercurySteam and Nintendo EPD and published by Nintendo for the Nintendo Switch 2…",
   "stores": {
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/metroid-ravenous-switch-2/"
@@ -1594,7 +1558,7 @@
   "platform": "PC, Switch",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · iMel",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "linksChecked": "2026-12-21"
  },
  {
@@ -1603,7 +1567,7 @@
   "platform": "Switch",
   "url": "https://en.wikipedia.org/wiki/Taito#Compilations",
   "context": "Shoot 'em up · Hamster Corporation",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "linksChecked": "2026-12-21"
  },
  {
@@ -1636,7 +1600,7 @@
   "image": "https://upload.wikimedia.org/wikipedia/en/4/4a/Until_Dawn_2_cover_art.jpg",
   "imageSource": "Wikipédia",
   "imagePage": "https://en.wikipedia.org/wiki/Until_Dawn_2",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Until Dawn 2 is an upcoming horror adventure game co-developed by Firesprite and AdHoc Studio and published by Sony Interactive Entertainment. It…",
   "psChecked": "2026-12-22",
   "stores": {
@@ -1693,7 +1657,7 @@
   "platform": "PC, OSX",
   "url": "https://en.wikipedia.org/wiki/Magical_Girl_Witch_Trials",
   "context": "Visual novel, RPG · Acacia",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "summary": "Magical Girl Witch Trials (Japanese: 魔法少女ノ魔女裁判, Hepburn: Mahō Shōjo no Majo Saiban), abbreviated as Manosaba (Japanese: まのさば), is a 2025 psychological horror…"
  },
  {
@@ -1737,7 +1701,7 @@
   "platform": "PC, Switch, PS4, PS5, XBO, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/He-Man_and_the_Masters_of_the_Universe:_Dragon_Pearl_of_Destruction",
   "context": "Brawler · Bitmap Bureau",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/9MWW1BPDKKGX",
    "XBO": "https://www.xbox.com/pt-BR/games/store/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction/9MWW1BPDKKGX",
@@ -2153,7 +2117,7 @@
   "platform": "PC, Switch, Switch 2, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_Monster_Jam_video_games",
   "context": "Corrida · Milestone S.r.l.",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/monster-jam-mania/9PH8Q86SMNC7"
   },
@@ -2207,7 +2171,7 @@
   "platform": "Switch 2, PS5",
   "url": "https://en.wikipedia.org/wiki/Psikyo#Compilations",
   "context": "Shoot 'em up · Edia",
-  "artChecked": "2026-12-19",
+  "artChecked": "2026-12-27",
   "linksChecked": "2026-12-22",
   "psChecked": "2026-12-23"
  },
