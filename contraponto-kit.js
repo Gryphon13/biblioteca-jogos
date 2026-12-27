@@ -1,10 +1,10 @@
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug162';
-import {draw} from './arte.js?v=ug161';
+import {essayMaterials,essayURL,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug163';
+import {draw} from './arte.js?v=ug163';
 
 // No public lookup of an unpublished article. Build the two formats locally.
 export function manualMaterials(row,related,date){
-  const url='https://www.universogryphon.com.br/#contraponto/ler/'+row.id;
+  const url=essayURL(row.id);
   const c=essayMaterials(row,related,date,url);
   // The existing mail service accepts the cover and up to five slides.
   if(c.items.length>5)c.items.splice(4,c.items.length-5);

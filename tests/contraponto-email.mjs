@@ -26,7 +26,9 @@ function art(content,story=false,page=0){
 }
 const noSub=manualMaterials({...row,content:{...d,subtitle:''}},[],date);
 assert.equal(art(noSub).filter(l=>l.t===essayByline).length,1);
-assert.deepEqual(art(fresh,true),art(noSub,true));
+assert.equal(art(noSub,true).filter(l=>l.t===essayByline).length,1);
+assert.deepEqual(art({...fresh,storySubtitle:essayByline},true),art(noSub,true));
+assert.ok(art({...fresh,storySubtitle:'Só no Story'},true).some(l=>l.t==='Só no Story'));
 assert.deepEqual(art(fresh,false,1),art(noSub,false,1));
 const idea=pauta({articles:[row],games:[],works:[],news:[],releases:[],rules:{},date,week:1,pick:(_,list)=>list[0],recent:new Set()}).find(r=>r.id==='coluna-1');
 for(const c of [fresh,themeDraft(row,[],date,1,url).content,idea.content]){
@@ -37,7 +39,9 @@ for(const c of [fresh,themeDraft(row,[],date,1,url).content,idea.content]){
   const sub=lines.filter(l=>l.y>title.y&&l.y<1210);
   assert.equal(sub.map(l=>l.t).join(' '),d.subtitle);
   assert.ok(sub.at(-1).t.includes(' '));
-  assert.ok(!art(c,true).some(l=>l.t.includes('Uma pergunta')));
+  assert.equal(c.storySubtitle,d.subtitle);
+  assert.deepEqual(art(c,true).filter(l=>l.y<1210),lines.filter(l=>l.y<1210));
+  assert.ok(c.whatsapp.endsWith(url));
   assert.equal(c.caption,start+'\n\n'+marker+' #teste');
   assert.equal(c.firstComment,end+'\n\n'+d.extra);
   const pics=Array(c.items.length+1).fill('/9j/');

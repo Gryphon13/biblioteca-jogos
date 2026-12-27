@@ -283,9 +283,9 @@ function editorial(c,data,h,page,image,backdrop){
     c.restore();
   }
   const start=image?(page?744:832):data.photoEssay?580:505;
-  const essayCover=data.kind==='Contraponto'&&!story&&!page;
+  const essayCover=data.kind==='Contraponto'&&!page;
   // As capas antigas já usavam a assinatura no campo do subtítulo.
-  const subtitle=essayCover&&data.subtitle?.trim();
+  const subtitle=essayCover&&((story&&data.storySubtitle)||data.subtitle)?.trim();
   const hasSubtitle=subtitle&&subtitle.replace(/\s+/g,' ')!==essayByline.replace(/\s+/g,' ');
   label(page?item.tag||data.kind:essayCover?essayByline:(story&&data.storySubtitle)||data.subtitle,72,start,930,32,accent);
   const y=paragraph(page?item.title:(story&&data.storyHeadline)||data.headline,start+28,page?(image?162:270):hasSubtitle?180:296,page?65:92,true,serif);

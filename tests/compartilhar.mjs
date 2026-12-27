@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import {repairRoute,legacyItem,shareButton,pageURL,feedURL,feedRoute,collectionURL,sharePublic} from '../compartilhar.js';
+import {essayWhatsApp} from '../edicao-link.js';
+import {essayPreview,repairRoute,legacyItem,shareButton,pageURL,feedURL,feedRoute,collectionURL,sharePublic} from '../compartilhar.js';
 import {selectionLink} from '../selecao.js';
 import {pageOf} from '../audiencia.js';
 
@@ -64,6 +65,11 @@ globalThis.fetch=async()=>Response.json({[route]:'ensaio/um-jogo-de-carteiro-ABC
 navigator.share=async data=>{captured=data};
 await sharePublic(stale,'Um jogo de carteiro','','article');
 assert.equal(captured.url,'https://www.universogryphon.com.br/ensaio/um-jogo-de-carteiro-ABC/');
+const essay={kind:'Contraponto',section:'#'+route,whatsapp:'Minhas palavras\n'+stale};
+const fallback=await essayPreview(essay.section);
+assert.equal(essayWhatsApp(essay,fallback),'Minhas palavras\n'+captured.url+'?via=wa');
+assert.equal(essayWhatsApp(essay,{page:'',url:''}),null);
+assert.equal(await essayPreview('#contraponto/editar/carteiro'),null);
 const {groupLink}=await import('../grupos.js');
 assert.equal(groupLink(captured.url,'123456abcdef'),captured.url+'?via=wa&g=123456abcdef');
 
@@ -83,6 +89,15 @@ await sharePublic(site+'extras/local','Texto','','extra');
 assert.equal(captured.url,site+'extras/local');
 await sharePublic(site+'contraponto/ler/carteiro','Ensaio','','article');
 assert.equal(captured.url,short+'carteiro');
+const available=await essayPreview(essay.section);
+for(const old of [stale,stale.replace('www.',''),stale.replace('/#','/?via=wa#'),fallback.page,fallback.page+'?via=wa',short+'carteiro?via=wa']){
+  const whatsapp='Meu texto\n('+old+').';
+  assert.equal(essayWhatsApp({...essay,whatsapp},available),'Meu texto\n('+short+'carteiro/?via=wa).');
+}
+for(const whatsapp of ['Sem link',stale+'-outro','Outro https://exemplo.org/',short+'carteiro/?via=wa&g=abc']){
+  assert.equal(essayWhatsApp({...essay,whatsapp},available),whatsapp);
+}
+assert.equal(essay.whatsapp,'Minhas palavras\n'+stale);
 await sharePublic(site+'livros?tipo=Livro&outro=abc','Filtro');
 assert.equal(captured.url,site+'livros?tipo=Livro&outro=abc');
 globalThis.setTimeout=timer;

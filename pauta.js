@@ -6,7 +6,7 @@ import {tableFacts} from './acervo.js?v=ug156';
 import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate,essayByline} from './arte.js?v=ug161';
+import {shortDate,essayByline} from './arte.js?v=ug163';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -174,7 +174,8 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
     add('coluna','Contraponto',essay.title,essay.subtitle?.trim()||essayByline,'#contraponto/ler/'+essay.id,cards,essayFeed(essay),'vinho');
     if(rows.at(-1)?.id==='coluna-'+week){
       const c=rows.at(-1).content;
-      c.storySubtitle=essayByline;
+      c.storySubtitle=c.subtitle;
+      c.whatsapp=essayMessage(essay.title,first[0],[],essayURL(essay.id));
       c.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
     }
   }
@@ -243,6 +244,11 @@ export function essayFeed(d){
   return {caption:start+footer,firstComment};
 }
 
+export const essayURL=id=>'https://www.universogryphon.com.br/#contraponto/ler/'+id;
+function essayMessage(title,quote,related,url){
+  return ['*'+title+'*',quote,related.length?'Em diálogo com '+related.map(x=>x.work.title).join(', ')+'.':'',url].filter(Boolean).join('\n\n');
+}
+
 // A prévia privada só monta os textos. A publicação depende de confirmação.
 export function essayMaterials(row,links,date,url){
   const d=row.content,section='#contraponto/ler/'+row.id;
@@ -258,8 +264,8 @@ export function essayMaterials(row,links,date,url){
     items.push(card(work.title,line,'tipo:obra','Em diálogo com o ensaio',url));
   }
   items.push(card('Continue a leitura','Leia o ensaio completo no Contraponto. O link está na bio.','tipo:frase','Universo Gryphon',url));
-  const body=['*'+d.title+'*',quotes[0],related.length?'Em diálogo com '+related.map(x=>x.work.title).join(', ')+'.':''].filter(Boolean).join('\n\n');
+  const subtitle=d.subtitle?.trim()||essayByline;
   return {kind:'Contraponto',editorial:true,headline:clip(d.title,64),
-    date,palette:'vinho',subtitle:d.subtitle?.trim()||essayByline,storySubtitle:essayByline,section,music,items,
-    whatsapp:body+'\n\n'+url,...essayFeed(d)};
+    date,palette:'vinho',subtitle,storySubtitle:subtitle,section,music,items,
+    whatsapp:essayMessage(d.title,quotes[0],related,url),...essayFeed(d)};
 }

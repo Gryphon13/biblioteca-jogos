@@ -1034,6 +1034,17 @@ await inspect("window.confirm=()=>true");
 await click('#studio-compose');
 await until("document.querySelector('#studio-wa')?.value.includes('contraponto/ler/teste')");
 assert.ok(await inspect(`document.querySelector('#studio-wa').nextElementSibling.textContent.endsWith(' / 2.000 caracteres')`));
+// A pauta abriu antes de o GitHub gerar o cartão do ensaio.
+await inspect(`window.beforePreview=window.fetch;
+  window.fetch=(url,o)=>String(url)==='/previas.json'?Promise.resolve(Response.json(window.cardReady?{'contraponto/ler/teste':'ensaio/teste/'}:{})):beforePreview(url,o)`);
+await click('[data-format=wa]');
+await until("document.querySelector('#ce-wa-note').textContent.includes('ainda não')");
+assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
+await inspect("window.cardReady=true");
+await click('#ce-retry-link');
+await until("document.querySelector('#studio-wa').value.endsWith('/ensaio/teste/?via=wa')");
+await inspect("window.fetch=beforePreview");
+await click('[data-format=feed]');
 assert.equal(await inspect("document.querySelectorAll('#feed-caption .char-count,#story-text + .char-count').length"),0);
 assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
 await showEditor();

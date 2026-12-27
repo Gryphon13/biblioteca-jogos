@@ -3,17 +3,17 @@ import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug160';
+import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug163';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
-import {pageURL,preferredLink} from './compartilhar.js?v=ug156';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug162';
+import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug163';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug163';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
-import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug161';
-import {paint,checkRank} from './ranking-art.js?v=ug161';
-import {money,shortDate,deadline} from './arte.js?v=ug161';
+import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
+import {paint,checkRank} from './ranking-art.js?v=ug163';
+import {money,shortDate,deadline} from './arte.js?v=ug163';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
 const fresh=date=>date&&date>=new Date(Date.now()-86400000).toISOString().slice(0,10);
@@ -702,7 +702,7 @@ export async function mountStudio(root,ctx){
     $('#studio-save').disabled=c.rankingVersion?!!overflow||!c.headline.trim():!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
     $('#studio-approve').disabled=!valid||!!note||tags>5;
-    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||grifoPending||grifoFailed||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
+    if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||grifoPending||grifoFailed||!!essayState||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
     $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
     const blocked=!!(c.extraId||c.grifoId)&&(!approved||!!note||!!overflow);
     $('#studio-zip').hidden=blocked||!pages.length;
@@ -762,6 +762,7 @@ export async function mountStudio(root,ctx){
   function format(name){
     if(!active()||busy||!current)return;
     mode=name;story=name==='story';editing=false;$('#ce-options').hidden=true;
+    if(name==='wa')readEssay?.();
     if((name==='wa'||name==='feed')&&(grifoPending||grifoFailed))readGrifo?.();
     preview();controls();
   }
@@ -832,7 +833,7 @@ export async function mountStudio(root,ctx){
       wa.append(...[$('#studio-wa').parentElement,$('#studio-wa-hint'),$('#studio-copy-wa')].filter(Boolean));
       wa.querySelector('#studio-copy-wa').classList.add('ce-proxy');
       wa.insertAdjacentHTML('beforeend','<small id="ce-wa-note" role="status"></small><button class="tool" id="ce-retry-link" hidden>Tentar novamente</button>');
-      wa.querySelector('#ce-retry-link').onclick=()=>readGrifo?.();
+      wa.querySelector('#ce-retry-link').onclick=()=>readEssay?readEssay():readGrifo?.();
       fields.prepend(wa);
     }
     const caption=fold('Legenda do post <small></small>',$('#feed-caption'),$('#studio-count'),$('#ig-tags'));
@@ -1040,9 +1041,10 @@ export async function mountStudio(root,ctx){
     compare('story',storyConflict,()=>$('#story-text').value);
     if($('#ce-wa')){
       $('#ce-wa').hidden=!wa;
-      $('#ce-retry-link').hidden=!grifoFailed&&!grifoPending;
+      $('#ce-retry-link').hidden=!grifoFailed&&!grifoPending&&essayState!=='waiting';
       $('#ce-retry-link').disabled=busy;
-      $('#ce-wa-note').textContent=c.grifoId&&!grifoSource?'':grifoFailed?'Não foi possível consultar o link. Confira a conexão e tente novamente.':grifoPending?'Prévia com a capa em preparação. Volte à aba WhatsApp em alguns minutos.':c.grifoId&&!grifoLink?
+      $('#ce-wa-note').textContent=essayState==='loading'?'Conferindo a prévia do ensaio…':essayState==='waiting'?'A prévia do ensaio ainda não está disponível. Tente novamente em alguns minutos.':
+        c.grifoId&&!grifoSource?'':grifoFailed?'Não foi possível consultar o link. Confira a conexão e tente novamente.':grifoPending?'Prévia com a capa em preparação. Volte à aba WhatsApp em alguns minutos.':c.grifoId&&!grifoLink?
         'Sem link público para esta revisão. O endereço da edição ainda não abre. '+(publishedLink(jobFor(id),id,revision)?'Confira o endereço antes de compartilhar.':'O texto será copiado como está.'):
         c.grifoId&&grifoLink?'Link disponível · '+grifoLink:'';
     }
@@ -1218,7 +1220,7 @@ export async function mountStudio(root,ctx){
       }
     };
   }
-  let readGrifo;
+  let readGrifo,readEssay,essayState;
   function edit(id,working=null,start=0,original=false){
     opening++;editor.inert=false;openingPost(false);
     const entering=current?.id!==id;
@@ -1235,6 +1237,7 @@ export async function mountStudio(root,ctx){
       requestAnimationFrame(()=>{if(active()&&current?.id===id)box.scrollIntoView({block:'start'})});
     }
     $('#ce-library').hidden=true;$('#ce-back').hidden=false;editor.hidden=false;readGrifo=null;
+    readEssay=null;essayState='';
     clearTimeout(autosave);
     current=structuredClone(feedConflict?.base||[...saved,...ideas].find(r=>r.id===id));
     if(current.status==='idea')storyTexts.set(id,null);
@@ -1606,14 +1609,32 @@ export async function mountStudio(root,ctx){
       catch{prompt('Copie o texto',text)}
     }
     if($('#studio-wa')){
+      const message=$('#studio-wa');
+      if(c.kind==='Contraponto'&&c.section?.startsWith('#contraponto/ler/')){
+        // Resolver no momento do uso, inclusive em pautas antigas. Não alterar a
+        // revisão salva só porque a prévia pública ficou disponível.
+        readEssay=async()=>{
+          if(essayState==='loading')return;
+          essayState='loading';
+          controls();
+          const preview=await essayPreview(c.section).catch(()=>null);
+          if(!readEssay||!active()||!message.isConnected||current?.content!==c)return;
+          const text=essayWhatsApp(c,preview);
+          essayState=text===null?'waiting':'';
+          if(text!==null)message.value=text;
+          controls();
+        };
+        if(mode==='wa')queueMicrotask(()=>{if(message.isConnected)readEssay?.()});
+      }
       $('#studio-wa').oninput=e=>{
         c.whatsapp=e.target.value;
+        if(readEssay){readEssay=null;essayState=''}
         if(c.rankingVersion&&c.whatsapp.includes('nogrifo.com.br/post-'))c.manualRankLink=true;
         change();
       };
       $('#studio-copy-wa').onclick=()=>copy(c.rankingVersion&&needsPostLink(c)?
         rankingMessage(c.whatsapp,publishedLink(jobFor(id),id,current.revision),c.manualRankLink?undefined:rankShortcuts.get(id)):
-        c.grifoId?editionMessage(c,grifoLink,publishedLink(jobFor(id),id,current.revision)):c.whatsapp);
+        c.grifoId?editionMessage(c,grifoLink,publishedLink(jobFor(id),id,current.revision)):message.value);
     }
     $('#studio-copy').onclick=()=>story?storyCopy(oneLine(field.value),true):copy(c.caption);
     if(!c.grifoId){

@@ -1,4 +1,4 @@
-import {entries,rank} from './ranking-art.js?v=ug161';
+import {entries,rank} from './ranking-art.js?v=ug163';
 // Só o rodapé antigo de uma pauta com atalho confirmado pode ser substituído.
 const footer=/(?:\r?\n|^)[ \t]*https:\/\/nogrifo\.com\.br\/(post-[a-f0-9]{8}(?:-\d+)?)\/?(?:\?via=wa)?[ \t]*(?:\r?\n)?$/i;
 function legacyFooter(text){

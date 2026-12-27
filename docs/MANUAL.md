@@ -132,8 +132,13 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 1. Em **Central editorial → Contraponto**, abra o ensaio e escolha **Preparar para o Instagram**. Confira se a capa mostra a assinatura, o título e, logo abaixo dele, o subtítulo do ensaio. Se estiver retomando um rascunho antigo, você pode ajustar só o **Subtítulo da capa** na Central, sem perder a legenda editada. Para começar outra versão a partir do original, use **Gerar nova do ensaio publicado**. Confira as artes antes de salvar.
 2. Leia **Legenda do carrossel** e **Primeiro comentário para fixar**. Se você já preparou textos próprios para o Instagram, cole cada parte no campo correspondente. Confira o fim da legenda, a nota dos bastidores e as hashtags. Essas edições não alteram o ensaio publicado.
 3. Se tudo couber na legenda, deixe o comentário vazio. Quando o ensaio for longo, a Central reserva espaço na legenda para o aviso de continuação e as hashtags finais. Confira a última linha, por exemplo, **(continua no primeiro comentário) #cinema #música**. A legenda inteira pode ter até 2.200 caracteres e cinco hashtags. Se colar uma versão pronta ou retomar um rascunho antigo, confira se as hashtags estão nessa linha e tire as repetidas do comentário. Na Central, os dois campos ficam em **Feed → Legenda do post**.
-4. Para receber somente o carrossel de um ensaio já publicado, escolha **Só carrossel**, confira a música e a colaboração e confirme o envio. O e-mail separa os trechos para copiar. O Story continua com a legenda curta.
+4. Para receber somente o carrossel de um ensaio já publicado, escolha **Só carrossel**, confira a música e a colaboração e confirme o envio. O e-mail separa os trechos para copiar. Se preparar um **Story**, confira o subtítulo abaixo do título na imagem. A legenda continua curta. Num rascunho antigo, confira o campo **Subtítulo** do Story antes de pedir a arte.
 5. No Instagram, cole a legenda na publicação. Depois de postar, cole a segunda parte como primeiro comentário e fixe-o. Se o e-mail dividir a continuação em mais blocos, publique-os na ordem indicada. O site não faz isso por você.
+
+### Compartilhar um ensaio no WhatsApp
+
+1. Abra a pauta na **Central editorial** e toque em **WhatsApp**. Aguarde a conferência do link. A Central dá preferência a **nogrifo.com.br**. Também pode aparecer o endereço completo com `/ensaio/`, que tem a prévia do texto.
+2. Se a prévia ainda estiver em preparação, espere alguns minutos e toque em **Tentar novamente**. Quando a pauta estiver aprovada, toque em **Copiar texto**. Cole no grupo e confira o título e a imagem antes de enviar. Um link antigo com `#contraponto/ler/` pode mostrar o símbolo do site. Nesse caso, copie a mensagem de novo pela Central.
 
 ## Preparar o Instagram e o WhatsApp
 

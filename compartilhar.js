@@ -33,6 +33,18 @@ export function pageURL(page){
   if(/^(sobre|comunidade|contraponto\/(trilhas|autor)|(?:obra|escolhas|extras|contraponto\/ler)\/[^/?#]+)$/.test(page))return site+page;
   return '';
 }
+// A Central pode ter ficado aberta desde antes da publicação do ensaio.
+export async function essayPreview(section){
+  if(!/^#contraponto\/ler\/[\w-]+$/.test(section))return null;
+  const route=section.slice(1);
+  if(!Object.hasOwn(previews,route)&&typeof document!=='undefined')await refreshPreviews();
+  const address=pageURL(route);
+  const page=address.startsWith(site.slice(0,-1)+'ensaio/')?address:'';
+  const best=await preferredLink(page||site+route,'article');
+  // O endereço com # abre o ensaio no navegador, mas entrega a capa geral aos robôs.
+  const short=best.startsWith('https://nogrifo.com.br/')?best.replace(/\/?$/,'/'):'';
+  return {page,url:short||page};
+}
 export function collectionURL(link){
   const hash=link.slice(site.length);
   return link.startsWith(site)&&/^(games-biblioteca|livros|colecoes|mesa|indica)(\?|$)/.test(hash)?pageURL(hash)||link:'';

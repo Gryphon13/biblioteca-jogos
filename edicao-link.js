@@ -46,6 +46,22 @@ export function essayCaption(c,link){
   if(caption.length<=2200)c.caption=caption;
 }
 
+// Só substitua o endereço equivalente deste ensaio. A mensagem pode ter sido
+// editada à mão, inclusive para retirar o link ou indicar outra publicação.
+export function essayWhatsApp(c,preview){
+  const text=c.whatsapp;
+  if(c.kind!=='Contraponto'||!/^#contraponto\/ler\/[\w-]+$/.test(c.section))return text;
+  const addresses=[site+c.section];
+  if(preview?.page)addresses.push(preview.page);
+  if(preview?.url?.startsWith('https://nogrifo.com.br/'))addresses.push(preview.url);
+  for(const url of variants(addresses.flatMap(u=>[u,taggedLink(u,'wa'),taggedLink(u,'ig')]))){
+    const at=locate(text,url);
+    if(at==null)continue;
+    if(!preview?.url)return null;
+    return text.slice(0,at)+taggedLink(preview.url,'wa')+text.slice(at+url.length);
+  }
+  return text;
+}
 export function editionMessage(c,link,post){
   const text=c.whatsapp;
   const address=link?taggedLink(link,'wa'):post;

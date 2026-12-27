@@ -111,6 +111,14 @@ Em 27/12/2026, Fábio definiu a posição das hashtags no carrossel do Contrapon
 |---|---|---|
 | UG-041 | Ao dividir o texto do Contraponto para o Instagram, reservar espaço dentro dos 2.200 caracteres da legenda para o aviso “(continua no primeiro comentário)” e as hashtags finais, na mesma linha e nessa ordem. | Complementa UG-039. Manter as hashtags na legenda para facilitar a busca. Conferir um texto que caiba exatamente, outro que exija antecipar o corte e um sem hashtags. Preservar as escolhas manuais, o ensaio, o Story e os demais quadros. |
 
+## Deliberação da ug163
+
+Em 27/12/2026, Fábio definiu como identificar o ensaio no Story e no WhatsApp.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-042 | Nos próximos Stories do Contraponto, mostrar a assinatura, o título e o subtítulo do ensaio, quando houver. No WhatsApp da Central, priorizar o link curto com a imagem do próprio ensaio. | Complementa UG-016 e UG-040. Conferir a arte vertical e a legenda curta separadamente. Se faltar o atalho, usar a página de prévia do ensaio. Se faltar também a página, aguardar em vez de sugerir a capa geral. Preservar textos editados e links retirados pelo autor. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.
