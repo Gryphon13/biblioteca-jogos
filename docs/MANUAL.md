@@ -129,7 +129,7 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 ### Levar o ensaio inteiro ao Instagram
 
-1. Em **Central editorial → Contraponto**, abra o ensaio e escolha **Preparar para o Instagram**. Se abrir uma versão antiga com uma chamada curta, use **Gerar nova do ensaio publicado** para preparar outra versão. Confira as artes antes de salvar.
+1. Em **Central editorial → Contraponto**, abra o ensaio e escolha **Preparar para o Instagram**. Confira se a capa mostra a assinatura, o título e, logo abaixo dele, o subtítulo do ensaio. Se estiver retomando um rascunho antigo, você pode ajustar só o **Subtítulo da capa** na Central, sem perder a legenda editada. Para começar outra versão a partir do original, use **Gerar nova do ensaio publicado**. Confira as artes antes de salvar.
 2. Leia **Legenda do carrossel** e **Primeiro comentário para fixar**. Se você já preparou textos próprios para o Instagram, cole cada parte no campo correspondente. Confira o fim da legenda, a nota dos bastidores e as hashtags. Essas edições não alteram o ensaio publicado.
 3. Se tudo couber na legenda, deixe o comentário vazio. Se houver continuação, mantenha “(continua no primeiro comentário)” no fim da legenda. Na Central, os dois campos ficam em **Feed → Legenda do post**.
 4. Para receber somente o carrossel de um ensaio já publicado, escolha **Só carrossel**, confira a música e a colaboração e confirme o envio. O e-mail separa os trechos para copiar. O Story continua com a legenda curta.

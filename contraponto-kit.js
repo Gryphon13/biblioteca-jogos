@@ -1,6 +1,6 @@
 import {comments,continuationWarning} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug160';
-import {draw} from './arte.js?v=ios146';
+import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug161';
+import {draw} from './arte.js?v=ug161';
 
 // No public lookup of an unpublished article. Build the two formats locally.
 export function manualMaterials(row,related,date){
@@ -10,7 +10,6 @@ export function manualMaterials(row,related,date){
   if(c.items.length>5)c.items.splice(4,c.items.length-5);
   if(!c.firstComment&&!c.caption.includes(url)&&c.caption.length+url.length+2<=2200)c.caption+='\n\n'+url;
   c.storyHeadline=c.headline;
-  c.storySubtitle=c.subtitle;
   return c;
 }
 

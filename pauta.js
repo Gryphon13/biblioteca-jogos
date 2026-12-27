@@ -6,7 +6,7 @@ import {tableFacts} from './acervo.js?v=ug156';
 import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
 import {areas} from './editorial.js?v=ios67';
 import {sourceRule,newsOrder} from './noticias.js?v=ios70';
-import {shortDate} from './arte.js?v=ios146';
+import {shortDate,essayByline} from './arte.js?v=ug161';
 const hashtag=/[#＃][\p{L}\p{M}\p{N}_]+/gu;
 export const hashtagCount=text=>text.match(hashtag)?.length||0;
 // Preserve os títulos e reserve as tags da seção apenas nas sugestões novas.
@@ -168,12 +168,13 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
     const first=(essay.expanded||essay.transcript||essay.original||'').split(/\n/).filter(s=>s.trim()&&!/^\s*(?:#|\(\d+\)|https?:)/.test(s))
       .flatMap(parts).filter(s=>s.length>6&&s!==essay.title).slice(0,2);
     const music=[essay.track,essay.composer,essay.artist].filter(Boolean).join(' · ');
-    const cards=first.map((s,i)=>card(!i&&essay.subtitle?.length<=104?essay.subtitle:'Trecho '+(i+1),s,
+    const cards=first.map((s,i)=>card('Trecho '+(i+1),s,
       i<Number(essay.images)?'cp:'+essay.id+(i?':'+i:''):!i&&essay.cover||'tipo:frase','Fábio Souza',essay.substack_url));
     if(music)cards.push(card('Pra ouvir enquanto lê',music,'tipo:musica','Trilha de leitura',essay.youtube));
-    add('coluna','Contraponto',essay.title,'Fábio Souza   ·   Psicanálise e cultura','#contraponto/ler/'+essay.id,cards,essayFeed(essay),'vinho');
+    add('coluna','Contraponto',essay.title,essay.subtitle?.trim()||essayByline,'#contraponto/ler/'+essay.id,cards,essayFeed(essay),'vinho');
     if(rows.at(-1)?.id==='coluna-'+week){
       const c=rows.at(-1).content;
+      c.storySubtitle=essayByline;
       c.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
     }
   }
@@ -240,7 +241,7 @@ export function essayFeed(d){
 // A prévia privada só monta os textos. A publicação depende de confirmação.
 export function essayMaterials(row,links,date,url){
   const d=row.content,section='#contraponto/ler/'+row.id;
-  const paragraphs=[d.expanded||d.transcript||d.original,d.subtitle].filter(Boolean).join('\n').split(/\n+|(?<=[.!?])\s+/);
+  const paragraphs=(d.expanded||d.transcript||d.original||'').split(/\n+|(?<=[.!?])\s+/);
   const quotes=[...new Set(paragraphs.map(p=>fullSentence(p,180)).filter(Boolean))].slice(0,2);
   const music={title:d.track||'',composer:d.composer||'',artist:d.artist||'',url:d.youtube||d.spotify||d.apple||''};
   const items=[card(d.title,quotes[0]||d.title,d.images?'cp:'+row.id:d.cover||'tipo:frase','Fábio Souza',url)];
@@ -254,6 +255,6 @@ export function essayMaterials(row,links,date,url){
   items.push(card('Continue a leitura','Leia o ensaio completo no Contraponto. O link está na bio.','tipo:frase','Universo Gryphon',url));
   const body=['*'+d.title+'*',quotes[0],related.length?'Em diálogo com '+related.map(x=>x.work.title).join(', ')+'.':''].filter(Boolean).join('\n\n');
   return {kind:'Contraponto',editorial:true,headline:clip(d.title,64),
-    date,palette:'vinho',subtitle:'Fábio Souza   ·   Psicanálise e cultura',section,music,items,
+    date,palette:'vinho',subtitle:d.subtitle?.trim()||essayByline,storySubtitle:essayByline,section,music,items,
     whatsapp:body+'\n\n'+url,...essayFeed(d)};
 }

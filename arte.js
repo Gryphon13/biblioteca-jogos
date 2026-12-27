@@ -138,6 +138,7 @@ export function draw(canvas,data,story=false,page=0,image=null,backdrop=null){
   text(data.until?'Até '+deadline(data.until)+' · Brasília':data.footer||'Seleção de '+shortDate(data.date),1012,1270,30,565,ice,500,true);
 }
 
+export const essayByline='Fábio Souza   ·   Psicanálise e cultura';
 // As páginas editoriais usam a mesma composição na prévia, na exportação e no envio.
 function editorial(c,data,h,page,image,backdrop){
   const colors={vinho:['#23121d','#652338','#ffc7af'],bosque:['#0a2221','#155048','#baf1c8'],azul:['#0a172c','#154877','#94daff'],ocre:['#301c15','#784225','#ffda94']};
@@ -154,7 +155,7 @@ function editorial(c,data,h,page,image,backdrop){
   function label(t,x,y,max,size,color=ink,align='left'){
     font(size,true);c.fillStyle=color;c.textAlign=align;c.fillText(t,x,y,max);
   }
-  function paragraph(t,y,maxHeight,size,bold,classic,color=ink){
+  function paragraph(t,y,maxHeight,size,bold,classic,color=ink,balance=false){
     let lines;
     do{
       font(size,bold,classic);lines=[''];
@@ -166,6 +167,16 @@ function editorial(c,data,h,page,image,backdrop){
         else lines[i]=next;
       }
       if(lines.length*size*1.17<=maxHeight||size<=22){
+        if(balance){
+          for(let i=lines.length-1;i>0;i--){
+            const words=lines[i-1].split(' ');
+            while(words.length>1){
+              const next=words.at(-1)+' '+lines[i];
+              if(c.measureText(next).width>=c.measureText(lines[i-1]).width)break;
+              words.pop();lines[i-1]=words.join(' ');lines[i]=next;
+            }
+          }
+        }
         if(data.extraId&&lines.length>1&&lines.at(-1).length<10){
           const previous=lines.at(-2).split(' ');
           const joined=previous.slice(-2).join(' ')+' '+lines.at(-1);
@@ -272,8 +283,13 @@ function editorial(c,data,h,page,image,backdrop){
     c.restore();
   }
   const start=image?(page?744:832):data.photoEssay?580:505;
-  label(page?item.tag||data.kind:(story&&data.storySubtitle)||data.subtitle,72,start,930,32,accent);
-  const y=paragraph(page?item.title:(story&&data.storyHeadline)||data.headline,start+28,page?(image?162:270):296,page?65:92,true,serif);
+  const essayCover=data.kind==='Contraponto'&&!story&&!page;
+  // As capas antigas já usavam a assinatura no campo do subtítulo.
+  const subtitle=essayCover&&data.subtitle?.trim();
+  const hasSubtitle=subtitle&&subtitle.replace(/\s+/g,' ')!==essayByline.replace(/\s+/g,' ');
+  label(page?item.tag||data.kind:essayCover?essayByline:(story&&data.storySubtitle)||data.subtitle,72,start,930,32,accent);
+  const y=paragraph(page?item.title:(story&&data.storyHeadline)||data.headline,start+28,page?(image?162:270):hasSubtitle?180:296,page?65:92,true,serif);
+  if(hasSubtitle)paragraph(subtitle,y+18,1186-y-18,46,false,true,accent,true);
   const signature=data.kind==='Contraponto'&&!story&&page>0&&page===data.items.length;
   if(page)paragraph(item.line,y+20,(signature?1098:1186)-y-20,image?44:55,false,serif);
   if(signature){

@@ -95,6 +95,14 @@ Em 27/12/2026, Fábio definiu como levar o Contraponto ao Instagram.
 |---|---|---|
 | UG-039 | Só no carrossel do Contraponto, preparar o ensaio completo para o Instagram, com legenda e primeiro comentário editáveis. Reproduzir os blocos escolhidos pelo autor no e-mail, com ou sem colaboração. | Complementa UG-003, UG-013 e UG-018. Preservar a versão específica do Instagram quando fornecida. Conferir o corte, a continuação, os créditos e as hashtags. O Story continua curto e os demais quadros mantêm o formato anterior. Receber o e-mail não publica comentários nem o post. |
 
+## Deliberação da ug161
+
+Em 27/12/2026, Fábio definiu a apresentação do subtítulo no carrossel do Contraponto.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-040 | Na capa do carrossel do Contraponto, manter a assinatura acima do título e mostrar o subtítulo do ensaio abaixo dele, quando houver. | Complementa UG-039. A assinatura antes ocupava o lugar do subtítulo. Conferir o primeiro cartão na preparação manual e nas sugestões da Central. Preservar a legenda, o comentário e o Story. Rascunhos já salvos mantêm as edições do autor. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

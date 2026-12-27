@@ -1,17 +1,43 @@
 import assert from 'node:assert/strict';
 import {essayFeed,themeDraft,pauta} from '../pauta.js';
 import {manualMaterials} from '../contraponto-kit.js';
+import {draw,essayByline} from '../arte.js';
 import {feedDifferences} from '../central.js';
 import {comments,marker,splitAt,continuationWarning} from '../supabase/functions/ug-instagram/continuacao.js';
 import {kit} from '../supabase/functions/ug-instagram/kit.js';
 
 const start='a'.repeat(2082)+'.', end='b'.repeat(1510)+'.';
-const d={title:'Ensaio fictício',track:'Faixa',original:start+'\n\n'+end+'\n\n#teste',extra:'Créditos do autor.'};
+const d={title:'Ensaio fictício',subtitle:'Uma pergunta sobre a experiência de rever uma obra',track:'Faixa',original:start+'\n\n'+end+'\n\n#teste',extra:'Créditos do autor.'};
 const original=structuredClone(d),row={id:'artigo',status:'published',content:d};
 const url='https://www.universogryphon.com.br/#contraponto/ler/artigo',date='2026-12-27';
 const fresh=manualMaterials(row,[],date);
+function art(content,story=false,page=0){
+  const lines=[],ctx=new Proxy({
+    createLinearGradient:()=>({addColorStop(){}}),
+    measureText:t=>({width:t.length*21}),
+    fillText:(t,x,y)=>lines.push({t,y})
+  },{get:(target,k)=>target[k]??(()=>{})});
+  const old=globalThis.Path2D;
+  try{
+    globalThis.Path2D=class {};
+    draw({getContext:()=>ctx},content,story,page,{naturalWidth:800,naturalHeight:550});
+  }finally{if(old)globalThis.Path2D=old;else delete globalThis.Path2D}
+  return lines;
+}
+const noSub=manualMaterials({...row,content:{...d,subtitle:''}},[],date);
+assert.equal(art(noSub).filter(l=>l.t===essayByline).length,1);
+assert.deepEqual(art(fresh,true),art(noSub,true));
+assert.deepEqual(art(fresh,false,1),art(noSub,false,1));
 const idea=pauta({articles:[row],games:[],works:[],news:[],releases:[],rules:{},date,week:1,pick:(_,list)=>list[0],recent:new Set()}).find(r=>r.id==='coluna-1');
 for(const c of [fresh,themeDraft(row,[],date,1,url).content,idea.content]){
+  assert.equal(c.subtitle,d.subtitle);
+  assert.ok(!c.items.some(i=>i.title===d.subtitle||i.line===d.subtitle));
+  const lines=art(c),title=lines.find(l=>l.t===d.title);
+  assert.ok(lines.find(l=>l.t===essayByline).y<title.y);
+  const sub=lines.filter(l=>l.y>title.y&&l.y<1210);
+  assert.equal(sub.map(l=>l.t).join(' '),d.subtitle);
+  assert.ok(sub.at(-1).t.includes(' '));
+  assert.ok(!art(c,true).some(l=>l.t.includes('Uma pergunta')));
   assert.equal(c.caption,start+'\n\n'+marker);
   assert.equal(c.firstComment,end+'\n\n'+d.extra+'\n\n#teste');
   const pics=Array(c.items.length+1).fill('/9j/');
