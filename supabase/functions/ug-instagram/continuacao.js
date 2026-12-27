@@ -3,8 +3,10 @@ export const marker='(continua no primeiro comentário)';
 // Só o bloco final de hashtags é móvel. Não confundir títulos, links ou tags no meio do texto.
 export function trailingTags(text){
   const value=text?.trimEnd()||'';
-  const match=value.match(/(?:^|\s)((?:[#＃][\p{L}\p{M}\p{N}_]+(?:\s+|$))+)$/u);
-  return match?{body:value.slice(0,match.index).trimEnd(),tags:match[1].replace(/\s+/gu,' ')}:{body:value,tags:''};
+  // A pontuação pertence ao texto. Um espaço em “movimento #cinema”
+  // não inicia um rodapé. Conserve vírgulas e traços entre as tags.
+  const match=value.match(/(?:^\s*|[\r\n][ \t]*|[.!?…)][”’"']*\s+)([#＃][\p{L}\p{M}\p{N}_]+(?:(?:\s+|\s*[,\-–—]\s*)[#＃][\p{L}\p{M}\p{N}_]+)*)$/u);
+  return match?{body:value.slice(0,-match[1].length).trimEnd(),tags:match[1].replace(/\s+/gu,' ')}:{body:value,tags:''};
 }
 export function tagHint(comment){
   return trailingTags(comment).tags?'Coloque as hashtags na legenda, na mesma linha de “'+marker+'”, depois do aviso.':'';
@@ -31,7 +33,7 @@ export function comments(value){
 export function continuationWarning(c){
   if(c.kind!=='Contraponto')return '';
   if(c.firstComment!=null&&typeof c.firstComment!=='string')return 'Confira o primeiro comentário.';
-  if(!c.firstComment?.trim()&&trailingTags(c.caption).body.endsWith(marker))
+  if(!c.firstComment?.trim()&&trailingTags(c.caption).body.replace(/[.!?…]+$/u,'').trimEnd().endsWith(marker))
     return 'Preencha o primeiro comentário ou retire a indicação de continuação da legenda.';
   if(c.firstComment?.trim()&&c.delivery==='automatic')return 'Para incluir o primeiro comentário, escolha a publicação pelo iPhone.';
   return '';

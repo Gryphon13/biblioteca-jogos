@@ -1,14 +1,14 @@
-import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
+import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug164';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug163';
+import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug164';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
-import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug163';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug163';
+import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug164';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug164';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
@@ -664,8 +664,9 @@ export async function mountStudio(root,ctx){
     if(c.caption.length>2200)return 'Encurte a legenda do feed.';
     if(c.headline.length>(c.extraId?180:64))return 'Encurte o título da arte.';
     if(c.whatsapp?.length>2000)return 'Encurte a mensagem para WhatsApp.';
-    if(c.storyHeadline?.length>64||c.storySubtitle?.length>72)return 'Confira o título e o subtítulo do Story.';
-    if(c.editorial&&c.subtitle?.length>72)return 'Encurte o subtítulo da capa.';
+    if(c.editorial&&c.subtitle?.length>72)return 'Encurte o subtítulo da capa para até 72 caracteres.';
+    if(c.storyHeadline?.length>64)return 'Encurte o título do Story para até 64 caracteres.';
+    if(c.storySubtitle?.length>72)return 'Encurte o subtítulo do Story para até 72 caracteres.';
     const index=c.items.findIndex(i=>i.line?.length>(c.extraId?550:c.editorial?180:148)||
       c.editorial&&(i.title?.length>104||i.tag?.length>72));
     if(index>=0)return 'Confira o limite de texto na página '+(index+1)+' do carrossel.';
@@ -1162,10 +1163,15 @@ export async function mountStudio(root,ctx){
   function prepareMail(vertical){
     const target=current,{id,revision,content}=target;
     if(!active()||busy||dirty||target.status!=='approved'||!historyReady||$('#studio-alert').textContent)return;
-    const sent=bag=>bag.find(k=>k.post===id&&k.revision===revision)?.accepted;
+    const sent=bag=>{
+      const receipt=bag.find(k=>k.post===id&&k.revision<=revision&&k.accepted);
+      if(!receipt)return 'sem envio registrado nesta revisão';
+      const version=receipt.revision===revision?'nesta revisão':'na revisão '+receipt.revision+' (atual '+revision+')';
+      return 'envio aceito '+version+' em '+dateTime(receipt.accepted);
+    };
     const feedAllowed=!locked(id)&&hashtagCount(content.caption)<=5&&(!musicMode(content)||content.music?.title?.trim());
     const storyAllowed=storyReady(id)&&!storyEdits.has(id)&&$('#story-text').value.length<=90;
-    const opt=(name,title,when,ok,on)=>`<label><input type="checkbox" name="${name}" ${ok?'':'disabled'} ${ok&&on?'checked':''}> ${title} · ${when?'já enviado em '+dateTime(when):'sem envio registrado'}</label>`;
+    const opt=(name,title,when,ok,on)=>`<label><input type="checkbox" name="${name}" ${ok?'':'disabled'} ${ok&&on?'checked':''}> ${title} · ${esc(when)}</label>`;
     ctx.modal('Receber no iPhone',`<div class="ce-review">${opt('feed','Feed',sent(kits),feedAllowed,!vertical)}
       ${opt('story','Story',sent(storyKits),storyAllowed,vertical)}
       <small>${storyAllowed?'Um e-mail por formato selecionado.':'Confira e salve a legenda na aba Story antes de enviar.'} A postagem no Instagram fica com você.</small>
@@ -1289,7 +1295,7 @@ export async function mountStudio(root,ctx){
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
       <small id="ig-tags" role="status"></small>
       ${c.kind==='Contraponto'?`<label id="ce-comment">Primeiro comentário para fixar<textarea id="studio-comment" rows="8" aria-describedby="ce-comment-note" ${readonly}>${esc(c.firstComment||'')}</textarea><small id="ce-comment-note"></small></label>`:''}
-      ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
+      ${typeof c.whatsapp==='string'||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
       ${c.rankingVersion?'<small id="studio-wa-hint"></small>':''}
       <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
       <div id="ig-delivery-box">
@@ -1491,7 +1497,15 @@ export async function mountStudio(root,ctx){
     $('#studio-theme').value=c.palette||'azul';
     $('#studio-theme').onchange=e=>{c.palette=e.target.value;change();preview()};
     $('#studio-slide').oninput=e=>{if(page){c.items[page-1].title=e.target.value;rankingTools?.sequence();change();preview()}};
-    $('#studio-tag').oninput=e=>{if(page)c.items[page-1].tag=e.target.value;else c.subtitle=e.target.value;change();preview()};
+    let sameLongSubtitle=c.kind==='Contraponto'&&c.subtitle?.length>72&&c.storySubtitle===c.subtitle;
+    $('#studio-tag').oninput=e=>{
+      if(page)c.items[page-1].tag=e.target.value;
+      else{
+        c.subtitle=e.target.value;
+        if(sameLongSubtitle)c.storySubtitle=c.subtitle;
+      }
+      change();preview();
+    };
     const reloadScene=()=>{pictures=Array(c.items.length).fill(null);change();loadPictures();preview();controls()};
     const photoItem=()=>!page&&c.albumCover?c.albumCover:c.items[Math.max(page-1,0)];
     $('#studio-type').onclick=()=>{
@@ -1610,25 +1624,34 @@ export async function mountStudio(root,ctx){
     }
     if($('#studio-wa')){
       const message=$('#studio-wa');
+      const originalMessage=c.whatsapp;
+      let displayed=message.value;
       if(c.kind==='Contraponto'&&c.section?.startsWith('#contraponto/ler/')){
         // Resolver no momento do uso, inclusive em pautas antigas. Não alterar a
         // revisão salva só porque a prévia pública ficou disponível.
         readEssay=async()=>{
-          if(essayState==='loading')return;
+          if(essayState==='loading'||c.whatsapp!==originalMessage)return;
           essayState='loading';
           controls();
           const preview=await essayPreview(c.section).catch(()=>null);
-          if(!readEssay||!active()||!message.isConnected||current?.content!==c)return;
+          if(!active()||!message.isConnected||current?.content!==c||c.whatsapp!==originalMessage)return;
           const text=essayWhatsApp(c,preview);
           essayState=text===null?'waiting':'';
-          if(text!==null)message.value=text;
+          if(text!==null){
+            message.value=text;
+            displayed=message.value;
+          }
           controls();
         };
         if(mode==='wa')queueMicrotask(()=>{if(message.isConnected)readEssay?.()});
       }
       $('#studio-wa').oninput=e=>{
-        c.whatsapp=e.target.value;
-        if(readEssay){readEssay=null;essayState=''}
+        const restored=readEssay&&e.target.value===displayed;
+        c.whatsapp=restored?originalMessage:e.target.value;
+        if(readEssay){
+          if(!restored)essayState='';
+          else if(displayed===originalMessage)readEssay();
+        }
         if(c.rankingVersion&&c.whatsapp.includes('nogrifo.com.br/post-'))c.manualRankLink=true;
         change();
       };
@@ -1723,6 +1746,7 @@ export async function mountStudio(root,ctx){
         l.textContent=title;input.maxLength=max;input.value=c[key]||'';input.dataset.vertical=key;
         input.placeholder=c[base]||'Mesmo do Feed';l.append(input);storyFields.prepend(l);
         input.oninput=()=>{
+          if(key==='storySubtitle')sameLongSubtitle=false;
           const rank=$('#ranking-panel [data-key="'+key+'"]');
           if(rank)rank.value=input.value;
           if(input.value)c[key]=input.value;else delete c[key];
@@ -1844,7 +1868,9 @@ export async function mountStudio(root,ctx){
     compose.onclick=async()=>{
       if(!active()||busy||!essay.value||dirty&&!confirm(discard))return;
       const row=articles.find(a=>a.id===essay.value);
-      const url=taggedLink(await preferredLink(pageURL('contraponto/ler/'+row.id),'article'),'wa');
+      const route='contraponto/ler/'+row.id;
+      const preview=await essayPreview('#'+route);
+      const url=taggedLink(preview?.url||pageURL(route),'wa');
       if(!active()||busy||essay.value!==row.id)return;
       const draft=themeDraft(row,ctx.related('cp:'+row.id),today(),week(),url);
       essayCaption(draft.content,url);

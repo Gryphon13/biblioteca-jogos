@@ -49,9 +49,9 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
     music?'Antes de compartilhar, toque em Adicionar música e procure por “'+search+'”. Confira a gravação e escolha o trecho. A música deve ser adicionada no Instagram.':'',
     music?'Sugestão de escuta\n'+song+'\n'+listen:'',
     content.inviteProfessional===true?'Em Marcar pessoas, convide @fabiosouza.psi como colaborador. Depois aceite pelo perfil profissional e confirme na Central.':'',
-    essay?'Legenda do carrossel · copie para a publicação':'Copie a legenda abaixo, incluindo as hashtags.',
+    essay?'──────────\nLegenda do carrossel · copie para a publicação':'Copie a legenda abaixo, incluindo as hashtags.',
     content.caption.trim(),
-    ...parts.flatMap((text,i)=>[i===0?'Primeiro comentário · publique depois do carrossel e fixe':'Comentário '+(i+1)+' de '+parts.length,text]),
+    ...parts.flatMap((text,i)=>['──────────\n'+(i===0?'Primeiro comentário · publique depois do carrossel e fixe':'Comentário '+(i+1)+' de '+parts.length),text]),
     'Depois de publicar, toque em “Já publiquei no Instagram” na Central para registrar o envio e evitar duplicidade.'
   ].filter(Boolean).join('\n\n');
   return {body,attachment};

@@ -76,6 +76,8 @@ assert.equal(groupLink(captured.url,'123456abcdef'),captured.url+'?via=wa&g=1234
 // O mesmo botão do Extra recebe a URL estática e a versão do texto publicado.
 const full='https://www.universogryphon.com.br/extra/local/';
 const index={routes:{'#extras/local':'um-extra','#contraponto/ler/carteiro':'carteiro'},extraVersions:{'um-extra':'12345'}};
+index.routes['#contraponto/ler/pendente']='ler-0123dcba-2';
+index.routes['#contraponto/ler/pronto']='ler-87654321';
 globalThis.location=new URL(site);
 globalThis.fetch=async()=>Response.json(index);
 const timer=globalThis.setTimeout;
@@ -98,6 +100,15 @@ for(const whatsapp of ['Sem link',stale+'-outro','Outro https://exemplo.org/',sh
   assert.equal(essayWhatsApp({...essay,whatsapp},available),whatsapp);
 }
 assert.equal(essay.whatsapp,'Minhas palavras\n'+stale);
+const repeated=essayWhatsApp({...essay,whatsapp:stale+'\n('+fallback.page+'). '+stale+'-outra'},available);
+assert.equal(repeated,short+'carteiro/?via=wa\n('+short+'carteiro/?via=wa). '+stale+'-outra');
+globalThis.fetch=async()=>Response.json({'contraponto/ler/pronto':'ensaio/pronto/'});
+const pending=await essayPreview('#contraponto/ler/pendente');
+assert.equal(pending.url,'');
+assert.equal(essayWhatsApp({...essay,section:'#contraponto/ler/pendente',whatsapp:pending.temporary+'?via=wa'},pending),null);
+const readyPreview=await essayPreview('#contraponto/ler/pronto');
+assert.equal(readyPreview.url,'https://www.universogryphon.com.br/ensaio/pronto/');
+assert.equal(essayWhatsApp({...essay,section:'#contraponto/ler/pronto',whatsapp:short+'ler-87654321'},readyPreview),readyPreview.url+'?via=wa');
 await sharePublic(site+'livros?tipo=Livro&outro=abc','Filtro');
 assert.equal(captured.url,site+'livros?tipo=Livro&outro=abc');
 globalThis.setTimeout=timer;

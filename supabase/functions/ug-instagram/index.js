@@ -1,6 +1,7 @@
 import {publishedLink,needsPostLink} from './story-link.js';
 import {picture} from './pictures.js';
 import {withMusic,postLink,kit,validPages} from './kit.js';
+import {continuationWarning} from './continuacao.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
 const env=k=>Deno.env.get(k)||'';
@@ -9,6 +10,12 @@ const ig=env('UG_INSTAGRAM_ID'),seed=env('UG_INSTAGRAM_TOKEN');
 const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
 const host='https://graph.facebook.com/v25.0/';
 const checkCaption=content=>check((content.caption.match(/[#＃][\p{L}\p{M}\p{N}_]+/gu)?.length||0)<=5,'Use até 5 hashtags na legenda do feed.');
+function checkMeta(content){
+  checkCaption(content);
+  // A fila sempre usa a Meta, independentemente do formato salvo pela tela.
+  const warning=continuationWarning({...content,delivery:'automatic'});
+  check(!warning,warning);
+}
 const cors={Vary:'Origin','Access-Control-Allow-Headers':'authorization,apikey,content-type','Access-Control-Allow-Methods':'POST, OPTIONS'};
 const reply=(obj,status=200)=>Response.json(obj,{status,headers:cors});
 class Issue extends Error{}
@@ -161,7 +168,7 @@ async function run(){
   try{
     const [row]=await db('ug_divulgacao?id=eq.'+job.post+'&revision=eq.'+job.revision+'&status=eq.approved');
     check(row?.approved_at,'A versão não está aprovada.');
-    checkCaption(row.content);
+    checkMeta(row.content);
     check(!withMusic(row.content),'Finalize a publicação com música pelo aplicativo.');
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
     const token=await account();
@@ -321,7 +328,7 @@ async function action(req){
   check(data.action==='queue','Comando inválido.');
   const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved');
   check(row?.approved_at,'Salve e aprove a versão atual antes de publicar.');
-  checkCaption(row.content);
+  checkMeta(row.content);
   check(!withMusic(row.content),'Para incluir música, finalize a publicação no aplicativo.');
   const invite=row.content.inviteProfessional===true;
   check(invite===(data.inviteProfessional===true),'Confira a colaboração e aprove a versão atual.');

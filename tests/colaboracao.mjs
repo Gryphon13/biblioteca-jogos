@@ -76,4 +76,17 @@ assert.equal(job.collaboration,'confirmed');
 assert.equal((await send('manual',status)).status,200);
 assert.equal(manual.collab,'confirmed');
 assert.equal(posts,1);
+for(const delivery of ['manual','automatic']){
+  content={kind:'Contraponto',caption:'Ensaio',firstComment:'Continua aqui.',items:[],delivery};
+  job=null;media=[];posts=0;
+  const refused=await send('queue',{pages:['/9j/AAAA']});
+  assert.equal(refused.status,400);
+  assert.match((await refused.json()).message,/primeiro comentário/);
+  assert.equal(job,null);
+  job={post:'ensaio',revision:4,state:'queued',due:new Date().toISOString(),files:['exemplo.jpg'],collaboration:'solo'};
+  await send('run');
+  assert.equal(job.state,'failed');
+  assert.match(job.result,/primeiro comentário/);
+  assert.equal(media.length+posts,0);
+}
 console.log('Publicação e convites simulados, confirmação manual, histórico e bloqueios OK');

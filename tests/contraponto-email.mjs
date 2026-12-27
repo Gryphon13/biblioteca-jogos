@@ -66,6 +66,16 @@ const footer='\n\n'+marker+' '+tags;
 const room=2200-footer.length;
 const exact='x'.repeat(room);
 const prose=exact+'\n\n'+end;
+const phrase='ficou no movimento #cinema';
+assert.equal(essayFeed({original:phrase,extra:'Nota.'}).caption,phrase+'\n\nNota.');
+assert.ok(essayFeed({original:prose+'\n'+phrase}).firstComment.endsWith(phrase));
+for(const block of ['#arte, #cinema, #musica','#arte - #cinema - #musica']){
+  for(const sep of ['. ',') ','\r\n']){
+    const feed=essayFeed({original:prose+'Final'+sep+block});
+    assert.ok(feed.caption.endsWith(marker+' '+block));
+    assert.ok(feed.firstComment.endsWith('Final'+sep.trim()));
+  }
+}
 for(const source of [
   {expanded:prose+'\n\n'+tags,original:'Outra versão.'},
   {original:prose+' '+tags},
@@ -89,6 +99,9 @@ for(const tail of ['https://example.org/#obra','# Capítulo','Uma #ideia no meio
 assert.ok(tagHint(end+'\n'+tags));
 assert.equal(tagHint(end),'');
 assert.ok(continuationWarning({kind:'Contraponto',caption:moved.caption,firstComment:' '}));
+for(const suffix of ['.', '. #cinema', '. #arte, #cinema']){
+  assert.ok(continuationWarning({kind:'Contraponto',caption:marker+suffix,firstComment:''}));
+}
 assert.equal(splitAt('x'.repeat(2199)+'🎵',2200)[1],'🎵');
 const long=comments('🎵'.repeat(3000));
 assert.ok(long.every(x=>x.length<=2200));
@@ -97,6 +110,9 @@ const items=[],pages=['/9j/'],caption='O texto escolhido.',firstComment='Continu
 const saved={kind:'Contraponto',headline:'Autor',caption,firstComment,items,delivery:'manual'};
 assert.deepEqual(feedDifferences({content:saved},{content:{...saved,firstComment:'Outro.'}}),['Primeiro comentário']);
 assert.ok(kit(saved,pages).body.includes(firstComment));
+const continued=kit({...saved,firstComment:start+'\n\n'+end},pages).body;
+assert.ok(continued.includes('Comentário 2 de 2\n\n'+end));
+assert.ok(continued.indexOf(start)>continued.indexOf(caption)&&continued.indexOf(end)>continued.indexOf(start));
 assert.ok(!kit({...saved,firstComment:''},pages).body.includes('Primeiro comentário'));
 for(const kind of ['Na vitrola','Grifo nosso','Grifo Extra','Ranking','Jogos à mesa','Garimpo']){
   const base={kind,items,headline:'Teste',delivery:'manual',caption};

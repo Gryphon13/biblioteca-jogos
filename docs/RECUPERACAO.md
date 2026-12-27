@@ -181,9 +181,12 @@ Sem nenhum registro, a execução começa pela véspera. Dias anteriores ao prim
 
 ```sh
 bash tests/verificar.sh /caminho/pglite/dist/index.js
+node tests/navegacao.mjs local mobile
 node tests/navegacao.mjs local mobile auditoria 390
 node tests/navegacao.mjs local desktop auditoria 1366
 ```
+
+O modo normal percorre a preparação do Contraponto, inclusive o primeiro comentário e a cópia para WhatsApp. Rode também os dois modos de auditoria. Para atualizar um banco da ug163, [ug164-cartoes.sql](../banco/ug164-cartoes.sql) troca só a consulta dos cartões públicos. Na instalação do zero, a proteção já está em `02-funcoes.sql`.
 
 5. Confira `git status --short`, `git diff --check` e as alterações selecionadas com `git diff --cached`. Inclua só os arquivos revisados. Confirme a identidade pública do autor e o endereço privado de commits do GitHub. Não inclua ZIP, credenciais, textos privados ou dados de leitores. Com autorização para publicar, envie a revisão testada para `main`. A [Verificação isolada](../.github/workflows/verificacao.yml) roda a bateria de testes do script em propostas de alteração e envios a `main`. Ela não roda os navegadores nem lê o ZIP privado. Aguarde o resultado e confira separadamente a publicação do Pages.
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).

@@ -42,6 +42,9 @@ export async function essayPreview(section){
   const page=address.startsWith(site.slice(0,-1)+'ensaio/')?address:'';
   const best=await preferredLink(page||site+route,'article');
   // O endereço com # abre o ensaio no navegador, mas entrega a capa geral aos robôs.
+  // O atalho automático já redireciona, mas ainda não tem a imagem do ensaio.
+  if(/^https:\/\/nogrifo\.com\.br\/ler-[a-f0-9]{8}(?:-\d+)?\/?$/i.test(best))
+    return {page,url:page,temporary:best};
   const short=best.startsWith('https://nogrifo.com.br/')?best.replace(/\/?$/,'/'):'';
   return {page,url:short||page};
 }

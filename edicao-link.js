@@ -53,14 +53,21 @@ export function essayWhatsApp(c,preview){
   if(c.kind!=='Contraponto'||!/^#contraponto\/ler\/[\w-]+$/.test(c.section))return text;
   const addresses=[site+c.section];
   if(preview?.page)addresses.push(preview.page);
+  if(preview?.temporary)addresses.push(preview.temporary);
   if(preview?.url?.startsWith('https://nogrifo.com.br/'))addresses.push(preview.url);
-  for(const url of variants(addresses.flatMap(u=>[u,taggedLink(u,'wa'),taggedLink(u,'ig')]))){
-    const at=locate(text,url);
-    if(at==null)continue;
-    if(!preview?.url)return null;
-    return text.slice(0,at)+taggedLink(preview.url,'wa')+text.slice(at+url.length);
-  }
-  return text;
+  const urls=variants(addresses.flatMap(u=>[u,taggedLink(u,'wa'),taggedLink(u,'ig')]));
+  const replacement=preview?.url&&taggedLink(preview.url,'wa');
+  let pending=false;
+  const result=text.replace(/\S+/g,token=>{
+    for(const url of urls){
+      const at=locate(token,url);
+      if(at==null)continue;
+      if(!replacement){pending=true;return token}
+      return token.slice(0,at)+replacement+token.slice(at+url.length);
+    }
+    return token;
+  });
+  return pending?null:result;
 }
 export function editionMessage(c,link,post){
   const text=c.whatsapp;

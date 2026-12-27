@@ -134,6 +134,31 @@ if(process.argv[2]?.endsWith('index.js')){
   await db.query("update ug_divulgacao set status='draft',content=$1 where id='teste-extra'",[JSON.stringify(restoredContent(archived,'draft',source))]);
   await count("ug_divulgacao where id='teste-extra' and status='draft' and content->>'extraStale'='true'",1);
   await assert.rejects(()=>db.exec("update ug_divulgacao set status='approved' where id='teste-extra'"),/Revise/);
+  // O gatilho cria o atalho antes da aprovação. Nem o título nem a edição
+  // do cartão podem ser lidos pela rotina pública nesse intervalo.
+  await db.exec(`reset role;
+    insert into ug_divulgacao(id,content) values('pre-publicacao','{"headline":"Título reservado","section":"#biblioteca"}');
+    insert into ug_preview_cards(code,heading) select slug,'Título alternativo' from ug_links where origin='post:pre-publicacao';
+    insert into ug_links(slug,title,target) values ('link-manual','Atalho independente','#biblioteca');`);
+  await count("ug_preview_cards where heading='Título alternativo'",1);
+  async function checkCards(visible){
+    await db.exec("set role anon");
+    const cards=(await one("select public.ng_public_cards() as cards")).cards;
+    await db.exec("reset role");
+    assert.ok(cards.links.some(x=>x.slug==='link-manual'));
+    assert.equal(cards.links.some(x=>x.title==='Título reservado'),visible);
+    assert.equal(JSON.stringify(cards.edits).includes('Título alternativo'),visible);
+  }
+  await checkCards(false);
+  await run(sql('ug164-cartoes'),'atualização dos cartões públicos');
+  await checkCards(false);
+  await db.exec("update ug_divulgacao set status='approved' where id='pre-publicacao'");
+  await checkCards(true);
+  await db.exec("update ug_divulgacao set status='draft' where id='pre-publicacao'");
+  await checkCards(false);
+  await db.exec("update ug_divulgacao set status='archived' where id='pre-publicacao'");
+  await checkCards(false);
+  console.log('Cartões públicos OK · aprovação, volta ao rascunho, arquivo e link independente');
   console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
   console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');

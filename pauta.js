@@ -1,5 +1,5 @@
 import {articleBody} from './publicacao/texto.js?v=ios138';
-import {marker,splitAt,trailingTags} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
+import {marker,splitAt,trailingTags} from './supabase/functions/ug-instagram/continuacao.js?v=ug164';
 import {cardImage} from './nodawn-cartas.js?v=ug158';
 import {tableFacts} from './acervo.js?v=ug156';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.

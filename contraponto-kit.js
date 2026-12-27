@@ -1,5 +1,5 @@
-import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug162';
-import {essayMaterials,essayURL,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug163';
+import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug164';
+import {essayMaterials,essayURL,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug164';
 import {draw} from './arte.js?v=ug163';
 
 // No public lookup of an unpublished article. Build the two formats locally.
@@ -59,7 +59,7 @@ export async function preparePublished(app,row,privateChanges,button){
     const filter='&post=eq.'+encodeURIComponent(last.id);
     const [[text],...results]=await Promise.all([
       app.request('ug_story_captions?select=caption'+filter),
-      ...['ug_kit_email','ug_story_email'].map(t=>app.request(t+'?select=accepted,requested'+filter+'&revision=eq.'+last.revision))
+      ...['ug_kit_email','ug_story_email'].map(t=>app.request(t+'?select=revision,accepted,requested'+filter))
     ]);
     context.caption=text?.caption;
     context.receipts={email:results[0][0],story:results[1][0]};
@@ -105,7 +105,8 @@ export function prepareManual(app,row,finish,context=null){
     </form>`;
   const $=q=>dialog.querySelector(q),form=$('form'),f=form.elements,submit=$('[type=submit]'),status=$('[role=status]');
   const refresh=$('[data-refresh]'),save=$('[data-save]');
-  let image,loading=true,busy=false,changed=false,revision,pages,caption,pending,resuming;
+  let image,loading=true,busy=false,changed=false,revision,pages,caption,pending,resuming,uncertain=false;
+  const lostSave='Não consegui confirmar o salvamento. Copie seus textos antes de reabrir o ensaio e conferir a última versão. Nenhum e-mail foi solicitado.';
   const leave=()=>!busy&&(!changed||confirm('Descartar as alterações nas artes e legendas?'));
   $('.icon-button').onclick=$('[data-exit]').onclick=()=>{if(leave())dialog.close()};
   dialog.oncancel=e=>{if(!leave())e.preventDefault()};
@@ -133,10 +134,13 @@ export function prepareManual(app,row,finish,context=null){
       resuming?'Última versão salva em '+stamp(last.updated_at):'Nova versão a partir do texto publicado.';
     $('[data-receipts]').textContent=resuming?Object.keys(formats).map(key=>{
       const receipt=receipts[key];
+      if(receipt?.revision<last.revision&&receipt.accepted)
+        return formats[key]+' · envio aceito na revisão '+receipt.revision+' em '+stamp(receipt.accepted)+'. A revisão atual é a '+last.revision+'.';
       return formats[key]+' · '+(receipt?.accepted?'envio aceito em '+stamp(receipt.accepted):
-        receipt?.requested?'sem confirmação desde '+stamp(receipt.requested):'sem envio registrado');
+        receipt?.requested?'sem confirmação desde '+stamp(receipt.requested):'sem envio registrado nesta revisão');
     }).join('\n'):'';
   }
+  let sameLongSubtitle=false;
   async function load(resume){
     loading=true;changed=false;resuming=resume;stale=resume&&context.stale;
     controls();status.textContent='';image=null;
@@ -144,6 +148,7 @@ export function prepareManual(app,row,finish,context=null){
     c=resume?structuredClone(last.content):fresh();
     if(published&&!resume)c.sourceRevision=row.revision;
     c.storyHeadline??=c.headline;c.storySubtitle??=c.subtitle;
+    sameLongSubtitle=c.subtitle?.length>72&&c.storySubtitle===c.subtitle;
     c.music??={};
     f.page.replaceChildren(new Option('Carrossel · Capa','0'));
     c.items.forEach((_,i)=>f.page.add(new Option('Carrossel · Página '+(i+2),String(i+1))));
@@ -154,7 +159,7 @@ export function prepareManual(app,row,finish,context=null){
     f.invite.checked=!!c.inviteProfessional;
     for(const input of [f.caption,f.story,f.track,f.artist])input.dispatchEvent(new Event('input'));
     if(published){
-      const missing=Object.keys(formats).filter(key=>!receipts[key]?.accepted);
+      const missing=Object.keys(formats).filter(key=>!receipts[key]?.accepted||receipts[key].revision<last?.revision);
       f.format.value=resume&&missing.length===1?missing[0]:'both';
       historyNote();
     }
@@ -186,9 +191,15 @@ export function prepareManual(app,row,finish,context=null){
     if(e.target===f.page||e.target===f.format||!e.bubbles)return;
     changed=true;
     const i=Number(f.page.value);
-    if(i<0){c.storyHeadline=f.headline.value;c.storySubtitle=f.line.value}
+    if(i<0){
+      if(e.target===f.line)sameLongSubtitle=false;
+      c.storyHeadline=f.headline.value;c.storySubtitle=f.line.value;
+    }
     else if(i){c.items[i-1].title=f.headline.value;c.items[i-1].line=f.line.value}
-    else {c.headline=f.headline.value;c.subtitle=f.line.value}
+    else {
+      if(e.target===f.line&&sameLongSubtitle)c.storySubtitle=f.line.value;
+      c.headline=f.headline.value;c.subtitle=f.line.value;
+    }
     c.caption=f.caption.value;
     if(e.target===f.firstComment){c.firstComment=f.firstComment.value;commentInfo()}
     if(e.target===f.invite)c.inviteProfessional=f.invite.checked;
@@ -212,9 +223,14 @@ export function prepareManual(app,row,finish,context=null){
       return app.request('rpc/cp_publish_kit','POST',{article_id:row.id,expected_revision:row.revision,essay:row.content,post_id:post,materials:c,story_text:caption});
     }
     status.textContent='Conferindo e salvando as artes…';
+    // Reutilizar a mesma pauta sem alterações. Uma nova versão não deve
+    // herdar um segundo lembrete da pauta retomada.
+    if(c.reminderAt&&(caption!==savedCaption||JSON.stringify(c)!==JSON.stringify(last?.content)))delete c.reminderAt;
+    uncertain=true;
     const saved=await app.request('rpc/cp_save_kit','POST',{article_id:row.id,expected_revision:row.revision,
       post_id:post,materials:c,story_text:caption,previous_id:last?.id??null,previous_revision:last?.revision??null});
     if(!saved?.id||!Number.isInteger(saved.revision)||saved.revision<1)throw Error();
+    uncertain=false;
     if(saved.id!==last?.id)receipts={};
     post=saved.id;
     last={...saved,content:structuredClone(c),updated_at:saved.updated_at||new Date().toISOString()};
@@ -231,7 +247,12 @@ export function prepareManual(app,row,finish,context=null){
       const invalid=[c.headline,c.subtitle,c.storyHeadline,c.storySubtitle].findIndex((t,i)=>!t.trim()||t.length>(i%2?72:64));
       if(bad>=0||invalid>=0){
         f.page.value=String(bad>=0?bad+1:invalid<2?0:-1);
-        selectPage();status.textContent='Confira os textos e limites desta arte.';return;
+        selectPage();
+        status.textContent=bad>=0?'Confira o título e o texto da página '+(bad+1)+'.':
+          'Confira '+['o título da capa','o subtítulo da capa','o título do Story','o subtítulo do Story'][invalid]+
+          ' (até '+(invalid%2?72:64)+' caracteres).';
+        (bad<0&&invalid%2?f.line:f.headline).focus();
+        return;
       }
       caption=oneLine(f.story.value);
       if(!caption||caption.length>90||!c.caption.trim()||c.caption.length>2200||hashtagCount(c.caption)>5||
@@ -285,7 +306,7 @@ export function prepareManual(app,row,finish,context=null){
       submit.textContent='Repetir envio pendente';
       if(!published)$('[data-exit]').textContent='Ler ensaio';
     }catch{
-      status.textContent=revision?'Confira a sessão e tente de novo.':published?
+      status.textContent=revision?'Confira a sessão e tente de novo.':uncertain?lostSave:published?
         'Não consegui confirmar a versão. Confira a conexão e reabra o ensaio. Nenhum e-mail foi solicitado.':
         'Não consegui confirmar a publicação. Confira a Curadoria antes de tentar novamente. Nenhum e-mail foi solicitado.';
     }finally{busy=false;controls()}

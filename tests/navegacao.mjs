@@ -30,9 +30,21 @@ const dragMira=async (trash,byCard=false)=>{
     await inspect("document.querySelector('.mira-list .ug-art').insertAdjacentHTML('afterbegin','<img src=icon-192.png alt=teste>')");
     await until("document.querySelector('.mira-list .ug-art img')?.naturalWidth>0");
   }
-  const [x,y,tx,ty]=await inspect(`(()=>{
+  await inspect(`(()=>{
     const zone=document.querySelector('.mira-list');zone.scrollLeft=0;
     const handle=zone.querySelector('${byCard?'.ug-art':'[data-grip]'}');handle.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    let last,stable=0;window.miraStable=false;
+    function frame(){
+      const pos=[scrollY,zone.scrollLeft,handle.getBoundingClientRect().top,zone.children[1].getBoundingClientRect().left].join();
+      stable=last===pos?stable+1:0;last=pos;
+      if(stable>=4)window.miraStable=true;
+      else requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  })()`);
+  await until("window.miraStable");
+  const [x,y,tx,ty]=await inspect(`(()=>{
+    const zone=document.querySelector('.mira-list'),handle=zone.querySelector('${byCard?'.ug-art':'[data-grip]'}');
     const a=handle.getBoundingClientRect(),b=zone.children[1].getBoundingClientRect();
     return [a.x+a.width/2,a.y+a.height/2,${trash?'innerWidth/2,innerHeight-48':'b.left+22,b.top+68'}];
   })()`);
@@ -227,14 +239,16 @@ window.fetch=async (input,opts)=>{
   if(url.endsWith('/rpc/cp_save_kit')){
     const data=JSON.parse(opts.body);
     (window.kitSaves??=[]).push(data);
+    if(window.saveLost&&data.previous_id!==window.savedKit.id)return Response.json({},{status:409});
     if(data.expected_revision!==3||data.article_id!=='privado')return Response.json({}, {status:409});
     window.savedKit={id:data.post_id,revision:1,content:data.materials,updated_at:'2026-12-22'};
     window.savedStory=data.story_text;
+    if(window.saveLost)throw Error('Resposta perdida');
     return Response.json({id:data.post_id,revision:1});
   }
   if(url.includes('/rest/v1/ug_divulgacao?')&&url.includes('cp-manual-'))return Response.json(window.savedKit?[window.savedKit]:[]);
   if(url.includes('/rest/v1/ug_story_captions?'))return Response.json(window.savedKit&&new URL(url).searchParams.get('post')==='eq.'+savedKit.id?[{post:savedKit.id,caption:window.savedStory}]:[]);
-  if(window.savedKit&&url.includes('/rest/v1/ug_kit_email?'))return Response.json([{accepted:'2026-12-22'}]);
+  if(window.savedKit&&url.includes('/rest/v1/ug_kit_email?'))return Response.json([{revision:1,accepted:'2026-12-22'}]);
   if(window.savedKit&&url.includes('/rest/v1/ug_story_email?'))return Response.json([]);
   if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',revision:3,status:'published',published_at:'2026-12-21',content:{...window.publishKit.essay,title:'Título público'}}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
@@ -1054,6 +1068,7 @@ assert.ok(caption.includes('?via=ig#contraponto/ler/teste'));
 await fillText('#studio-text','a'.repeat(2212));
 assert.ok(await inspect("document.querySelector('#studio-length').textContent.includes('Remova 12 caracteres') && document.querySelector('#studio-save').disabled"));
 await fillText('#studio-text',caption);
+await fillText('#studio-comment','Uma continuação de teste.');
 assert.equal(await inspect("document.querySelector('#ig-invite').value"),'solo');
 await inspect("window.confirm=()=>true;document.querySelector('#ig-invite').value='invite';document.querySelector('#ig-invite').dispatchEvent(new Event('change'))");
 assert.equal(await inspect("document.querySelector('#ig-actual').value"),'pending');
@@ -1067,6 +1082,7 @@ await click('[data-format=feed]');await showEditor();
 await inspect("document.querySelector('#ig-date').value='2027-01-08T14:35';document.querySelector('#ig-date').dispatchEvent(new Event('change'))");
 await click('#studio-save');
 await until("document.querySelector('#studio-reminders').innerText.includes('14:35')");
+assert.equal(await inspect("document.querySelector('#studio-comment').value"),'Uma continuação de teste.');
 assert.equal(await inspect("document.querySelector('#ig-date').value"),'2027-01-08T14:35');
 assert.deepEqual(await inspect("window.igActions||[]"),[]);
 await until("!document.querySelector('#ig-manual').disabled");
@@ -1085,6 +1101,44 @@ assert.equal(await inspect("document.querySelector('#studio-link').textContent")
 await click('[data-format=feed]');await showEditor();
 assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth && document.querySelector('#ig-update').getBoundingClientRect().width>0"));
 console.log('Colaboração, curadoria, grifo, imagem bloqueada, notícias, pauta em revisão OK');
+// Uma pauta aprovada guarda o endereço antigo e exibe o endereço do cartão.
+await go('painel');
+await inspect(`{
+  const content={kind:'Contraponto',editorial:true,delivery:'manual',headline:'Ensaio',subtitle:'Exemplo',caption:'Legenda',section:'#contraponto/ler/teste',date:'2026-12-27',whatsapp:'Texto https://www.universogryphon.com.br/#contraponto/ler/teste',items:[{title:'Trecho',line:'Texto',scene:'tipo:frase'}]};
+  const row={id:'cp-aprovado',revision:3,status:'approved',content};
+  window.beforeCopy=window.fetch;
+  window.fetch=async(url,o)=>{
+    const path=String(url);
+    if(path.includes('ug_kit_email?'))return Response.json([{post:row.id,revision:2,accepted:'2026-12-22'}]);
+    if(path.includes('ug_divulgacao?'))return Response.json([path.includes('select=id,revision,status')?{...row,...content,content:undefined}:row]);
+    return beforeCopy(url,o);
+  };
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied=text}}});
+}`);
+await go('divulgacao/cp-aprovado');
+await until("!!document.querySelector('[data-format=wa]')");
+await until("document.querySelector('#ce-action').textContent.includes('Receber no iPhone')&&!document.querySelector('#ce-action').disabled");
+await click('#ce-action');
+assert.ok(await inspect("document.querySelector('.ce-review').textContent.includes('revisão 2 (atual 3)')"));
+await click('#ug-modal .dialog-head button');
+await until("!document.querySelector('dialog[open]')&&!history.state?.ugDialog");
+await click('[data-format=wa]');
+const displayedWA='Texto https://www.universogryphon.com.br/ensaio/teste/?via=wa';
+await until("document.querySelector('#studio-wa').value.endsWith('/ensaio/teste/?via=wa')");
+await fillText('#studio-wa',displayedWA+'x');
+assert.ok(await inspect("document.querySelector('#studio-copy-wa').disabled"));
+await fillText('#studio-wa',displayedWA);
+await click('#studio-copy-wa');
+assert.equal(await inspect('window.copied'),displayedWA);
+assert.ok(await inspect("document.querySelector('#studio-save').hidden && document.querySelector('#studio-state').textContent==='Aprovado'"));
+await inspect(`window.afterCopy=window.fetch;window.fetch=(url,opts)=>opts?.method==='PATCH'&&String(url).includes('ug_divulgacao?')?
+  Response.json([{id:'cp-aprovado',revision:4,...JSON.parse(opts.body)}]):afterCopy(url,opts)`);
+await fillText('#studio-wa','');
+await click('#studio-save');
+await until("document.querySelector('#studio-state')?.textContent==='Rascunho'");
+assert.ok(await inspect("!!document.querySelector('[data-format=wa]')&&document.querySelector('#studio-wa').value===''"));
+await inspect("window.fetch=beforeCopy;delete navigator.clipboard");
+console.log('Central · primeiro comentário salvo e cópia do WhatsApp sem perder aprovação OK');
 // A preparação não grava nem envia. A confirmação libera só os dois e-mails.
 await go('contraponto/editar/privado');
 await until("!!document.querySelector('#cp-form [name=manual]')");
@@ -1177,6 +1231,23 @@ await until("document.querySelector('.cp-kit [role=status]')?.textContent.includ
 assert.deepEqual(await inspect('window.kitRequests'),['email','story','story','story','email']);
 assert.equal(await inspect('window.kitPublished'),1);
 assert.equal(await inspect('window.kitSaves[1].materials.headline'),'Título só da arte');
+await click('.cp-kit [data-exit]');
+await inspect(`savedKit.revision=2;savedKit.content.reminderAt='2027-01-10T12:00:00Z';
+  savedKit.content.subtitle=savedKit.content.storySubtitle='a'.repeat(73)`);
+await openSaved();
+assert.match(await inspect("document.querySelector('.cp-kit [data-receipts]').textContent"),/revisão 1/);
+await fillText('.cp-kit [name=line]','Subtítulo abreviado');
+await inspect('window.saveLost=true');
+await click('.cp-kit [data-save]');
+await until("document.querySelector('.cp-kit [role=status]').textContent.includes('Copie seus textos')");
+assert.equal(await inspect('savedKit.content.storySubtitle'),'Subtítulo abreviado');
+assert.equal(await inspect("Object.hasOwn(savedKit.content,'reminderAt')"),false);
+await fillText('.cp-kit [name=firstComment]','Minha revisão após a falha.');
+await click('.cp-kit [data-save]');
+await until("!document.querySelector('.cp-kit [data-save]').disabled");
+assert.match(await inspect("document.querySelector('.cp-kit [role=status]').textContent"),/Copie seus textos/);
+assert.equal(await inspect("document.querySelector('.cp-kit [name=firstComment]').value"),'Minha revisão após a falha.');
+await inspect("window.saveLost=false;window.confirm=()=>true");
 await click('.cp-kit [data-exit]');
 console.log('Artes privadas de ensaio público, retomada, revisão e reenvio por formato OK');
 // A mesma frase sai da ficha para a capa e volta sem perder a posição nem a nota.

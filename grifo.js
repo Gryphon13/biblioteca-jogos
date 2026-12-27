@@ -1,6 +1,6 @@
 import {openPost} from './extra-post.js?v=ug155';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug163';
-import {shareButton,pageURL} from './compartilhar.js?v=ug163';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug164';
+import {shareButton,pageURL} from './compartilhar.js?v=ug164';
 import {protect,localCopy} from './edicao.js?v=ug153';
 
 const $=q=>document.querySelector(q);

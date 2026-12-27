@@ -101,7 +101,7 @@ Em 27/12/2026, Fábio definiu a apresentação do subtítulo no carrossel do Con
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-040 | Na capa do carrossel do Contraponto, manter a assinatura acima do título e mostrar o subtítulo do ensaio abaixo dele, quando houver. | Complementa UG-039. A assinatura antes ocupava o lugar do subtítulo. Conferir o primeiro cartão na preparação manual e nas sugestões da Central. Preservar a legenda, o comentário e o Story. Rascunhos já salvos mantêm as edições do autor. |
+| UG-040 | Na capa do carrossel do Contraponto, manter a assinatura acima do título e mostrar o subtítulo do ensaio abaixo dele, quando houver. | Complementa UG-039. A assinatura antes ocupava o lugar do subtítulo. Conferir o primeiro cartão na preparação manual e nas sugestões da Central. Preservar a legenda e o comentário. A orientação original de manter a arte do Story inalterada foi substituída pela UG-042. Rascunhos já salvos mantêm as edições do autor. |
 
 ## Deliberação da ug162
 
@@ -117,7 +117,7 @@ Em 27/12/2026, Fábio definiu como identificar o ensaio no Story e no WhatsApp.
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-042 | Nos próximos Stories do Contraponto, mostrar a assinatura, o título e o subtítulo do ensaio, quando houver. No WhatsApp da Central, priorizar o link curto com a imagem do próprio ensaio. | Complementa UG-016 e UG-040. Conferir a arte vertical e a legenda curta separadamente. Se faltar o atalho, usar a página de prévia do ensaio. Se faltar também a página, aguardar em vez de sugerir a capa geral. Preservar textos editados e links retirados pelo autor. |
+| UG-042 | Nos próximos Stories do Contraponto, mostrar a assinatura, o título e o subtítulo do ensaio, quando houver. No WhatsApp da Central, priorizar o link curto com a imagem do próprio ensaio. | Complementa UG-016 e substitui apenas a orientação da UG-040 sobre a arte do Story. Conferir a arte vertical e a legenda curta separadamente. Se faltar o atalho, usar a página de prévia do ensaio. Se faltar também a página, aguardar em vez de sugerir a capa geral. Preservar textos editados e links retirados pelo autor. |
 
 ## Como acrescentar uma decisão
 
