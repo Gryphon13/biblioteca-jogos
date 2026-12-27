@@ -125,6 +125,8 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 **Contraponto** reúne os ensaios. Em **Central editorial → Contraponto**, abra o texto. Confira o original, a ampliação, a data e os links. Escolha **Salvar rascunho** ou **Enviar para revisão** para continuar depois. **Aprovar e publicar** coloca o ensaio no site. O Substack tem publicação própria. Se a opção mencionar enviar e-mails, leia a confirmação antes de prosseguir.
 
+**Fechamento da publicação no Substack (UG-038).** Antes de publicar no Substack com autorização de Fábio, confira se o ensaio já existe no destino. Após publicar, abra a publicação pública, confira o título e copie seu endereço sem parâmetros de rastreamento. Volte ao original correspondente no site e preencha **Link público do ensaio no Substack**. Se o original já estiver publicado e não houver outras alterações pendentes, use **Aprovar atualização** somente para esse vínculo, sem pedir nova confirmação. Confira na página pública se **Ler no Substack** aponta para o ensaio correto. Se o vínculo já estiver correto, não repita a atualização. Se o original ainda for rascunho, salve-o como rascunho privado. Em caso de link divergente, conflito ou outras alterações pendentes, consulte o autor antes de aprovar. A publicação do original, as demais aprovações, os envios de e-mail e a divulgação continuam exigindo autorização própria.
+
 ## Preparar o Instagram e o WhatsApp
 
 1. Abra **Curadoria → Central editorial**. Para localizar uma pauta, escolha **Todas** e digite parte do título. Para criar uma nova, toque em **+ Criar**. Uma sugestão precisa ser salva para virar rascunho.

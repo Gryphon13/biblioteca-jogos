@@ -79,6 +79,14 @@ Em 27/12/2026, Fábio confirmou a manutenção dos endereços escritos por ele.
 |---|---|---|
 | UG-037 | Na legenda do Feed do Grifo nosso e do Grifo Extra, só retirar automaticamente o link marcado como inserido pela Central. Na dúvida, manter o que foi escrito. | Complementa UG-035. Conferir o último parágrafo de um Extra antigo, inclusive um endereço sem www, digitado de novo ou colado sobre a legenda inteira com o mesmo link e as mesmas hashtags. Ao despublicar, o autor continua responsável por avaliar se o destino abre. |
 
+## Deliberação editorial de 27/12/2026
+
+Fábio confirmou o procedimento permanente de fechamento das publicações do Contraponto no Substack.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-038 | Contraponto. Depois de cada publicação expressamente autorizada no Substack, registrar o endereço público do próprio ensaio no campo **Link público do ensaio no Substack** do original correspondente no site. Fábio autoriza a aprovação da atualização exclusivamente desse vínculo, quando o original já estiver publicado, sem nova confirmação. | Complementa UG-003, UG-010, UG-013, UG-015 e UG-016. Evitar duplicatas, verificar título e endereço público limpo, preservar todos os demais campos e conferir **Ler no Substack** na página pública após salvar. Se o original for rascunho, mantê-lo privado; se houver link divergente, outras alterações pendentes ou conflito, interromper e consultar o autor. A autorização não abrange a publicação de rascunhos, outras aprovações, e-mails ou divulgação. O procedimento foi conferido em uma publicação real: somente o vínculo foi alterado, e o botão público passou a apontar para o ensaio correspondente. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

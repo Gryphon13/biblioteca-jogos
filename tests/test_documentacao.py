@@ -33,6 +33,19 @@ class Documentacao(unittest.TestCase):
             if service.is_dir():
                 self.assertIn(f'(../supabase/functions/{service.name})', (ROOT/'docs/FUNCIONAMENTO.md').read_text())
 
+    def test_fechamento_editorial_substack(self):
+        decisoes = (ROOT/'docs/DECISOES.md').read_text()
+        regra = next(linha for linha in decisoes.splitlines() if linha.startswith('| UG-038 |'))
+        manual = (ROOT/'docs/MANUAL.md').read_text()
+        procedimento = next(linha for linha in manual.splitlines() if linha.startswith('**Fechamento da publicação no Substack (UG-038).**'))
+        for controle in ('Link público do ensaio no Substack', 'Ler no Substack'):
+            self.assertIn(controle, regra)
+            self.assertIn(controle, procedimento)
+        self.assertIn('exclusivamente desse vínculo', regra)
+        self.assertIn('somente para esse vínculo', procedimento)
+        self.assertIn('rascunho privado', procedimento)
+        self.assertIn('autorização própria', procedimento)
+
     def test_historico(self):
         ref=diario.BASE+'/tree/'+'1'*40+')'
         with TemporaryDirectory() as temp, patch.object(diario, 'render', side_effect=lambda day,recorded:str(day)+ref):
