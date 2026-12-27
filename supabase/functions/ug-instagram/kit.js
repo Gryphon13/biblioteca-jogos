@@ -1,3 +1,4 @@
+import {comments,continuationWarning} from './continuacao.js';
 // A confirmação de publicação manual nunca chama a Meta.
 export const withMusic=c=>c.delivery?c.delivery==='music':['Contraponto','Na vitrola'].includes(c.kind);
 import {postLink,needsPostLink} from './story-link.js';
@@ -37,6 +38,9 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
     ].filter(Boolean).join('\n\n');
     return {body,attachment:[{name:'Story-'+name+'.jpg',content:pages[0]}]};
   }
+  const essay=content.kind==='Contraponto';
+  if(essay&&continuationWarning(content))return null;
+  const parts=essay?comments(content.firstComment):[];
   const attachment=pages.map((content,i)=>({name:String(i+1).padStart(2,'0')+'-'+name+'.jpg',content}));
   const body=[
     content.kind+' · '+content.headline,
@@ -45,8 +49,9 @@ export function kit(content,pages,story=false,shortcut=null,caption,sticker){
     music?'Antes de compartilhar, toque em Adicionar música e procure por “'+search+'”. Confira a gravação e escolha o trecho. A música deve ser adicionada no Instagram.':'',
     music?'Sugestão de escuta\n'+song+'\n'+listen:'',
     content.inviteProfessional===true?'Em Marcar pessoas, convide @fabiosouza.psi como colaborador. Depois aceite pelo perfil profissional e confirme na Central.':'',
-    'Copie a legenda abaixo, incluindo as hashtags.',
+    essay?'Legenda do carrossel · copie para a publicação':'Copie a legenda abaixo, incluindo as hashtags.',
     content.caption.trim(),
+    ...parts.flatMap((text,i)=>[i===0?'Primeiro comentário · publique depois do carrossel e fixe':'Comentário '+(i+1)+' de '+parts.length,text]),
     'Depois de publicar, toque em “Já publiquei no Instagram” na Central para registrar o envio e evitar duplicidade.'
   ].filter(Boolean).join('\n\n');
   return {body,attachment};

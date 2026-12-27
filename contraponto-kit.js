@@ -1,4 +1,5 @@
-import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug158';
+import {comments,continuationWarning} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
+import {essayMaterials,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug160';
 import {draw} from './arte.js?v=ios146';
 
 // No public lookup of an unpublished article. Build the two formats locally.
@@ -7,7 +8,7 @@ export function manualMaterials(row,related,date){
   const c=essayMaterials(row,related,date,url);
   // The existing mail service accepts the cover and up to five slides.
   if(c.items.length>5)c.items.splice(4,c.items.length-5);
-  c.caption=c.caption.replace('Link na bio.',url);
+  if(!c.firstComment&&!c.caption.includes(url)&&c.caption.length+url.length+2<=2200)c.caption+='\n\n'+url;
   c.storyHeadline=c.headline;
   c.storySubtitle=c.subtitle;
   return c;
@@ -88,6 +89,8 @@ export function prepareManual(app,row,finish,context=null){
         <label>Título da arte<input name="headline" required></label>
         <label><span data-desc></span><textarea name="line" required rows="3"></textarea></label>
         <label>Legenda do carrossel<textarea rows="5" name="caption" required maxlength="2200"></textarea></label>
+        <label>Primeiro comentário para fixar<textarea name="firstComment" rows="5" aria-describedby="cp-comment-note"></textarea></label>
+        <small id="cp-comment-note"></small>
         <label>Legenda do Story<input name="story" required maxlength="90"></label>
         <label>Música para o Instagram (opcional)<input name="track" maxlength="200"></label>
         <label>Intérprete<input name="artist" maxlength="160"></label>
@@ -118,6 +121,12 @@ export function prepareManual(app,row,finish,context=null){
       save.hidden=!!revision;
     }
   }
+  function commentInfo(){
+    const n=comments(f.firstComment.value).length;
+    $('#cp-comment-note').textContent=n>1?'A continuação vai em '+n+' comentários numerados no e-mail.':
+      n?'O e-mail separa a legenda do comentário. Publique e fixe o comentário manualmente.':
+      resuming&&last.content.firstComment==null?'Versão antiga. Para trazer o texto completo, use “Gerar nova do ensaio publicado”.':'Se o ensaio couber na legenda, deixe o comentário vazio.';
+  }
   function historyNote(){
     if(!published)return;
     refresh.textContent=resuming?'Gerar nova do ensaio publicado':'Retomar última versão';
@@ -140,6 +149,7 @@ export function prepareManual(app,row,finish,context=null){
     f.page.replaceChildren(new Option('Carrossel · Capa','0'));
     c.items.forEach((_,i)=>f.page.add(new Option('Carrossel · Página '+(i+2),String(i+1))));
     f.page.add(new Option('Story · Vertical','-1'));
+    f.firstComment.value=c.firstComment||'';commentInfo();
     f.caption.value=c.caption;f.story.value=resume&&savedCaption||storyCaption(c);
     f.track.value=c.music.title||'';f.artist.value=c.music.artist||'';
     f.invite.checked=!!c.inviteProfessional;
@@ -181,6 +191,7 @@ export function prepareManual(app,row,finish,context=null){
     else if(i){c.items[i-1].title=f.headline.value;c.items[i-1].line=f.line.value}
     else {c.headline=f.headline.value;c.subtitle=f.line.value}
     c.caption=f.caption.value;
+    if(e.target===f.firstComment){c.firstComment=f.firstComment.value;commentInfo()}
     if(e.target===f.invite)c.inviteProfessional=f.invite.checked;
     if(e.target===f.track||e.target===f.artist){
       c.music={title:f.track.value.trim(),artist:f.artist.value.trim()};
@@ -228,7 +239,9 @@ export function prepareManual(app,row,finish,context=null){
          f.track.value.length>200||f.artist.value.length>160){
         status.textContent='Confira os limites dos campos e use até cinco hashtags no carrossel.';return;
       }
-      c.delivery=c.music.title?'music':published?'manual':'automatic';
+      c.delivery=c.music.title?'music':published||c.firstComment?.trim()?'manual':'automatic';
+      const warning=continuationWarning(c);
+      if(warning){status.textContent=warning;return}
       const selected=published?f.format.value:'both';
       pending=new Set(selected==='both'?Object.keys(formats):[selected]);
       const what=selected==='both'?'carrossel e Story em dois e-mails':formats[selected]+' em um e-mail';

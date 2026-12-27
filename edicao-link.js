@@ -38,7 +38,11 @@ export function hasSingleEditionLink(text,url){
 }
 export function essayCaption(c,link){
   if(!/^#contraponto\/ler\/[^/?#]+$/.test(c.section)||!link)return;
-  const caption=c.caption.replace('Link na bio.',taggedLink(link,'ig'));
+  if(c.firstComment)return;
+  const url=taggedLink(link,'ig');
+  // Nunca substituir “Link na bio.” se a frase fizer parte do próprio ensaio.
+  const caption=c.firstComment==null?c.caption.replace('Link na bio.',url):
+    c.caption.includes(url)?c.caption:c.caption+'\n\n'+url;
   if(caption.length<=2200)c.caption=caption;
 }
 

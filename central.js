@@ -15,7 +15,7 @@ export function feedDifferences(local,remote){
   function compare(label,x,y){
     if(canonical(x)!==canonical(y))changes.push(label);
   }
-  const fields={headline:'Título',subtitle:'Subtítulo',caption:'Legenda do Feed',whatsapp:'WhatsApp',
+  const fields={headline:'Título',subtitle:'Subtítulo',caption:'Legenda do Feed',firstComment:'Primeiro comentário',whatsapp:'WhatsApp',
     kind:'Categoria',storyHeadline:'Título do Story',storySubtitle:'Subtítulo do Story',music:'Música',
     reminderAt:'Lembrete',sources:'Fontes',delivery:'Forma de publicação',inviteProfessional:'Colaboração',
     palette:'Paleta',layout:'Montagem',coverPhoto:'Foto de abertura',albumCover:'Capa'};

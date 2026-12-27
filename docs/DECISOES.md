@@ -87,6 +87,14 @@ Fábio confirmou o procedimento permanente de fechamento das publicações do Co
 |---|---|---|
 | UG-038 | Contraponto. Depois de cada publicação expressamente autorizada no Substack, registrar o endereço público do próprio ensaio no campo **Link público do ensaio no Substack** do original correspondente no site. Fábio autoriza a aprovação da atualização exclusivamente desse vínculo, quando o original já estiver publicado, sem nova confirmação. | Complementa UG-003, UG-010, UG-013, UG-015 e UG-016. Evitar duplicatas, verificar título e endereço público limpo, preservar todos os demais campos e conferir **Ler no Substack** na página pública após salvar. Se o original for rascunho, mantê-lo privado; se houver link divergente, outras alterações pendentes ou conflito, interromper e consultar o autor. A autorização não abrange a publicação de rascunhos, outras aprovações, e-mails ou divulgação. O procedimento foi conferido em uma publicação real: somente o vínculo foi alterado, e o botão público passou a apontar para o ensaio correspondente. |
 
+## Deliberação da ug160
+
+Em 27/12/2026, Fábio definiu como levar o Contraponto ao Instagram.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-039 | Só no carrossel do Contraponto, preparar o ensaio completo para o Instagram, com legenda e primeiro comentário editáveis. Reproduzir os blocos escolhidos pelo autor no e-mail, com ou sem colaboração. | Complementa UG-003, UG-013 e UG-018. Preservar a versão específica do Instagram quando fornecida. Conferir o corte, a continuação, os créditos e as hashtags. O Story continua curto e os demais quadros mantêm o formato anterior. Receber o e-mail não publica comentários nem o post. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

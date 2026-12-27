@@ -127,6 +127,14 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 **Fechamento da publicação no Substack (UG-038).** Antes de publicar no Substack com autorização de Fábio, confira se o ensaio já existe no destino. Após publicar, abra a publicação pública, confira o título e copie seu endereço sem parâmetros de rastreamento. Volte ao original correspondente no site e preencha **Link público do ensaio no Substack**. Se o original já estiver publicado e não houver outras alterações pendentes, use **Aprovar atualização** somente para esse vínculo, sem pedir nova confirmação. Confira na página pública se **Ler no Substack** aponta para o ensaio correto. Se o vínculo já estiver correto, não repita a atualização. Se o original ainda for rascunho, salve-o como rascunho privado. Em caso de link divergente, conflito ou outras alterações pendentes, consulte o autor antes de aprovar. A publicação do original, as demais aprovações, os envios de e-mail e a divulgação continuam exigindo autorização própria.
 
+### Levar o ensaio inteiro ao Instagram
+
+1. Em **Central editorial → Contraponto**, abra o ensaio e escolha **Preparar para o Instagram**. Se abrir uma versão antiga com uma chamada curta, use **Gerar nova do ensaio publicado** para preparar outra versão. Confira as artes antes de salvar.
+2. Leia **Legenda do carrossel** e **Primeiro comentário para fixar**. Se você já preparou textos próprios para o Instagram, cole cada parte no campo correspondente. Confira o fim da legenda, a nota dos bastidores e as hashtags. Essas edições não alteram o ensaio publicado.
+3. Se tudo couber na legenda, deixe o comentário vazio. Se houver continuação, mantenha “(continua no primeiro comentário)” no fim da legenda. Na Central, os dois campos ficam em **Feed → Legenda do post**.
+4. Para receber somente o carrossel de um ensaio já publicado, escolha **Só carrossel**, confira a música e a colaboração e confirme o envio. O e-mail separa os trechos para copiar. O Story continua com a legenda curta.
+5. No Instagram, cole a legenda na publicação. Depois de postar, cole a segunda parte como primeiro comentário e fixe-o. Se o e-mail dividir a continuação em mais blocos, publique-os na ordem indicada. O site não faz isso por você.
+
 ## Preparar o Instagram e o WhatsApp
 
 1. Abra **Curadoria → Central editorial**. Para localizar uma pauta, escolha **Todas** e digite parte do título. Para criar uma nova, toque em **+ Criar**. Uma sugestão precisa ser salva para virar rascunho.

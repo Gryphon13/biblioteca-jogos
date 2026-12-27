@@ -1,13 +1,14 @@
+import {comments,continuationWarning} from './supabase/functions/ug-instagram/continuacao.js?v=ug160';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
-import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug159';
+import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug159';
+import {editionText,saveEditionLink,editionMessage,essayCaption,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug160';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug153';
 import {libraryTools} from './cartoes.js?v=ios147';
 import {pageURL,preferredLink} from './compartilhar.js?v=ug156';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug158';
+import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug160';
 import {studioLink} from './links.js?v=ios147';
 import {campaign,taggedLink} from './audiencia.js?v=ug156';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug159';
@@ -397,7 +398,7 @@ export async function mountStudio(root,ctx){
     if(block){
       for(const id of ['studio-reset','studio-approve','studio-archive','studio-save'])$('#'+id).hidden=true;
     }
-    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-wa,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
+    for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-comment,#studio-wa,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
     for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
     if($('#ranking-panel'))$('#ranking-panel').disabled=block||busy||current.status==='archived';
     for(const v of box.querySelectorAll('#rank-score,#rank-award'))v.disabled=block||busy||current.status==='archived';
@@ -658,6 +659,8 @@ export async function mountStudio(root,ctx){
   // O carrossel reutiliza os campos. Confira também as páginas fora da tela.
   function excess(c){
     if((c.rankingVersion||c.grifoId)&&new Blob([JSON.stringify(c)]).size>2195000)return 'As fotos ultrapassam o espaço disponível. Use imagens menores.';
+    const missing=continuationWarning(c);
+    if(missing)return missing;
     if(c.caption.length>2200)return 'Encurte a legenda do feed.';
     if(c.headline.length>(c.extraId?180:64))return 'Encurte o título da arte.';
     if(c.whatsapp?.length>2000)return 'Encurte a mensagem para WhatsApp.';
@@ -834,6 +837,7 @@ export async function mountStudio(root,ctx){
     }
     const caption=fold('Legenda do post <small></small>',$('#feed-caption'),$('#studio-count'),$('#ig-tags'));
     caption.id='ce-caption';
+    if($('#ce-comment'))caption.append($('#ce-comment'));
     fold('Música e colaboração <small></small>',$('#ig-delivery-box'),$('#ig-form')).id='ce-music';
     if($('#ranking-panel')){
       fold('Ranking e versões',$('#ranking-panel'));
@@ -931,7 +935,7 @@ export async function mountStudio(root,ctx){
   }
   function postText({content:c,status,revision}){
     return [(revision==null?'':'Versão '+revision+' · ')+statusNames[status],c.reminderAt?'Lembrete em Brasília · '+dateTime(c.reminderAt):'Sem lembrete',
-      c.kind,c.headline,c.subtitle,c.caption,c.whatsapp,c.storyHeadline,c.storySubtitle,...Object.values(c.music||{}),
+      c.kind,c.headline,c.subtitle,c.caption,c.firstComment,c.whatsapp,c.storyHeadline,c.storySubtitle,...Object.values(c.music||{}),
       ...(c.sources||[]),...c.items.map((item,i)=>[i+1,item.title,item.line,item.tag,item.score,item.award].filter(v=>v!=null&&v!=='').join(' · '))].filter(Boolean).join('\n\n');
   }
   function compare(key,state,local){
@@ -1048,7 +1052,10 @@ export async function mountStudio(root,ctx){
     $('#studio-head').parentElement.hidden=!!page;
     $('.ce-card-title b').textContent=page?'Cartão '+(page+1):'Capa';
     $('#ce-original').hidden=!grifoSource||locked(id)||archived||!!page&&!grifoSource.content.items[page-1];
-    $('#ce-caption summary small').textContent=c.caption.length+' caracteres · '+hashtagCount(c.caption)+' hashtags';
+    const pieces=c.kind==='Contraponto'?comments(c.firstComment):[];
+    $('#ce-caption summary small').textContent=c.caption.length+' caracteres · '+hashtagCount(c.caption)+' hashtags'+(pieces.length?' · '+pieces.length+(pieces.length===1?' comentário':' comentários'):'');
+    if($('#ce-comment-note'))$('#ce-comment-note').textContent=pieces.length>1?'O e-mail separa a continuação em '+pieces.length+' comentários.':
+      pieces.length?'Depois de postar, publique e fixe o primeiro comentário.':c.firstComment==null?'Versão anterior. Confira se a legenda traz o ensaio completo antes de enviar.':'Deixe em branco se a legenda já estiver completa.';
     $('#ce-music summary small').textContent=[musicMode(c)&&c.music?.title,c.inviteProfessional?'Com colaboração':'Só @universo.gryphon'].filter(Boolean).join(' · ');
     $('#ce-music').hidden=sent;
     const arrows=$('.ce-frame').querySelectorAll('button');
@@ -1129,6 +1136,7 @@ export async function mountStudio(root,ctx){
       <canvas aria-label="Prévia do Feed"></canvas>
       <div class="ce-row"><button class="tool" data-prev>‹ Anterior</button><span></span><button class="tool" data-next>Próximo ›</button></div>
       <details><summary>Legenda e publicação</summary><p>${esc(c.caption)}</p>
+      ${c.kind==='Contraponto'?comments(c.firstComment).map((text,i)=>`<strong>${i?'Comentário '+(i+1):'Primeiro comentário para fixar'}</strong><p>${esc(text)}</p>`).join(''):''}
       <p>${esc($('#ce-music summary small').textContent)}</p></details>
       ${grifoFailed?'<small>Não foi possível consultar o link do site. Confira a legenda antes de aprovar.</small>':''}
       <small>A aprovação libera a exportação. A publicação é uma etapa separada.</small>
@@ -1277,6 +1285,7 @@ export async function mountStudio(root,ctx){
       <label id="feed-caption">Legenda do feed<textarea id="studio-text" aria-describedby="studio-count ig-tags" data-counter="studio-length" maxlength="2200" rows="10" ${readonly}>${esc(c.caption)}</textarea></label>
       <small id="studio-count"><span class="char-count" id="studio-length"></span><span id="studio-hashtags"></span></small>
       <small id="ig-tags" role="status"></small>
+      ${c.kind==='Contraponto'?`<label id="ce-comment">Primeiro comentário para fixar<textarea id="studio-comment" rows="8" aria-describedby="ce-comment-note" ${readonly}>${esc(c.firstComment||'')}</textarea><small id="ce-comment-note"></small></label>`:''}
       ${c.whatsapp||c.rankingVersion?`<label>Mensagem para WhatsApp<textarea id="studio-wa" rows="5" maxlength="2000" ${readonly}>${esc(c.whatsapp||'')}</textarea></label>
       ${c.rankingVersion?'<small id="studio-wa-hint"></small>':''}
       <button class="tool" id="studio-copy-wa" type="button">${c.rankingVersion?'Copiar mensagem':'Copiar mensagem aprovada'}</button>`:''}
@@ -1543,6 +1552,10 @@ export async function mountStudio(root,ctx){
     $('#ig-cancel').onclick=()=>enqueue(true);
     $('#studio-head').oninput=()=>{change();preview()};
     let selectedLink=false;
+    if($('#studio-comment'))$('#studio-comment').oninput=e=>{
+      c.firstComment=e.target.value;
+      change();
+    };
     $('#studio-text').onbeforeinput=e=>{
       selectedLink=touchesEditionLink(e.target,c.editionLink,e.inputType);
     };
