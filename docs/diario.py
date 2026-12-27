@@ -48,6 +48,10 @@ def render(day):
              "Fechamento do dia pelo horário de Brasília.", "",
              f"[Abrir o site no GitHub]({BASE}/tree/{sha}) · [Baixar o código]({BASE}/archive/{sha}.zip) · [Manual atual]({BASE}/blob/main/docs/MANUAL.md)", "",
              "## O que mudou", ""]
+    for name, label in (("MANUAL", "Manual naquele dia"), ("DECISOES", "Decisões naquele dia")):
+        path = f"docs/{name}.md"
+        if git("ls-tree", "--name-only", sha, "--", path):
+            lines[4] += f" · [{label}]({BASE}/blob/{sha}/{path})"
     for line in changes.splitlines():
         commit, _, title = line.partition(" ")
         # Não abre discussões, comentários, conteúdo privado ou diffs.
@@ -69,9 +73,13 @@ def render(day):
 def close(folder, today):
     folder.mkdir(exist_ok=True)
     files = sorted(folder.glob("????-??-??.md"))
-    day = datetime.strptime(files[-1].stem,"%Y-%m-%d").date()+DAY if files else today-DAY
+    # Completar também lacunas internas, preservando cada página já publicada.
+    day = datetime.strptime(files[0].stem,"%Y-%m-%d").date() if files else today-DAY
+    present = {f.stem for f in files}
     # Recupera até uma semana perdida por execução, sem reescrever dias fechados.
     for _ in range(7):
+        while day < today and day.isoformat() in present:
+            day += DAY
         if day >= today:
             break
         dest = folder / (day.isoformat()+".md")
@@ -84,9 +92,9 @@ def close(folder, today):
         files.append(dest)
         day += DAY
     lines = ["# Histórico diário do Universo Gryphon","",
-             f"[Manual do site]({BASE}/blob/main/docs/MANUAL.md) · [Histórico técnico]({BASE}/commits/main/)","",
+             f"[Manual do site]({BASE}/blob/main/docs/MANUAL.md) · [Decisões]({BASE}/blob/main/docs/DECISOES.md) · [Histórico técnico]({BASE}/commits/main/)","",
              "Escolha uma data para consultar as mudanças e recuperar o código. As datas seguem o horário de Brasília.",""]
-    for f in reversed(files):
+    for f in sorted(files, reverse=True):
         d = datetime.strptime(f.stem,"%Y-%m-%d")
         lines.append(f"- [{d:%d/%m/%Y}]({f.name})")
     (folder/"README.md").write_text("\n".join(lines)+"\n",encoding="utf-8")

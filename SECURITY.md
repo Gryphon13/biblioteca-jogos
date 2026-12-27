@@ -10,13 +10,13 @@ O cadastro está aberto com confirmação por e-mail no Supabase Auth. A revisã
 
 | Perfil | Acesso previsto |
 | --- | --- |
-| Visitante | Lê fichas publicadas, jogos pela visão `game_cards`, conteúdo aprovado, preços e imagens públicas. Pode compartilhar e guardar metas no navegador. |
+| Visitante | Lê fichas publicadas, jogos pela tabela `game_cards`, conteúdo aprovado, preços e imagens públicas. Pode compartilhar e guardar metas no navegador. |
 | Conta confirmada | Também pode enviar contribuições, avaliações e comentários sujeitos às regras de moderação. |
 | Proprietário | Gerencia acervo, importações, rascunhos, aprovações, canais, divulgação, links, estatísticas e exportações privadas. |
 
 O banco aplica permissões, políticas por linha e validações. As funções de servidor devem conferir a identidade, o papel ou a autorização específica da rotina antes de operações privilegiadas. Ocultar controles na tela é apenas uma conveniência da interface. A chave publicável em `boot.js` identifica o projeto.
 
-As capas públicas podem ser abertas por quem tiver o endereço. Não inclua anotações pessoais, apelidos privados dos grupos, contatos, credenciais, cópias de recuperação ou dados de visitantes em arquivos do site. O histórico do Git pode conter registros anteriores à separação da visão pública. Proteja o perfil do navegador, onde a sessão é armazenada. Em aparelho compartilhado, saia da conta.
+As capas públicas podem ser abertas por quem tiver o endereço. Não inclua anotações pessoais, apelidos privados dos grupos, contatos, credenciais, cópias de recuperação ou dados de visitantes em arquivos do site. O histórico do Git pode conter registros anteriores à separação da visão pública. Proteja o perfil do navegador, onde a sessão é armazenada. Use um perfil de navegador exclusivo para administrar o site. Sair encerra o acesso, mas pode deixar dados da biblioteca no aparelho. Não limpe dados com sincronização pendente.
 
 ## Serviços e automações
 
@@ -29,6 +29,8 @@ As capas públicas podem ser abertas por quem tiver o endereço. Não inclua ano
 
 ## Relatar um incidente
 
+Se o site estiver fora do ar, o responsável deve usar os canais de recuperação dos provedores e o contato alternativo do inventário privado. Leitores podem escrever para universogryphon@gmail.com sem dados confidenciais.
+
 Use **Fale com o Gryphon** no site para enviar uma descrição sem segredos, com horário, página e passos mínimos. Não exponha dados pessoais em uma issue pública. Em caso de credencial exposta, revogue ou substitua a credencial na origem, confira os registros do serviço e revise os acessos. Remover um arquivo de uma versão não limpa cópias anteriores.
 
-Veja também o [manual de operação e recuperação](docs/MANUAL.md).
+Veja também o [plano de recuperação](docs/RECUPERACAO.md).

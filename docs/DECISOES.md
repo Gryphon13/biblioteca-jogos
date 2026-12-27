@@ -1,0 +1,63 @@
+# Identidade e decisões do Universo Gryphon
+
+[Manual](MANUAL.md) · [Funcionamento](FUNCIONAMENTO.md) · [Diário](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) · [Histórico das decisões](https://github.com/Gryphon13/biblioteca-jogos/commits/main/docs/DECISOES.md)
+
+O Universo Gryphon nasceu para organizar um acervo pessoal e compartilhar descobertas. O prazer de cuidar dele também conta como resultado. Uma ideia pode esperar quando o único argumento é que talvez aumente o alcance.
+
+O primeiro levantamento consolida decisões de Fábio disponíveis até **26/12/2026**, com a interface ug155 como referência. Essa é a data do levantamento. Não atribuímos datas inventadas a escolhas anteriores. Os motivos abaixo resumem orientações editoriais. Não são citações nem transcrições privadas. Exemplos de uma edição não criam obrigações para todas as próximas.
+
+## Identidade e escolha de assunto
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-001 | Priorizar utilidade pessoal, prazer de leitura e conservação do acervo. Frequência e audiência ficam a critério do autor. | Antes de propor uma função, explicar quem vai usá-la e o que melhora na experiência. Nunca criar compromisso de postagem. |
+| UG-002 | Consultar Fábio antes de assumir despesa nova. | Manter a autonomia do projeto. Listar cotas, bloqueios e custos eventuais. Uma franquia esgotada deve suspender a ação. |
+| UG-003 | Preservar a voz e as escolhas de Fábio. Distinguir memória, opinião e pesquisa verificável. | Assistência pode organizar, pesquisar e revisar. Não inventar opiniões, citações ou trechos. Em divulgação, confrontar cada trecho com o original escolhido. |
+| UG-004 | Separar coleção, indicação e destaque. | Recomendar um LP não implica possuí-lo. Conferir se o item aparece na seção certa sem inflar o acervo. |
+| UG-005 | Grifo nosso é uma escolha especial sobre qualquer assunto. Uma edição pode cruzar linguagens. | Lateralus é o registro inaugural. SimCity 3000 aproximou jogo e jazz no novo formato. Verificar se o arquivo preserva a edição e a ordem dos cartões. |
+| UG-006 | Grifo Extra é autoral, avulso e independente do Contraponto. | Um acontecimento pode inspirar um texto fora da agenda. Começar privado. Acesso público a ambos os Grifos por Mais, inclusive depois de retirar o destaque. |
+| UG-007 | A Mira reúne escolhas rápidas com comentários pessoais. Reservar o realce para frases significativas. | O excesso de amarelo prejudica a leitura. Conferir a capa estreita e o texto expandido. Os trechos de uma capa passada não fixam uma cota permanente. |
+| UG-008 | Na vitrola é dedicado à música. Excluir LPs infantis das sugestões automáticas, salvo pedido expresso do autor para uma pauta. | Preservar os discos na coleção. Conferir [seleção](../pauta.js) e incluir contexto do artista, disco e gravação quando pertinente. |
+| UG-009 | Buscar informação e fotos específicas, com fonte, crédito, permissão e indicação de recorte. | O especial de Charlie Brown orienta o padrão visual. Em Jogos à mesa, mostrar tabuleiro e peças, explicar regras, jogadores, idade, duração e origem da avaliação. Verificar a edição. Se um dado faltar, não inventar. Reavaliar direitos antes de impulsionar. |
+| UG-010 | Manter o Contraponto como espaço de ensaios, com identidade visual própria e acesso ao Substack. | Preservar original e ampliação. Conferir data original, autoria, música quando escolhida e destino do link. Não duplicar importações de URLs rastreadas. |
+| UG-011 | Distinguir atualidade e permanência. | Trailers podem sair das novidades. Entrevistas, análises e interpretações escolhidas podem ficar no acervo. Considerar português e relevância temática, com espaço para referências estrangeiras. Desafixar não deve apagar o acervo. |
+| UG-012 | Manter o desenho sóbrio, hierarquia de títulos, botões alinhados e navegação previsível. | Verificar celular e computador, texto ampliado, toques e retorno sem perder posição. Respeitar a linguagem visual própria do Contraponto. |
+
+## Publicar é uma decisão
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-013 | Central editorial reúne o trabalho. Original e adaptações têm revisões e destinos próprios. | Reaproveitar pesquisa e imagens sem sobrescrever adaptações. Conferir se uma revisão antiga, ausente ou inacessível bloqueia a divulgação correspondente. |
+| UG-014 | A data é um lembrete em Brasília. Substitui a programação automática anterior. | O autor pode antecipar, mudar ou desistir. Verificar que o horário passa sem disparo. Publicar agora exige confirmação. |
+| UG-015 | Aprovar confirma a revisão. Um ranking salvo pode permitir baixar a arte antes dessa etapa. Receber material por e-mail, enviar ao Instagram e registrar o que já foi postado são operações distintas. | Evitar duplicação. Conferir o destino antes de repetir. Separar publicados de arquivados manuais. |
+| UG-016 | Priorizar nogrifo.com.br quando preservar destino e prévia. Senão, usar o endereço completo correto. | O leitor deve encontrar o assunto prometido. Testar sem login e conferir título e imagem. Na legenda do rascunho, conferir o link da matéria publicada e preservar as adaptações manuais. |
+| UG-017 | Ranking usa o post confirmado da mesma revisão em Story e WhatsApp. Substitui o atalho para a Biblioteca. | Sem confirmação, deixar sem link e avisar. Conferir os dois canais e manter texto editado. No Feed, checar notas, plataforma, fonte e data, sem revelar a classificação na montagem de abertura. |
+| UG-018 | Manter Feed e Story simples. Mostrar os ajustes relevantes para cada formato. | Evitar que o Story exija percorrer o formulário do ranking. Ao voltar ao Feed, preservar cartão e edições. |
+| UG-019 | Carta gratuita, independente do Substack, com convite principal na capa e aprovação individual de cada edição. | Respeitar o interesse do leitor. Usar a data original dos ensaios, subtítulos e comentários disponíveis. Conferir a seleção antes de enviar. Não disparar por calendário. |
+| UG-020 | Remetente próprio autenticado. Substitui a autorização inicial de usar a caixa pessoal. Inscrição confirmada, cancelamento e lista na Brevo. | Não expor o login. Separar endereços do ZIP pessoal. Proteger referências, consentimentos e entregas. Em caso de dúvida sobre a cota ou o destinatário, interromper. |
+
+## Continuidade e manutenção
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-021 | Rascunhos e anotações privadas ficam fora dos arquivos públicos. Preservar texto antes de sair de um editor. | Testar visitante, outra conta e dono. Conferir cópia local quando prevista, descarte, histórico e limites do backup. Páginas antes publicadas podem deixar histórico. |
+| UG-022 | Contar ações e sessões respeitando as limitações de origem. | Um clique não identifica uma pessoa nem prova assinatura. Conferir novas seções, atalhos e links encaminhados. |
+| UG-023 | Usar o prefixo ug nas versões do site, em substituição a ios. | Manter referências antigas como marcos históricos. Ao mudar a interface, conferir importações e cache. |
+| UG-024 | Ensaiar recuperação fora do ambiente real e testar envios com serviços simulados. | Não publicar material de teste nem alterar o acervo ao verificar o projeto. Comparar dados, privacidade, imagens e filas antes de declarar sucesso. |
+| UG-025 | Manter este registro junto do código e um guia acessível ao proprietário. | O histórico diário registra o que mudou. Aqui fica o motivo. A cada mudança relevante revisar as instruções e os exemplos. |
+
+## Como acrescentar uma decisão
+
+1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.
+2. Usar o próximo número livre. Informar data da confirmação, responsável, área, motivo, regra anterior e prova de funcionamento. Explicar a consequência para o usuário.
+3. Quando mudar de ideia, marcar a escolha anterior como substituída e apontar para o novo número. Preservar a razão antiga. Não reutilizar identificadores.
+4. Atualizar o guia afetado e o teste correspondente no mesmo conjunto de mudanças. Incluir o identificador no título público da alteração, sem dados privados. Executar `python3 -B -m unittest discover -s tests -p test_documentacao.py`.
+5. O diário consulta esta página na versão daquele dia. Ele não lê conversas nem deduz intenções. Mudanças feitas fora do GitHub também exigem registro manual, sem valores secretos.
+
+**Modelo para a próxima entrada**
+
+- Identificador e data de confirmação
+- Responsável e situação
+- Necessidade observada e decisão
+- Motivo, exceções e escolha substituída
+- Efeito no site, guia afetado e cenário de teste

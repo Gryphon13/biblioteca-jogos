@@ -2,3 +2,13 @@
 fotos-consulta/
 *.heic
 __pycache__/
+
+# Cópias pessoais e credenciais ficam fora do repositório
+*.zip
+*.bundle
+*.dump
+*.key
+.env
+.env.*
+universo.json
+INVENTARIO-PRIVADO*

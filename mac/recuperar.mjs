@@ -7,15 +7,16 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { columns } from '../supabase/functions/ug-backup/export.js';
 
-const [zip,lib]=process.argv.slice(2);
+const [zip,lib,mode]=process.argv.slice(2);
+if(mode && mode!=='--integral')throw Error('Modo desconhecido');
 if(!zip)throw Error('Informe o ZIP privado.');
 const {PGlite}=await import(lib?pathToFileURL(resolve(lib)):'@electric-sql/pglite');
 const folder=mkdtempSync(join(tmpdir(),'ug-local-'));
-const db=new PGlite();
+let db,failed=false;
 try{
   execFileSync('python3',['-B','-c',`
 from acervo import *
-validate(sys.argv[1],previous=True)
+validate(sys.argv[1],previous=sys.argv[3]!='--integral')
 root=Path(sys.argv[2])
 with zipfile.ZipFile(sys.argv[1]) as z:
     doc=json.loads(z.read('universo.json'))
@@ -25,7 +26,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
         p.parent.mkdir(parents=True,exist_ok=True)
         with p.open('xb') as out:
             out.write(z.read(obj['file']))
-`,resolve(zip),folder],{cwd:import.meta.dirname});
+`,resolve(zip),folder,mode||""],{cwd:import.meta.dirname,stdio:"pipe"});
   const {data,covers,counts,exportedAt}=JSON.parse(readFileSync(join(folder,'universo.json')));
   const recovered={};
   for(const name of ['ug_grifos','ug_grifo_desk','ug_grifo_history']){
@@ -33,8 +34,13 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   }
   if(!Object.hasOwn(counts,'ug_extra')){counts.ug_extra=0;data.ug_extra=[];console.warn('Cópia anterior ao Grifo Extra.')}
   if(Object.keys(counts).length!==Object.keys(columns).length)throw Error('Confira a versão do exportador.');
+  db=new PGlite();
   // Recarregar primeiro as linhas das quais as demais dependem.
-  await db.transaction(async tx=>{
+  if(mode==='--integral'){
+    const {integral}=await import('./integral.mjs');
+    Object.assign(recovered,await integral(db,data,counts));
+    if(counts.cp_replies)console.warn('Respostas preservadas separadamente, sem comentários de terceiros.');
+  }else await db.transaction(async tx=>{
     await tx.exec(readFileSync(new URL('recuperacao.sql',import.meta.url),'utf8'));
     for(const name of new Set(['works','cp_articles','ug_divulgacao','ug_letter_issues',...Object.keys(columns)])){
       const t=(['ug_letter_issues','ug_letter_history','ug_wa_groups'].includes(name)?'private.':'public.')+name;
@@ -55,9 +61,10 @@ with zipfile.ZipFile(sys.argv[1]) as z:
   recovered.covers=covers.length;
   console.log(JSON.stringify({exportedAt,recovered,bytes:covers.reduce((n,c)=>n+c.size,0)}));
 }catch(e){
-  console.error(e.code||'Erro',String(e.message).slice(0,130));
-  process.exitCode=1;
+  console.error(e.message?.startsWith('Ensaio interrompido em ')?e.message:'Falha na recuperação. Confira o arquivo e a versão do exportador.');
+  failed=true;
 }finally{
-  await db.close();
-  rmSync(folder,{recursive:true,force:true});
+  try{await db?.close()}finally{rmSync(folder,{recursive:true,force:true})}
 }
+// O encerramento do PostgreSQL embutido pode redefinir o código de saída.
+if(failed)process.exitCode=1;

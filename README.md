@@ -1,40 +1,26 @@
 # Universo Gryphon
 
-**[Manual do site e recuperação](docs/MANUAL.md)** · [Histórico diário](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) · [Rotinas e falhas](https://github.com/Gryphon13/biblioteca-jogos/actions)
+[Visitar o site](https://www.universogryphon.com.br/) · [Curadoria](https://www.universogryphon.com.br/#painel) · [Histórico por dia](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) · [Rotinas](https://github.com/Gryphon13/biblioteca-jogos/actions)
 
-Na capa, **Grifo nosso** destaca uma obra até a próxima troca. As anteriores ficam no **Arquivo de grifos**. A seleção pessoal continua em **Na mira do Grifo**. Em **Games**, use Indies, Biblioteca, Agenda e Ofertas. Em **Coleções**, escolha Jogos, LPs, Leituras ou Board games.
+O que o Gryphon anda jogando, lendo, ouvindo e assistindo. O site reúne um acervo pessoal, indicações e publicações autorais.
 
-Entre na conta proprietária e abra **Curadoria e aprovações** para revisar rascunhos, cadastrar obras, trocar a escolha, aprovar ou remover contribuições. Para inserir uma edição, edite a ficha existente e acrescente uma linha em Edições. Para fixar uma notícia, use o botão junto da manchete. As indicações ganham a opção de classificação por nota quando alguma obra atinge três votos aprovados.
+## Por onde começar
 
-## No Grifo
+| Preciso de ajuda para… | Abra |
+|---|---|
+| Usar o site, organizar a coleção ou publicar | [Manual ilustrado, passo a passo](docs/MANUAL.md) |
+| Entender onde ficam os dados e como funcionam os serviços | [Como o site funciona](docs/FUNCIONAMENTO.md) |
+| Conhecer as escolhas editoriais e registrar uma decisão | [Identidade e decisões](docs/DECISOES.md) |
+| Recuperar um item, trocar de Mac ou reconstruir o site | [Plano de recuperação](docs/RECUPERACAO.md) |
+| Consultar filtros, capas, métricas e exemplos | [Consulta por assunto](docs/CONSULTA.md) |
 
-Em **Curadoria → Central de links**, crie um atalho permanente ou uma campanha com data final opcional. Escolha uma seção, obra ou texto publicado. O nome do atalho é permanente. Para usar outra grafia, abra os detalhes e escolha **Criar outro atalho**. Você pode trocar o destino ou pausar o link sem apagar a contagem de aberturas.
+## Para manutenção
 
-Escolha o canal antes de copiar e use **Comparar origens** para conferir os resultados. A contagem é de aberturas, não de pessoas. O QR Code tem origem própria e pode ser baixado em PNG. A divulgação gera atalhos para pautas salvas e continua dependendo de aprovação.
+A interface vem da raiz de main no GitHub Pages. As coletas ficam em edicoes e o diário em historico. O banco de dados, a identidade, o armazenamento e os serviços externos têm recuperação separada. Para um projeto vazio, siga [a sequência oficial](docs/RECUPERACAO.md#instalação-em-banco-vazio). Os antigos supabase.sql e universo.sql isolados não instalam a versão atual.
 
-**Integrações** acompanha o domínio curto e os destinos. Enquanto o domínio estiver indisponível, a Central gera novos links pelo endereço do Universo Gryphon. Esses links continuam válidos depois da ativação. Ambos os formatos precisam de JavaScript. Atalhos criados na Central são resolvidos pela página de endereço desconhecido do GitHub Pages e podem não mostrar uma prévia em aplicativos de mensagem.
+Ao trabalhar em cópia local, use servidor local com serviços simulados e saídas externas bloqueadas. Uma cópia do código ainda contém destinos de produção. Nunca use rascunhos privados ou dados de leitores como exemplos. Consulte [segurança](SECURITY.md).
 
-## Biblioteca de jogos
-
-Site estático para GitHub Pages. O catálogo inicial reúne os títulos que consegui identificar com segurança razoável nas fotos. Cada jogo em cada plataforma é um registro independente. Revise os títulos, acrescente os ausentes e ajuste o formato físico/digital: uma foto da biblioteca da PSN não comprova, sozinha, qual licença é sua.
-
-## Usar antes da publicação
-
-Abra a pasta com um servidor local. Clicar diretamente no arquivo HTML pode impedir o navegador de carregar `data/games.json`. O catálogo funciona e salva neste navegador, mesmo antes de configurar a nuvem. O indicador no topo mostra quando a sincronização estiver ativa.
-
-## Ativar sincronização
-
-1. Crie um projeto em [Supabase](https://supabase.com/).
-2. No SQL Editor, execute `supabase.sql`.
-3. A URL do projeto e a chave **publishable** ficam em `boot.js`. Se mudar de projeto, atualize esses dois valores ali. Nunca coloque a chave `secret` ou `service_role` no site.
-4. Em **Authentication → URL Configuration**, informe a URL final do GitHub Pages em **Site URL** e **Redirect URLs**. O link de acesso por e-mail precisa voltar para essa URL.
-5. Publique no GitHub Pages. Entre pelo botão **Sincronizar**. A primeira conexão envia o catálogo inicial e suas alterações locais para sua conta.
-
-No Universo Gryphon, aplique também `universo.sql` após a configuração original. A conta proprietária edita o acervo em **Minha conta → Curadoria e aprovações**. Visitantes recebem fichas sem anotações privadas. Contas com e-mail confirmado enviam sugestões e avaliações para aprovação. O Supabase envia o link e o código de uso único pela Brevo. Os modelos de confirmação e acesso usam `{{ .ConfirmationURL }}` e `{{ .Token }}`. A chave SMTP é configurada apenas no painel. Renove-a antes do vencimento ou após expiração por inatividade e atualize o campo de senha no Supabase. Para retornar ao modo de prévia, desative `communityEmail` e bloqueie novos cadastros no painel. As capas enviadas usam um bucket público e ficam acessíveis por link; não envie fotos privadas inteiras. As fotos originais em `fotos-consulta` não precisam ser publicadas. Antes de criar o repositório público, mova essa pasta para fora do repositório ou mantenha-a ignorada pelo Git.
-
-## Publicar no GitHub Pages
-
-Crie um repositório para esta pasta, envie os arquivos e, nas configurações do repositório, abra **Pages → Build and deployment → Deploy from a branch**. Escolha a branch principal e a pasta **/(root)**. A pasta `fotos-consulta` é ignorada por `.gitignore`.
+Ao mudar uma regra, registre a decisão, atualize o guia correspondente e rode os [testes da documentação](tests/test_documentacao.py). As instruções do [No Grifo](https://github.com/Gryphon13/nogrifo) complementam o plano principal.
 
 ## Capas
 
@@ -42,7 +28,7 @@ No editor de cada jogo, informe uma URL HTTPS, escreva um caminho para uma image
 
 ## Dados
 
-A lista inicial está em `data/games.json`. Após o primeiro acesso, as edições são salvas no navegador e, quando a conta estiver configurada e conectada, no Supabase. O site nunca envia suas fotos originais. Uma entrada de PlayStation e outra de Switch do mesmo jogo podem ter notas e progresso diferentes.
+A lista inicial está em `data/games.json`. Editar jogos exige a conta verificada do proprietário. O navegador conserva as alterações locais e as sincroniza com o Supabase quando conectado. O editor de jogos envia o arquivo escolhido para uma pasta pública. Qualquer pessoa com o link pode abrir a foto. Use uma cópia sem dados pessoais ou localização. Uma entrada de PlayStation e outra de Switch do mesmo jogo podem ter notas e progresso diferentes.
 
 ## Troféus
 
@@ -57,13 +43,3 @@ Com **Versões juntas** (padrão), o mesmo jogo em vários consoles da mesma pla
 O botão **Classificar rapidamente** (só para o proprietário) mostra um jogo por vez entre os que ainda estão sem console, sem formato ou "Para organizar". Na mesma tela dá para marcar console, formato, status, prioridade, nota, campanha, expansões, impressões e escrever anotações. Tudo é salvo na hora; o próximo jogo só abre quando você toca em **Próximo**.
 
 Em todo o site (classificação rápida e editor), tocar numa opção já marcada desmarca, inclusive as estrelas da nota.
-
-## Backup
-
-Em **Minha conta → Backup do Universo Gryphon**, a conta proprietária pode baixar o ZIP com o conteúdo sincronizado e as planilhas. Os botões JSON e CSV logo abaixo continuam exclusivos da biblioteca de jogos. O [manual](docs/MANUAL.md#cópia-pessoal) explica como abrir, conferir e recuperar os arquivos.
-
-O diário público contém apenas referências do GitHub. Os arquivos pessoais permanecem fora do Git.
-
-## Segurança
-
-Veja [SECURITY.md](SECURITY.md) para a revisão OWASP Top 10, os testes feitos e o que é público de propósito.
