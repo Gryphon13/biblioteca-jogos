@@ -2427,6 +2427,22 @@
   "earlyAccess": false
  },
  {
+  "title": "Matcho",
+  "date": "2027-03-03",
+  "platform": "PC, PS5",
+  "url": "https://en.wikipedia.org/wiki/Matcho",
+  "context": "FPS, Quebra-cabeça · FiolaSoft Studio",
+  "summary": "MATCHO is a narrative first-person action adventure.",
+  "studio": "FiolaSoft Studio",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/878210/e86bc17ab2caecdb5864f9d91d3727f2b2065db6/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/878210/cf5fa0de0022415c5f1e6d3eb29ff6646849cb93/ss_cf5fa0de0022415c5f1e6d3eb29ff6646849cb93.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/878210/",
+  "artChecked": "2026-12-28",
+  "steamBR": "2027-03-03",
+  "earlyAccess": false
+ },
+ {
   "title": "Acornia: Mirror Worlds",
   "date": "2027-03-04",
   "platform": "PC, Switch 2, PS5, Xbox Series",
