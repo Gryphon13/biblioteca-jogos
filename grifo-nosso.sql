@@ -37,6 +37,12 @@ returns uuid language plpgsql security invoker set search_path='' as $$
 declare d public.ug_grifo_desk; c jsonb;
 begin
  if private.is_library_owner(auth.uid()) is not true then raise exception 'Acesso restrito'; end if;
+ if action='save' and item is not null and expected is null then
+   insert into public.ug_grifo_desk(id,content) values(item,fields) on conflict(id) do nothing;
+   if not exists(select from public.ug_grifo_desk where id=item and revision=1 and content=fields)
+     then raise exception 'Reabra a edição atual'; end if;
+   return item;
+ end if;
  if action='save' and item is null then
    insert into public.ug_grifo_desk(content) values(fields) returning * into d;
    return d.id;
@@ -84,6 +90,15 @@ begin
    if new.status<>'approved' then return new; end if;
  else
    select content,status='approved' and revision=new.revision into c,approved from public.ug_divulgacao where id=new.post for share;
+   if tg_table_name='ug_envios' and c ? 'grifoId' then
+     if new.manual and new.state='sent' and exists(
+       select from public.ug_divulgacao p join public.ug_grifo_desk d on d.id=(p.content->>'grifoId')::uuid
+       where p.id=new.post and p.revision=new.revision and p.status in ('draft','approved')
+         and (d.revision=(c->>'grifoRevision')::int or exists(
+           select from public.ug_grifo_history h where h.id=d.id and h.revision=(c->>'grifoRevision')::int))
+       for share of p,d
+     ) then return new; end if;
+   end if;
  end if;
  if c ? 'grifoId' and (approved is false or not exists(
   select from public.ug_grifo_desk where id=(c->>'grifoId')::uuid and revision=(c->>'grifoRevision')::int for share

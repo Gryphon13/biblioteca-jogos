@@ -366,6 +366,18 @@ begin
 end $function$;
 revoke all on function private.ng_prepare() from public, anon, authenticated, service_role;
 
+-- As edições do Grifo são instaladas em seguida por grifo-nosso.sql.
+create or replace function private.ng_choice_valid(item text) returns boolean
+language plpgsql stable set search_path='' as $$
+declare ok boolean;
+begin
+ if exists(select from public.picks p join public.works w on w.id=p.work_id where p.id::text=item and w.published) then return true; end if;
+ if to_regclass('public.ug_grifos') is null then return false; end if;
+ execute 'select exists(select from public.ug_grifos where id::text=$1)' into ok using item;
+ return ok;
+end $$;
+revoke all on function private.ng_choice_valid(text) from public, anon, authenticated, service_role;
+
 CREATE OR REPLACE FUNCTION private.ng_public_cards()
  RETURNS jsonb
  LANGUAGE sql
@@ -386,9 +398,18 @@ AS $function$
     'kind',kind) order by created)
    from public.ug_links where slug not in (select slug from hidden) and active and (expires is null or expires>now()) and private.ng_valid(target)
    and not (kind='list' and target ~ '[?&](id|itens|prioridade)=')
- ),'edits',(select coalesce(jsonb_object_agg(c.code,to_jsonb(c)-'code'),'{}') from public.ug_preview_cards c
+ ),'edits',(select coalesce(jsonb_object_agg(c.code,to_jsonb(c)-'code'-'generated_route'-'generated_volumes'),'{}') from public.ug_preview_cards c
    where c.code not in (select slug from hidden)
-   and not exists(select from public.ug_links l where l.slug=c.code and (not active or expires<=now() or not private.ng_valid(target)))));
+   and (exists(select from public.ug_links l where l.slug=c.code and l.active and (l.expires is null or l.expires>now()) and private.ng_valid(l.target))
+        or (not exists(select from public.ug_links l where l.slug=c.code)
+            and c.generated_route is not null
+            and case when c.generated_route like '#obra/series:%' then
+              (select count(distinct v.value) from jsonb_each_text(case when jsonb_typeof(c.generated_volumes)='object'
+                  then c.generated_volumes else '{}'::jsonb end) v join public.works w on w.id=v.key where w.published and w.collected)>=2
+            else private.ng_valid(c.generated_route) end
+            and (c.generated_route not like '#extras/%' or exists(select from public.ug_extra e where e.id::text=substr(c.generated_route,9) and e.published_at is not null))
+            and (c.generated_route not like '#escolhas/%' or private.ng_choice_valid(substr(c.generated_route,11)))))));
+
 $function$;
 revoke all on function private.ng_public_cards() from public, anon, authenticated, service_role;
 grant execute on function private.ng_public_cards() to anon;
@@ -2044,12 +2065,13 @@ begin
  if permalink is not null and permalink !~ '^https://www\.instagram\.com/(p|reel)/[a-zA-Z0-9_-]{4,80}/$' then return null;end if;
  select * into item from public.ug_divulgacao where id=p and revision=v and status in ('draft','approved') for update;
  if not found or exists (select from public.ug_envios where post=p and state not in ('failed','canceled')) then return null;end if;
- if item.status='draft' then
+ -- O registro manual é uma declaração de fato, não uma aprovação do Grifo antigo.
+ if item.status='draft' and not (item.content ? 'grifoId') then
   update public.ug_divulgacao set status='approved' where id=p returning * into item;
  end if;
- insert into public.ug_envios(post,revision,state,due,updated,result,link)
- values(p,item.revision,'sent',now(),now(),'Publicação manual confirmada por você.',permalink)
- on conflict(post) do update set state='sent',revision=excluded.revision,due=now(),updated=now(),result=excluded.result,link=excluded.link,files='{}',container=null,media_id=null
+ insert into public.ug_envios(post,revision,state,due,updated,result,link,manual)
+ values(p,item.revision,'sent',now(),now(),'Publicação manual confirmada por você.',permalink,true)
+ on conflict(post) do update set manual=true,state='sent',revision=excluded.revision,due=now(),updated=now(),result=excluded.result,link=excluded.link,files='{}',container=null,media_id=null
  where ug_envios.state in ('failed','canceled');
  if not found then raise exception 'Já existe um envio';end if;
  return item.revision;
@@ -2271,7 +2293,7 @@ select jsonb_build_object(
  'drafts',(select count(*) from public.works where not published),
  'mail',(select jsonb_build_object('sent',max(created_at) filter(where result='sent'),'failed',max(created_at) filter(where result like 'failure%')) from private.cp_delivery),
  'feed',(select jsonb_build_object('published',max(updated)filter(where state='sent'),'failed',count(*)filter(where state in ('failed','uncertain')),
- 'active',count(*)filter(where state in ('queued','running','sending')),'next',min(due)filter(where state='queued')) from public.ug_envios),
+ 'active',count(*)filter(where state in ('queued','running','sending')),'next',min(due)filter(where state='queued'),'processing',min(updated)filter(where state in ('running','sending'))) from public.ug_envios),
  'studio',(select count(*) from public.ug_divulgacao where status='draft'),
  'games',(select jsonb_build_object('changed',max(updated_at),'total',count(*)) from public.games where coalesce(data->>'deletedAt','')='')
 )
@@ -2479,5 +2501,59 @@ begin
  delete from ug_dispatch.preview_queue where changed=pending;
 end $function$;
 revoke all on function ug_dispatch.refresh_preview() from public, anon, authenticated, service_role;
+
+-- UG-021. Comparar e gravar na mesma transação, sem enviar o texto na URL.
+create or replace function public.ug_update_work(work_id text, expected jsonb, changes jsonb)
+returns jsonb language plpgsql security invoker set search_path = ''
+as $function$
+declare
+  item public.works;
+  current_data jsonb;
+  allowed text[]:=array['kind','title','creator','cover','link','editions','rating',
+    'description','published','collected','genres','reference_cover','recommended',
+    'watched','watch_status','personal_note','personal_mark','services','watch_url','services_date'];
+begin
+  if private.is_library_owner(auth.uid()) is not true then
+    raise exception 'Acesso restrito' using errcode='42501';
+  end if;
+  if jsonb_typeof(expected) is distinct from 'object' or jsonb_typeof(changes) is distinct from 'object'
+     or changes - allowed <> '{}'::jsonb
+     or exists(select from jsonb_object_keys(changes) k where not (expected ? k)) then
+    raise exception 'Confira os campos da ficha';
+  end if;
+  select * into item from public.works where id=work_id for update;
+  if not found then return jsonb_build_object('ok',false); end if;
+  current_data:=to_jsonb(item);
+  -- A mesma gravação já confirmada pode ser repetida se a resposta se perdeu.
+  if exists(select from jsonb_each(changes) c where current_data->c.key is distinct from c.value) then
+    if exists(select from jsonb_each(expected) e where current_data->e.key is distinct from e.value) then
+      return jsonb_build_object('ok',false);
+    end if;
+    item:=jsonb_populate_record(item,changes);
+    update public.works set
+      kind=item.kind,title=item.title,creator=item.creator,cover=item.cover,link=item.link,
+      editions=item.editions,rating=item.rating,description=item.description,published=item.published,
+      collected=item.collected,genres=item.genres,reference_cover=item.reference_cover,
+      recommended=item.recommended,watched=item.watched,watch_status=item.watch_status,
+      personal_note=item.personal_note,personal_mark=item.personal_mark,
+      services=item.services,watch_url=item.watch_url,services_date=item.services_date
+    where id=work_id;
+    if not found then return jsonb_build_object('ok',false); end if;
+  end if;
+  return jsonb_build_object('ok',true,'published',item.published);
+end
+$function$;
+revoke all on function public.ug_update_work(text,jsonb,jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.ug_update_work(text,jsonb,jsonb) to authenticated;
+
+create or replace function public.ug_discard_work(work_id text, expected jsonb)
+returns boolean language plpgsql security invoker set search_path='' as $$
+begin
+ if private.is_library_owner(auth.uid()) is not true then raise exception 'Acesso restrito'; end if;
+ delete from public.works w where w.id=work_id and not w.published and to_jsonb(w)=expected;
+ return found;
+end $$;
+revoke all on function public.ug_discard_work(text,jsonb) from public, anon, authenticated, service_role;
+grant execute on function public.ug_discard_work(text,jsonb) to authenticated;
 
 commit;

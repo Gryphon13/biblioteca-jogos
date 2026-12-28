@@ -134,6 +134,12 @@
 #ug-studio .ce-main,#ug-modal .ce-main{background:var(--cr-blue);color:var(--bg,#10151f);font-weight:700;justify-content:center}
 #ug-studio #ce-more{flex:none;min-width:44px;padding:0 10px}
 .ce-create,.ce-review,#ce-feed-more,#ce-wa,#ce-options,.ce-query details>div{display:grid;gap:12px}
+.ce-choose{grid-template-columns:minmax(0,1fr)}
+.ce-choose label{display:grid;gap:6px;min-width:0}
+.ce-choose :is(input,select){font:inherit;width:100%;min-width:0;min-height:44px}
+.ce-choose .ce-list button{overflow-wrap:anywhere}
+#ce-track-warning{color:var(--cr-amber);font-size:.95em;line-height:1.5}
+#ce-track-warning button{min-height:44px}
 .ce-query{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto;align-items:start;gap:12px;margin:16px 0 12px}
 #ug-studio .ce-query details{padding:0;border:0;margin:0}
 #ug-studio .ce-query :is(summary,[data-kind],[type=search]){min-height:48px;margin:0}

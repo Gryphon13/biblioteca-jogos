@@ -65,7 +65,7 @@ export function cardTools(root,url){
   root.innerHTML='<div class="ug-send"><button type="button" class="tool" data-preview-edit>Ver e editar prévia</button><button type="button" class="tool" data-get-qr>QR Code</button></div><div class="ug-qr"></div>';
   root.querySelector('[data-preview-edit]').onclick=()=>editCard(slug).catch(()=>app.toast('Não foi possível abrir a prévia.'));
   root.querySelector('[data-get-qr]').onclick=async()=>{
-    const {showQR}=await import('./links.js?v=ios147');
+    const {showQR}=await import('./links.js?v=ug167');
     showQR(root.querySelector('.ug-qr'),slug);
   };
 }
@@ -134,7 +134,7 @@ async function editCard(slug){
         if(!blob||blob.size>590000)throw Error('Imagem grande demais. Escolha outra foto.');
         picture=await app.uploadCover(blob,'previa-'+crypto.randomUUID());
       }else if(choice)picture=await choice();
-      await saveCard(code,{alias:name===code?null:name,heading:heading.value.trim()||null,summary:description.value.trim()||null,picture});
+      await saveCard(code,{generated_route:details[code][5]||null,generated_volumes:details[code][6]||null,alias:name===code?null:name,heading:heading.value.trim()||null,summary:description.value.trim()||null,picture});
       status.textContent='Salvo. Aguarde a publicação antes de enviar o novo endereço.';
       cache.clear();
     }catch(err){status.textContent=err.message.startsWith('Esse servidor')?err.message:'Não foi possível salvar. Confira a imagem e a disponibilidade do atalho.'}

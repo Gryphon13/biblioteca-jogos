@@ -58,16 +58,18 @@ Use um perfil de navegador só seu para administrar o site. Mesmo depois de sair
 
 **Livro, LP ou jogo de mesa**
 
-1. Entre na conta e use a **lupa do site** para buscar pelo título ou autor. Confira a obra e suas edições. A busca dentro de **Curadoria → Acervo** procura apenas rascunhos.
+1. Entre na conta e use a **lupa do site** para buscar pelo título ou autor. Confira a obra e suas edições. Em **Curadoria → Acervo**, o campo **Título, autoria ou ISBN** procura rascunhos e fichas publicadas.
 2. Se a obra já existe, abra **Editar ficha**. Para uma nova edição da mesma obra, acrescente uma linha em **Edições**. Para outro volume, crie uma ficha com o nome da série e o número do volume.
 3. Para um título novo, abra **Curadoria → Acervo → Nova ficha**. Confira tipo, título, autoria, capa e se você tem o item ou quer apenas indicá-lo. Para mostrá-lo aos leitores, marque **Confirmo a ficha para publicação**. Para guardá-lo em particular, deixe a opção desmarcada. Toque em **Salvar ficha**.
 4. Reabra a ficha. Para dar sua nota ou escrever um comentário, use **Salvar avaliação**. Em Leituras, **Avaliar série** vale para o conjunto. Abra um volume para avaliar só aquele exemplar.
+
+Se outra aba alterar a mesma informação antes de você salvar, copie o que escreveu, reabra a ficha e compare. Reaplique apenas o que faltar. A nota, o comentário e o grifo formam uma avaliação. Confira os três juntos. Se você só ajustou o link de uma ficha e alguém a retirou do ar, ela continua privada.
 
 **Jogo de videogame**
 
 1. Abra **Games → Biblioteca** e procure por título. Veja quais versões já existem.
 2. Use **Adicionar jogo** para uma nova ficha ou edite a versão existente. Confira console, mídia, progresso, nota e anotações. Salve e aguarde a sincronização.
-3. Para organizar muitos jogos, use **Curadoria → Acervo → Catalogar jogos**. A classificação rápida salva durante a edição. Confira a versão antes de avançar.
+3. Para organizar muitos jogos, use **Curadoria → Acervo → Catalogar jogos**. A classificação rápida salva durante a edição. Confira a versão antes de avançar. Também pode começar em **Nova ficha** e escolher **Game** para abrir o cadastro da Biblioteca.
 
 **Se aparecer um aviso ao salvar um jogo**
 
@@ -78,13 +80,31 @@ Use um perfil de navegador só seu para administrar o site. Mesmo depois de sair
 | Falha na sincronização · salvo aqui | Preserve a cópia deste aparelho. Confira a conexão e a conta. Se persistir, [peça ajuda](#se-algo-der-errado). |
 | Não foi possível sincronizar | A gravação não está confirmada. Anote as mudanças e peça ajuda antes de fechar a página. |
 
+Se aparecer **Armazenamento bloqueado**, copie para uma nota privada o que já escreveu. Nesse navegador, a cópia pode desaparecer ao recarregar. Habilite o armazenamento antes de editar.
+
 Enquanto houver pendência, evite editar o mesmo jogo em outro aparelho ou apagar os dados do navegador. Confira a ficha novamente quando o aviso sumir.
 
-**Excluiu sem querer?** Toque imediatamente em **Desfazer** no aviso, que dura cerca de cinco segundos. Se ele sumiu, anote título, plataforma e horário. Preserve o ZIP e peça recuperação individual pelo identificador. O arquivo completo também guarda jogos marcados como excluídos. Recriar a ficha à mão pode duplicar o registro.
+**O jogo mudou em outro aparelho?**
+
+1. Abra **Curadoria → Acervo → Catalogar jogos** e expanda **Comparar versões** no jogo indicado.
+2. Compare **Neste aparelho** com **No site**. A escolha vale para a **ficha inteira**. Antes de decidir, copie para uma nota privada os trechos que quiser aproveitar da outra versão.
+3. Toque em **Usar a deste aparelho** ou **Usar a do site** e confirme. Aguarde a sincronização. Reabra a ficha, recoloque o que quiser aproveitar e salve.
+
+**Excluiu um jogo sem querer?**
+
+1. Se o aviso ainda estiver visível, toque em **Desfazer**. Se já passou, abra **Curadoria → Acervo → Catalogar jogos → Lixeira de jogos**.
+2. Confira título, console e data de exclusão. Toque em **Restaurar** e confirme. O jogo volta para a Biblioteca com os dados da ficha.
+3. Aguarde a sincronização. Em **Games → Biblioteca**, limpe os filtros e confira a versão. Se não a encontrar, preserve as cópias datadas e siga o [roteiro de recuperação](RECUPERACAO.md#perdi-um-jogo-ou-um-texto) antes de cadastrar de novo.
 
 **Capa com problema?** Use **Acervo → Revisar capas → Verificar imagens**. Confira a edição em **Ver ficha**, escolha **Editar capa** e reveja o resultado. Use só fotos que possam ficar públicas. O editor de jogos envia o arquivo escolhido para uma pasta pública. Qualquer pessoa com o link pode abrir a foto. Use uma cópia sem dados pessoais ou localização.
 
 ## Escolher o que aparece na capa
+
+**O Grifo Extra destacado fica acima do Grifo nosso.** Se acabou de publicar um Grifo nosso e encontrou primeiro o Extra, role a página. Para deixar o carrossel no topo, abra o Extra na Central e escolha **Retirar da capa**. O texto segue no arquivo público.
+
+![Ordem dos blocos da capa, de cima para baixo. Grifo Extra em destaque, Grifo nosso, Contraponto, Mira, totais do acervo, vídeos, notícias e Carta do Grifo.](imagens/ordem-da-capa.svg)
+
+Os blocos podem variar conforme as seleções disponíveis. **Publicar só no arquivo** deixa a edição fora dos destaques.
 
 - **Uma frase sobre um item:** na coleção, toque em **Fixar na Mira**. Escreva o comentário e selecione só as palavras que quer realçar. Se as cinco vagas estiverem ocupadas, confira qual obra sairá antes de confirmar.
 - **Uma notícia ou vídeo:** em **Curadoria → Capa do site**, entre em **Notícias fixadas** ou **Vídeos indicados**. Use **Adicionar por link**, cole o endereço, confira título, assunto, imagem e frase. Se vier da lista do site, use **Fixar na capa** no próprio item.
@@ -94,7 +114,7 @@ Para corrigir, escolha **Editar destaque**. Para trocar a ordem, use **Ordenar n
 
 ## Antes de retomar um texto
 
-Nos editores de **Grifo nosso**, **Grifo Extra**, **Carta** e **Contraponto**, se aparecer uma oferta de recuperação, leia antes de continuar. Ao recusar e voltar a digitar, a próxima gravação local pode substituir a cópia anterior. Se tiver dúvida, recupere e copie o texto para uma nota privada antes de começar outra versão. Salve o rascunho no site para que ele entre no backup.
+Nos editores de **Grifo nosso**, **Grifo Extra**, **Carta** e **Contraponto**, se aparecer uma oferta de recuperação, leia antes de continuar. Se o site já tiver uma versão diferente, confira os dois textos antes de salvar por cima. Ao recusar e voltar a digitar, a próxima gravação local pode substituir a cópia anterior. Se tiver dúvida, recupere e copie o texto para uma nota privada antes de começar outra versão. Salve o rascunho no site para que ele entre no backup.
 
 ## Criar um Grifo nosso
 
@@ -104,7 +124,7 @@ Exemplo de uso: contar em cartões como um jogo apresentou você a um gênero mu
 
 ![No celular, o botão Novo grifo fica ao lado de Arquivo público](imagens/grifo.png)
 
-2. Prepare a capa e acrescente de 1 a 19 cartões. Revise a ordem, o texto, as fotos, as descrições para quem não vê a imagem, créditos e fontes. Se quiser, vincule fichas e uma música.
+2. Prepare a capa e acrescente de 1 a 19 cartões. A edição inteira comporta até 2,17 MB. Se aparecer uma lista de pendências ao publicar ou preparar a divulgação, anote os números dos cartões e confira todos antes de tentar de novo. Revise a ordem, o texto, as fotos, as descrições para quem não vê a imagem, créditos e fontes. Se quiser, vincule fichas e uma música.
 3. Toque em **Salvar rascunho**. Volte à lista e reabra a edição. Em **Prévia**, avance até o último cartão. Use **Versões** para consultar revisões anteriores.
 4. Escolha o destino na tabela abaixo. Antes de confirmar, confira o título e lembre que páginas e imagens públicas podem permanecer no histórico do GitHub.
 5. Depois de publicar, abra **Mais → Grifo nosso** sem login e passe pelos cartões. Para divulgar, use **Preparar divulgação**. Abra a pauta existente para conservar suas adaptações.
@@ -119,13 +139,13 @@ Exemplo de uso: contar em cartões como um jogo apresentou você a um gênero mu
 
 ## Escrever um Extra ou um ensaio
 
-**Grifo Extra** é um texto avulso com foto. Em **Central editorial → Grifo Extra → Novo texto**, escreva título e corpo, escolha a foto e salve o rascunho. Ao reabrir, confira os parágrafos e a imagem. **Publicar** coloca o texto em **Mais → Grifo Extra**. **Destacar na capa** é uma segunda escolha.
+**Grifo Extra** é um texto avulso com foto. Em **Central editorial → Grifo Extra → Novo texto**, escreva título e corpo, escolha **Imagem** e salve o rascunho. A foto é obrigatória para publicar. Você pode deixar o rascunho privado enquanto escolhe a imagem. Ao reabrir, confira os parágrafos e a imagem. **Publicar** coloca o texto em **Mais → Grifo Extra**. **Destacar na capa** é uma segunda escolha.
 
 Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pode ser excluído. Confira o título antes de confirmar. Se o navegador oferecer recuperar alterações locais, compare com a última versão salva antes de escolher.
 
 **Contraponto** reúne os ensaios. Em **Central editorial → Contraponto**, toque em **Editar** na linha do rascunho. Confira o original, a ampliação, a data e os links. Escolha **Salvar rascunho** ou **Enviar para revisão** para continuar depois. **Aprovar e publicar** coloca o ensaio no site. O Substack tem publicação própria. Se a opção mencionar enviar e-mails, leia a confirmação antes de prosseguir.
 
-**Fechamento da publicação no Substack (UG-038).** Antes de publicar no Substack com autorização de Fábio, confira se o ensaio já existe no destino. Após publicar, abra a publicação pública, confira o título e copie seu endereço sem parâmetros de rastreamento. Volte ao original correspondente no site e preencha **Link público do ensaio no Substack**. Se o original já estiver publicado e não houver outras alterações pendentes, use **Aprovar atualização** somente para esse vínculo, sem pedir nova confirmação. Confira na página pública se **Ler no Substack** aponta para o ensaio correto. Se o vínculo já estiver correto, não repita a atualização. Se o original ainda for rascunho, salve-o como rascunho privado. Em caso de link divergente, conflito ou outras alterações pendentes, consulte o autor antes de aprovar. A publicação do original, as demais aprovações, os envios de e-mail e a divulgação continuam exigindo autorização própria.
+**Fechamento da publicação no Substack (UG-038).** Quando você publicar o ensaio no Substack, abra a página que um leitor veria. Copie o endereço, sem as marcas de campanha depois do ponto de interrogação. No site, abra o mesmo ensaio em **Central editorial → Contraponto → Editar** e confira **Link público do ensaio no Substack**. Se já estiver correto, abra **Ler no Substack** no ensaio público e confira o destino. Se o campo estiver vazio e o ensaio já estiver publicado, cole o endereço e salve. Confira se ficou só essa mudança antes de usar **Aprovar atualização**. Se preferir, você já autorizou o Codex a fazer o fechamento somente para esse vínculo quando ele publicar a seu pedido. Se houver outro endereço, conflito ou outras mudanças, compare as versões antes de aprovar. Um original inédito continua como rascunho privado. Publicar, aprovar outras alterações ou enviar material exige autorização própria.
 
 ### Levar o ensaio inteiro ao Instagram
 
@@ -163,6 +183,13 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 
 **Para publicar diretamente**, abra **Música e colaboração** e escolha **Pelo site · confirmar na hora** quando disponível. Confira a revisão e use **Publicar agora** somente se quiser enviar de verdade.
 
+**Para escolher a obra de uma pauta**
+
+1. Na **Central editorial**, toque em **+ Criar → Escolher do acervo**.
+2. Em **Quadro**, escolha **Na vitrola** para LPs, **Jogos à mesa** para jogos de tabuleiro, **Da minha estante** para leituras, **Vale o play?** para filmes, séries ou animes, ou **Fim de semana** para videogames.
+3. Em **Buscar por título ou autor**, digite parte do nome. Toque na obra e confira a edição. Isso prepara uma sugestão nova. Para aproveitá-la depois, toque em **Salvar rascunho**.
+4. Confira os cartões, as fotos e os créditos. Se escolheu **Com trilha sonora · iPhone**, preencha a faixa em **Música e colaboração** antes da revisão.
+
 **Para editar um ranking**
 
 1. Entre em **+ Criar → Criar ranking** ou abra um rascunho. Na aba **Feed**, entre em **Editar cartão** se estiver no celular. Abra **Ranking e versões**, preencha **Categoria** e confira como aparece na capa e no Story.
@@ -170,7 +197,8 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 3. Antes de ordenar, escolha se quer começar pelo primeiro ou pelo último. O número de **Lugar no ranking** fica ao lado do título no computador e abaixo dele no celular. Toque no número para mudar a colocação. Por padrão, uma lista de dez começa pelo décimo colocado e termina com o vencedor. Ou seja, o primeiro cartão depois da capa mostra o décimo lugar. Se preferir abrir com o vencedor, marque **Começar pelo primeiro** antes de ordenar. Essa opção renumera as linhas sem mover os itens e pode mudar o vencedor. As setas movem uma linha por vez.
 4. Notas são opcionais. Use valores de zero até a escala escolhida. Com **Mesma posição para notas iguais**, dois itens podem exibir o mesmo lugar, embora continuem em cartões diferentes. Nesse modo o seletor mostra **Ordem**, a sequência dos itens depois da capa. Se incluir uma pergunta final, preencha o título e o texto dela. Cabem 19 itens, ou 18 com pergunta, além da capa.
 5. Na prévia, a capa conta como cartão 1. Confira as imagens, salve e revise. Quando publicar, registre o endereço na mesma revisão. Até o registro, o Story e o WhatsApp não sugerem o link da lista. Se você colou um endereço na mensagem, confira se ele ainda deve aparecer.
-6. Para voltar a uma edição anterior do ranking, entre em **Ranking e versões → Retomar versão**. Escolha a data, confirme a abertura e revise os cartões. Salve só depois de conferir a ordem e as fotos.
+6. Ao editar o ranking, dê uma pausa e aguarde **Cópia automática salva**. É uma cópia de trabalho no site, separada da versão confirmada. Para guardar a versão que você quer usar, toque em **Salvar rascunho**. Se aparecer **Sem cópia automática**, salve o rascunho e confira se ele ficou guardado antes de sair.
+7. Para recuperar a cópia, abra **Feed → Ranking e versões → Retomar versão**. Procure **Automático** e confira a data e a hora. Para voltar a uma revisão anterior, escolha uma das versões numeradas. Confirme a abertura, revise a ordem e as fotos e só então salve.
 
 **Para conferir o endereço de uma matéria**
 
@@ -212,14 +240,21 @@ A Carta é gratuita e sai de vez em quando. A semana organiza as sugestões. Voc
 1. Entre em **Central editorial → Carta do Grifo**. Confira a semana ou escolha **Edição especial**.
 2. Revise a seleção, o assunto e os textos. Se usar **Atualizar seleção**, confira novamente o que entrou. Toque em **Salvar rascunho**.
 3. Abra **Prévia do e-mail**. Alterne entre **Celular** e **Computador**. Se quiser receber um teste na caixa editorial, volte ao lado de **Salvar rascunho**, escolha **Receber prévia por e-mail** e confira o destinatário.
-4. Para ficar só no rascunho, pare aqui. **Confirmar envio** aprova a versão salva e começa a entrega ao público reservado. Confira a quantidade e a versão antes de confirmar. A edição fica bloqueada e entra no arquivo público após o primeiro aceite.
+4. Para ficar só no rascunho, pare aqui. Para enviar aos leitores, abra **Prévia do e-mail** e role até **depois da prévia**, abaixo do aviso do link de cancelamento. Toque em **Confirmar envio**. Confira o assunto e o número de destinatários do lote na pergunta que aparece. Só confirme se quiser aprovar a versão salva e começar a entrega agora. A edição fica bloqueada e entra no arquivo público após o primeiro aceite.
 5. Se houver interrupção, confira os números antes de tocar em **Retomar pendentes**. A retomada da mesma edição só inclui entregas reservadas que ainda não começaram. Não é preciso atingir o mínimo outra vez. Se houver entregas incertas, peça conferência. Não duplique a edição para tentar de novo.
 
 ## Visitas e comentários
 
 Em **Audiência e links → Acessos ao site**, escolha um período. Uma pessoa pode abrir várias páginas. Compartilhar mede uma ação no aparelho. Leitura estimada usa tempo e avanço no texto. Nenhuma dessas medidas confirma quem recebeu uma mensagem.
 
-Para criar um atalho, entre em **Audiência e links → Central de links**, escolha o destino e o canal, confira a prévia e só então copie ou baixe o QR Code. Teste o endereço sem login.
+**Como criar um link curto**
+
+1. Em **Curadoria → Audiência e links → Central de links**, toque em **＋ Novo link**.
+2. Em **Título**, escreva o nome que vai reconhecer depois. Em **Atalho**, confira o trecho depois de `nogrifo.com.br/`. Use letras minúsculas, números e hífens, por exemplo `noite-de-jogos`. Depois de criar, você pode mudar o destino, mas esse endereço fica fixo.
+3. Escolha **Destino no Universo Gryphon**. Se escolher **Ensaio, jogo ou ficha do acervo**, use **Buscar obra ou ensaio** e confira **Resultado**. Escolha **Permanente** ou **Campanha** e, se quiser limitar a campanha, defina o último dia.
+4. Toque em **Criar link**. Nos **Detalhes**, confira o destino e selecione **Canal de divulgação**. Use **Copiar link** ou **QR Code**. Teste o endereço sem login e confira se a prévia corresponde ao conteúdo antes de compartilhar.
+
+Mesmo depois de escolher **Excluir minhas visitas** no Universo Gryphon, o No Grifo continua contando os cliques nos atalhos.
 
 Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se deve ficar público. Os comentários dos ensaios ficam em **Comentários do Contraponto**. Revise a resposta antes de aprovar.
 
@@ -233,6 +268,8 @@ Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se d
 4. Se você retirou de propósito todas as notícias fixadas, por exemplo, confira se o aviso se refere a elas e à cópia esperada. Toque em **Reconhecer alteração** nessa linha e confirme. Só esse grupo ganha uma nova referência. Depois do último aviso, a próxima cópia sem alerta substitui a última cópia boa no Mac. Os ZIPs datados continuam na pasta.
 5. Se não reconhecer a mudança, preserve os arquivos datados de antes e depois da queda, fora do iCloud. Mesmo um único texto pode ser importante. [Peça ajuda](#se-algo-der-errado) antes de aceitar ou apagar algo. Se a exportação foi recusada, investigue imediatamente.
 6. Se aparecer **Referência inicial**, **não reconheça por conta própria**. O aviso geral abrange 32 totais. Encerrá-lo não altera os números nem fecha os avisos de cada grupo. [Peça ajuda](#se-algo-der-errado) para comparar com uma cópia anterior confiável. Mantenha o aviso aberto até lá.
+
+**O alerta compara quantidades.** Se uma anotação ficar vazia, o jogo continua contando como um registro. Para recuperar o texto, guarde os ZIPs datados de antes e depois da mudança e [peça ajuda](RECUPERACAO.md#perdi-um-jogo-ou-um-texto). Só as versões que chegaram ao site antes da cópia podem estar nela.
 
 Uma redução gradual pode passar sem aviso. Se o ZIP de uma única noite sumir antes de a tarefa registrar o recibo e o total se recuperar na noite seguinte, a queda também pode passar despercebida. Se houver uma suspeita, compare também com um ZIP mais antigo, mesmo quando a tela estiver em dia.
 
@@ -251,7 +288,7 @@ Uma redução gradual pode passar sem aviso. Se o ZIP de uma única noite sumir 
 
 - **Não foi possível sincronizar.** Se não editou nada nem há alterações pendentes, confira a internet e recarregue a página. Se editou algo ou vir “salvo aqui”, preserve esse aparelho e o que digitou antes de pedir ajuda.
 - **O texto não salva.** Mantenha a tela aberta, copie o texto para uma nota privada e confira a cópia. Se houver duas versões, compare antes de reabrir.
-- **O jogo parece ter sumido.** Confira filtros, a conta usada e o aviso de sincronização. Se a exclusão acabou de acontecer, use **Desfazer**.
+- **O jogo parece ter sumido.** Confira filtros, a conta usada e o aviso de sincronização. Se a exclusão acabou de acontecer, use **Desfazer**. Depois, [abra a Lixeira de jogos](#cuidar-do-acervo).
 - **Não sei se um envio terminou.** Consulte o histórico e o destino antes de repetir. Uma falha na tela pode ocorrer depois de o serviço ter aceitado o pedido.
 - **A cópia parece incompleta.** Guarde também a última versão boa. Não tente reinstalar a rotina para eliminar um aviso.
 

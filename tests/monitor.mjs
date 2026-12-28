@@ -76,3 +76,17 @@ assert.equal(backup(1,true).state,'warn');
 const {incidentKey}=await import('../supabase/functions/ug-monitor/signals.js');
 assert.notEqual(incidentKey(backup(1,true)),incidentKey(backup(48,true)));
 assert.equal(backup(1).state,'ok');
+
+const service=(id,feed={},code=200,cards=null)=>summarize({now,desk:{},cp:{},mail:{},feed,games:{}},
+  {mail:{code},cards,report:{checks:{}}}).items.find(x=>x.id===id);
+assert.equal(service('mail',{},401).state,'error');
+assert.equal(service('mail',{},401).alert,true);
+assert.equal(service('mail',{},403).state,'unknown');
+for(const key of ['next','processing']){
+  assert.equal(service('feed',{active:1,[key]:'2026-12-21T09:29:59Z'}).alert,true);
+  assert.equal(service('feed',{active:1,[key]:'2026-12-21T09:30:00Z'}).state,'busy');
+}
+for(const [conclusion,updated_at,alert] of [['success',now,false],['failure',now,true],['success','2026-12-21T06:00:00Z',true]]){
+  assert.equal(service('cards',{},200,{conclusion,updated_at}).alert,alert);
+}
+assert.equal(service('cards').alert,true);

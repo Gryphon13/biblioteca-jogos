@@ -216,13 +216,12 @@ window.fetch=async (input,opts)=>{
     window.slot=selection;window.hiddenMira=excluded;
     return new Response(null,{status:204});
   }
-  if(url.includes('/rest/v1/works?id=eq.disco')&&opts?.method==='PATCH'){
-    window.disco={...window.disco,...JSON.parse(opts.body)};
-    return new Response(null,{status:204});
-  }
-  if(url.includes('/rest/v1/works?id=eq.full')&&opts?.method==='PATCH'){
-    Object.assign(window.anime,JSON.parse(opts.body));
-    return new Response(null,{status:204});
+  if(url.endsWith('/rpc/ug_update_work')&&opts?.method==='POST'){
+    const {work_id,changes}=JSON.parse(opts.body);
+    if(work_id==='disco')window.disco={...window.disco,...changes};
+    else if(work_id==='full')Object.assign(window.anime,changes);
+    else throw Error('Ficha inesperada no teste');
+    return Response.json({ok:true,published:true});
   }
   if(url.includes('/rest/v1/works?'))return Response.json([...(window.anime?[window.anime]:[]),{id:'test',title:'Teste de leitura',editions:['ISBN 8576571552'],kind:'Livro',recommended:true,published:true,collected:true,cover:'https://covers.openlibrary.org/b/isbn/0306406152-L.jpg',rating:5},
     ...[1,2].map(n=>({id:'akira'+n,title:'Akira - Volume '+n,kind:'Mangá',published:true,collected:true})),
@@ -290,8 +289,15 @@ window.fetch=async (input,opts)=>{
     if(opts?.method==='PATCH'){window.slot=JSON.parse(opts.body).escolhas;window.hiddenMira=JSON.parse(opts.body).dismissed}
     return Response.json([{escolhas:window.slot||[],dismissed:window.hiddenMira||[],extras:window.extras||{}}]);
   }
-  if(url.includes('/rest/v1/ug_divulgacao?')&&location.search.includes('reload=1'))
-    return Response.json([{id:'teste-recarga',revision:1,status:'draft',content:{kind:'Na vitrola',headline:'Teste de recarga',caption:'Apenas uma simulação',section:'#colecoes',date:'2026-12-26',items:[{title:'Disco',line:'Exemplo'}]}}]);
+  if(url.includes('/rest/v1/ug_divulgacao?')&&location.search.includes('reload=1')){
+    const content={kind:'Na vitrola',headline:'Teste de recarga',music:{title:'Faixa fictícia'},caption:'Apenas uma simulação',section:'#colecoes',date:'2026-12-26',items:[{title:'Disco',line:'Exemplo'}]};
+    const rows=[{id:'teste-recarga',revision:1,status:'draft',content},
+      {id:'teste-publicar',revision:2,status:'approved',content:{...content,headline:'Alarme de envio',delivery:'automatic'}},
+      {id:'teste-grifo',revision:3,status:'approved',content:{...content,kind:'Grifo nosso',headline:'Registro da publicação',grifoId:'grifo-simulado',grifoRevision:2,section:'#escolhas/grifo-simulado'}}];
+    const filter=new URL(url).searchParams.get('id');
+    return Response.json(rows.filter(r=>!filter||filter==='eq.'+r.id));
+  }
+  if(url.includes('/ug_grifo_desk?id=eq.grifo-simulado'))return Response.json([{revision:3,content:{items:[]}}]);
   if(url.endsWith('/rest/v1/ug_divulgacao')&&opts?.method==='POST')
     return Response.json([{...JSON.parse(opts.body),revision:1,status:'draft'}]);
   if(url.includes('/rest/v1/ug_envios?'))return Response.json(window.sent?[window.sent]:[]);
@@ -317,12 +323,14 @@ window.fetch=async (input,opts)=>{
   }
   if(url.includes('/auth/v1/user'))return Response.json({id:location.search.includes('member')?'member':'${owner}',email:'teste@example.com'});
   if(url.includes('/rest/v1/games?')){
-    if(opts?.method==='POST'){
+    const previous=sample.updatedAt||'2026-01-01T00:00:00.000Z';
+    if(opts?.method==='POST'||opts?.method==='PATCH'){
+      if(opts.method==='PATCH'&&new URL(url).searchParams.get('updated_at')!=='eq.'+previous)return Response.json([]);
       sample=JSON.parse(opts.body).data;
       window.writes.push({data:sample});
-      return new Response(null,{status:204});
+      return Response.json([{id:sample.id,data:sample,updated_at:sample.updatedAt}]);
     }
-    return Response.json([{id:sample.id,data:sample,updated_at:null}]);
+    return Response.json([{id:sample.id,data:sample,updated_at:previous}]);
   }
   if(url.endsWith('/ug-carta')){
     const data=JSON.parse(opts.body);
@@ -350,6 +358,32 @@ if(process.argv[4]==='auditoria'){
   await click('#ce-back');
   assert.equal(await inspect('location.hash'),'#divulgacao');
   assert.equal(await inspect("document.querySelector('#ce-library').hidden"),false);
+  await click('#ce-create');await click('[data-choose-work]');
+  await inspect(`const shows=document.querySelector('.ce-choose select');shows.value='album';shows.dispatchEvent(new Event('change'));
+    const query=document.querySelector('.ce-choose input');query.value='ARTÍSTA';query.dispatchEvent(new Event('input'))`);
+  assert.equal(await inspect("document.querySelector('.ce-choose .ce-list').textContent"),'Disco · Artista');
+  await click('.ce-choose .ce-list button');
+  await until("document.querySelector('#studio-list')?.value.startsWith('acervo-')");
+  assert.ok(await inspect("!document.querySelector('#ce-track-warning').hidden && !document.querySelector('#studio-save').disabled"));
+  await click('#studio-save');
+  await until("document.querySelector('#studio-state').textContent==='Rascunho'");
+  assert.ok(await inspect("document.querySelector('#studio-approve').disabled && document.querySelector('#ce-action').disabled"));
+  await click('#ce-track-warning button');
+  assert.ok(await inspect("document.activeElement.dataset.music==='title'"));
+  await click('#ce-back');
+  await go('divulgacao/teste-grifo');
+  await until("document.querySelector('#studio-alert')?.textContent.includes('Grifo nosso alterado')");
+  assert.ok(await inspect("!document.querySelector('#ig-manual').disabled && document.querySelector('#ig-email').disabled"));
+  await click('#ce-back');
+  await go('divulgacao/teste-publicar');
+  await until("document.querySelector('#ig-form')?.hidden===false");
+  await inspect('window.prompts=[];window.confirm=message=>{prompts.push(message);return false}');
+  await click('#ig-send');
+  assert.deepEqual(await inspect('[prompts.length,prompts[0]?.includes("Alarme de envio"),window.igActions||[]]'),[1,true,[]]);
+  await inspect('window.confirm=message=>{prompts.push(message);return true}');
+  await click('#ig-send');
+  await until("window.igActions?.includes('queue')");
+  assert.deepEqual(await inspect('[prompts.length,window.igActions]'),[2,['status','queue']]);
 }
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?failed=1#painel/catalogar'});
 await until("location.search.includes('failed=1')&&document.documentElement?.dataset.access==='visitor'&&document.body.innerText.includes('Entrar para acessar a curadoria')");

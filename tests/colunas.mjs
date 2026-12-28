@@ -62,6 +62,9 @@ if(process.argv[2]){
     // O atalho inativo não pode reabrir. Os rascunhos e o histórico ficam privados.
     data.ug_links.push({slug:'teste-inativo',title:'Teste',target:'#inicio',kind:'permanent',active:false,
       expires:null,created:date,updated:date,origin:null,custom:false});
+    for(const target of ['#obra/privado','#contraponto/ler/privado']){
+      data.ug_links.push({...data.ug_links[0],slug:'oculto-'+data.ug_links.length,active:true,target});
+    }
     data.games.push({id,data:{id,title:'Teste',notes:'Reservado'},updated_at:date});
     data.ug_divulgacao.push({id:'teste',status:'draft',revision:2,content:{headline:'Teste'},updated_at:date,approved_at:null});
     data.ug_envios.push({post:'teste',revision:1,state:'failed',due:date,updated:date,link:null,collaboration:'solo',manual:false});

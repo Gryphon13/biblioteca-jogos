@@ -13,7 +13,7 @@ Para reunir dois boxes em uma pilha de Leituras, use o mesmo título seguido de 
 | Quero… | Caminho e efeito |
 |---|---|
 | Conferir uma obra | Em **Coleções**, toque na capa ou no título. A ficha reúne os dados editoriais, sua avaliação e os links disponíveis. |
-| Cadastrar uma obra | Depois de entrar, pesquise pelo título ou autor na **lupa do site**. Em **Curadoria → Acervo**, a busca é só de rascunhos. Para uma nova ficha pública, marque **Confirmo a ficha para publicação** antes de salvar. Para outra edição da mesma obra, edite a ficha. Para outro volume de uma série, crie uma ficha e use o mesmo nome da edição seguido de “Volume 2”, por exemplo. |
+| Cadastrar uma obra | Depois de entrar, pesquise pelo título ou autor na **lupa do site**. Em **Curadoria → Acervo**, você também pode pesquisar fichas publicadas e rascunhos por título, autoria ou ISBN. Para uma nova ficha pública, marque **Confirmo a ficha para publicação** antes de salvar. Para outra edição da mesma obra, edite a ficha. Para outro volume de uma série, crie uma ficha e use o mesmo nome da edição seguido de “Volume 2”, por exemplo. |
 | Ver uma série | Em **Leituras**, filtre por tipo, preço ou gênero. Toque na pilha para abrir os volumes encontrados. A capa da frente é a do menor número exibido. Uma busca específica pode retornar o volume sozinho. |
 | Combinar filtros | Use **Gêneros** nos jogos e LPs, **Mecânicas** nos jogos de mesa e **Combinar filtros** nas leituras e indicações. As inclusões dentro do mesmo grupo se somam. Os grupos se cruzam e qualquer exclusão prevalece. Para ver todos os LPs exceto os infantis, marque apenas **Excluir** em Infantil e confirme a contagem. Toque outra vez para desfazer uma marcação. |
 | Compartilhar uma página | No app ou no navegador, toque na seta que sai do quadrado ao lado do título. Qualquer visitante pode compartilhar seções, fichas, grifos e ensaios publicados. Em Independentes, **Compartilhar** abre a opção de enviar [No Dawn](https://nogrifo.com.br/nodawn). |
@@ -48,20 +48,18 @@ Para reunir dois boxes em uma pilha de Leituras, use o mesmo título seguido de 
 | Achar um preço | Use **Com preço**. Toque no valor para ir ao produto. Na pilha, confira o número do volume junto ao preço. O verde indica desconto. Veja a edição, o estado, o frete e os tributos na loja. |
 | Marcar vários consoles | Em **Curadoria → Acervo → Catalogar jogos**, marque PS4, PS5, Switch ou outros consoles na mesma ficha. Toque novamente para desmarcar. A escolha também aparece no card e em Editar. O jogo participa de cada filtro selecionado. A ficha compartilha formato, prioridade, nota e progresso. Use versões separadas se precisar de dados independentes. |
 | Acompanhar uma oferta | Abra **De olho** na ficha. Visitantes guardam as metas no navegador. A conta proprietária sincroniza as suas e pode receber e-mail. Em **Games → Ofertas**, “Do meu acervo” limita a seleção. |
+| Recuperar um jogo | Em **Curadoria → Acervo → Catalogar jogos**, abra **Lixeira de jogos**. Confira a versão, toque em **Restaurar**, confirme e aguarde a sincronização. |
+| Resolver conflito de jogo | Em **Catalogar jogos**, toque em **Comparar versões**. [Guarde os trechos importantes](MANUAL.md#cuidar-do-acervo) antes de escolher a ficha inteira. |
+| Encontrar um favorito do acervo | No mesmo navegador e aparelho em que marcou a obra, abra **Favoritos → Tudo**. |
 | Completar jogos | Em **Curadoria → Acervo → Catalogar jogos**, escolha a fila. Versões agrupadas continuam com notas, plataformas e progresso individuais. |
 | Alterar a capa | Em **Curadoria → Central editorial → Grifo nosso**, use **Publicar na capa**. O arquivo guarda as anteriores. Use **Fixar na Mira** nos cartões das coleções para destacar uma obra em **Na mira do Grifo**. |
 | Editar o que o site recomenda | Em **Curadoria → Integrações → Fontes de notícias**, confira se aparece **Falha na coleta**. Os estados **Ativo** e **Pausado** ficam em **Canais de vídeo**. Em **Notícias fixadas**, desafixar libera espaço na seleção. **Conexões** reúne relações entre obras para revisar. |
 | Publicar ou moderar | Revise **Comunidade**, **Contraponto** e **Central editorial** separadamente. Antes de repetir um envio, confira a publicação no destino. Uma aprovação no site não publica por si só um texto no Substack. |
-| Compartilhar | Em **Central de links**, escolha o destino e o canal. Confira o endereço curto em uma janela sem login. Em **Acessos ao site**, consulte a origem e as seções visitadas. |
+| Compartilhar | Em **Central de links**, toque em **＋ Novo link**. Preencha título, atalho, destino e tipo, toque em **Criar link** e escolha o canal nos detalhes. Confira o endereço curto em uma janela sem login. Em **Acessos ao site**, consulte a origem e as seções visitadas. |
 
 ## Alternativas para as capas de Leituras
 
-A capa anterior fica disponível para revisão no mesmo navegador. O editor de Leituras tenta gerar WebP de até 1200 e 280 pixels quando o aparelho permite. Se faltar a miniatura, a lista usa a maior.
-
-1. Preservar a capa que a Curadoria escolheu ou enviou e dar prioridade a ela.
-2. Para edições com ISBN, tentar a Open Library e depois uma segunda fonte correspondente à mesma edição. Validar carregamento, dimensões e imagens genéricas. Marcar como referência uma capa de outra edição.
-3. Se as fontes falharem, mostrar título e autor e incluir a ficha em Revisar capas. Permitir o envio de uma foto própria. Gerar duas versões WebP dos envios autorizados, uma para a lista e outra para a ficha, dentro da cota disponível. Evitar copiar imagens de terceiros em massa.
-4. Validar em uma amostra com uma das fontes bloqueada antes de ampliar. Preservar créditos, links de origem e possibilidade de voltar à capa anterior.
+Ao encontrar outra edição, confira o ISBN e compare capa e autoria. Se faltar a imagem certa, use **Editar capa** e escolha uma foto própria. A capa anterior fica disponível para revisão no mesmo navegador. Entenda [como o site procura capas](FUNCIONAMENTO.md#capas-e-avaliações).
 
 ## Exemplo de revisão de capa de filme
 
@@ -84,6 +82,10 @@ Em **Curadoria → Capa do site → Na mira do Grifo** busque um título, acresc
 **Salvar para depois** só aparece para um ensaio já publicado e guarda as artes e as legendas em particular. Para enviar, escolha carrossel, Story ou ambos e confirme. O horário de aceite indica que o serviço aceitou o pedido daquela versão. Confira a caixa de entrada antes de repetir. Um envio pelo Gmail fora da Central não aparece nesse histórico. Não há nova publicação no site, no Substack ou no Instagram. O registro de postagem continua manual.
 
 **Tema da semana** fica na Central editorial. Escolha um ensaio publicado e prepare a sugestão. Confira o carrossel, as conexões aprovadas, a legenda curta do Story e a mensagem para WhatsApp. Salve o rascunho e aprove antes de copiar ou exportar. A geração não agenda nem envia nada. O link do ensaio pode levar ao Substack. A Carta tem inscrição própria. Em Acessos, a leitura é estimada com 30 segundos de texto visível e avanço de pelo menos 75%. O clique de saída não comprova assinatura. O total de visitas por links soma as origens do proprietário e dos leitores, sem contar grupos duas vezes.
+
+## Escolher o tema de uma pauta
+
+Em **Central editorial → + Criar → Escolher do acervo**, selecione o quadro, procure uma obra pelo título ou autor e toque nela. A nova sugestão só vira rascunho quando você salva. A seleção manual pode incluir um disco infantil. A escolha automática de **Na vitrola** deixa esses discos de fora. Ao pedir uma trilha pelo iPhone, preencha **Nome da faixa** antes de revisar. Veja [o roteiro de divulgação](MANUAL.md#preparar-o-instagram-e-o-whatsapp).
 
 ## Lembretes de divulgação
 
@@ -119,7 +121,7 @@ Na sua conta, entre em **Indicações → Minha lista** e use **Fixar na capa** 
 
 Com sua conta de proprietário, abra a ficha do LP, da leitura ou do jogo de mesa para escolher a nota e escrever o comentário. O botão **Salvar avaliação** mantém a janela aberta. A seta no alto volta um passo, inclusive de um volume à pilha e da edição à ficha. O × fecha a ficha. Em **Fixar na capa**, as estrelas são opcionais. O comentário é público e único para a ficha e a Mira. Selecione uma parte e toque em **Grifar trecho selecionado**. Mudar o texto limpa o grifo anterior. Desafixar preserva a avaliação. Uma série ou um jogo com várias versões recebe uma avaliação do conjunto, independente das avaliações individuais e das anotações privadas.
 
-As médias de leitores da Open Library usam o ISBN cadastrado. As médias de ouvintes do MusicBrainz usam o artista e o álbum. A ficha mostra a data da consulta e o link para a fonte. O arquivo de notas é uma fotografia dessa consulta. Para atualizar, execute `python3 referencias/coletar.py` na raiz e publique o arquivo gerado com a próxima versão.
+Em livros, confira se o ISBN corresponde à edição que você tem em mãos. Em LPs, confira o artista e o nome do álbum. As avaliações externas mostram a data da consulta e a fonte.
 
 Na capa e no topo de **Na mira do Grifo**, toque no lápis no canto superior esquerdo do cartão para **Editar frase e grifo**. **Salvar alterações** mantém a posição de uma obra fixada. Para uma indicação automática, **Salvar e fixar** ocupa a próxima vaga com essa obra e mantém as demais automáticas. **Cancelar** mantém a seleção e o texto anteriores.
 
@@ -141,9 +143,9 @@ Em links novos, essa escolha define a imagem da publicação. Em itens que já e
 
 Quando o endereço já está na lista, o formulário mostra o título e a fonte. Use **Fixar na capa** para escolher a frase e o grifo. Se as quatro vagas estiverem ocupadas, escolha qual destaque substituir. Se o conteúdo já estiver na capa, use **Editar destaque**. O Grifo reconhece variações do mesmo link do YouTube e desconsidera parâmetros comuns de campanha nas notícias.
 
-Para um link novo, revise as sugestões antes de publicar. Se você trocar o endereço, o formulário mantém os campos que você editou e descarta as sugestões antigas. Quando o site de origem bloqueia a consulta ou falta alguma informação, complete os dados à mão. Sem data, vale o dia de inclusão. Marque **Fixar também na capa** para abrir o editor do destaque. Colar o endereço não publica nada. O link permanece na lista depois das próximas coletas. O backup privado inclui os links e as escolhas em universo.json.
+Para um link novo, revise as sugestões antes de publicar. Se você trocar o endereço, o formulário mantém os campos que você editou e descarta as sugestões antigas. Quando o site de origem bloqueia a consulta ou falta alguma informação, complete os dados à mão. Sem data, vale o dia de inclusão. Marque **Fixar também na capa** para abrir o editor do destaque. Colar o endereço não publica nada. O link permanece na lista depois das próximas coletas. O backup privado inclui os links e as escolhas.
 
-Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
+Um ensaio aberto pelo link da prévia pode mostrar **Abrir no Universo Gryphon**. Use o botão para voltar à leitura com os controles do site.
 
 ### Do Gryphon para o Substack
 
@@ -151,7 +153,7 @@ Em **Curadoria → Audiência e links → Acessos ao site**, escolha o período 
 
 Uma leitura estimada exige 30 segundos de texto visível e avanço de pelo menos 75%. O percentual indica quantas dessas leituras tiveram pelo menos um clique em qualquer um dos dois botões na mesma abertura. Vários cliques contam separadamente no total. Eles não comprovam que a página carregou, que alguém assinou ou quantas pessoas diferentes visitaram o Substack.
 
-O editor guarda o endereço limpo. Na saída para o Substack de Fábio, os botões informam apenas a origem do site e usam os parâmetros públicos `utm_source=universogryphon.com.br`, `utm_medium=referral`, `utm_campaign=contraponto` e `utm_content` com a ação e a identificação pública do ensaio ou da seção. O painel do Substack pode agrupar visitas ou não identificar a origem. O canal de chegada ao Gryphon é mantido por categoria na aba durante a visita, com intervalo de 30 minutos. A identificação do grupo e a URL de entrada não são repassadas. A conta proprietária reconhecida e navegadores com métricas desativadas ficam fora da medição do Gryphon.
+O canal indicado no painel ajuda a entender de onde veio a visita. Ele não identifica a pessoa que clicou.
 
 ### Revisão da escrita
 
@@ -164,10 +166,8 @@ Os campos de escrita usam a verificação ortográfica do navegador em portuguê
 A Carta é gratuita e ocasional. As semanas ajudam a organizar as sugestões, sem compromisso de envio. **São necessárias pelo menos 10 inscrições confirmadas para começar uma edição destinada aos leitores.** Abaixo desse mínimo, o autor ainda pode preparar uma edição, receber uma prova e retomar as reservas de uma edição já iniciada. Respeite a cota gratuita. Uma compra de créditos adicionais da Brevo exige nova autorização explícita de Fábio.
 
 - **Curadoria → Central editorial → Carta do Grifo** abre a edição da semana iniciada na segunda-feira em Brasília. A sugestão usa os últimos sete dias da data original do ensaio, inclui subtítulo, trilha, escolhas da Mira, vídeos e notícias com comentários. **Atualizar seleção** substitui os blocos após confirmação e mantém a abertura e a despedida. Arraste os títulos ou use Subir e Descer. Confira promoções e datas de validade. O histórico guarda as 12 versões anteriores de cada edição.
-- **Salvar rascunho** não envia nem publica. **Receber prévia por e-mail** exige confirmação e usa só a caixa editorial universogryphon@gmail.com. **Confirmar envio** aprova a edição salva, reserva o público e inicia até 20 entregas por lote. Confira sempre o número da confirmação. Só a primeira aceitação pela Brevo libera a edição no arquivo público e seus atalhos de divulgação. As entregas e os cliques dos últimos 30 dias vêm da Brevo por edição. Cada semana tem seis espaços extras para edições especiais. A data de um espaço identifica a edição e não agenda um envio.
-- A lista **Carta do Grifo** na Brevo (número 3) é independente do Substack. O pedido expira em 48 horas e o endereço cifrado está no fragmento do link de confirmação. Só a confirmação inclui o contato. O banco da Carta guarda o identificador da Brevo, uma referência protegida, datas e códigos. O cancelamento retira a inscrição dessa lista e remove o registro local. O limite é de 12 pedidos por rede por hora e 60 por dia no total.
-- Se houver perda do banco, a lista pode ser consultada ou exportada no painel de contatos da Brevo. O backup pessoal do acervo não inclui os leitores. Restaure os dados privados de consentimento e de entregas com uma cópia protegida do banco antes de retomar um envio. A lista sozinha não recupera os códigos de cancelamento nem comprova o estado de cada entrega. Na falta desse histórico, mantenha os envios pausados e reconcilie as inscrições. A troca da chave de serviço exige atualizar as referências protegidas e invalida confirmações em andamento.
-- A Carta fica pausada até confirmar o domínio e o remetente carta@universogryphon.com.br na Brevo. As respostas vão para universogryphon@gmail.com. Só depois da verificação habilite authenticated na linha de private.ug_letter_sender. Em caso de interrupção, **Retomar pendentes** na edição iniciada exige confirmação e aceita apenas os envios ainda reservados. Os que já começaram ou têm resultado incerto ficam fora da retomada.
+- **Salvar rascunho** não envia nem publica. **Receber prévia por e-mail** exige confirmação e usa só a caixa editorial universogryphon@gmail.com. No fim de **Prévia do e-mail**, **Confirmar envio** aprova a edição salva, reserva o público e inicia até 20 entregas por lote. Confira sempre o número da confirmação. Só a primeira aceitação pela Brevo libera a edição no arquivo público e seus atalhos de divulgação. As entregas e os cliques dos últimos 30 dias vêm da Brevo por edição. Cada semana tem seis espaços extras para edições especiais. A data de um espaço identifica a edição e não agenda um envio.
+- A Carta e o Substack têm listas separadas. Para retomar um envio, confira o histórico e use **Retomar pendentes** somente na edição que já começou. Em caso de entrega incerta, consulte o [roteiro de recuperação](RECUPERACAO.md#brevo-e-carta-do-grifo).
 
 ## Mais opções de distribuição e leitura
 
@@ -175,8 +175,9 @@ A Carta é gratuita e ocasional. As semanas ajudam a organizar as sugestões, se
 - **Central de links** reúne prévias, QR Codes e avisos. O No Grifo atualiza os cartões por uma rotina própria. Até a geração de uma prévia, o compartilhamento pode usar o endereço longo. Acessos, leituras estimadas e saídas para o Substack são métricas distintas.
 - Em **Vídeos**, marque Guardar no acervo de vídeos ao cadastrar ou editar. O acervo continua disponível depois que o vídeo deixa as novidades. Fixar ou soltar na capa é independente dessa escolha.
 - Na capa, o convite de assinatura é o da Carta. A página do Contraponto mantém o acesso ao Substack. Em telas de até 760 px, **Ler mais** expande um comentário longo sem abrir a obra.
-- Em **Leituras**, use **Avaliar série** dentro da ficha da série ou abra um volume para avaliá-lo separadamente. As médias públicas de leitores vêm da Open Library, por ISBN. Em jogos de mesa, as médias são do BoardGameGeek, de 0 a 10, com data e votos na ficha. A base é histórica, conforme os [dados de setembro de 2025](https://www.kaggle.com/datasets/chik0di/board-games-dataset-complete-features) e a [tabela de dezembro de 2023](https://github.com/Board-Game-Buddy/board-game-geek-data/blob/main/db/data/board_games.csv) para Exploding Kittens. Para atualizar, conferir jogo e edição e registrar em referencias.json o identificador BGG, a média, os votos e a data da base.
-- Em **Central editorial → + Criar → Criar ranking**, preencha **Categoria** em **Feed → Ranking e versões** para identificar o tema da capa e do Story. Toque no item para editar título, foto ou nota. Use as setas ou arraste para reordenar. A capa individual acompanha o item escolhido. O aviso de foto ausente usa o número do cartão e conta a capa como 1. Até 19 itens, ou 18 com pergunta final. A cópia automática fica em **Retomar versão**. Salve para confirmar a edição, baixe o ZIP e publique manualmente. Em seguida registre o link do Instagram na Central. Duplicar um modelo cria um rascunho privado.
+- Em **Leituras**, escolha **Avaliar série** para o conjunto ou abra um volume para avaliá-lo separadamente. A ficha pode mostrar sua avaliação e uma média externa. Em jogos de mesa, a nota do BoardGameGeek vai de 0 a 10. Confira a data da consulta.
+
+- Em **Central editorial → + Criar → Criar ranking**, preencha **Categoria** em **Feed → Ranking e versões** para identificar o tema da capa e do Story. Toque no item para editar título, foto ou nota. Use as setas ou arraste para reordenar. A capa individual acompanha o item escolhido. O aviso de foto ausente usa o número do cartão e conta a capa como 1. Até 19 itens, ou 18 com pergunta final. Aguarde **Cópia automática salva**. Para recuperar, abra **Retomar versão** e escolha **Automático** pela data e hora. Salve para confirmar a edição, baixe o ZIP e publique manualmente. Em seguida registre o link do Instagram na Central. Duplicar um modelo cria um rascunho privado.
 
 ## Busca única
 
@@ -190,7 +191,7 @@ Em telas estreitas, os botões **Anterior** e **Próximo** ficam abaixo da image
 
 Em **Curadoria → Central editorial → Grifo nosso**, abra um rascunho ou escolha **+ Novo grifo**. Prepare a capa e de 1 a 19 cartões. Você pode trocar a ordem, ajustar fotos, descrever as imagens, indicar fontes e vincular fichas e uma música. O limite da edição é 2,17 MB. Confira a **Prévia** antes de publicar. O editor oferece recuperação neste aparelho e o botão **Versões** dá acesso às revisões anteriores. O backup privado inclui a mesa, as versões e as publicações.
 
-**Publicar na capa** substitui o destaque. **Publicar só no arquivo** deixa a edição acessível por **Mais → Grifo nosso**. **Retirar da capa** mantém o endereço público. **Voltar para rascunho** remove a publicação e pede nova geração das prévias. Uma cópia pode permanecer no histórico do repositório público. O destaque original fica como registro histórico no arquivo.
+**Publicar na capa** substitui o Grifo nosso em destaque. Se houver um Grifo Extra destacado, ele continua acima do carrossel. [Veja a ordem da capa](MANUAL.md#escolher-o-que-aparece-na-capa). **Publicar só no arquivo** deixa a edição acessível por **Mais → Grifo nosso**. **Retirar da capa** mantém o endereço público. **Voltar para rascunho** remove a publicação e pede nova geração das prévias. Uma cópia pode permanecer no histórico do repositório público. O destaque original fica como registro histórico no arquivo.
 
 **Preparar divulgação** usa a mesma sequência de imagens e textos na Central. Escolha **Abrir a existente** para preservar adaptações ou **Criar outra com o texto atual** para aproveitar a nova revisão. Revise a legenda e o Story separadamente. Alterar a edição exige nova revisão antes do envio. A publicação no site e a divulgação são independentes. Os links da edição entram em circulação após a publicação. A Carta sugere edições públicas dos últimos sete dias.
 
@@ -204,15 +205,7 @@ Depois de salvar, escolha **Publicar** na Curadoria. É preciso ter título, tex
 
 O menu do aparelho recebe somente o endereço. A opção de WhatsApp no diálogo do site separa o convite do link por uma quebra de linha. A lista preparada pelo proprietário continua sendo enviada como texto único.
 
-A primeira página da visita envia só o código do idioma principal a `ug_count`. A métrica `language` agrega totais por dia em `private.ug_detail`. A versão anterior da função continua aceitando páginas sem idioma. Não há preenchimento retroativo.
-
-A função `ug_wa_groups` exige a conta proprietária. `private.ug_wa_groups` guarda os apelidos privados e os códigos de divulgação. Os atalhos com `via=wa` repassam o código `g`, removido ao chegar ao site. `ug_share` incrementa o total e o subconjunto por grupo na mesma transação. `private.ug_wa_counts` contém apenas totais diários por código, categoria e título. Códigos desconhecidos não criam grupos. O relatório privado `ug_shares` desconta os grupos identificados do total do WhatsApp na apresentação de “Sem grupo”. O ZIP leva o cadastro dos grupos, sem as estatísticas.
-
-A função `ug_share` agrega dia de Brasília, método, tipo e título público em `private.ug_share_counts`. A leitura `ug_shares` exige a conta proprietária. A contagem começa com a atualização e respeita a opção de desativar métricas. Não inclui o envio pela Central, o uso da barra do navegador nem a lista privada. Cancelamentos que o aparelho informa ao site ficam de fora.
-
-Uma visita pelo domínio principal com a marca `via=ig` é atribuída ao Instagram quando não há outra campanha reconhecida. Essa marca, sozinha, não identifica qual Story originou a visita. Na capa, o convite para o **No radar** aparece também nessa entrada.
-
-Os links internos gerados pelos visitantes recebem `via=leitor`. O redirecionamento `ir/go.js` também está no repositório do No Grifo como `go.js`. O endereço de destino perde o marcador ao abrir. A hora da última visita fica na aba, com intervalo de 30 minutos. Uma nova sessão com esse marcador entra como `visit`, separada das ações. As divulgações da conta proprietária usam `via=grifo` e as destinadas ao WhatsApp usam `via=wa`. O No Grifo traduz os códigos explícitos de campanha da Central para `via=grifo` com a origem do canal. O relatório reúne `owner` e `owner_wa` no total da curadoria e destaca o subconjunto `owner_wa`. A origem WhatsApp sozinha, sem marca de divulgação, não atribui uma visita à conta proprietária. Os títulos vêm de páginas conhecidas ou de botões públicos, sem copiar filtros livres. Se a ficha, o grifo ou o ensaio não carregar a tempo, a contagem usa uma descrição genérica. Um link encaminhado mantém o marcador. Ele não identifica pessoas nem confirma a origem de cada mensagem.
+Uma visita pode incluir várias leituras. Compartilhar um link não comprova a entrega da mensagem. Se o destinatário encaminhar o link a um amigo, o endereço conserva a marca original. **Excluir minhas visitas ao Universo Gryphon neste navegador** não impede a contagem dos cliques nos atalhos de nogrifo.com.br. Para saber mais, leia [como as visitas são medidas](FUNCIONAMENTO.md#visitas-e-compartilhamentos).
 
 ## Marcos anteriores ao diário
 

@@ -26,7 +26,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_tables where schemaname in '+app,61);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,108);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,111);
   await count('pg_policies',71);
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',26);
   await count('cron.job where not active',15);
@@ -82,6 +82,11 @@ if(process.argv[2]?.endsWith('index.js')){
   await run('delete from ug_dispatch.preview_queue; delete from ug_dispatch.cards_queue','isolar filas');
   await run("set role authenticated","dono");
   const saveGrifo=async(action,id=null,version=null,title='Texto')=>(await db.query("select public.ug_grifo_edit($1,$2,$3,$4) id",[action,id,version,JSON.stringify({headline:title,caption:"não publicar",albumCover:{scene:"data:image/jpeg;base64,/9j/"},items:[{title,line:"Texto",scene:"data:image/jpeg;base64,/9j/"}]})])).rows[0].id;
+  const repeated='00000000-0000-4000-8000-000000000024';
+  assert.equal(await saveGrifo('save',repeated),repeated);
+  assert.equal(await saveGrifo('save',repeated),repeated);
+  await assert.rejects(()=>saveGrifo('save',repeated,null,'Outro'));
+  await saveGrifo('delete',repeated,1);
   const g1=await saveGrifo('save'),g2=await saveGrifo('save');
   await run('reset role','filas privadas');
   await count('ug_dispatch.preview_queue',0);
@@ -110,6 +115,17 @@ if(process.argv[2]?.endsWith('index.js')){
   await saveGrifo('save',g1,1,'Revisão');
   await assert.rejects(()=>db.exec("update public.ug_divulgacao set status='approved' where id='teste-grifo'"));
   await assert.rejects(()=>saveGrifo('feature',g1,1));
+  await db.exec('begin; reset role;set role service_role');
+  for(const status of ['approved','draft']){
+    if(status==='draft')await db.exec("update ug_divulgacao set status='draft' where id='teste-grifo'");
+    const rev=(await one("select revision from ug_divulgacao where id='teste-grifo'")).revision;
+    const manual=()=>one(`select public.ug_feed_manual('teste-grifo',${rev},null,'solo') as v`);
+    assert.equal((await manual()).v,rev);
+    await count("ug_envios where post='teste-grifo' and manual and state='sent'",1);
+    assert.equal((await manual()).v,null);
+    await db.exec("delete from ug_envios where post='teste-grifo'");
+  }
+  await db.exec('rollback');
   await count('ug_grifo_history',1);
   await saveGrifo('feature',g2,1);
   await count('ug_grifos where featured',1);
@@ -150,8 +166,10 @@ if(process.argv[2]?.endsWith('index.js')){
     assert.equal(JSON.stringify(cards.edits).includes('Título alternativo'),visible);
   }
   await checkCards(false);
+  await db.exec('begin');
   await run(sql('ug164-cartoes'),'atualização dos cartões públicos');
   await checkCards(false);
+  await db.exec('rollback');
   await db.exec("update ug_divulgacao set status='approved' where id='pre-publicacao'");
   await checkCards(true);
   await db.exec("update ug_divulgacao set status='draft' where id='pre-publicacao'");
@@ -214,9 +232,44 @@ if(process.argv[2]?.endsWith('index.js')){
     await count("ug_links where origin='post:pausa' and target='#mesa'",1);
   }
   await revisedCards();
+  await db.exec(`reset role;
+    update auth.users set email='owner@example.invalid',email_confirmed_at=now();
+    insert into cp_comments(article,message) values('exemplo','Comentário de teste');
+    insert into cp_images(article,position,jpeg) values('exemplo',0,'foto');
+    insert into ug_preview_cards(code,heading) select slug,'Personalizado' from ug_links where origin='cp:exemplo';
+    insert into ug_preview_cards(code,heading,generated_route) values('gerado','Gerado','#contraponto/ler/exemplo');
+    insert into ug_preview_cards(code,heading) values('link-manual','Manual');
+    set role anon;`);
+  await count('cp_comments',0);
+  await count('cp_images',1);
+  const edits=async()=>Object.values((await one("select public.ng_public_cards()->'edits' as e")).e).map(c=>c.heading);
+  for(const heading of ['Personalizado','Gerado','Manual'])assert.ok((await edits()).includes(heading));
+  await db.exec("reset role;update cp_articles set status='draft' where id='exemplo';delete from ug_links where slug='link-manual'; set role anon");
+  await count('cp_images',0);
+  for(const heading of ['Personalizado','Gerado','Manual'])assert.ok(!(await edits()).includes(heading));
+  await db.exec('reset role');
+  await db.exec(`insert into works(id,title,kind,published,collected) values ('t1','Teste vol 1','Livro',true,true),('t2','Teste vol 2','Livro',true,true);
+    insert into picks(work_id,quote) values ('t1','Citação fictícia');
+    insert into ug_preview_cards(code,heading,generated_route) select 'escolha','Histórica','#escolhas/'||id from picks where work_id='t1';
+    insert into ug_preview_cards(code,heading,generated_route,generated_volumes) values('serie','Série','#obra/series:livro teste','{"t1":1,"t2":2}');
+    set role anon`);
+  for(const key of ['Histórica','Série'])assert.ok((await edits()).includes(key));
+  await db.exec("reset role;update works set published=false where id='t1';set role anon");
+  for(const key of ['Histórica','Série'])assert.ok(!(await edits()).includes(key));
+  await db.exec("reset role");
   console.log('Cartões públicos OK · aprovação, volta ao rascunho, arquivo e link independente');
   console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
-  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 108 funções, 71 políticas, 26 gatilhos e 15 tarefas inativas');
+  const definitions=async()=>JSON.stringify((await db.query(`select p.oid::regprocedure::text as signature,p.prosrc from pg_proc p where proname in ('ng_public_cards','ng_choice_valid','ug_publicado_no_app','ug_signals','ug_grifo_edit','ug_grifo_review','ug_update_work','ug_discard_work') order by 1,p.prosrc`)).rows);
+  const installed=await definitions();
+  await run(sql('ug167-retorno'),'retorno ug166');
+  await db.exec('set role anon');
+  for(const key of ['Histórica','Série','Gerado','Personalizado','Manual'])assert.ok(!(await edits()).includes(key));
+  await db.exec("reset role");
+  assert.ok(!(await one("select command from cron.job where jobname='ug-letter-expiry'")).command.includes('contact_quota'));
+  await run(sql('20261228121952_ug167_acervo_e_alertas'),'incremental ug167');
+  assert.equal(await definitions(),installed);
+  assert.ok((await one("select command from cron.job where jobname='ug-letter-expiry' and not active")).command.includes('contact_quota'));
+  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 111 funções, 71 políticas, 26 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

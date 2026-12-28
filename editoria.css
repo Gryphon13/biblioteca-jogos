@@ -52,7 +52,7 @@
 .nd-story .nd-note{font-size:.92em;margin-top:18px}
 .nd-story blockquote{margin:32px auto 0;font-size:clamp(17px,2cqw,21px);max-width:68ch;padding-left:1.2em;border-left:3px solid var(--cr-amber)}
 .nd-story h3+blockquote{margin:14px 0 26px}
-.nd-story h3+blockquote p{color:inherit}
+.nd-story h3+blockquote p{color:inherit;font-size:inherit}
 .nd-story blockquote footer{color:var(--cr-amber);font-weight:650;margin-top:12px}
 @container (max-width:740px){
  .nd-intro,.nd-card{grid-template-columns:minmax(0,1fr);gap:16px}

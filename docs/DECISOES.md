@@ -40,7 +40,7 @@ O primeiro levantamento consolida decisões de Fábio disponíveis até **26/12/
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-021 | Rascunhos e anotações privadas ficam fora dos arquivos públicos. Preservar texto antes de sair de um editor. | Testar visitante, outra conta e dono. Conferir cópia local quando prevista, descarte, histórico e limites do backup. Páginas antes publicadas podem deixar histórico. |
+| UG-021 | Rascunhos e anotações privadas ficam fora dos arquivos públicos. Preservar texto antes de sair de um editor. Desde a ug164, só a aprovação atual libera o título de uma pauta e as edições do seu cartão para a consulta pública. Desde a ug165, arquivar e excluir também pedem atualização. A próxima geração troca a página e a arte retirada por versões genéricas. | Testar visitante, outra conta e dono. Conferir cópia local quando prevista, descarte, histórico e limites do backup. Verificar imagem, título, catálogo e apelidos ao retirar e ao aprovar novamente. Páginas antes publicadas podem deixar histórico. |
 | UG-022 | Contar ações e sessões respeitando as limitações de origem. | Um clique não identifica uma pessoa nem prova assinatura. Conferir novas seções, atalhos e links encaminhados. |
 | UG-023 | Usar o prefixo ug nas versões do site, em substituição a ios. | Manter referências antigas como marcos históricos. Ao mudar a interface, conferir importações e cache. |
 | UG-024 | Ensaiar recuperação fora do ambiente real e testar envios com serviços simulados. | Não publicar material de teste nem alterar o acervo ao verificar o projeto. Comparar dados, privacidade, imagens e filas antes de declarar sucesso. |
@@ -109,7 +109,7 @@ Em 27/12/2026, Fábio definiu a posição das hashtags no carrossel do Contrapon
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-041 | Ao dividir o texto do Contraponto para o Instagram, reservar espaço dentro dos 2.200 caracteres da legenda para o aviso “(continua no primeiro comentário)” e as hashtags finais, na mesma linha e nessa ordem. | Complementa UG-039. Manter as hashtags na legenda para facilitar a busca. Conferir um texto que caiba exatamente, outro que exija antecipar o corte e um sem hashtags. Preservar as escolhas manuais, o ensaio, o Story e os demais quadros. |
+| UG-041 | Ao dividir o texto do Contraponto para o Instagram, reservar espaço dentro dos 2.200 caracteres da legenda para o aviso “(continua no primeiro comentário)” e as hashtags finais, na mesma linha e nessa ordem. | Complementa UG-039. Manter as hashtags na legenda para facilitar a busca. Conferir um texto que caiba exatamente, outro que exija antecipar o corte e um sem hashtags. Na ug164, conservar hashtags que fazem parte de uma frase. Na ug165, estender o cuidado a parênteses comuns e alertar se um hífen dentro de uma hashtag deixar o bloco no comentário. Testar o aviso de continuação sem comentário e impedir o envio automático de um ensaio com comentário que depende de publicação manual. Preservar as escolhas manuais, o ensaio, o Story e os demais quadros. |
 
 ## Deliberação da ug163
 
@@ -118,6 +118,16 @@ Em 27/12/2026, Fábio definiu como identificar o ensaio no Story e no WhatsApp.
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
 | UG-042 | Nos próximos Stories do Contraponto, mostrar a assinatura, o título e o subtítulo do ensaio, quando houver. No WhatsApp da Central, priorizar o link curto com a imagem do próprio ensaio. | Complementa UG-016 e substitui apenas a orientação da UG-040 sobre a arte do Story. Conferir a arte vertical e a legenda curta separadamente. Se faltar o atalho, usar a página de prévia do ensaio. Se faltar também a página, aguardar em vez de sugerir a capa geral. Preservar textos editados e links retirados pelo autor. |
+
+## Deliberações da ug167
+
+Em 28/12/2026, Fábio aprovou as correções e as sugestões da auditoria geral da ug166.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-043 | Preservar edições pendentes dos jogos ao recuperar a conta. Conferir alterações concorrentes e manter os jogos excluídos na Lixeira até restauração, sem descarte automático. Nas demais fichas, gravar só os campos alterados pelo autor e conferir juntos os campos relacionados. | Complementa UG-021. Simular falha de rede, entrada por código, duas abas, mais de mil registros e restauração. Uma edição antiga de link não pode recolocar uma ficha no ar. |
+| UG-044 | Permitir escolher a obra de uma pauta na Central. Variar as sugestões e informar juntos os problemas encontrados na revisão do Grifo nosso. | Complementa UG-008, UG-013 e UG-015. Conferir seleção manual de LP, leitura, tela e jogo. Manter LPs infantis fora das sugestões automáticas. Escolher uma obra não autoriza divulgação. |
+| UG-045 | Manter no manual a ordem ilustrada da capa e os passos de uso cotidiano. Reunir detalhes técnicos no guia de funcionamento. Controlar dependências e prazos confirmados em inventário e calendário privados. | Complementa UG-025 e UG-031. Conferir acesso, origem e validade antes de criar lembretes. Manter segredos, cópias pessoais e o inventário preenchido fora dos repositórios. |
 
 ## Como acrescentar uma decisão
 

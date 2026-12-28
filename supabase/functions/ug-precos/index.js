@@ -54,17 +54,23 @@ async function collect(watches,links,result,allBooks){
   }
   function failed(shop){result.errors[shop]=(result.errors[shop]||0)+1}
   async function processItem(p,body){
+    let html;
     try{
-      const html=body??await readPage(p);
+      html=body??await readPage(p);
       const product=p.sebo&&seboLink(p.w,html);
       const item=p.sebo?(product&&parse({...p,url:product},await get(product))):parse(p,html);
-      if(!item){remove.add(p.id);return}
+      if(!item)throw Error('Produto não reconhecido');
       const checked=iso(),date=checked.slice(0,10);
       const prevItem=lookup.get(p.id)?.item;
       const history=(prevItem?.url===item.url?prevItem.history:[]).filter(a=>a[0]!==date).slice(-89);
       history.push([date,item.price]);
       rows.push({id:p.id,work:p.w.id,item:{...item,seen:checked,history},checked});
-    }catch{failed(p.shop)}
+    }catch{
+      failed(p.shop);
+      const prior=lookup.get(p.id);
+      // Não anunciar preço incerto nem descartar a série ao receber HTML incompleto.
+      if(html!=null&&prior)rows.push({id:p.id,work:p.w.id,item:{...prior.item,price:null},checked:iso()});
+    }
   }
   const tasks=todo.map(p=>()=>processItem(p));
   for(const {url,batch} of batches)tasks.push(async()=>{

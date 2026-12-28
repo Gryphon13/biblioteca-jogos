@@ -23,6 +23,13 @@ async function remote(){
   if(!Array.isArray(items)||!items.length)return null;
   return {updated,checks};
 }
+async function cardsRun(){
+  const r=await fetch('https://api.github.com/repos/Gryphon13/nogrifo/actions/workflows/cartoes.yml/runs?branch=main&status=completed&per_page=1',
+    {headers:{'User-Agent':'Universo-Gryphon-monitor'},signal:AbortSignal.timeout(8500)});
+  if(!r.ok)return null;
+  const run=(await r.json()).workflow_runs?.[0];
+  return run?.updated_at?{updated_at:run.updated_at,conclusion:run.conclusion}:null;
+}
 async function brevo(){
   const r=await fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1',{headers:{'api-key':env('CP_BREVO_KEY')},redirect:'error',signal:AbortSignal.timeout(9000)});
   if(!r.ok){await r.body?.cancel();return {code:r.status}}
@@ -81,9 +88,9 @@ async function linkStatus(){
 }
 async function scan(scheduled,previous){
   const links=linkStatus().catch(()=>({id:'links',title:'No Grifo · Central de links',state:'warn',detail:'Falha ao consultar os atalhos.',at:new Date().toISOString(),more:[],alert:true}));
-  const [report,mail,data]=await Promise.all([remote().catch(()=>null),brevo().catch(()=>({code:0})),rpc('signals')]);
+  const [report,mail,data,cards]=await Promise.all([remote().catch(()=>null),brevo().catch(()=>({code:0})),rpc('signals'),cardsRun().catch(()=>null)]);
   data.connections=await scanInfo().catch(()=>null);
-  const summary=summarize(data,{report,mail},previous?.items);
+  const summary=summarize(data,{report,mail,cards},previous?.items);
   summary.items.push(await links);
   const incidents=summary.items.filter(i=>i.alert).flatMap(incidentsOf);
   const since={};
@@ -136,6 +143,8 @@ async function handler(req){
   // As contagens para conferência só são entregues ao dono autenticado.
   const backup=items.find(i=>i.id==='backup');
   if(backup&&d.backup?.review?.stamp)backup.review=d.backup.review;
+  const generation=row.items.items.find(x=>x.id==='cards');
+  if(generation)items.push(generation);
   const linkItem=row.items.items.find(x=>x.id==='links');
   items.push(linkItem||{id:'links',title:'No Grifo · Central de links',state:'waiting',detail:'Aguardando a primeira verificação',more:[],at:null});
   for(const i of items){

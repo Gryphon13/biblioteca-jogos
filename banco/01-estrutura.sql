@@ -464,6 +464,8 @@ create table public.ug_news_sources (
 );
 
 create table public.ug_preview_cards (
+  generated_route text,
+  generated_volumes jsonb,
   code text not null,
   alias text,
   heading text,

@@ -231,18 +231,23 @@ function refreshPrices(){
     if(w&&!el.querySelector('details[open]'))el.innerHTML=panelPrices(w);
   });
 }
+export function favoriteWorks(search=''){
+  const norm=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,' ').trim();
+  const fav=[...library.values()].filter(w=>favorite(ref(w))&&norm([w.title,w.creator].join(' ')).includes(norm(search.trim())));
+  return fav.length?'<h3>Favoritos do acervo neste aparelho</h3>'+fav.map(w=>`<button data-market="${esc(ref(w))}" data-show-market>${esc(w.title)} ›</button>`).join(''):'';
+}
 export function watchList(privateView=false){
   const list=watching().map(a=>{
     const w=library.get(a.key);
     const found=w&&ranked(w).find(x=>hit(a,x));
     return {a,w,found};
   }).sort((a,b)=>Number(!!b.found)-Number(!!a.found));
-  const fav=[...library.values()].filter(w=>favorite(ref(w)));
+
   return `<section class="mk mk-desk"><h2>De olho · ${list.length}</h2><p>${owner()?'Suas metas estão sincronizadas.':'Seus avisos ficam neste navegador.'} ${list.length?'Preços encontrados · '+list.filter(a=>a.found).length:'Abra uma ficha do acervo e toque em De olho para acompanhar.'}</p>${list.map(({a,w,found})=>`<article data-market="${esc(a.key)}"><button data-show-market>${esc(a.title)} ›</button>
     <small>${esc([a.platform,a.condition,a.target?'Até '+priceText(a.target):'Qualquer promoção',a.notified_at?'E-mail enviado':''].filter(Boolean).join(' · '))}</small>
     ${found?url('Preço encontrado · '+priceText(found.price)+' · '+found.shop,found.url):'<small>Nenhuma oferta que atenda à meta agora.</small>'}
     ${watchForm(w||a,a.key)}<small role="status"></small></article>`).join('')}
-    ${!privateView&&fav.length?'<h3>Favoritos do acervo neste aparelho</h3>'+fav.map(w=>`<button data-market="${esc(ref(w))}" data-show-market>${esc(w.title)} ›</button>`).join(''):''}
+    ${!privateView?favoriteWorks():''}
     ${error?'<p role="status">'+esc(error)+'</p>':''}</section>`;
 }
 export const countHits=()=>watching().filter(a=>library.has(a.key)&&offers(library.get(a.key)).some(x=>hit(a,x))).length;

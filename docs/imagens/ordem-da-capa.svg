@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="616" viewBox="0 0 480 616" role="img" aria-labelledby="titulo descricao">
+  <title id="titulo">Ordem dos blocos na capa do Universo Gryphon</title>
+  <desc id="descricao">O Extra pode ficar acima do carrossel. Depois vêm Contraponto, Mira, números do acervo, vídeos, notícias e a Carta.</desc>
+  <style>
+    text{font-family:system-ui,sans-serif;fill:#f6f8ff;font-weight:650;font-size:21px}
+    .n{font-size:17px;fill:#90dcff;text-anchor:middle}
+    .sub{font-size:16px;font-weight:450;fill:#c8d4e5}
+  </style>
+  <defs>
+    <g id="linha"><rect x="12" width="456" height="64" rx="12" fill="#182435"/><circle cx="46" cy="32" r="20" fill="#0c1929"/></g>
+  </defs>
+  <rect width="480" height="616" rx="20" fill="#0d1421"/>
+  <text x="24" y="37">Início</text>
+  <text class="sub" x="450" y="36" text-anchor="end">De cima para baixo</text>
+  <g transform="translate(0 50)">
+    <rect x="12" width="456" height="64" rx="12" fill="#253245" stroke="#ffce80" stroke-dasharray="5 4"/>
+    <circle cx="46" cy="32" r="20" fill="#0c1929"/>
+    <text class="n" x="46" y="38">1</text>
+    <text x="82" y="27">Grifo Extra</text><text class="sub" x="82" y="49">Só aparece quando destacado</text>
+  </g>
+  <g transform="translate(0 120)">
+    <use href="#linha"/><text class="n" x="46" y="38">2</text>
+    <text x="82" y="27">Grifo nosso</text><text class="sub" x="82" y="49">Carrossel da edição em destaque</text>
+  </g>
+  <g transform="translate(0 190)">
+    <use href="#linha"/><text class="n" x="46" y="38">3</text><text x="82" y="39">Contraponto</text>
+  </g>
+  <g transform="translate(0 260)">
+    <use href="#linha"/><text class="n" x="46" y="38">4</text><text x="82" y="39">Na mira do Grifo</text>
+  </g>
+  <g transform="translate(0 330)">
+    <use href="#linha"/><text class="n" x="46" y="38">5</text><text x="82" y="39">Totais do acervo</text>
+  </g>
+  <g transform="translate(0 400)">
+    <use href="#linha"/><text class="n" x="46" y="38">6</text><text x="82" y="39">Vídeos indicados</text>
+  </g>
+  <g transform="translate(0 470)">
+    <use href="#linha"/><text class="n" x="46" y="38">7</text><text x="82" y="39">Notícias fixadas</text>
+  </g>
+  <g transform="translate(0 540)">
+    <use href="#linha"/><text class="n" x="46" y="38">8</text><text x="82" y="39">Carta do Grifo</text>
+  </g>
+</svg>

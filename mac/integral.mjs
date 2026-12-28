@@ -68,7 +68,7 @@ export async function integral(db,data,counts){
       }
       await check("not exists(select from pg_trigger where not tgisinternal and tgenabled='D')",'gatilhos');
       await check("not exists(select from games where owner_id<>auth.uid()) and (select count(*) from game_cards)=(select count(*) from games) and not exists(select from games g left join game_cards c using(id) where c.data is distinct from private.game_card(g.data) or c.updated_at is distinct from g.updated_at)",'cartões');
-      await check("not exists(select from ug_links where public.ng_go(slug,'direto',false) is distinct from case when active and (expires is null or expires>now()) then target end)",'destinos dos atalhos');
+      await check("not exists(select from ug_links where public.ng_go(slug,'direto',false) is distinct from case when active and (expires is null or expires>now()) and private.ng_valid(target) then target end)",'destinos dos atalhos');
       await check("not exists(select from ug_link_hits) and public.ug_letter_sender() is null and not exists(select from ug_link_service where ready)",'serviços inativos');
       await check("not exists(select from ug_envios where state in ('queued','running','sending'))",'envios pendentes, separar para reconciliação');
       await check("(select count(*) from cron.job where not active)=15 and not exists(select from cron.job where active) and not exists(select from ug_dispatch.cards_queue) and not exists(select from ug_dispatch.preview_queue) and not exists(select from private.ug_letter_members) and not exists(select from private.ug_letter_receipts)",'isolamento');

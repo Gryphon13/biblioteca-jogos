@@ -1,9 +1,9 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
-import {protect,localCopy} from './edicao.js?v=ug153';
+import {protect,localCopy} from './edicao.js?v=ug167';
 import {publicPost} from './publicacao/substack.js?v=ios128';
-import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug165';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug167';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
-import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug164';
+import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
 const $ = selector => document.querySelector(selector);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({
@@ -143,7 +143,7 @@ async function savePrivate(row,content,status='draft',resolve=false){
   if(resolve){payload.conflict=null;payload.resolved=row.conflict.stamp}
   const result=await app.api('/rest/v1/'+(row.id?'cp_desk?id=eq.'+row.id+'&revision=eq.'+row.revision:'cp_articles'),{
     method:row.id?'PATCH':'POST',headers:{Prefer:'return=representation'},
-    body:JSON.stringify(row.id?payload:{...payload,id:crypto.randomUUID()})
+    body:JSON.stringify(row.id?payload:{...payload,id:row.newId??=crypto.randomUUID()})
   });
   if(!result.length)throw Error('Versão desatualizada');
   return result[0];
@@ -514,10 +514,10 @@ function editArticle(row,resume=false){
     <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
     ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
-  const copy=localCopy(app.user(),'ensaio:'+(row.id||'novo'),app.toast);
+  const copy=resume&&row.draftCopy||localCopy(app.user(),'ensaio:'+(row.id||'novo'),app.toast,row.revision);
   const snapshot=()=>JSON.stringify(Object.fromEntries(new FormData(form)));
   const base=resume?row.editBase:snapshot();
-  editor={...row,editBase:base};
+  editor={...row,editBase:base,draftCopy:copy};
   const dirty=()=>!row.conflict&&snapshot()!==base;
   const stop=protect(form,dirty);
   const savedText=()=>{stop();copy.clear()};
@@ -556,6 +556,7 @@ function editArticle(row,resume=false){
     if(form.dataset.busy)return;
     const status=e.submitter?.name||'draft';
     if(row.conflict)return;
+    if(!row.id)row.newId=copy.draftId;
     const content=formData();
     const msg=form.querySelector('[role=status]');
     msg.textContent='';
@@ -570,7 +571,7 @@ function editArticle(row,resume=false){
       }
       if(status==='manual'){
         if(!isOwner())return;
-        const id=row.id||crypto.randomUUID();
+        const id=row.id||row.newId;
         return prepareManual(app,{id,revision:row.revision??null,content},async()=>{
           if(!form.isConnected)return;
           savedText();editor=null;
@@ -581,7 +582,7 @@ function editArticle(row,resume=false){
       if(!confirm('Publicar “'+content.title+'” no Universo Gryphon agora?'))return;
     }
     if(status==='archived'&&!confirm('Arquivar este ensaio e ocultá-lo do site?'))return;
-    form.dataset.busy='true';
+    form.dataset.busy='true';form.inert=true;
     try{
       if(!await app.ensureSession()||!isOwner())throw Error();
       let id=row.id;
@@ -600,7 +601,7 @@ function editArticle(row,resume=false){
       location.hash=status==='published'?'contraponto/ler/'+id:'contraponto/curadoria';
       app.toast('Ensaio salvo.');
     }catch{msg.textContent='Confira o acesso, a conexão e se a publicação já foi importada.'}
-    finally{delete form.dataset.busy}
+    finally{form.inert=false;delete form.dataset.busy}
   };
 }
 function formData(){
@@ -638,6 +639,7 @@ export function renderColumn(force=false){
   else if(isOwner()&&view==='editar'&&(draftFor(id)||id==='novo'))editArticle(draftFor(id)||{content:{}});
   else if(isOwner()&&view==='comentarios')moderate();
   else if(['autor','ensaios','trilhas','salvos'].includes(view)||(isOwner()&&view==='curadoria'))archive(view);
+  else if(view==='ler'&&failed)root().innerHTML='<div class="cp-shell"><p role="alert">Não consegui carregar o ensaio. Confira sua conexão.</p><button class="tool" data-cp="retry">Tentar novamente</button></div>';
   else root().innerHTML=`<div class="cp-shell"><a href="#contraponto">‹ Contraponto</a><p>${view==='ler'?'Ensaio indisponível.':'Área de curadoria.'}</p><button class="tool" data-login>Entrar</button></div>`;
 }
 async function action(button){
@@ -716,9 +718,20 @@ async function action(button){
     if(key==='approve'&&!item.querySelector('textarea').reportValidity())return;
     if(key==='remove'&&!confirm('Excluir este comentário?'))return;
     const path='cp_comments?id=eq.'+item.dataset.comment;
-    if(key==='approve')await app.request(path,'PATCH',{approved:true,reply:item.querySelector('textarea').value.trim()||null});
-    else await app.request(path,'DELETE');
-    await loadColumn();
+    const old=comments.find(c=>String(c.id)===item.dataset.comment);
+    if(key==='approve'){
+      const reply=item.querySelector('textarea').value.trim()||null;
+      await app.request(path,'PATCH',{approved:true,reply});
+      if(old)Object.assign(old,{approved:true,reply});
+      item.querySelector('small').textContent=(get(old?.article)?.content.title||'')+' · Publicado';
+      button.textContent='Salvar resposta';
+      item.querySelector('[data-cp="remove"]').textContent='Remover';
+      app.toast('Comentário atualizado.');
+    }else{
+      await app.request(path,'DELETE');
+      comments=comments.filter(c=>String(c.id)!==item.dataset.comment);
+      item.remove();
+    }
   }
 }
 export function returnToColumn(){

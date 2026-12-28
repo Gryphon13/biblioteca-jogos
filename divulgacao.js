@@ -1,16 +1,16 @@
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
-import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug158';
+import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug167';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug165';
+import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug167';
 import {publicEdition} from './edicoes.js?v=ios135';
-import {protect,discard} from './edicao.js?v=ug153';
-import {libraryTools} from './cartoes.js?v=ios147';
-import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug164';
-import {themeDraft,pauta,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug165';
-import {studioLink} from './links.js?v=ios147';
-import {campaign,taggedLink} from './audiencia.js?v=ug156';
+import {protect,discard} from './edicao.js?v=ug167';
+import {libraryTools} from './cartoes.js?v=ug167';
+import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug167';
+import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug167';
+import {studioLink} from './links.js?v=ug167';
+import {campaign,taggedLink} from './audiencia.js?v=ug167';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
 import {paint,checkRank} from './ranking-art.js?v=ug163';
 import {money,shortDate,deadline} from './arte.js?v=ug163';
@@ -47,7 +47,8 @@ function catalog(base,psn,xbox){
 function offerCaption(item){
   return item.title+' — '+money(item)+' · '+[item.shop,item.platform,item.discount&&item.discount+'% de desconto'].filter(Boolean).join(' · ');
 }
-function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules){
+const keyOf=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'')||t;
+export function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules){
   const ideas=[],date=today(),w=week();
   function add(key,kind,headline,subtitle,section,items,copy,until=''){
     if(!items.length)return;
@@ -56,13 +57,15 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
     const caption=suggestedCaption(body,'\n\nLink na bio. #UniversoGryphon'+(key.startsWith('garimpo')?' #GarimpoDoGryphon':''));
     ideas.push({id:key+'-'+(key==='noticias'||key==='agenda'||key.startsWith('garimpo-')?date:w),status:'idea',content:{kind,headline,subtitle,section,date,items,caption,until,montage:true}});
   }
-  const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>Date.now()-28*86400000)).flatMap(x=>[x.content.headline,x.content.workId,...x.content.items.map(i=>i.title)].filter(Boolean)));
-  const pool=(assets?.entries||[]).map(x=>({...prices.get(x.id),...x,line:fullSentence(x.line,148)})).filter(x=>x.line&&x.shop&&!recent.has(x.title));
+  const cutoff=Date.now()-28*86400000;
+  const recent=new Set(saved.filter(x=>jobs.some(j=>j.post===x.id&&['sent','queued'].includes(j.state)&&Date.parse(j.updated)>cutoff)).flatMap(x=>[x.content.headline,x.content.workId,...x.content.items.map(i=>i.title)].filter(Boolean)));
+  const usedOffers=new Set([...recent].map(keyOf));
+  const pool=(assets?.entries||[]).map(x=>({...prices.get(x.id),...x,line:fullSentence(x.line,148)})).filter(x=>x.line&&x.shop&&!usedOffers.has(keyOf(x.title)));
   const half=new Date(date+'T12:00Z').getUTCDay();
   const slot=w*2+Number(half===0||half>=4);
   function editionOf(key,shop,entries,title,note){
     const seen=new Set();
-    const items=entries.filter(x=>!seen.has(x.title)&&seen.add(x.title)).slice(0,5);
+    const items=entries.filter(x=>!seen.has(keyOf(x.title))&&seen.add(keyOf(x.title))).slice(0,5);
     if(items.length!==5)return;
     const until=items.every(r=>r.until)?items.map(r=>r.until).sort()[0]:'';
     const destination=key.match(/^garimpo-(psn|steam|xbox|nintendo|humble)$/)?.[1];
@@ -87,7 +90,12 @@ function suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,r
     const top=(stats?.items||[]).filter(s=>s.metric===metric).sort((a,b)=>b.hits-a.hits).map(s=>rows.find(r=>s.label===r.title)).find(Boolean);
     return top||rows[w%rows.length];
   }
-  const keyOf=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+  // Para os quadros do acervo, uma escolha recente já salva também conta, mesmo antes do registro no Instagram.
+  for(const {content:c,updated_at,status} of saved){
+    if(status==='archived'||!collectionShows.some(([,kind])=>kind===c.kind)||!(Date.parse(updated_at||c.date)>cutoff))continue;
+    if(c.workId)recent.add(c.workId);
+    recent.add(c.headline);
+  }
   const games=ctx.games().map(w=>{
     const shot=pool.find(i=>keyOf(i.title)===keyOf(w.title));
     return {...w,line:shot?.line,shot,cover:shot?.scene||w.cover};
@@ -257,21 +265,58 @@ export async function mountStudio(root,ctx){
     window.history.replaceState(null,'','#divulgacao');
     routeStudio();
   };
+  async function afterClosing(button,open){
+    button.disabled=true;
+    const url=location.href;
+    // O fechamento consome uma entrada própria do histórico. Só crie a próxima depois do Voltar.
+    const closed=window.history.state?.ugDialog&&new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
+    ctx.close();
+    if(closed)await closed;
+    if(active()&&location.href===url&&!current&&!busy)open();
+  }
+  function chooseWork(){
+    ctx.modal('Escolher do acervo',`<div class="ce-create ce-choose">
+      <label>Quadro<select>${collectionShows.map(([key,kind,,kinds])=>`<option value="${key}">${kind} · ${kinds.join(', ')}</option>`).join('')}</select></label>
+      <label>Buscar por título ou autor<input type="search"></label>
+      <small>Toque na obra para preparar uma nova pauta. Confira os cartões e salve como rascunho.</small>
+      <div class="ce-list"></div><button class="tool" data-more>Mostrar mais</button></div>`);
+    const panel=document.querySelector('#ug-body .ce-choose');
+    const query=panel.querySelector('input'),selectShow=panel.querySelector('select');
+    const results=panel.querySelector('.ce-list'),more=panel.querySelector('[data-more]');
+    let limit=20;
+    function draw(){
+      const key=selectShow.value,kinds=collectionShows.find(s=>s[0]===key)[3];
+      const search=keyOf(query.value.trim());
+      const pool=key==='game'?ctx.games().filter(w=>!w.private&&!w.game?.private):ctx.works().filter(w=>w.published&&kinds.includes(w.kind));
+      const works=pool.filter(w=>w.title&&keyOf(w.title+' '+(w.creator||'')).includes(search))
+        .sort((a,b)=>a.title.localeCompare(b.title,'pt-BR',{numeric:true}));
+      results.replaceChildren();
+      if(!works.length)results.textContent='Nenhuma obra encontrada neste quadro.';
+      for(const work of works.slice(0,limit)){
+        const button=document.createElement('button');
+        const label=[work.title,work.creator||work.game?.console||work.game?.platform].filter(Boolean);
+        button.textContent=label.join(' · ');
+        button.onclick=()=>afterClosing(button,()=>{
+          const draft=chosenDraft(work,today(),ctx.reference);
+          ideas.unshift(draft);list();openEntry(draft.id);
+        });
+        results.append(button);
+      }
+      more.hidden=works.length<=limit;
+    }
+    query.oninput=selectShow.onchange=()=>{limit=20;draw()};
+    more.onclick=()=>{limit+=20;draw()};
+    draw();selectShow.focus({preventScroll:true});
+  }
   $('#ce-create').onclick=()=>{
     ctx.modal('Criar pauta',`<div class="ce-create">
       <a class="tool" href="#painel/grifos">Grifo nosso</a><a class="tool" href="#painel/extra">Grifo Extra</a>
       <a class="tool" href="#contraponto/editar/novo">Contraponto</a><a class="tool" href="#painel/carta">Carta do Grifo</a>
+      <button class="tool" data-choose-work>Escolher do acervo</button>
       <button class="tool" data-ranking-new>Criar ranking</button>
       <button class="tool" data-agenda>Outros quadros e tema da semana</button></div>`);
-    document.querySelector('[data-ranking-new]').onclick=async e=>{
-      e.currentTarget.disabled=true;
-      const url=location.href;
-      // O fechamento consome uma entrada própria do histórico. Só crie a próxima depois do Voltar.
-      const closed=window.history.state?.ugDialog&&new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
-      ctx.close();
-      if(closed)await closed;
-      if(active()&&location.href===url&&!current)$('#new-rank').click();
-    };
+    document.querySelector('[data-choose-work]').onclick=chooseWork;
+    document.querySelector('[data-ranking-new]').onclick=e=>afterClosing(e.currentTarget,()=>$('#new-rank').click());
     document.querySelector('[data-agenda]').onclick=()=>{ctx.close();$('[data-filter=idea]').click();$('#ce-agenda').open=true};
   };
   box.addEventListener('source-saved',async()=>{
@@ -389,8 +434,12 @@ export async function mountStudio(root,ctx){
     for(const b of box.querySelectorAll('[data-format]'))b.disabled=busy;
     $('#ig-email').disabled=current.status!=='approved'||unavailable||busy||problem||excessTags||music&&!track.title?.trim();
     $('#ig-record').hidden=story||block||!['draft','approved'].includes(current.status);
-    $('#ig-manual').disabled=!savedPost||!historyReady||busy||block||!!(c.extraId||c.grifoId)&&problem;
-    $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':'Só atualiza o histórico do feed. A postagem não será repetida.';
+    // Registrar um post feito pelo autor é diferente de enviar de novo uma adaptação desatualizada.
+    const changedGrifo=!!c.grifoId&&!!grifoSource&&grifoSource.revision!==c.grifoRevision&&!sourceError;
+    $('#ig-manual').disabled=!savedPost||!historyReady||busy||block||!!(c.extraId||c.grifoId)&&problem&&!changedGrifo;
+    $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':changedGrifo?
+      'O Grifo nosso mudou. Registre apenas se esta versão já foi publicada no Instagram. Nada será enviado.':
+      'Só atualiza o histórico do feed. A postagem não será repetida.';
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
       music&&!track.title?.trim()?'Informe a faixa antes de enviar por e-mail.':
@@ -452,7 +501,8 @@ export async function mountStudio(root,ctx){
     msg.textContent='Registrando no histórico…';
     try{
       const result=await instagram({action,id,revision,link,collaboration});
-      current.status='approved';current.revision=result.revision;
+      if(!content.grifoId)current.status='approved';
+      current.revision=result.revision;
       saved=saved.map(row=>row.id===id?structuredClone(current):row);
       jobs.unshift({post:id,revision:result.revision,link:postLink(link),manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
       msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.';
@@ -512,7 +562,7 @@ export async function mountStudio(root,ctx){
   function replacement(){
     const rows=current.content.items,prior=rows[page-1];
     if(!prior?.audience)return;
-    return reserves.find(i=>i.shop===prior.shop&&i.currency===prior.currency&&!rows.some(r=>r.title===i.title));
+    return reserves.find(i=>i.shop===prior.shop&&i.currency===prior.currency&&!rows.some(r=>keyOf(r.title)===keyOf(i.title)));
   }
   function preview(){
     const canvas=$('.studio-art canvas'),content=current.content;
@@ -657,6 +707,9 @@ export async function mountStudio(root,ctx){
     }).catch(()=>{if(seq===loading&&target===current&&active()){loadingPhotos=false;pictureError=true;if(target.content.editorial){pictures=Array(slides.length).fill(null);preview()}controls()}});
   }
   // O carrossel reutiliza os campos. Confira também as páginas fora da tela.
+  function needsTrack(c){
+    return musicMode(c)&&!c.music?.title?.trim()&&(c.kind==='Na vitrola'||c.delivery==='music');
+  }
   function excess(c){
     if((c.rankingVersion||c.grifoId)&&new Blob([JSON.stringify(c)]).size>2195000)return 'As fotos ultrapassam o espaço disponível. Use imagens menores.';
     const missing=continuationWarning(c);
@@ -702,7 +755,7 @@ export async function mountStudio(root,ctx){
     $('#studio-save').hidden=archived||(!dirty&&current.status!=='idea');
     $('#studio-save').disabled=c.rankingVersion?!!overflow||!c.headline.trim():!valid;
     $('#studio-approve').hidden=archived||current.status!=='draft'||dirty;
-    $('#studio-approve').disabled=!valid||!!note||tags>5;
+    $('#studio-approve').disabled=!valid||!!note||tags>5||needsTrack(c);
     if($('#studio-copy-wa'))$('#studio-copy-wa').disabled=busy||dirty||grifoPending||grifoFailed||!!essayState||!!sourceNote||!!(c.extraId&&extraWarning(c,extraSource))||(!approved&&!c.rankingVersion&&!c.grifoId)||!$('#studio-wa').value.trim();
     $('#studio-files').hidden=!(approved||c.rankingVersion&&current.status==='draft'&&!dirty)||!!note||!!overflow||!file;
     const blocked=!!(c.extraId||c.grifoId)&&(!approved||!!note||!!overflow);
@@ -799,7 +852,15 @@ export async function mountStudio(root,ctx){
       d.innerHTML='<summary>'+title+'</summary>';
       nodes[0].before(d);d.append(...nodes);return d;
     };
-    header.append($('#studio-alert'),$('#ig-message'));
+    const trackWarning=document.createElement('p');
+    trackWarning.id='ce-track-warning';
+    trackWarning.setAttribute('role','status');
+    trackWarning.innerHTML='Antes de revisar, informe a faixa em <button class="ug-link" type="button">Música e colaboração</button> ou escolha publicar sem trilha.';
+    trackWarning.querySelector('button').onclick=()=>{
+      editing=true;refreshEditor();$('#ce-music').open=true;
+      $('[data-music=title]').focus();
+    };
+    header.append(trackWarning,$('#studio-alert'),$('#ig-message'));
     const warning=document.createElement('p');
     warning.id='ce-link-warning';warning.setAttribute('role','status');
     if(current.status==='draft')warning.textContent=editionIssue(current.id);
@@ -1061,6 +1122,7 @@ export async function mountStudio(root,ctx){
       pieces.length?'Depois de postar, publique e fixe o primeiro comentário.':c.firstComment==null?'Versão anterior. Confira se a legenda traz o ensaio completo antes de enviar.':'Deixe em branco se a legenda já estiver completa.');
     $('#ce-music summary small').textContent=[musicMode(c)&&c.music?.title,c.inviteProfessional?'Com colaboração':'Só @universo.gryphon'].filter(Boolean).join(' · ');
     $('#ce-music').hidden=sent;
+    $('#ce-track-warning').hidden=!feed||archived||locked(id)||!needsTrack(c);
     const arrows=$('.ce-frame').querySelectorAll('button');
     arrows.forEach((b,i)=>{b.hidden=story||!pictures.length;b.disabled=busy||(i?page>=pictures.length:!page)});
     for(const b of editor.querySelectorAll('button[data-page]')){
@@ -1761,7 +1823,7 @@ export async function mountStudio(root,ctx){
     return active()&&!busy&&!$('#studio-files').hidden;
   }
   async function persist(status){
-    if(!active()||busy||feedConflict||excess(current.content)||status==='approved'&&(dirty||warning(current.content,prices)))return;
+    if(!active()||busy||feedConflict||excess(current.content)||status==='approved'&&(dirty||needsTrack(current.content)||warning(current.content,prices)))return;
     const reminder=status==='draft'&&onlyDate&&reminderOnly(current,source());
     beginSave();
     let failed=true;
@@ -1859,7 +1921,7 @@ export async function mountStudio(root,ctx){
     const hours=stats?.items?.filter(i=>i.metric==='hour'&&+i.label>=9&&+i.label<=22&&i.hits>=5).sort((a,b)=>b.hits-a.hits);
     if(hours?.length)peak=Number(hours[0].label);
     reserves=(assets?.entries||[]).map(i=>({...prices.get(i.id),...i,line:fullSentence(i.line,148)})).filter(i=>i.shop&&i.line);
-    ideas=suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules);
+    ideas.push(...suggestions(ctx,prices,releases,news,articles,stats,assets,saved,jobs,rules));
     ideasReady=true;
     const essay=$('#studio-essay'),compose=$('#studio-compose');
     essay.replaceChildren(...articles.map(a=>new Option(a.content.title,a.id)));

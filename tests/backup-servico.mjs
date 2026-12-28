@@ -32,6 +32,11 @@ function sql(strings,...args){
   if(q.startsWith('update private.ug_backup_health set review=')){health.review.empty=args[0];return []}
   if(q.includes('storage.objects'))return [];
   if(q.startsWith('select row_to_json')){
+    if(args[1]==='public.contributions'){
+      assert.deepEqual(args[2],['where author=?','dono']);
+      assert.ok(!args[0].includes('author'));
+      return [];
+    }
     if(args[1]==='public.games'){
       assert.deepEqual(args[2],['where owner_id=?','dono']);
       return empty?[]:[{doc:'{"data":{"title":"Jogo"}}'}];

@@ -1,9 +1,9 @@
 import {volumeNames} from './supabase/functions/ug-monitor/volume-names.js?v=ug158';
-import {review} from './carta.js?v=ug157';
-import {privateMarket} from './acervo.js?v=ug156';
+import {review} from './carta.js?v=ug167';
+import {privateMarket} from './acervo.js?v=ug167';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
-import {manageLinks,loadLinks,linkState} from './links.js?v=ios147';
+import {manageLinks,loadLinks,linkState} from './links.js?v=ug167';
 const paths={pulse:'M2 12h5l3-9 4 18 3-9h5',home:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',chart:'M4 20V11 M12 20V4 M20 20V8',books:'M3 4h4v16H3zM10 4v16M14 5l4-1 4 15-4 1z',book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',send:'M22 2 2 10l9 3 3 9zM11 13 22 2',feather:'M4 20 16 8 M7 17l1-6 7-7a4 4 0 0 1 6 6l-7 7zM12 12h6',chat:'M6 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2zM7 9h10M7 13h6',person:'M5 21a7 7 0 0 1 14 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',sun:'M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1',plus:'M4 12h16M12 4v16',x:'M6 6l12 12M6 18 18 6',star:'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',camera:'M8 2h8q6 0 6 6v8q0 6-6 6H8q-6 0-6-6V8q0-6 6-6M8 12a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 7h.1',check:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M7 12l3 3 7-7',exit:'M10 4H4v16h6M9 12h13m-5-5 5 5-5 5',info:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M12 11v6M12 7h.1',down:'M12 2v13m-5-5 5 5 5-5M4 17v4h16v-4',mail:'M2 5h20v14H2zM2 5l10 8L22 5',calendar:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18',alert:'M12 2 1 21h22zM12 9v5m0 3h.1',tag:'M2 3h10l10 10-9 9L2 11zM7 7h.1'};
 paths.chain='M10 13a5 5 0 0 0 7 0l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 1 0 7 7l2-2';
 paths.play='M3 5h18v14H3zM10 9l5 3-5 3z';
@@ -315,14 +315,36 @@ export function bindPanel(app){
     const queues=[['all','Tudo que falta'],['console','Definir consoles'],['format','Definir mídia'],['status','Definir status'],['every','Revisar todos']];
     const refresh=()=>{
       if(!games.isConnected||!app.owner())return;
-      games.innerHTML='<p>Escolha uma fila. Marque todos os consoles em que você tem o jogo. Toque de novo para desmarcar. Cada mudança é salva ao tocar na opção.</p><div class="mk-grid">'+queues.map(([key,title])=>{
+      const showTrash=games.querySelector('[data-trash]')?.open;
+      const trash=app.gameTrash(),conflicts=app.gameConflicts();
+      const issues=conflicts.map(({id,local,site,stamp})=>{
+        const labels={title:'Título',platform:'Plataforma',console:'Console',extraConsoles:'Outros consoles',format:'Mídia',status:'Situação',priority:'Prioridade',rating:'Nota',completion:'Campanha',expansions:'Expansões',disliked:'Não gostei',returnLater:'Pretendo voltar',trophiesEarned:'Troféus obtidos',trophiesTotal:'Troféus totais',trophiesMissing:'Troféus faltantes',critic:'Crítica',audience:'Público',notes:'Anotações',cover:'Capa',coverPositionX:'Enquadramento horizontal',coverPositionY:'Enquadramento vertical',deletedAt:'Exclusão'};
+        const keys=Object.keys(labels).filter(k=>String(local[k])!==String(site[k]));
+        const value=v=>esc(typeof v==='boolean'?v?'Sim':'Não':v==null||String(v)===''?'—':v);
+        const diff=game=>keys.map(k=>'<p>'+labels[k]+' · '+value(game[k])+'</p>').join('');
+        return `<details class="cr-queue" data-conflict="${esc(id)}" data-stamp="${esc(stamp)}" style="overflow-wrap:anywhere">
+          <summary>Comparar versões de ${esc(local.title)}</summary>
+          <h3>Neste aparelho</h3>${diff(local)}
+          <h3>No site</h3>${diff(site)}
+          <p>A escolha vale para a ficha inteira. Copie antes o que quiser preservar da outra versão.</p>
+          <div class="mk-grid"><button data-version="local">Usar a deste aparelho</button><button data-version="site">Usar a do site</button></div>
+        </details>`;
+      }).join('');
+      games.innerHTML=issues+'<p>Escolha uma fila. Marque todos os consoles em que você tem o jogo. Toque de novo para desmarcar. Cada mudança é salva ao tocar na opção.</p><div class="mk-grid">'+queues.map(([key,title])=>{
         const count=app.triageQueue(key).length;
         return `<button data-queue="${key}" ${count?'':'disabled'}>${title} · ${count}</button>`;
-      }).join('')+'<button data-new-game>Novo jogo +</button></div>';
+      }).join('')+'<button data-new-game>Novo jogo +</button></div>'+
+        `<details class="cr-queue" data-trash ${showTrash?'open':''}><summary>Lixeira de jogos · ${trash.length}</summary>
+        ${trash.length?trash.map(g=>`<div class="cr-pin"><span>${esc(g.title)} · ${esc(app.consoleFor(g)||g.platform)}<small>Excluído em ${fmt(g.deletedAt)}</small></span><button data-restore-game="${esc(g.id)}" data-stamp="${esc(g.updatedAt)}">Restaurar</button></div>`).join(''):'<p>Nenhum jogo excluído.</p>'}</details>`;
     };
     games.onclick=e=>{
       if(!app.owner())return;
       if(e.target.hasAttribute('data-new-game'))app.openEditor();
+      else if(e.target.dataset.restoreGame)app.restoreGame(e.target.dataset.restoreGame,e.target.dataset.stamp);
+      else if(e.target.dataset.version){
+        const row=e.target.closest('[data-conflict]').dataset;
+        app.resolveGame(row.conflict,row.stamp,e.target.dataset.version);
+      }
       else if(e.target.dataset.queue)app.openTriage(e.target.dataset.queue);
     };
     root.refreshGames=refresh;refresh();

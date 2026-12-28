@@ -15,8 +15,10 @@ from sinopses import describe, steam_info, context
 today=dt.date.today()
 destination=Path('data/releases.json')
 old_games=json.loads(destination.read_text()) if destination.exists() else []
+previous_size=len(old_games)
 if os.getenv('GITHUB_ACTIONS'):
     bundled=json.loads(subprocess.check_output(['git','show','HEAD:data/releases.json']))
+    previous_size=previous_size or len(bundled)
     old_games=bundled+old_games
 
 def title_key(title):
@@ -140,6 +142,8 @@ for year in range(today.year,(today+dt.timedelta(days=180)).year+1):
             if not re.search(r'PC|Switch|PS[45]|Xbox|iOS|Android|XBO',platform):continue
             target=re.search('href="(https://en.wikipedia.org/wiki/[^"]+)"',cells[0][1])
             games.append(dict(title=title,date=date.isoformat(),platform=platform,url=html.unescape(target[1]) if target else link,**context(cells)))
+if not games or len(games)*2 < previous_size:
+    raise RuntimeError('Coleta incompleta. Agenda anterior preservada.')
 if games:
     enrich(games)
     describe(games)

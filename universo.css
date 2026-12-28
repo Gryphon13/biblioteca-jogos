@@ -472,9 +472,11 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .mira-edit [data-unpin]{color:var(--danger)}
 .mira-preview{margin:0;padding:10px 14px;border-inline-start:3px solid #ffd67d;line-height:1.5;overflow-wrap:anywhere}
 .mira-preview:empty{display:none}
-@media(max-width:760px){
+@media(max-width:900px){
   .mira-list{display:flex;overflow-x:auto;scroll-snap-type:x proximity}
   .mira-list [data-place]{flex:0 0 min(63vw,222px);scroll-snap-align:start}
+}
+@media(max-width:760px){
   .mira header{gap:8px}
   .mira header a{font-size:13px}
 }

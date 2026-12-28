@@ -1,4 +1,4 @@
-import {discard,protect,localCopy} from './edicao.js?v=ug153';
+import {discard,protect,localCopy} from './edicao.js?v=ug167';
 import {plain,valid,markup,safe,visible} from './carta-layout.js?v=ios131';
 const site='https://www.universogryphon.com.br/';
 export function signup(app){
@@ -241,7 +241,7 @@ export async function review(root,app){
     history.onchange=()=>{if(history.value!==''&&changeOK())edit(state.history[+history.value]);history.value=''};
     copy=null;baseline=null;edit(state.issue?.version?state.issue:null);
     original=snapshot();
-    if(!state.issue?.approved)copy=localCopy(app.user(),'carta:'+state.week,app.toast);
+    if(!state.issue?.approved)copy=localCopy(app.user(),'carta:'+state.week,app.toast,state.issue?.version);
     if(state.issue?.version)baseline=snapshot();
     const backup=copy?.recover();
     if(backup&&Array.isArray(backup.layout?.blocks))edit(backup);
@@ -291,7 +291,7 @@ export async function review(root,app){
   };
   $('[data-copy]').onclick=async()=>{await navigator.clipboard.writeText(state.issue.subject+'\n'+$('[data-public] a').href);status.textContent='Chamada copiada.'};
   $('[data-qr]').onclick=async()=>{
-    const {drawQR}=await import('./links.js?v=ios147');
+    const {drawQR}=await import('./links.js?v=ug167');
     await drawQR($('canvas'),$('[data-public] a').href);const a=$('[data-download]');a.href=$('canvas').toDataURL();a.hidden=false;
   };
   let failed=false;try{await choices()}catch{failed=true}

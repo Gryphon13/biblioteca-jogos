@@ -54,14 +54,24 @@ export function summarize(d,external,previous={}){
     ['Último contato do Mac · '+fmt(cp.mac),'Última sincronização de texto · '+fmt(desk.synced),desk.conflicts?'Compare as versões na curadoria do Contraponto.':desk.waiting||late(cp.mac,26)?'Confira o aplicativo no Mac e o acesso ao iCloud.':null]);
   add('substack','Substack','manual',desk.linked+' de '+desk.published+' publicados com link no site',null,
     ['Os links são locais. Revise o texto e a publicação diretamente no Substack.']);
-  add('feed','Envios ao Instagram',feed.failed?'warn':feed.active?'busy':feed.published?'ok':'waiting',
-    feed.failed?feed.failed+' envios para conferir':feed.active?feed.active+' em andamento ou agendados':'Última publicação · '+fmt(feed.published),feed.published,
-    [feed.next?'Agendado para '+fmt(feed.next):null,'Confira o histórico na Central antes de reenviar.']);
+  const stalled=feed.active&&[feed.next,feed.processing].some(t=>t&&late(t,0.5));
+  add('feed','Envios ao Instagram',stalled?'error':feed.failed?'warn':feed.active?'busy':feed.published?'ok':'waiting',
+    stalled?'Envio parado há mais de 30 minutos. Confira a Central antes de tentar de novo.':feed.failed?feed.failed+' envios para conferir':feed.active?feed.active+' em andamento ou agendados':'Última publicação · '+fmt(feed.published),feed.published,
+    [feed.next?'Agendado para '+fmt(feed.next):null,'Confira o histórico na Central antes de reenviar.'],!!stalled);
   add('db','Supabase','ok',d.games.total+' jogos na nuvem',d.now,['Última alteração de jogo · '+fmt(d.games.changed),'A consulta privada ao banco respondeu.']);
   const mailIssue=mail.failed&&(!mail.sent||Date.parse(mail.failed)>Date.parse(mail.sent));
-  const email=external.mail, ok=email?.code===200, limited=[401,403].includes(email?.code);
-  add('mail','Brevo',mailIssue?'error':ok?email.hardBounces?'warn':'ok':limited?'unknown':'error',ok?'Envios recentes · '+email.requests+' pedidos, '+email.delivered+' entregas':limited?'Sem acesso às estatísticas da Brevo':'Estatísticas indisponíveis',d.now,
+  const email=external.mail, ok=email?.code===200, limited=email?.code===403;
+  add('mail','Brevo',mailIssue?'error':ok?email.hardBounces?'warn':'ok':limited?'unknown':'error',email?.code===401?'Chave da Brevo recusada. Confira a configuração. Os avisos por e-mail podem não chegar.':ok?'Envios recentes · '+email.requests+' pedidos, '+email.delivered+' entregas':limited?'Sem acesso às estatísticas da Brevo':'Estatísticas indisponíveis',d.now,
     [email?.hardBounces?email.hardBounces+' devoluções definitivas':null,'Último e-mail do Contraponto aceito · '+fmt(mail.sent),mailIssue?'Falha de envio · '+fmt(mail.failed):null,'A aceitação pela Brevo não comprova entrega na caixa de entrada.'],!!mailIssue||(!ok&&!limited));
+  if('cards' in external){
+    const run=external.cards;
+    const stale=run&&late(run.updated_at,3);
+    const broken=run&&run.conclusion!=='success';
+    add('cards','Cartões do No Grifo',!run?'warn':broken||stale?'error':'ok',
+      !run?'Não foi possível consultar o GitHub.':broken?'A geração de cartões falhou. Confira o GitHub Actions.':
+      stale?'Sem geração confirmada há mais de três horas.':'Última geração concluída.',run?.updated_at,
+      ['Confira a execução de Cartões do No Grifo antes de compartilhar uma prévia recente.'],!run||!!broken||!!stale);
+  }
   const s=d.connections;
   if(s){
     const stopped=s.finished?late(s.started,180):late(s.updated,1);

@@ -12,6 +12,7 @@ select cron.alter_job(cron.schedule('ug-conexoes-semanal','0 6 * * 1',$job$selec
 select cron.alter_job(cron.schedule('ug-ig-acesso','0 12,18 * * *',$job$select private.ug_verificar_acesso()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-instagram','* * * * *',$job$select private.ug_clock()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-letter-expiry','17 4 * * *',$job$
+ delete from private.contact_quota where expires_at<=now();
  delete from private.ug_letter_members where confirmed is null and requested<now()-interval '48 hours';
  delete from private.ug_letter_usage where stamp<now()-interval '24 hours';
  delete from private.ug_letter_receipts where week+7<=current_date-90;

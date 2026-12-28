@@ -22,9 +22,9 @@ export function protectForm(form,extra=()=>form.note?.mark){
   return ()=>{baseline=snapshot()};
 }
 // A cópia só é consultada no editor autenticado, por conta e por texto.
-export function localCopy(user,entry,report){
+export function localCopy(user,entry,report,revision=null){
   const key='ug-edicao:'+user?.id+':'+entry;
-  let warned=false;
+  let warned=false, draftId;
   function access(fn){
     if(!user?.id)return;
     try{return fn()}catch{
@@ -32,14 +32,21 @@ export function localCopy(user,entry,report){
       warned=true;
     }
   }
+  const thisId=()=>entry.endsWith(':novo')?(draftId??=crypto.randomUUID()):undefined;
   const clear=()=>access(()=>localStorage.removeItem(key));
   return {
     clear,
-    write:value=>access(()=>localStorage.setItem(key,JSON.stringify({value,time:Date.now()}))),
+    get draftId(){return draftId??=crypto.randomUUID()},
+    write:value=>access(()=>localStorage.setItem(key,JSON.stringify({value,time:Date.now(),revision,draftId:thisId()}))),
     recover(){
       const copy=access(()=>JSON.parse(localStorage.getItem(key)));
       if(!copy?.value)return;
-      if(window.confirm('Recuperar a cópia não salva deste aparelho de '+new Date(copy.time).toLocaleString('pt-BR')+'? A versão do site só muda ao salvar.'))return copy.value;
+      const stale=revision!=null&&copy.revision!==revision;
+      const warning=stale?'A versão do site mudou ou a cópia não tem revisão. Recuperar pode substituir texto mais novo no editor. ':'';
+      if(window.confirm(warning+'Recuperar a cópia não salva deste aparelho de '+new Date(copy.time).toLocaleString('pt-BR')+'? A versão do site só muda ao salvar.')){
+        if(/^[a-f0-9-]{36}$/.test(copy.draftId))draftId=copy.draftId;
+        return copy.value;
+      }
     }
   };
 }

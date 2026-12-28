@@ -1,30 +1,31 @@
-import {setupGrifo} from './grifo.js?v=ug165';
+import {setupGrifo} from './grifo.js?v=ug167';
+import {workChange} from './fichas.js?v=ug167';
 let grifo;
-import {setupExtra} from './extra.js?v=ug165';
-import {setupSearch} from './busca.js?v=ug158';
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug153';
-import {setupCards} from './cartoes.js?v=ios147';
+import {setupExtra} from './extra.js?v=ug167';
+import {setupSearch} from './busca.js?v=ug167';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug167';
+import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug153';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug167';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug164';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug156';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug167';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug167';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug156';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug167';
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug158';
-import {mountStudio} from './divulgacao.js?v=ug165';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug167';
+import {mountStudio} from './divulgacao.js?v=ug167';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug165';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug156';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug167';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
 import {gallery} from './midia.js?v=ug159';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -165,7 +166,7 @@ export async function updateUniverse(){
   paint();if(screen==='inicio')homeChoice();refreshNews?.();openLinkedWork();
   document.querySelectorAll('[data-cp-links]').forEach(el=>{el.innerHTML=columnLinks(el.dataset.cpLinks)});
   const active=$('#ug-body').dataset.work;
-  if(active&&$('#ug-modal').open&&findWork(active))openWork(active,false);
+  if(active&&$('#ug-modal').open&&findWork(active)&&!hasChanges($('#ug-body')))openWork(active,false);
   if($('#info').open)$('#info .ug-talk')?.refresh?.();
 }
 // Uma ficha pode levar a outra obra ou a um formulário no mesmo diálogo.
@@ -231,22 +232,39 @@ function formAction(fn,form=$('#ug-body form')){
   form.onsubmit=async e=>{
     e.preventDefault();
     const button=form.querySelector('[type=submit]');
+    if(button.disabled||form.inert)return;
     button.disabled=true;
+    form.inert=true;
+    form.setAttribute('aria-busy','true');
     try{await fn(Object.fromEntries(new FormData(form)),form)}
-    catch(err){form.querySelector('[role=status]').textContent=errorText(err)}
-    finally{button.disabled=false}
+    catch(err){
+      if(form.isConnected)form.querySelector(':scope > [role=status]')?.replaceChildren(errorText(err));
+      else app.toast(errorText(err));
+    }
+    finally{button.disabled=false;form.inert=false;form.removeAttribute('aria-busy')}
   };
 }
+const workConflict='Esta ficha mudou em outra sessão ou foi removida. Copie suas alterações antes de recarregar e confira a versão atual.';
+async function patchWork(work,values,initial){
+  const patch=workChange(work,values,initial);
+  if(!Object.keys(patch.changes).length)return work;
+  const result=await request('rpc/ug_update_work','POST',patch);
+  if(!result?.ok)throw Error(workConflict);
+  return result;
+}
 function errorText(err){
+  if(err.message===workConflict)return workConflict;
   if(/Capa inválida|Falha no envio da capa/.test(err.message))return 'Confira a foto, o link da imagem ou o ISBN.';
   if(/works_distinct/.test(err.message))return 'Já existe uma ficha para essa obra. Acrescente a edição nela.';
   if(/Limite de envios|Confirme seu e-mail|Entre novamente/.test(err.message))return err.message;
   return 'Não foi possível salvar. Confira os campos, a conexão e a sua conta.';
 }
-async function saved(message,stay=false){
+async function saved(message,stay=false,source){
   const dialog=$('#ug-modal'),body=$('#ug-body');
+  // Uma resposta antiga não pode fechar a próxima ficha nem liberar o descarte dela.
+  if(source&&(!dialog.open||!body.contains(source))){app.toast(message);return}
+  source?.resetProtection?.();
   if(stay&&dialog.open){
-    body.querySelector('.ug-viewing')?.resetProtection?.();
     if(!body.dataset.work&&trail.length)returnToWork();
     if(body.dataset.work){
       const id=body.dataset.work,top=dialog.scrollTop;
@@ -319,10 +337,10 @@ function editVideo(item){
   const row=links.find(v=>v.url===item.url)||item;
   modal('Editar vídeo',`<form class="ug-form"><strong>${esc(row.title)}</strong>${videoSettings(row)}
     <button class="tool" type="submit">Salvar alterações</button><p role="status"></p></form>`);
-  formAction(async data=>{
+  formAction(async (data,form)=>{
     const {url,title,source,date,image}=row;
     await request('rpc/ug_save_editorial','POST',{item:{url,title,source,date,image,area:data.area,video:true,archive_video:!!data.archive_video},pin:false});
-    await saved('Vídeo atualizado.');
+    await saved('Vídeo atualizado.',false,form);
   });
 }
 function addLink(video){
@@ -363,7 +381,7 @@ function addLink(video){
     try{
       if(photo)item.image=await photo();
       await request('rpc/ug_save_editorial','POST',{item,pin});
-      await saved('Publicado na lista.');
+      await saved('Publicado na lista.',false,form);
     }finally{form.inert=false}
   });
 }
@@ -653,7 +671,12 @@ export function openLinkedWork(){
   sheet.dataset.linkedRoute=location.hash;
   document.dispatchEvent(new Event('ug-public-page'));
 }
-export function routeUniverse(hash,selection){
+export function collectionSnapshot(){
+  if(['colecoes','livros','mesa','indica'].includes(screen)){
+    return {screen,sharedIds,genresIn,genresOut,typesIn,typesOut,mkFilter,mediaType,viewFilter,provider,query};
+  }
+}
+export function routeUniverse(hash,selection,previous){
   requestedWork='';
   if(hash.startsWith('obra/')){
     try{requestedWork=decodeURIComponent(hash.slice(5))}catch{}
@@ -686,7 +709,9 @@ export function routeUniverse(hash,selection){
   menu.innerHTML=menu.hidden?'':tabs(isGames?gameTabs:collectionTabs);
   $('#universe').hidden=portal.includes(screen)||['biblioteca','games-biblioteca'].includes(screen);
   clearTags();mkFilter=viewFilter=provider=mediaType=query=category=listing='';
-  if(selection&&screen!=='games-biblioteca'){
+  if(previous&&previous.screen===screen){
+    ({sharedIds,genresIn,genresOut,typesIn,typesOut,mkFilter,mediaType,viewFilter,provider,query}=previous);
+  }else if(selection&&screen!=='games-biblioteca'){
     const {types,exceptTypes,include,exclude,market,ids,params}=selection;
     sharedIds=ids;
     genresIn=include;genresOut=exclude;
@@ -1090,8 +1115,8 @@ function paint(){
         <p>Para limitar abusos, guardamos um identificador da rede por 24 horas, com limpeza diária. Por até 90 dias após a semana da edição, mantemos o identificador interno da inscrição e o estado do envio para evitar repetições. O histórico editorial e as contagens gerais não incluem o endereço.</p>
         <h3>Acessos</h3>
         <p>Contamos visitas por horário, origem, país e idioma preferido do navegador, quando disponíveis. Para o idioma, registramos apenas a língua principal, sem a região ou a lista de preferências. Também contamos páginas vistas, aberturas de textos e fichas, estimativas de leitura pelo tempo visível e avanço nos ensaios e no Grifo Extra, cliques no convite para o Substack, cliques nos links do No Dawn e ações de compartilhamento por título público. Os links de divulgação e os compartilhados por leitores usam marcas distintas para contar as visitas de cada origem. Para medir divulgações no WhatsApp, o link pode conter um código de campanha associado a um grupo na curadoria. Não temos acesso a conversas, contatos ou participantes. No Grifo Extra, contamos também a origem das aberturas e das leituras por texto. Os totais diários não incluem nomes, IPs, buscas ou identificadores pessoais. A aba guarda a hora do último acesso para contar uma nova visita depois de 30 minutos de inatividade.</p>
-        <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas neste navegador</label>
-        <p>Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
+        <label><input type="checkbox" id="ug-opt-out"> Excluir minhas visitas ao Universo Gryphon neste navegador${document.documentElement.dataset.temporaryStorage?" (automático enquanto o armazenamento estiver bloqueado)":""}</label>
+        <p>Essa opção não impede a contagem de cliques nos atalhos de nogrifo.com.br. Também respeitamos os sinais de privacidade do navegador, como Não Rastrear e GPC.</p>
       </details></article>`;
   }else if(screen==='escolhas'){
     const published=picks.filter(p=>byId(p.work_id)?.published);
@@ -1100,7 +1125,7 @@ function paint(){
   }else if(screen==='comunidade'||screen==='indica'){
     const nav=`<div role="navigation" class="ug-subnav" aria-label="Indicações">${tabs({indica:'Minha lista',comunidade:'Da comunidade',escolhas:'Arquivo de grifos'})}</div>`;
     html=nav+(screen==='comunidade'?community():`<div class="ug-between">${heading('Seleção pessoal','Na mira do Grifo')}
-      <button id="mira-filter" class="tool" aria-controls="mira-options" aria-expanded="${!!filtered()}">Buscar e filtrar</button></div>
+      <button id="mira-filter" class="tool" aria-controls="mira-options" aria-expanded="${!!history.state?.miraFilters}">Buscar e filtrar</button></div>
       <div id="mira-choices" ${filtered()?'hidden':''}>${currentShelf(false)}</div>
       <div id="mira-options"><div class="ug-between"><input class="ug-search" aria-label="Buscar indicação"  placeholder="Buscar indicação" type="search" value="${esc(query)}"></div>
       <p>Tem coisa aqui que eu veria de novo hoje. E tem coisa que ainda não consegui ver nem a primeira vez. Se está na lista, por algum motivo me chamou a atenção.</p>
@@ -1131,6 +1156,8 @@ function paint(){
     if(entry){
       entry.dataset.grifoTitle=byId(picks.find(p=>p.id===pickId)?.work_id)?.title||'Grifo nosso';
       requestAnimationFrame(()=>{entry.focus({preventScroll:true});entry.scrollIntoView({block:'center'})});
+    }else if(pickId&&worksLoaded&&!offline&&grifo.settled()&&!grifo.failed()&&!grifo.all().some(r=>r.id===pickId)&&!root.querySelector('[role=status]')){
+      root.insertAdjacentHTML('afterbegin','<p role="status">Esta edição não está disponível. Confira os outros grifos no arquivo.</p>');
     }
   }
   if($('#curadoria')&&isAdmin()){
@@ -1148,15 +1175,23 @@ function paint(){
   if($('#ug-opt-out'))privacyControl($('#ug-opt-out'));
   const draftSearch=$('#ug-draft-search');
   if(draftSearch){
+    const entries=[...root.querySelectorAll('.ug-review[data-draft],[data-published-work]')].map(el=>{
+      const w=byId(el.dataset.draft||el.dataset.publishedWork);
+      return {el,published:w.published,key:norm([w.title,w.creator,...(w.editions||[])].join(' '))};
+    });
     draftSearch.oninput=()=>{
       draftQuery=draftSearch.value;
-      let found=0;
-      for(const el of document.querySelectorAll('[data-draft]')){
-        const w=byId(el.dataset.draft);
-        el.hidden=!norm([w.title,w.creator,...(w.editions||[])].join(' ')).includes(norm(draftQuery));
-        if(!el.hidden)found++;
+      const query=norm(draftQuery);
+      let drafts=0,publicCount=0;
+      for(const {el,key,published} of entries){
+        el.hidden=!key.includes(query);
+        if(!el.hidden)published?publicCount++:drafts++;
       }
-      $('#ug-count').textContent=found===1?'1 rascunho':found+' rascunhos';
+      $('#ug-count').textContent=(drafts===1?'1 rascunho':drafts+' rascunhos')+' · '+
+        (publicCount===1?'1 ficha publicada':publicCount+' fichas publicadas');
+      const published=$('#ug-published');
+      published.hidden=!publicCount;
+      published.open=!!publicCount&&!!(query||listing);
     };
     draftSearch.oninput();
   }
@@ -1187,13 +1222,13 @@ function paint(){
     });
     const toggle=$('#mira-filter');
     if(toggle){
+      // O painel faz parte da página. Não congelar a rolagem como numa
+      // janela e não abrir outra entrada ao redesenhar uma busca ativa.
       toggle.onclick=()=>{
-        const open=toggle.getAttribute('aria-expanded')!=='true';
-        toggle.setAttribute('aria-expanded',String(open));
-        if(open)trackDialog(toggle);
-        else toggle.dispatchEvent(new Event('close'));
+        if(history.state?.miraFilters)return history.back();
+        history.pushState({...history.state,miraFilters:true},'');
+        toggle.setAttribute('aria-expanded','true');
       };
-      if(toggle.getAttribute('aria-expanded')==='true'&&toggle.offsetWidth)trackDialog(toggle);
     }
     function syncFilters(){
       if(toggle){
@@ -1386,11 +1421,11 @@ function bindReadingChange(w,stack){
       method:'PATCH',access:true,headers:{Prefer:'return=representation'},body:JSON.stringify({kind})
     });
     if(result?.length!==ids.length||!result.every(x=>x.kind===kind)){
-      await saved('A classificação mudou em outra sessão. Confira os itens na lista.',true);
+      await saved('A classificação mudou em outra sessão. Confira os itens na lista.',true,form);
       return;
     }
     if(all&&stack)opened.delete(stack.key);
-    await saved(ids.length>1?ids.length+' '+stack.unit+' reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.',true);
+    await saved(ids.length>1?ids.length+' '+stack.unit+' reclassificados como '+kind+'.':'Tipo de leitura atualizado para '+kind+'.',true,form);
   });
 }
 function openWork(id,count=true){
@@ -1418,7 +1453,7 @@ function openWork(id,count=true){
   const canClassify=isAdmin()&&reading.includes(w.kind);
   const stack=canClassify&&readingStack(w);
   modal(w.title,`<div class="ug-detail">${artwork(w,false)}
-    <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span><h3>${esc(w.creator)}</h3>
+    <div><span class="ug-overline">${reading.includes(w.kind)||onScreen(w.kind)?label(w.kind):esc(w.kind)}</span>${w.creator?.trim()?`<h3>${esc(w.creator)}</h3>`:''}
     ${hasSynopsis(w)?'':`<p>${esc(w.description)}</p>`}${watchState(w)?label(watchState(w)):''}
     <div>${scores(w,true)}</div>${referenceScore(w,true)}${w.external_score&&w.score_date?`<small>Nota externa de ${date(w.score_date+'T12:00:00')}</small>`:''}</div></div>
     ${w.published&&(w.collected||w.recommended||fixedInMira(w.id))?detailMira(w.id):''}
@@ -1440,9 +1475,10 @@ function openWork(id,count=true){
   const viewing=$('#ug-body .ug-viewing');
   if(viewing){
     bindViewing(w,viewing);
+    const initial=viewingData(Object.fromEntries(new FormData(viewing)),w.kind,viewing);
     formAction(async data=>{
-      await request('works?id=eq.'+w.id,'PATCH',viewingData(data,w.kind,viewing));
-      await saved('Avaliação salva.',true);
+      await patchWork(w,viewingData(data,w.kind,viewing),initial);
+      await saved('Avaliação salva.',true,viewing);
     },viewing);
   }
   discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
@@ -1532,20 +1568,21 @@ function contribute(work){
       $('#ug-match').innerHTML=w?`<div class="ug-row">${artwork(w)}<span>${esc(w.title)}<small>${esc(w.creator||w.kind)} · Ficha encontrada</small></span></div>`:'';
     };
   }
-  formAction(async data=>{
+  formAction(async (data,form)=>{
     const title=(work?.title||data.title).trim(),kind=work?.kind||data.kind;
     const target=work?.id||match(kind,title)?.id||'suggest:'+kind+':'+norm(title);
     if(!title||data.message.trim().length<(work?1:8))return $('#ug-body [role=status]').textContent='Confira o título e escreva uma frase completa.';
     await request('contributions','POST',{entry:work?'review':'suggestion',target,title,kind,
       alias:data.alias.trim()||'Anônimo',score:Number(data.score)||null,message:data.message.trim(),link:data.link||''});
-    await saved('Enviado para aprovação.',true);
+    await saved('Enviado para aprovação.',true,form);
   });
 }
 let showVisitor=false;
 function panel(){
   const pending=posts.filter(p=>!p.approved_at);
   const drafts=works.filter(w=>!w.published);
-  const filter=drafts.filter(w=>!listing||w.kind===listing);
+  if(listing&&!works.some(w=>w.kind===listing))listing='';
+  const filter=works.filter(w=>!listing||w.kind===listing);
   const approvals=`${pending.length?'':'<p class="cr-empty">Nenhum comentário ou indicação para aprovar.</p>'}
     ${pending.map(p=>`<article class="ug-review"><small>${esc(p.kind)} · ${esc(p.alias)} · ${p.score?'★ '+p.score+'/5':'Indicação'}</small><h3>${esc(p.title)}</h3>
       <p>${esc(p.message)}</p>${p.link?`<p>${esc(p.link)}</p>`:''}
@@ -1566,13 +1603,13 @@ function panel(){
     ${placement('painel/noticias','Notícias fixadas',pins.length+' na capa')}
     ${placement('painel/carta','Carta do Grifo','Revisar edição')}</div><a class="ug-link" href="#inicio">Organizar diretamente na capa →</a></section>`;
   const library=`<p><a class="ug-link" href="#painel/capas">Revisar capas ausentes ou indisponíveis →</a></p>${drafts.length?'<h3>Acervo a confirmar</h3>':'<p class="cr-empty">Nenhuma ficha para confirmar.</p>'}
-    <div class="cr-search" ${drafts.length?'':'hidden'}><select aria-label="Filtrar rascunhos" id="ug-listing"><option value="">Todos</option>${options([...new Set(drafts.map(w=>w.kind))],listing)}</select>
-    <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, artista ou ISBN" aria-label="Buscar rascunhos">
+    <div class="cr-search"><select aria-label="Filtrar fichas por tipo" id="ug-listing"><option value="">Todos</option>${options([...new Set(works.map(w=>w.kind))],listing)}</select>
+    <input type="search" class="ug-search" id="ug-draft-search" value="${esc(draftQuery)}" placeholder="Título, autoria ou ISBN" aria-label="Buscar rascunhos e fichas publicadas">
     <p id="ug-count" aria-live="polite"></p></div>
-    ${filter.map(w=>`<article class="ug-review" data-draft="${w.id}"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
+    ${filter.filter(w=>!w.published).map(w=>`<article class="ug-review" data-draft="${w.id}"><strong>${esc(w.title)}</strong> · ${esc(w.creator||w.kind)}
       <div class="ug-actions"><button class="tool" data-confirm-work="${w.id}">Confirmar e publicar</button>
       <button data-edit-work="${w.id}">Revisar</button><button data-remove-work="${w.id}">Descartar</button></div></article>`).join('')}
-    <details><summary>Editar fichas publicadas</summary>${works.filter(w=>w.published).map(w=>`<p><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
+    <details id="ug-published"><summary>Editar fichas publicadas</summary>${filter.filter(w=>w.published).map(w=>`<p data-published-work="${w.id}"><button data-edit-work="${w.id}">${esc(w.title)} · ${esc(w.creator||w.kind)}</button></p>`).join('')}</details>`;
   return layout({approvals,library,news,videos,cover,audiencePanel,count:pins.length});
 }
 function coverURL(str){
@@ -1595,7 +1632,7 @@ function edit(w={},full=false){
       ${artFields}${submit('Salvar capa')}</form>`);
   }else{
   modal(w.id?'Revisar ficha':'Nova ficha',`<form class="ug-form">
-    <label>Tipo<select name="kind">${options(['LP','Indie',...kinds],w.kind)}</select></label>
+    <label>Tipo<select name="kind">${options(['LP','Indie',...kinds].filter(k=>k!=='Game'||!w.id||w.kind==='Game'),w.kind)}</select></label>
     ${input('title','Título',w.title,'required maxlength="240"')}
     ${input('creator','Artista, autor ou estúdio',w.creator)}
     ${input('genres',w.kind==='Board game'?'Mecânicas separadas por vírgula':'Gêneros separados por vírgula',(w.genres||[]).join(', '),'maxlength="240"')}
@@ -1612,7 +1649,18 @@ function edit(w={},full=false){
     ${submit('Salvar ficha')}</form>`);
     bindViewing(w);
   }
-  const saveCover=coverEditor($('#ug-body form'),coverURL,app.uploadCover,reading.includes(w.kind));
+  const form=$('#ug-body form');
+  if(!w.id){
+    const kind=form.elements.kind;
+    let previous=kind.value;
+    kind.addEventListener('change',()=>{
+      if(kind.value!=='Game'){previous=kind.value;return}
+      kind.value=previous;kind.onchange();
+      if(!mayLeave(form))return;
+      close();app.openEditor();
+    });
+  }
+  const saveCover=coverEditor(form,coverURL,app.uploadCover,reading.includes(w.kind));
   const previous='ug-capa-anterior-'+w.id;
   const restore=()=>{try{return w.id&&localStorage.getItem(previous)}catch{return null}};
   if(restore()&&restore()!==w.cover){
@@ -1640,28 +1688,34 @@ function edit(w={},full=false){
     }catch{box.textContent='Busca indisponível. Você pode usar uma URL ou ISBN.'}
     finally{button.disabled=false}
   };
-  formAction(async data=>{
+  function values(data,cover){
     if(coverOnly){
-      const cover=await saveCover(data.cover);
       const patch={cover};
       if('reference_cover' in data)patch.reference_cover=data.reference_cover.trim();
-      await request('works?id=eq.'+w.id,'PATCH',patch);
-      keepCover(cover);return saved('Capa atualizada.',true);
+      return patch;
     }
     const genres=[...new Set(data.genres.split(',').map(s=>s.trim()).filter(Boolean))];
-    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover:await saveCover(data.cover),...viewingData(data,data.kind),
+    const payload={...data,genres,title:data.title.trim(),creator:data.creator.trim(),cover,...viewingData(data,data.kind,form),
       editions:data.editions.split('\n').map(v=>v.trim()).filter(Boolean),published:!!data.published,collected:!!data.collected,recommended:!!data.recommended};
     const services=onScreen(data.kind)?[...new Set(data.services.split(',').map(s=>s.trim()).filter(Boolean))]:[];
     const watch_url=onScreen(data.kind)&&data.watch_url.trim()||null;
     payload.services=services;
     payload.watch_url=watch_url;
-    if(services.join()!==(w.services||[]).join()||watch_url!==(w.watch_url||null)){
-      payload.services_date=services.length||watch_url?new Date().toISOString().slice(0,10):null;
+    return payload;
+  }
+  const initial=values(Object.fromEntries(new FormData(form)),form.elements.cover.value);
+  formAction(async data=>{
+    if(!w.id&&data.kind==='Game')return;
+    const payload=values(data,await saveCover(data.cover));
+    if(!coverOnly&&(JSON.stringify(payload.services)!==JSON.stringify(initial.services)||payload.watch_url!==initial.watch_url)){
+      payload.services_date=payload.services.length||payload.watch_url?new Date().toISOString().slice(0,10):null;
     }
-    if(w.id)await request('works?id=eq.'+w.id,'PATCH',payload);
+    let published=payload.published;
+    if(w.id)published=(await patchWork(w,payload,initial)).published;
     else await request('works','POST',payload);
-    keepCover(payload.cover);await saved(payload.published?'Ficha publicada.':'Rascunho privado salvo.',true);
-  });
+    keepCover(payload.cover);
+    await saved(coverOnly?'Capa atualizada.':published?'Ficha publicada.':'Rascunho privado salvo.',true,form);
+  },form);
 }
 function choose(id){grifo.newFrom(byId(id))}
 async function click(button){
@@ -1722,8 +1776,12 @@ async function click(button){
 
   if(d.editWork!=null)return edit(byId(d.editWork),d.fullWork!=null);
   if(d.pick!=null)return choose(d.pick);
-  if(d.confirmWork)await request('works?id=eq.'+d.confirmWork,'PATCH',{published:true});
-  else if(d.removeWork&&confirm('Descartar este rascunho?'))await request('works?published=eq.false&id=eq.'+d.removeWork,'DELETE');
+  if(d.confirmWork)await patchWork(byId(d.confirmWork),{published:true});
+  else if(d.removeWork&&confirm('Descartar este rascunho?')){
+    const original=byId(d.removeWork);
+    if(!original||!await request('rpc/ug_discard_work','POST',{work_id:d.removeWork,expected:original}))
+      return app.toast('A ficha mudou. Reabra para conferir antes de descartar.');
+  }
   else if(d.discard&&confirm('Excluir esta contribuição?'))await request('contributions?id=eq.'+d.discard,'DELETE');
   else if(d.approve){
     const p=posts.find(x=>x.id===d.approve);
@@ -1732,8 +1790,13 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug157';
+import {signup} from './carta.js?v=ug167';
 export function setupUniverse(context){
+  window.addEventListener('popstate',()=>{
+    if(screen==='indica'&&location.hash.split('?')[0]==='#indica'){
+      $('#mira-filter')?.setAttribute('aria-expanded',String(!!history.state?.miraFilters));
+    }
+  });
   signup(context);
   compactQuotes();
   context.letterPicks=()=>({grifos:grifo.all(),news:pinnedNews(),videos:pinnedVideos().slice(0,4),picks:highlightsFor(publicPool(),curated,dismissed).map(({work,phrase,mark})=>{

@@ -13,7 +13,7 @@ const sources={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook',you
   qr:'QR Code',direto:'Direto ou sem origem',outros:'Outros sites',app:'Tela de início'};
 const placements={'ig-bio':'Bio do Universo Gryphon','ig-pessoal':'Story pessoal','ig-profissional':'Story profissional','ig-gryphon':'Story do Universo Gryphon'};
 const key='ug-ultima-visita',optout='ug-sem-metricas';
-const protectedBrowser=()=>navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
+const protectedBrowser=()=>globalThis.document?.documentElement?.dataset?.temporaryStorage==='true'||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
 const disabled=()=>{try{return protectedBrowser()||localStorage.getItem(optout)==='1'}catch{return true}};
 // Só o idioma principal, sem região, escrita ou lista de preferências.
 export function languageKey(tag){

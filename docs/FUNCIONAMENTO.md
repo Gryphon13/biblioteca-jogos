@@ -5,7 +5,7 @@
 ## Imagine que você quer indicar um disco
 
 1. **Você procura o disco** na lupa. A ficha reúne informações do álbum, edições, nota e comentário. Sua coleção e suas indicações podem se sobrepor. É possível indicar algo que você ainda não tem.
-2. **Você decide como falar dele.** Uma frase cabe na Mira. Uma história sobre a gravação rende uma pauta de Na vitrola. Uma descoberta que liga o disco a um jogo pode ganhar um Grifo nosso.
+2. **Você decide como falar dele.** Uma frase cabe na Mira. Para contar a história da gravação, abra **Central editorial → + Criar → Escolher do acervo**. Escolha **Na vitrola** e procure o disco pelo nome. Uma descoberta que liga o disco a um jogo pode ganhar um Grifo nosso.
 3. **Você salva o trabalho.** Um rascunho salvo na sua conta pode ser retomado em outro aparelho. Se a conexão caiu e só existe uma cópia local, volte ao aparelho onde escreveu. Não limpe o navegador.
 4. **Você decide se o leitor já pode ver.** No Grifo nosso, publicar cria uma versão pública. É possível preparar a próxima revisão sem alterar a que está no ar.
 5. **Você escolhe onde divulgar.** A Central aproveita as imagens e o texto para montar o carrossel. Você pode adaptar a legenda sem reescrever o original. Publicar no site, publicar no Instagram e enviar uma Carta são decisões separadas.
@@ -25,6 +25,16 @@ A **Carta do Grifo** chega de vez em quando. Fábio pretende começar quando hou
 | Proprietário | Cria, revisa e publica, organiza o acervo, acompanha acessos e baixa a cópia privada. |
 
 **Para conferir o que está público**, abra o endereço numa janela privada sem entrar na conta. Um rascunho não deve aparecer. Se estiver visível, pare a divulgação e procure assistência. Uma foto enviada como capa pública pode ser acessada por quem conhece o endereço dela.
+
+## O que aparece antes do carrossel?
+
+Quando um **Grifo Extra** está destacado, ele vem primeiro. Logo abaixo fica o **Grifo nosso**. Uma edição publicada só no arquivo pode ser lida em **Mais**, mesmo que você não a veja na capa. [Veja o mapa numerado e como mudar o destaque](MANUAL.md#escolher-o-que-aparece-na-capa).
+
+## Se eu editar no computador e no celular?
+
+- **Jogo de videogame.** Quando duas versões não coincidem, confira as diferenças em **Curadoria → Acervo → Catalogar jogos**. A escolha vale para o jogo inteiro. Guarde antes tudo o que quiser combinar. Os jogos excluídos continuam na **Lixeira de jogos**.
+- **Livro, disco ou jogo de mesa.** Se você corrigiu um link e outra aba atualizou a descrição, o site pode guardar as duas mudanças. Se o mesmo campo mudou nos dois lugares, guarde seu texto e confira a versão salva antes de reaplicar. A nota e o comentário fazem parte da mesma avaliação.
+- **Edição sem internet.** “Salvo aqui” quer dizer que a mudança ainda depende deste aparelho. Mantenha a aba aberta. Se o navegador avisar que bloqueou o armazenamento, copie o texto antes de fechar ou atualizar. [Confira os avisos e as opções de recuperação](MANUAL.md#cuidar-do-acervo).
 
 ## Três lugares com a palavra arquivo
 
@@ -49,7 +59,7 @@ A **Carta do Grifo** chega de vez em quando. Fábio pretende começar quando hou
 ### Como saber se a cópia deu certo?
 
 1. Em **Curadoria → Integrações**, procure **Backup do acervo**. O horário é o dos dados exportados para a última cópia que o Mac confirmou. Baixar o ZIP pelo site não atualiza esse indicador.
-2. O sistema compara cada grupo com sua própria referência. Sem alerta ela acompanha a cópia seguinte. Uma sequência de perdas graduais pode passar despercebida. Também pode faltar o aviso de uma queda que só aparecia num ZIP perdido antes de a rotina registrar o recibo. Se o servidor voltar a uma cópia mais antiga, a rotina usa a data da última confirmação do Mac para recuperar alertas pendentes. Acertar o relógio do Mac não descarta as quedas já registradas. Se o grupo chegar a zero ou cair pela metade a partir de dez registros, o aviso fica aberto até você conferir. Uma nova queda em outro grupo ou um novo mínimo gera outro alerta. Guarde a última cópia boa e a que gerou o aviso. Se todos os registros de jogos ou de fichas sumirem do banco, a exportação é recusada. O aviso de atraso é separado e conta 48 horas desde a hora dos dados da última cópia confirmada ou desde o início da medição.
+2. O sistema compara a quantidade de registros de cada grupo com sua própria referência. Um jogo sem anotação ainda conta como um jogo. Para investigar perda de texto, preserve os ZIPs datados, inclusive os anteriores ao problema. Sem alerta ela acompanha a cópia seguinte. Uma sequência de perdas graduais pode passar despercebida. Também pode faltar o aviso de uma queda que só aparecia num ZIP perdido antes de a rotina registrar o recibo. Se o servidor voltar a uma cópia mais antiga, a rotina usa a data da última confirmação do Mac para recuperar alertas pendentes. Acertar o relógio do Mac não descarta as quedas já registradas. Se o grupo chegar a zero ou cair pela metade a partir de dez registros, o aviso fica aberto até você conferir. Uma nova queda em outro grupo ou um novo mínimo gera outro alerta. Guarde a última cópia boa e a que gerou o aviso. Se todos os registros de jogos ou de fichas sumirem do banco, a exportação é recusada. O aviso de atraso é separado e conta 48 horas desde a hora dos dados da última cópia confirmada ou desde o início da medição.
 3. Abra **iCloud Drive → Universo Gryphon → Backups** em outro aparelho. Mesmo com o indicador em dia, o envio à nuvem ainda pode estar pendente. Guarde outra cópia fora do iCloud. Veja [como investigar um aviso](RECUPERACAO.md#se-o-backup-der-aviso).
 
 ## Por que uma notícia pode estar atrasada?
@@ -94,6 +104,8 @@ A leitura cotidiana termina aqui. Abaixo ficam o mapa técnico, os responsáveis
 - [Central](../divulgacao.js), [índice](../central.js), [sugestões](../pauta.js) e [artes](../arte.js) distinguem pauta, mensagem, revisão e envio. `ug_divulgacao` não substitui `ug_envios`. [Grifo nosso](../grifo.js) separa mesa, histórico e publicação. `picks` preserva a seleção inaugural. [Extra](../extra.js) e [Contraponto](../contraponto.js) têm fluxos próprios.
 - A [Carta](../carta.js) usa edições e histórico privados, contatos na Brevo e referências protegidas no banco. A tela e a função de servidor precisam manter o mesmo [modelo](../carta-layout.js).
 - [Segurança](../SECURITY.md) inclui perfis, exposição de fotos e resposta a incidentes. As definições SQL em [banco](../banco/) não contêm os registros reais de configuração.
+
+A [sincronização dos jogos](../jogos-sync.js) lê páginas ordenadas pelo identificador. Uma página pública sem anotações não substitui o registro pendente do dono. A gravação de um jogo existente confere a data de alteração antes de aceitar a nova versão. Nas [demais fichas](../fichas.js), a operação `ug_update_work` confere os campos originais e os que devem mudar dentro da mesma transação.
 
 ### Onze funções do servidor
 
@@ -151,6 +163,8 @@ Revise o código de origem, os endereços de retorno do login, o domínio de cad
 4. Arquivar ou excluir uma pauta com atalho automático pede a atualização na mesma fila. O prazo de uma prévia pendente é preservado. Na geração, o No Grifo troca a página retirada e a imagem antiga por versões genéricas. Uma nova aprovação volta a gerar a arte. Aplicativos e o histórico do Git podem conservar cópias anteriores.
 5. Na mudança de projeto, siga a [busca nos dois repositórios](#identificadores-fixos-e-mudança-de-projeto) para incluir páginas de retorno, arquivo da Carta, geradores e redirecionamentos.
 
+O gerador ignora as fichas que ainda aguardam página de prévia ao escolher capas para uma série ou lista. Na próxima geração com as páginas disponíveis, confira se a imagem e o título estão corretos. O monitor acompanha a última execução concluída de Cartões do No Grifo. A falha da rotina, a ausência prolongada de resultado ou a impossibilidade de consultar o GitHub pedem conferência em **Integrações**.
+
 ### Quando as tarefas rodam
 
 Horários previstos em Brasília. Há atrasos possíveis. Conferir [agenda SQL](../banco/04-agenda.sql) e os arquivos de automação antes de atribuir uma falha.
@@ -159,5 +173,42 @@ Horários previstos em Brasília. Há atrasos possíveis. Conferir [agenda SQL](
 - Filas de prévias, cartões e Instagram a cada minuto. Lembretes não alimentam publicação automática. A geração principal tem reserva às 01h26 e 13h26. Cartões têm reserva nos minutos 08 e 38.
 - Segunda-feira, conexões às 3h, importação do Contraponto às 9h e resumo às 9h30. Pautas às segundas e quintas às 10h.
 - O [diário](../.github/workflows/historico.yml) está agendado para 00h37. Na amostra da auditoria, foi executado entre 7h31 e 14h40. Não há garantia de horário. Fecha até sete datas por execução a partir da versão registrada na página anterior. Consulte [o que fazer se faltar um dia](RECUPERACAO.md#falta-uma-data-no-diário).
+
+O monitor distingue uma chave recusada pela Brevo de uma conta sem permissão para consultar estatísticas. Confira o painel mesmo que o e-mail não chegue. Um envio ao Instagram parado por mais de 30 minutos pede conferência do histórico antes de qualquer nova tentativa. Quando a loja devolve uma página sem preço reconhecível, o histórico fica preservado. Se a agenda receber menos da metade dos lançamentos anteriores, a atualização é interrompida para preservar a edição anterior.
+
+### Capas e avaliações
+
+A capa anterior fica disponível para revisão no mesmo navegador. O editor de Leituras tenta gerar WebP de até 1200 e 280 pixels quando o aparelho permite. Se faltar a miniatura, a lista usa a maior.
+
+1. Preservar a capa que a Curadoria escolheu ou enviou e dar prioridade a ela.
+2. Para edições com ISBN, tentar a Open Library e depois uma segunda fonte correspondente à mesma edição. Validar carregamento, dimensões e imagens genéricas. Marcar como referência uma capa de outra edição.
+3. Se as fontes falharem, mostrar título e autor e incluir a ficha em Revisar capas. Permitir o envio de uma foto própria. Gerar duas versões WebP dos envios autorizados, uma para a lista e outra para a ficha, dentro da cota disponível. Evitar copiar imagens de terceiros em massa.
+4. Validar em uma amostra com uma das fontes bloqueada antes de ampliar. Preservar créditos, links de origem e possibilidade de voltar à capa anterior.
+
+As médias de leitores da Open Library usam o ISBN cadastrado. As médias de ouvintes do MusicBrainz usam o artista e o álbum. A ficha mostra a data da consulta e o link para a fonte. O arquivo de notas é uma fotografia dessa consulta. Para atualizar, execute `python3 referencias/coletar.py` na raiz e publique o arquivo gerado com a próxima versão.
+
+Em **Leituras**, use **Avaliar série** dentro da ficha da série ou abra um volume para avaliá-lo separadamente. As médias públicas de leitores vêm da Open Library, por ISBN. Em jogos de mesa, as médias são do BoardGameGeek, de 0 a 10, com data e votos na ficha. A base é histórica, conforme os [dados de setembro de 2025](https://www.kaggle.com/datasets/chik0di/board-games-dataset-complete-features) e a [tabela de dezembro de 2023](https://github.com/Board-Game-Buddy/board-game-geek-data/blob/main/db/data/board_games.csv) para Exploding Kittens. Para atualizar, conferir jogo e edição e registrar em referencias.json o identificador BGG, a média, os votos e a data da base.
+
+### Carta e lista de contatos
+
+- A lista **Carta do Grifo** na Brevo (número 3) é independente do Substack. O pedido expira em 48 horas e o endereço cifrado está no fragmento do link de confirmação. Só a confirmação inclui o contato. O banco da Carta guarda o identificador da Brevo, uma referência protegida, datas e códigos. O cancelamento retira a inscrição dessa lista e remove o registro local. O limite é de 12 pedidos por rede por hora e 60 por dia no total.
+- Se houver perda do banco, a lista pode ser consultada ou exportada no painel de contatos da Brevo. O backup pessoal do acervo não inclui os leitores. Restaure os dados privados de consentimento e de entregas com uma cópia protegida do banco antes de retomar um envio. A lista sozinha não recupera os códigos de cancelamento nem comprova o estado de cada entrega. Na falta desse histórico, mantenha os envios pausados e reconcilie as inscrições. A troca da chave de serviço exige atualizar as referências protegidas e invalida confirmações em andamento.
+- A Carta fica pausada até confirmar o domínio e o remetente carta@universogryphon.com.br na Brevo. As respostas vão para universogryphon@gmail.com. Só depois da verificação habilite authenticated na linha de private.ug_letter_sender. Em caso de interrupção, **Retomar pendentes** na edição iniciada exige confirmação e aceita apenas os envios ainda reservados. Os que já começaram ou têm resultado incerto ficam fora da retomada.
+
+### Visitas e compartilhamentos
+
+Os ensaios em /ensaio/ permitem leitura sem JavaScript. Com JavaScript, os botões **Abrir no Universo Gryphon** levam à versão com recursos de leitura e preservam a origem da visita. A medição de leitura usa os mesmos critérios da página principal. As prévias de jogos consultam também as capas do acervo inicial por identificador.
+
+O editor guarda o endereço limpo. Na saída para o Substack de Fábio, os botões informam apenas a origem do site e usam os parâmetros públicos `utm_source=universogryphon.com.br`, `utm_medium=referral`, `utm_campaign=contraponto` e `utm_content` com a ação e a identificação pública do ensaio ou da seção. O painel do Substack pode agrupar visitas ou não identificar a origem. O canal de chegada ao Gryphon é mantido por categoria na aba durante a visita, com intervalo de 30 minutos. A identificação do grupo e a URL de entrada não são repassadas. A conta proprietária reconhecida e navegadores com métricas desativadas ficam fora da medição do Gryphon.
+
+A primeira página da visita envia só o código do idioma principal a `ug_count`. A métrica `language` agrega totais por dia em `private.ug_detail`. A versão anterior da função continua aceitando páginas sem idioma. Não há preenchimento retroativo.
+
+A função `ug_wa_groups` exige a conta proprietária. `private.ug_wa_groups` guarda os apelidos privados e os códigos de divulgação. Os atalhos com `via=wa` repassam o código `g`, removido ao chegar ao site. `ug_share` incrementa o total e o subconjunto por grupo na mesma transação. `private.ug_wa_counts` contém apenas totais diários por código, categoria e título. Códigos desconhecidos não criam grupos. O relatório privado `ug_shares` desconta os grupos identificados do total do WhatsApp na apresentação de “Sem grupo”. O ZIP leva o cadastro dos grupos, sem as estatísticas.
+
+A função `ug_share` agrega dia de Brasília, método, tipo e título público em `private.ug_share_counts`. A leitura `ug_shares` exige a conta proprietária. A contagem começa com a atualização e respeita a opção de desativar métricas. Não inclui o envio pela Central, o uso da barra do navegador nem a lista privada. Cancelamentos que o aparelho informa ao site ficam de fora.
+
+Uma visita pelo domínio principal com a marca `via=ig` é atribuída ao Instagram quando não há outra campanha reconhecida. Essa marca, sozinha, não identifica qual Story originou a visita. Na capa, o convite para o **No radar** aparece também nessa entrada.
+
+Os links internos gerados pelos visitantes recebem `via=leitor`. O redirecionamento `ir/go.js` também está no repositório do No Grifo como `go.js`. O endereço de destino perde o marcador ao abrir. A hora da última visita fica na aba, com intervalo de 30 minutos. Uma nova sessão com esse marcador entra como `visit`, separada das ações. As divulgações da conta proprietária usam `via=grifo` e as destinadas ao WhatsApp usam `via=wa`. O No Grifo traduz os códigos explícitos de campanha da Central para `via=grifo` com a origem do canal. O relatório reúne `owner` e `owner_wa` no total da curadoria e destaca o subconjunto `owner_wa`. A origem WhatsApp sozinha, sem marca de divulgação, não atribui uma visita à conta proprietária. Os títulos vêm de páginas conhecidas ou de botões públicos, sem copiar filtros livres. Se a ficha, o grifo ou o ensaio não carregar a tempo, a contagem usa uma descrição genérica. Um link encaminhado mantém o marcador. Ele não identifica pessoas nem confirma a origem de cada mensagem.
 
 [Consulta detalhada](CONSULTA.md) · [Registro de decisões](DECISOES.md) · [Histórico diário](https://github.com/Gryphon13/biblioteca-jogos/tree/historico)

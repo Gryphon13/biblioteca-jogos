@@ -147,7 +147,7 @@ export async function audit({send,inspect,until,go,click,wait}){
   assert.ok(await inspect("!document.querySelector('#info').open&&location.hash==='#games-biblioteca'"));
   console.log('Voltar, ficha protegida, #obra e posição da lista OK');
   await inspect(`window.writes=[];allow=true;window.gamesFetch=fetch;
-    window.fetch=(url,opts)=>String(url).includes('/rest/v1/games?')&&opts?.method==='POST'
+    window.fetch=(url,opts)=>String(url).includes('/rest/v1/games?')&&['PATCH','POST'].includes(opts?.method)
       ?new Promise((_,reject)=>window.failGame=()=>reject(new TypeError('offline'))):gamesFetch(url,opts);`);
   await click('.game-card [data-details]');await click('#info [data-edit]');await click('#delete-button');
   const status="document.querySelector('#sync-status')";

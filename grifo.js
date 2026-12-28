@@ -1,7 +1,7 @@
 import {openPost} from './extra-post.js?v=ug155';
-import {editionText,updateDrafts} from './edicao-link.js?v=ug165';
-import {shareButton,pageURL} from './compartilhar.js?v=ug164';
-import {protect,localCopy} from './edicao.js?v=ug153';
+import {editionText,updateDrafts} from './edicao-link.js?v=ug167';
+import {shareButton,pageURL} from './compartilhar.js?v=ug167';
+import {protect,localCopy} from './edicao.js?v=ug167';
 
 const $=q=>document.querySelector(q);
 const good=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,/9j/');
@@ -16,15 +16,21 @@ function normalized(c={}){
     items:c.items?.length?c.items.map(card):[blank()],music:{title:c.music?.title||'',artist:c.music?.artist||'',url:c.music?.url||''}};
 }
 function checkGrifo(c){
-  if(!c.headline.trim())return 'Dê um título à edição.';
-  if(c.items.length<1||c.items.length>19)return 'Inclua de 1 a 19 cartões além da capa.';
+  const problems=[];
+  if(!c.headline.trim())problems.push('Dê um título à edição.');
+  if(c.items.length<1||c.items.length>19)problems.push('Inclua de 1 a 19 cartões além da capa.');
   for(const [i,p] of [c.albumCover,...c.items].entries()){
-    if(!good(p.scene)||i&&(!p.title.trim()||!p.line.trim()))return `Confira a imagem e o texto ${i?'do cartão '+i:'da capa'}.`;
-    if(p.url&&!external(p.url))return 'Use links https nas referências.';
+    const where=i?'Cartão '+i:'Capa',fields=[];
+    if(!good(p.scene))fields.push('imagem');
+    if(i&&!p.title.trim())fields.push('título');
+    if(i&&!p.line.trim())fields.push('texto');
+    if(p.url&&!external(p.url))fields.push('link https');
+    if(fields.length)problems.push(where+' · confira '+fields.join(', ')+'.');
   }
-  if(c.music?.url&&!external(c.music.url))return 'Confira o link da música.';
-  return '';
+  if(c.music?.url&&!external(c.music.url))problems.push('Confira o link da música.');
+  return problems.join('\n');
 }
+function showIssues(issue){window.alert(issue)}
 function studioDraft(row,original={}){
   const c=normalized(row.content);
   return {...c,kind:'Grifo nosso',grifoId:row.id,grifoRevision:row.revision,
@@ -253,7 +259,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
   function edit(row,seed,start=0){
     if(!isAdmin())return;
     const account=app.user(),own=()=>isAdmin()&&account.id===app.user()?.id;
-    const copy=localCopy(account,'grifo:'+(row?.id||'novo'),app.toast);
+    const copy=localCopy(account,'grifo:'+(row?.id||'novo'),app.toast,row?.revision);
     const initial=normalized(row?.content||seed||{}),c=normalized(copy.recover()||initial);
     let dirty=JSON.stringify(initial)!==JSON.stringify(c)||!!seed,busy=false,n=Math.min(start,c.items.length);
     modal('Grifo nosso · Rascunho privado',`<form class="ug-form gn-form">
@@ -351,15 +357,15 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       e.preventDefault();if(busy||!own())return;
       if(!c.headline.trim()){note.textContent='Dê um título à capa.';return}
       if(new Blob([JSON.stringify(c)]).size>2170000){note.textContent='A edição ultrapassa 2,17 MB. Reduza as fotos antes de salvar.';return}
-      busy=true;
+      busy=true;f.inert=true;
       try{
-        await action('save',row,c);
+        await action('save',row||{id:copy.draftId},c);
         if(!own())return;
         stop();copy.clear();if(f.isConnected)close();
         app.toast('Rascunho salvo na Central editorial.');panel();
         document.querySelector('#ug-studio')?.dispatchEvent(new Event('source-saved'));
       }catch{note.textContent='Não consegui salvar. Confira a conexão ou reabra a edição se ela mudou em outra aba.'}
-      finally{busy=false}
+      finally{f.inert=false;busy=false}
     };
   }
 
@@ -375,7 +381,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
   }
   function studio(row){
     const issue=checkGrifo(normalized(row.content));
-    if(issue)return app.toast(issue);
+    if(issue)return showIssues(issue);
     return request('ug_divulgacao?select=id,revision,content&status=neq.archived&content->>grifoId=eq.'+row.id+'&order=updated_at.desc&limit=1').then(async ([existing])=>{
       if(!isAdmin())return;
       if(existing){
@@ -437,7 +443,7 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
             return;
           }
           const issue=checkGrifo(r.content);
-          if(['publish','feature'].includes(a)&&issue)return app.toast(issue);
+          if(['publish','feature'].includes(a)&&issue)return showIssues(issue);
           const msg={remove:'Retirar da capa e manter no arquivo?',withdraw:'Retirar do site e voltar para rascunho privado?',delete:'Excluir este rascunho e seu histórico definitivamente?',
             feature:'Publicar na capa e no arquivo? O destaque anterior ficará no arquivo.',publish:'Publicar somente no arquivo, fora da capa?'};
           if(!confirm(msg[a]+(['publish','feature'].includes(a)?' A prévia irá para o repositório público e poderá permanecer no histórico mesmo após despublicar. Nenhum post será enviado.':'')))return;

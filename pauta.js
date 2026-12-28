@@ -1,7 +1,7 @@
 import {articleBody} from './publicacao/texto.js?v=ios138';
 import {marker,splitAt,trailingTags} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {cardImage} from './nodawn-cartas.js?v=ug158';
-import {tableFacts} from './acervo.js?v=ug156';
+import {tableFacts} from './acervo.js?v=ug167';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
 import {areas} from './editorial.js?v=ios67';
@@ -53,7 +53,9 @@ export function storyCaption(c){
 export const oneLine=value=>String(value??'').replace(/\s+/gu,' ').trim();
 const source=x=>x.cover||x.reference_cover||x.heroImage||x.image||'tipo:obra';
 function card(title,line,scene,tag,url){
-  return {title:clip(title,104),line:fullSentence(line)||((clean(line).length<=180&&!/…|\.\.\./.test(line))?clean(line):''),scene,tag:clip(tag,52),url};
+  // O ponto de uma abreviatura (Op., S., etc.) faz parte do nome da faixa.
+  const body=scene==='tipo:musica'?oneLine(line):fullSentence(line)||((clean(line).length<=180&&!/…|\.\.\./.test(line))?clean(line):'');
+  return {title:clip(title,104),line:body,scene,tag:clip(tag,52),url};
 }
 // Na pauta automática, a prioridade da fonte não é suficiente para definir o assunto.
 const sectionNames=new Set(Object.keys(areas));
@@ -140,6 +142,33 @@ function collectionCards(w,key,reference){
   if(scores.length)page('Avaliações',scores.join('   /   '),w.title,ref?.href||w.score_url||w.link);
   return {cards,subtitle};
 }
+export const collectionShows=[
+  ['board','Jogos à mesa','mesa',['Board game'],'bosque'],
+  ['album','Na vitrola','colecoes',['LP'],'vinho'],
+  ['book','Da minha estante','livros',['Livro','HQ','Mangá'],'ocre'],
+  ['tela','Vale o play?','indica',['Anime','Filme','Série'],'vinho'],
+  ['game','Fim de semana','games-biblioteca',['Game'],'azul']
+];
+function collectionContent([key,kind,section,,palette],w,date){
+  const caption=[w.title,w.subtitle,...w.cards.map(i=>i.line)].join('\n\n');
+  const c={editorial:true,photoEssay:true,kind,headline:clip(w.title,64),subtitle:w.subtitle,section:'#'+section,
+    items:w.cards,date,palette,caption:suggestedCaption(caption,footer(kind))};
+  if(w.id)c.workId=w.id;
+  if(key==='album')c.music={artist:w.creator||''};
+  return c;
+}
+// A escolha manual pode repetir uma obra ou escolher LP infantil. Nunca copiar a ficha inteira nem notas privadas.
+export function chosenDraft(work,date,reference){
+  const show=collectionShows.find(([, , ,kinds])=>kinds.includes(work.kind));
+  if(!show||!work.id||!work.title||work.private||work.game?.private||work.kind!=='Game'&&!work.published)throw Error('Escolha uma obra pública.');
+  const {cards,subtitle}=collectionCards(work,show[0],reference);
+  if(!cards.length){
+    const label=work.creator||work.game?.console||work.game?.platform||work.kind;
+    cards.push(card(work.title,label,source(work),work.kind,work.link));
+  }
+  const content=collectionContent(show,{...work,cards,subtitle},date);
+  return {id:'acervo-'+crypto.randomUUID(),status:'idea',content};
+}
 export function pauta({reference,works,games,articles,news,releases,rules,date,week,pick,recent,saved=[]}){
   const rows=[];
   function add(key,kind,headline,subtitle,section,items,caption,palette='azul'){
@@ -156,7 +185,7 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
   const selected=unique(unique(headlines,'title'),'scene').slice(0,4);
   add('noticias','Notícias','Pra ler hoje','Seleção de '+shortDate(date),'#noticias',selected,newsText(selected));
   if(selected.length)rows.at(-1).alternates=headlines.filter(h=>!selected.includes(h));
-  const planned=unique(unique(releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary)})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)),'title'),'image').slice(0,5);
+  const planned=unique(unique(releases.map(localRelease).map(x=>({...x,summary:fullSentence(x.summary),platform:platformNames(x.platform).join(', ')})).filter(x=>x.date>=date&&x.title.length<70&&x.image&&pt(x.summary)).sort((a,b)=>a.date.localeCompare(b.date)),'title'),'image').slice(0,5);
   add('agenda','No radar','O que vem por aí?','Lançamentos   ·   Datas previstas','#lancamentos',
     planned.map(x=>({...card(x.title,x.summary,source(x),shortDate(x.date)+'  ·  '+x.platform,destinations(x,platformNames(x.platform)).primary),date:x.date})),
     'Qual desses vocês estão esperando?\n\n'+planned.map(x=>shortDate(x.date)+' · '+x.title+' · '+x.platform).join('\n')+'\n\nAs datas ainda podem mudar.');
@@ -179,16 +208,9 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
       c.music={title:essay.track||'',composer:essay.composer||'',artist:essay.artist||'',url:essay.youtube||essay.spotify||essay.apple||''};
     }
   }
-  const screen=['Anime','Filme','Série'];
-  const sets=[
-    ['board','Jogos à mesa','mesa',['Board game'],'bosque'],
-    ['album','Na vitrola','colecoes',['LP'],'vinho'],
-    ['book','Da minha estante','livros',['Livro','HQ','Mangá'],'ocre'],
-    ['tela','Vale o play?','indica',screen,'vinho'],
-    ['game','Fim de semana','games-biblioteca',['Game'],'azul']
-  ];
-  for(const [key,kind,section,kinds,palette] of sets){
-    const library=key==='game'?games:works.filter(x=>kinds.includes(x.kind)&&(key==='tela'?x.recommended:x.collected));
+  for(const show of collectionShows){
+    const [key,,,kinds]=show;
+    const library=key==='game'?games.filter(w=>!w.private&&!w.game?.private):works.filter(x=>kinds.includes(x.kind)&&(key==='tela'?x.recommended:x.collected));
     const candidates=library.filter(w=>(key!=='album'||!(w.genres||[]).some(g=>/^infantil$/i.test(g.trim())))&&
       !recent.has(w.title)&&!recent.has(w.id)&&source(w)!=='tipo:obra'&&!/^data:/.test(source(w))&&w.title.length<=64&&w.title!=='Untitled'&&
       (key!=='game'||w.line&&pt(w.line)));
@@ -196,11 +218,7 @@ export function pauta({reference,works,games,articles,news,releases,rules,date,w
     const rich=options.filter(w=>w.cards.length>=2);
     const w=pick(key,rich.length?rich:options);
     if(!w)continue;
-    const caption=[w.title,w.subtitle,...w.cards.map(i=>i.line)].join('\n\n');
-    add(key,kind,w.title,w.subtitle,'#'+section,w.cards,caption,palette);
-    const c=rows.at(-1).content;
-    if(w.id)c.workId=w.id;
-    if(key==='album')c.music={artist:w.creator||''};
+    rows.push({id:key+'-'+week,status:'idea',content:collectionContent(show,w,date)});
   }
   const indie=works.find(w=>w.id==='no-dawn');
   if(indie)add('indie','Independentes','Conhecem No Dawn?','PixelLocus   ·   Jogo de cartas','#games',[

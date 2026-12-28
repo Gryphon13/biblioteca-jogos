@@ -1,8 +1,8 @@
 import {extraPost,openPost} from './extra-post.js?v=ug155';
-import {updateDrafts} from './edicao-link.js?v=ug165';
-import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ug164';
+import {updateDrafts} from './edicao-link.js?v=ug167';
+import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ug167';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
-import {localCopy,protect} from './edicao.js?v=ug153';
+import {localCopy,protect} from './edicao.js?v=ug167';
 import {prepareCover} from './capas.js?v=ios120';
 
 const $=s=>document.querySelector(s);
@@ -195,7 +195,7 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
     let jpeg=row?await photo(row,true):null;
     if(!isAdmin()||account.id!==app.user()?.id||!$('#cr-extra')&&!$('#ug-studio'))return;
     const live=!!row?.published_at;
-    const copy=localCopy(account,'extra:'+(row?.id||'novo'),app.toast);
+    const copy=localCopy(account,'extra:'+(row?.id||'novo'),app.toast,row?.revision);
     modal(live?'Editar Grifo Extra':'Grifo Extra · Rascunho privado',`
       <form class="ug-form extra-form">
         <label>Título<input name="title" maxlength="180" required></label>

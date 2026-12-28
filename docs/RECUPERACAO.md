@@ -25,7 +25,8 @@ Se precisar de ajuda, procure quem mantém o site ou abra a conversa do projeto 
 
 ## Perdi um jogo ou um texto
 
-- **Jogo:** se ainda houver aviso, use **Desfazer**. Depois, anote o nome, console e horário. A planilha de jogos mostra os ativos. O arquivo completo conserva inclusive registros marcados como excluídos.
+- **Jogo excluído.** Se ainda houver aviso, use **Desfazer**. Depois, abra **Curadoria → Acervo → Catalogar jogos → Lixeira de jogos**. Confira título, console e data. Toque em **Restaurar** e confirme. Se não o encontrar, anote o nome, console e horário antes de cadastrar outra cópia. A planilha de jogos mostra os ativos. O arquivo completo conserva inclusive registros marcados como excluídos.
+- **Anotação de jogo perdida.** Preserve o que aparece em cada aparelho e os ZIPs datados anteriores à perda. Abra uma cópia de `Jogos.csv` e procure **Anotações** na linha do jogo e console certos. Compare com a ficha atual antes de recuperar só o trecho perdido. Se o jogo já estava excluído, a manutenção pode procurar o mesmo identificador em `games` de `universo.json` e conferir `data.notes`. Um texto que só estava no aparelho ainda não entrou no ZIP.
 - **Texto:** volte à mesma conta, no mesmo navegador e aparelho. Confira a recuperação local, revisões e rascunhos. Compare antes de aceitar uma versão. A publicação pode ser mais antiga que a edição em andamento.
 - **Para assistência:** localizar o identificador em cópia privada, comparar datas e versões com o registro atual e testar a correção isolada. Recuperar só o registro atingido, com autorização e uma cópia anterior. Não importar tudo para recuperar uma única nota.
 
@@ -52,7 +53,7 @@ O Mac verifica ao entrar na sessão e a cada hora cheia se falta a cópia das **
 
 **Depois de restaurar um servidor antigo.** A partir da ug159, se o último recibo confirmado no Mac for mais recente que o registro restaurado, o Mac informa quais grupos continuavam em alerta e a referência de cada um. A última cópia boa continua protegida. O menor total mostrado pode abranger apenas o período após a restauração. Compare com os ZIPs anteriores antes de reconhecer a mudança.
 
-**Limite da comparação.** Se o ZIP sumir antes de gerar um recibo local e o total voltar ao normal na noite seguinte, pode não haver registro da queda temporária. Preserve as cópias datadas em local independente. Uma queda de 100 para 70 e depois para 45 itens pode não disparar alerta. Cada noite é comparada com a referência anterior. Verifique ZIPs datados mais antigos se suspeitar de perda gradual. Ao encerrar o último alerta, a próxima cópia válida sem redução substitui a última boa no Mac.
+**Limite da comparação.** O alerta conta registros. Se uma anotação for apagada e o jogo continuar na Biblioteca, o total fica igual. Um ZIP datado anterior pode conservar o texto. Se o ZIP sumir antes de gerar um recibo local e o total voltar ao normal na noite seguinte, pode não haver registro da queda temporária. Preserve as cópias datadas em local independente. Uma queda de 100 para 70 e depois para 45 itens pode não disparar alerta. Cada noite é comparada com a referência anterior. Verifique ZIPs datados mais antigos se suspeitar de perda gradual. Ao encerrar o último alerta, a próxima cópia válida sem redução substitui a última boa no Mac.
 
 
 1. Abra **Curadoria → Integrações → Backup do acervo**. Se o Mac ficou desligado, entre na sua sessão, confira o acesso à pasta do iCloud Drive e aguarde a próxima verificação. **Obsidian** é um indicador separado.
@@ -105,6 +106,31 @@ O auxiliar ignora temporários desconhecidos. Ele só remove sobras próprias id
 3. Na mesma pasta, `pasta.txt` deve conter apenas o caminho completo do cofre escolhido, dentro dos documentos do Obsidian no iCloud. O argumento passado ao programa deve apontar para esse mesmo cofre. Confira as subpastas **02 - Em desenvolvimento**, **03 - Em revisão** e **04 - Publicados**.
 4. O arquivo privado `device` contém a chave exclusiva do Obsidian, de 54 caracteres, sem quebra de linha. O servidor usa somente seu resumo SHA-256 hexadecimal em `CP_OBSIDIAN_DIGEST`. Não confunda com a chave de backup. Confira o Python, o Ruby e a pasta de trabalho da tarefa. Não envie caminhos pessoais ou arquivos de estado ao GitHub.
 5. Valide primeiro o vínculo e os conflitos em cópia controlada. A sincronização **pode alterar rascunhos**. Só religue a tarefa no destino autorizado, confira `resultado.json` da pasta do Contraponto e o indicador **Obsidian**. A publicação permanece na Curadoria.
+
+**Recriar a tarefa de início da sessão do Obsidian**
+
+1. Restaure o aplicativo confiável `Contraponto.app` da cópia privada. Se só restar o script, pare e recupere o iniciador antes de prosseguir. Na sessão do usuário, confira `launchctl print "gui/$(id -u)/br.gryphon.contraponto"`. Se a tarefa já estiver registrada, verifique a configuração existente para evitar dois agentes.
+2. Se faltar o arquivo, crie `~/Library/LaunchAgents/br.gryphon.contraponto.plist` conforme o modelo abaixo. Substitua o caminho de exemplo pelo caminho absoluto do aplicativo no Mac. Preserve o arquivo preenchido em local privado.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>br.gryphon.contraponto</string>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>RunAtLoad</key><true/>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/open</string>
+    <string>-g</string>
+    <string>/CAMINHO/ABSOLUTO/Contraponto.app</string>
+  </array>
+</dict>
+</plist>
+```
+
+3. Confira a sintaxe com `plutil -lint "$HOME/Library/LaunchAgents/br.gryphon.contraponto.plist"`. Confira também o caminho e a base do cofre. A tarefa abre o aplicativo na sessão gráfica. A sincronização fica a cargo do aplicativo.
+4. **A ativação abre o aplicativo imediatamente.** Só depois das verificações acima, no Mac autorizado e com a tarefa ausente, use `launchctl bootstrap "gui/$(id -u)" "$HOME/Library/LaunchAgents/br.gryphon.contraponto.plist"`. Confira o registro com `launchctl print` do passo 1, a data do resultado e o indicador em Integrações. Em ensaios isolados, deixe a tarefa desligada.
 
 ## Notícias ou preços
 
@@ -162,7 +188,16 @@ Este roteiro descreve o que o [site espera](../app.js). Confira e registre a con
 
 O ZIP não tem senha. Abra os CSVs em UTF-8, separador ponto e vírgula. Não publique ZIPs, dados pessoais ou o inventário preenchido. Use o [modelo vazio](INVENTARIO-MODELO.md) fora do repositório.
 
-**O que não volta pelo ZIP** inclui `result`, `media_id`, `container` e `files` de `ug_envios`, o campo `audience` das edições da Carta, a lista de leitores, os recibos de entrega e `ug_preview_cards`. Confira o histórico na plataforma antes de repetir qualquer ação. Prévias geradas podem ser refeitas. Guarde à parte eventuais ajustes manuais. A lista completa de exclusões justificadas fica no [teste de colunas](../tests/colunas.mjs).
+**Inventário privado.** Confira quem hospeda o DNS de cada domínio, além de quem o registrou. Anote o plano atual do Supabase, o que ele permite recuperar e a validade de cada autorização do GitHub. Para cada item registre onde conferir, a última verificação e se ficou algo pendente. Leve os prazos confirmados ao calendário privado com antecedência para renovar. Guarde a localização da cópia atual do inventário com o responsável pela recuperação. Não coloque credenciais nos lembretes.
+
+**O que não volta pelo ZIP**
+
+- Contas, lista de leitores, comentários e contribuições de terceiros, destinatários, recibos de entrega e o campo `audience` da Carta. As respostas do próprio autor podem constar sem a mensagem do leitor.
+- Medições de audiência, cliques dos atalhos, preços coletados e seu histórico.
+- Arquivos temporários do espaço privado `ug-posts`, além de `result`, `media_id`, `container` e `files` de `ug_envios`. As capas de `covers` entram no ZIP.
+- Prévias de `ug_preview_cards`. As geradas podem ser refeitas. Guarde à parte eventuais ajustes manuais.
+
+Confira o histórico na plataforma antes de repetir qualquer ação. A lista de exclusões justificadas das tabelas fica no [teste de colunas](../tests/colunas.mjs).
 
 **Cópia do código:** para cada repositório público, faça um clone novo com `git clone --mirror URL PASTA.git` em uma pasta privada vazia. Execute `git -C PASTA.git fsck --full` e `git -C PASTA.git bundle create ../COPIA.bundle --branches` com nomes diferentes. Teste em pasta vazia com `git clone -b main COPIA.bundle cesta` e confira `git -C cesta branch -a`. Guarde uma cópia independente. Um espelho sincronizado sozinho pode reproduzir uma exclusão.
 
@@ -192,6 +227,13 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug166 para a ug167
+
+1. Teste no banco descartável a [migração do acervo e dos alertas](../banco/20261228121952_ug167_acervo_e_alertas.sql), o [retorno](../banco/ug167-retorno.sql) e a reaplicação. O teste de esquema verifica as definições, o sigilo dos cartões e o agendamento. Uma instalação nova já contém as mudanças.
+2. Com autorização, aplique a migração em uma transação. Confira as permissões das duas operações de ficha e o horário e o estado da limpeza diária. Ela também remove os contadores vencidos de contato. Os campos de destino e volumes de `ug_preview_cards` servem para verificar se uma personalização ainda pode aparecer em público. Essa tabela continua fora do ZIP.
+3. Atualize `ug-monitor` e `ug-precos`, preservando as autorizações. Publique o gerador do No Grifo e aguarde a geração. Confira o catálogo e só depois publique o site com as importações e a cópia offline na mesma versão. O formulário de personalização usa os destinos da geração nova.
+4. Se precisar voltar, reverta primeiro o site por novo commit, depois o gerador e as funções. Aplique o retorno SQL em uma transação. Por privacidade, o retorno conserva as duas colunas e restringe a consulta a personalizações com link ativo e válido. As avulsas ficam guardadas, ocultas até a reaplicação. Antes de retornar ao editor antigo, salve as pendências abertas e evite edições concorrentes.
+
 ### Atualizar da ug164 e voltar se necessário
 
 1. Confirme a ug164 e compare a função e os gatilhos em uso com a instalação registrada. Antes de atualizar, confira se há atalhos automáticos de pauta com título diferente do atual. Se houver, peça a Fábio para distinguir títulos manuais de versões antigas antes de divulgar. A atualização preserva os títulos divergentes. Em banco descartável, teste a [atualização da ug165](../banco/20261228001144_ug165_sincronizar_cartoes.sql), o [retorno](../banco/ug165-retorno.sql) e a atualização outra vez. O teste de esquema acima cobre esse caminho. A instalação nova já inclui a mudança.
@@ -215,6 +257,8 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 9. Em recuperação real, obter a decisão de troca, manter possibilidade de retorno, liberar primeiro leitura e depois gravação. Reativar apenas tarefas conferidas, uma a uma, após reconciliar filas, acessos e destinatários. **O ensaio termina antes desta etapa.**
 
 ## Ensaio integrado
+
+Um atalho ativo pode apontar para um ensaio retirado ou uma ficha oculta. A restauração preserva o registro. Na comparação dos destinos públicos, só entram os que passam por `private.ng_valid(target)`. Não republique uma obra para fazer o teste passar.
 
 Se houver envios marcados como `queued`, `running` ou `sending`, a verificação integrada interrompe a recuperação. Mantenha a cópia isolada e o original intacto. Confira no destino o que já saiu, separe o que ficou incerto e peça assistência para reconciliar os registros. Não libere a fila para testar. Os testes automáticos usam dados fictícios e não comprovam por si sós a recuperação de uma cópia real com todos os grupos preenchidos.
 
