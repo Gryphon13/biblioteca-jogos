@@ -46,6 +46,17 @@ class Documentacao(unittest.TestCase):
         self.assertIn('rascunho privado', procedimento)
         self.assertIn('autorização própria', procedimento)
 
+    def test_avisos_de_manutencao(self):
+        docs = ROOT/'docs'
+        decisoes = (docs/'DECISOES.md').read_text()
+        self.assertRegex(decisoes, r'\| UG-045 \|.*UG-046')
+        regra = next(linha for linha in decisoes.splitlines() if linha.startswith('| UG-046 |'))
+        manual = (docs/'MANUAL.md').read_text().split('## Avisos de manutenção\n', 1)[1].split('\n## ', 1)[0]
+        for texto in (regra, manual):
+            self.assertIn('Lembretes da Apple → 🦅 Universo Gryphon → ⚙️ Manutenção', texto)
+            self.assertIn('14h de Brasília', texto)
+        self.assertIn('MANUAL.md#avisos-de-manutenção', (docs/'RECUPERACAO.md').read_text())
+
     def test_historico(self):
         ref=diario.BASE+'/tree/'+'1'*40+')'
         with TemporaryDirectory() as temp, patch.object(diario, 'render', side_effect=lambda day,recorded:str(day)+ref):

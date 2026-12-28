@@ -18,6 +18,7 @@ Quer descobrir um disco ou achar um jogo? Comece pela lupa. Quer cuidar da cole�
 - [Arquivar, recuperar ou marcar um lembrete](#arquivar-ou-marcar-um-lembrete)
 - [Montar a newsletter](#carta-do-grifo)
 - [Conferir visitas e comentários](#visitas-e-comentários)
+- [Conferir os avisos de manutenção](#avisos-de-manutenção)
 - [Guardar uma cópia](#cópia-pessoal) · [Pedir ajuda](#se-algo-der-errado)
 
 ## Encontrar e compartilhar uma obra
@@ -257,6 +258,14 @@ Em **Audiência e links → Acessos ao site**, escolha um período. Uma pessoa p
 Mesmo depois de escolher **Excluir minhas visitas** no Universo Gryphon, o No Grifo continua contando os cliques nos atalhos.
 
 Em **Comunidade**, abra a contribuição, confira a obra e o texto e decida se deve ficar público. Os comentários dos ensaios ficam em **Comentários do Contraponto**. Revise a resposta antes de aprovar.
+
+## Avisos de manutenção
+
+1. No iPhone ou no Mac, abra **Lembretes da Apple → 🦅 Universo Gryphon → ⚙️ Manutenção**.
+2. Abra a tarefa do serviço e confira o vencimento nas notas. Expanda as subtarefas e veja também **Lembrete Antecipado** nos detalhes da tarefa. Um aviso pode chegar antes da data da tarefa.
+3. Depois de renovar, confirme o novo vencimento no serviço e atualize o inventário privado. Ajuste as notas, a tarefa e os avisos para o novo prazo. Confira se os avisos estão marcados para as **14h de Brasília**.
+
+Mantenha senhas, chaves e códigos fora dos lembretes. Evite duplicar os avisos no Calendário do iCloud ou no Google Agenda. Os lembretes de publicação continuam na Central editorial.
 
 ## Cópia pessoal
 

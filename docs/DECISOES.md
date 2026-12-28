@@ -127,7 +127,15 @@ Em 28/12/2026, Fábio aprovou as correções e as sugestões da auditoria geral 
 |---|---|---|
 | UG-043 | Preservar edições pendentes dos jogos ao recuperar a conta. Conferir alterações concorrentes e manter os jogos excluídos na Lixeira até restauração, sem descarte automático. Nas demais fichas, gravar só os campos alterados pelo autor e conferir juntos os campos relacionados. | Complementa UG-021. Simular falha de rede, entrada por código, duas abas, mais de mil registros e restauração. Uma edição antiga de link não pode recolocar uma ficha no ar. |
 | UG-044 | Permitir escolher a obra de uma pauta na Central. Variar as sugestões e informar juntos os problemas encontrados na revisão do Grifo nosso. | Complementa UG-008, UG-013 e UG-015. Conferir seleção manual de LP, leitura, tela e jogo. Manter LPs infantis fora das sugestões automáticas. Escolher uma obra não autoriza divulgação. |
-| UG-045 | Manter no manual a ordem ilustrada da capa e os passos de uso cotidiano. Reunir detalhes técnicos no guia de funcionamento. Controlar dependências e prazos confirmados em inventário e calendário privados. | Complementa UG-025 e UG-031. Conferir acesso, origem e validade antes de criar lembretes. Manter segredos, cópias pessoais e o inventário preenchido fora dos repositórios. |
+| UG-045 | Manter no manual a ordem ilustrada da capa e os passos de uso cotidiano. Reunir detalhes técnicos no guia de funcionamento. Controlar dependências e prazos confirmados no inventário privado. A UG-046 substituiu a orientação de agendar os avisos no calendário. | Complementa UG-025 e UG-031. Conferir acesso, origem e validade antes de criar lembretes. Manter segredos, cópias pessoais e o inventário preenchido fora dos repositórios. |
+
+## Avisos de manutenção
+
+Em 28/12/2026, Fábio escolheu reunir os avisos de manutenção no aplicativo que usa nos aparelhos Apple.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-046 | Usar **Lembretes da Apple → 🦅 Universo Gryphon → ⚙️ Manutenção** para os avisos de manutenção, às **14h de Brasília**. Reservar o calendário para compromissos. | Substitui apenas a parte da UG-045 sobre o calendário. Para evitar avisos duplicados, não criar eventos equivalentes no iCloud ou no Google Agenda. Na migração, foram conferidos dez avisos em quatro tarefas, quatro subtarefas e dois lembretes antecipados. A cada renovação, [conferir os avisos](MANUAL.md#avisos-de-manutenção) com o inventário privado. |
 
 ## Como acrescentar uma decisão
 

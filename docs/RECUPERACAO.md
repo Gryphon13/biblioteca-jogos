@@ -188,7 +188,9 @@ Este roteiro descreve o que o [site espera](../app.js). Confira e registre a con
 
 O ZIP não tem senha. Abra os CSVs em UTF-8, separador ponto e vírgula. Não publique ZIPs, dados pessoais ou o inventário preenchido. Use o [modelo vazio](INVENTARIO-MODELO.md) fora do repositório.
 
-**Inventário privado.** Confira quem hospeda o DNS de cada domínio, além de quem o registrou. Anote o plano atual do Supabase, o que ele permite recuperar e a validade de cada autorização do GitHub. Para cada item registre onde conferir, a última verificação e se ficou algo pendente. Leve os prazos confirmados ao calendário privado com antecedência para renovar. Guarde a localização da cópia atual do inventário com o responsável pela recuperação. Não coloque credenciais nos lembretes.
+**Inventário privado.** Confira quem hospeda o DNS de cada domínio, além de quem o registrou. Anote o plano atual do Supabase, o que ele permite recuperar e a validade de cada autorização do GitHub. Para cada item registre onde conferir, a última verificação e se ficou algo pendente. Guarde a localização da cópia atual do inventário com o responsável pela recuperação.
+
+Após recuperar o acesso ou trocar de aparelho, compare os prazos confirmados com os [avisos de manutenção no Lembretes da Apple](MANUAL.md#avisos-de-manutenção). Confira as subtarefas e os avisos antecipados antes de recriar o que faltar. Não coloque credenciais nos lembretes.
 
 **O que não volta pelo ZIP**
 
