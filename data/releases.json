@@ -402,24 +402,8 @@
   "psChecked": "2026-12-28"
  },
  {
-  "title": "Ember & Blade",
-  "date": "2027-01-07",
-  "platform": "PC, OSX, LIN",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
-  "context": "RPG de ação, Roguelike · LINE Games Corporation",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/dd4c4609e5c2b77b8d6e0472d18ec2dc114caf05/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/2d9901c2f08b6e03710be132cc015d9eaa04e510/ss_2d9901c2f08b6e03710be132cc015d9eaa04e510.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/3470500/",
-  "artChecked": "2026-12-18",
-  "summary": "Ember and Blade é um roguelite hack-and-slash de fantasia sombria no qual você se torna um caçador de demônios experiente usando poderes angelicais para varrer hordas.",
-  "studio": "LINE Games Corporation",
-  "steamBR": "2027-01-07",
-  "earlyAccess": true
- },
- {
   "title": "Everholm",
-  "date": "2027-01-28",
+  "date": "2027-01-07",
   "platform": "Switch, PS5, Xbox Series",
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Cozy, Simulação de vida · Chonky Loaf",
@@ -438,6 +422,22 @@
   "psChecked": "2026-12-22"
  },
  {
+  "title": "Ember & Blade",
+  "date": "2027-01-07",
+  "platform": "PC, OSX, LIN",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG de ação, Roguelike · LINE Games Corporation",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/dd4c4609e5c2b77b8d6e0472d18ec2dc114caf05/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3470500/2d9901c2f08b6e03710be132cc015d9eaa04e510/ss_2d9901c2f08b6e03710be132cc015d9eaa04e510.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3470500/",
+  "artChecked": "2026-12-18",
+  "summary": "Ember and Blade é um roguelite hack-and-slash de fantasia sombria no qual você se torna um caçador de demônios experiente usando poderes angelicais para varrer hordas.",
+  "studio": "LINE Games Corporation",
+  "steamBR": "2027-01-07",
+  "earlyAccess": true
+ },
+ {
   "title": "Bad House",
   "date": "2027-01-11",
   "platform": "PC",
@@ -452,6 +452,20 @@
   "studio": "Andrew Morrish",
   "steamBR": "2027-01-11",
   "earlyAccess": false
+ },
+ {
+  "title": "The End of History",
+  "date": "2027-01-11",
+  "platform": "PC, PS5, XSX/S",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "RPG · Tatamebiya",
+  "summary": "Um sandbox medieval.",
+  "studio": "Tatamibeya",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2953520/726bba7d0c9f69354c3167fa4464fb6a4b2f45cf/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2953520/2236dbc4bcb48bc601214153fdba2ee6ef7c9f04/ss_2236dbc4bcb48bc601214153fdba2ee6ef7c9f04.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/2953520/",
+  "artChecked": "2026-12-28"
  },
  {
   "title": "The Hambagu Shop",
