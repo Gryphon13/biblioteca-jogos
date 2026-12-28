@@ -48,6 +48,11 @@ function card(i){
 }
 export function noDawn(){
   return `<section class="nd-story">
+    <h3>No Dawn em beta aberta na Steam</h3>
+    <blockquote>Joguei a beta hoje e já passei meu feedback pro criador do jogo, que é meu amigo e um apaixonado por Magic. Ele já tem uma nova versão a caminho.
+      <p>Encontrei alguns problemas, mas é incrível o que ele conseguiu fazer sozinho com a ajuda da IA. Vou continuar jogando pra avaliar com calma e depois conto pra vocês o que achei.</p>
+      <footer>— Gryphon · <time datetime="2026-12-27">27 de dezembro de 2026</time></footer>
+    </blockquote>
     <div class="nd-intro"><div><h3>Uma noite no Conclave Carmesim</h3>
     <p>Em três rodadas de noite, dá tempo de preparar o ataque. Quando amanhece, quem vai proteger os vampiros? Escolher o momento de se abrigar faz parte da partida.</p></div>
     <div><h3>Quem joga ao seu lado?</h3>
@@ -57,7 +62,7 @@ export function noDawn(){
     <div class="nd-card" aria-live="polite" aria-atomic="true">${card(0)}</div>
     <p class="nd-note">Cartas em inglês, ainda em desenvolvimento. A equipe autoriza lives e vídeos monetizados sobre o jogo.</p>
     <div class="ug-actions">${link('https://nodawntcg.com/rules','Regras do jogo')}${link('https://nodawntcg.com/creators','Artes e kit para criadores')}</div>
-    <blockquote>Se você é fã de jogos de cartas como eu e já jogou Vampiro: A Máscara ou algum dos seus sucessores, coloque No Dawn no seu radar. O criador é meu amigo, é apaixonado por Magic e, conhecendo a figura, tenho certeza de que vem coisa boa por aí. Assim que eu tiver acesso ao jogo, vou fazer umas lives no ${link('https://www.youtube.com/@clasouzagames','Clã Souza Games')} pra mostrar como se joga!<footer>— Gryphon</footer></blockquote>
+    <blockquote>Se você é fã de jogos de cartas como eu e já jogou Vampiro: A Máscara ou algum dos seus sucessores, coloque No Dawn no seu radar. Vou fazer umas lives no ${link('https://www.youtube.com/@clasouzagames','Clã Souza Games')} pra mostrar como se joga!<footer>— Gryphon</footer></blockquote>
   </section>`;
 }
 document.addEventListener('click',e=>{

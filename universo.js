@@ -18,7 +18,7 @@ import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,m
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
-import {noDawn} from './nodawn.js?v=ug158';
+import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug158';
 import {mountStudio} from './divulgacao.js?v=ug165';
@@ -1077,7 +1077,7 @@ function paint(){
     html=`<div class="ug-between ug-game-heading">${heading('Games','Independentes')}${channelLink()}</div>`+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
       ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
       <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>Gratuito para jogar · Em desenvolvimento para Windows, macOS, Linux, iOS e Android.</p>':''}
-      <div class="ug-actions">${link(w.link,'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button>${shareButton(pageURL(w.id===indie.id?'games':'obra/'+encodeURIComponent(w.id)),w.title,'Compartilhar')}</div></div></article>${w.id===indie.id?noDawn():''}`).join('');
+      <div class="ug-actions">${link(w.link,w.id===indie.id?'Beta aberta na Steam':'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button>${shareButton(pageURL(w.id===indie.id?'games':'obra/'+encodeURIComponent(w.id)),w.title,'Compartilhar')}</div></div></article>${w.id===indie.id?noDawn():''}`).join('');
   }else if(screen==='sobre'){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
@@ -1432,7 +1432,7 @@ function openWork(id,count=true){
     ${listen(w)}${w.collected?marketDetail(w):""}
     <div class="ug-actions">
     ${game?link('https://nodawntcg.com/pt-br','Site oficial'):''}
-    ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
+    ${onScreen(w.kind)&&(w.link===w.score_url&&w.external_score||w.link?.includes('crunchyroll.com/'))?'':link(w.link,game?'Beta aberta na Steam':w.kind==='Indie'?'Lista de desejos na Steam':w.link?.includes('discogs.com/')?'Discogs':w.link?.includes('ludopedia.com.br/')?'Ludopedia':'Saiba mais')}</div>
     ${game?noDawn():''}
     ${editions.length?`<h3>${editions.every(e=>e.startsWith('Referência · '))?'Edição de referência':'Edições do acervo'}</h3>${editions.map(e=>`<p>${esc(e)}</p>`).join('')}`:''}
     ${isAdmin()?`<div class="ug-actions">${$('#cr-covers')?`<button class="tool" data-edit-work="${esc(w.id)}">Editar capa</button>`:''}<button class="tool" data-edit-work="${esc(w.id)}" data-full-work>Editar ficha</button><button class="tool" data-pick="${w.id}">Grifo nosso</button></div>`:''}`,id);
