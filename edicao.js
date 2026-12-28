@@ -23,7 +23,10 @@ export function protectForm(form,extra=()=>form.note?.mark){
 }
 // A cópia só é consultada no editor autenticado, por conta e por texto.
 export function localCopy(user,entry,report,revision=null){
-  const key='ug-edicao:'+user?.id+':'+entry;
+  const base='ug-edicao:'+user?.id+':'+entry;
+  // Ensaios diferentes abertos em paralelo nunca disputam a mesma chave.
+  const separate=entry==='ensaio:novo';
+  let key=base;
   let warned=false, draftId, attempted;
   function access(fn){
     if(!user?.id)return;
@@ -43,6 +46,10 @@ export function localCopy(user,entry,report,revision=null){
     clear,
     get draftId(){return draftId??=crypto.randomUUID()},
     write:value=>access(()=>{
+      if(separate&&key===base&&!recovered)key=base+':'+thisId();
+      // Duas abas podem recuperar a mesma cópia e seguir escrevendo em paralelo.
+      // Separe a partir da divergência, mas mantenha o ID usado pelo servidor.
+      if(separate&&!ownsCopy())key=base+':'+crypto.randomUUID();
       const raw=JSON.stringify({value,time:Date.now(),revision,draftId:thisId(),attempted});
       localStorage.setItem(key,raw);
       lastCopy=raw;
@@ -58,13 +65,24 @@ export function localCopy(user,entry,report,revision=null){
       if(access(ownsCopy))this.write(value);
     },
     recover(){
-      const raw=access(()=>localStorage.getItem(key));
-      const copy=raw&&access(()=>JSON.parse(raw));
-      if(!copy?.value)return;
-      const stale=revision!=null&&copy.revision!==revision;
-      const warning=stale?'A versão do site mudou ou a cópia não tem revisão. Recuperar pode substituir texto mais novo no editor. ':'';
-      if(window.confirm(warning+'Recuperar a cópia não salva deste aparelho de '+new Date(copy.time).toLocaleString('pt-BR')+'? A versão do site só muda ao salvar.')){
-        lastCopy=raw;recovered=true;
+      const keys=access(()=>{
+        const names=[base];
+        if(separate)for(let i=0;i<localStorage.length;i++){
+          const name=localStorage.key(i);
+          if(name?.startsWith(base+':'))names.push(name);
+        }
+        return names;
+      })||[];
+      const options=keys.map(name=>{
+        const raw=access(()=>localStorage.getItem(name));
+        return {name,raw,copy:raw&&access(()=>JSON.parse(raw))};
+      }).filter(x=>x.copy?.value).sort((a,b)=>b.copy.time-a.copy.time);
+      for(const {name,raw,copy} of options){
+        const stale=revision!=null&&copy.revision!==revision;
+        const warning=stale?'A versão do site mudou ou a cópia não tem revisão. Recuperar pode substituir texto mais novo no editor. ':'';
+        const title=separate&&options.length>1?'“'+String(copy.value.title||'Sem título').slice(0,80)+'” · ':'';
+        if(!window.confirm(warning+'Recuperar a cópia não salva deste aparelho de '+new Date(copy.time).toLocaleString('pt-BR')+'? '+title+'A versão do site só muda ao salvar.'))continue;
+        key=name;lastCopy=raw;recovered=true;
         if(/^[a-f0-9-]{36}$/.test(copy.draftId)){
           draftId=copy.draftId;
           attempted=copy.attempted;

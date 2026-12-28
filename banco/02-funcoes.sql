@@ -254,11 +254,15 @@ begin
    if new.status='published' then perform private.ng_generate('cp:'||new.id,new.content->>'title','#contraponto/ler/'||new.id,null); end if;
    return new;
  end if;
- dest:=case when new.content->>'workId' is not null and private.ng_valid('#obra/'||(new.content->>'workId')) then '#obra/'||(new.content->>'workId') else new.content->>'section' end;
+ -- Um Story independente não tem cartão. Um carrossel criado sem ficha
+ -- pública continua sem atalho, ainda que outra versão informe uma seção.
+ if new.content->>'storyOnly'='true' or (new.content->>'fromStory'='true' and new.content->>'workId' is null) then return new; end if;
+ -- ng_generate confere a obra. Nunca substituir uma ficha retirada pela seção.
+ dest:=coalesce('#obra/'||(new.content->>'workId'),new.content->>'section');
  if tg_op='UPDATE' and new.content is distinct from old.content then
    -- Na ug164 até uma pausa marcava o link como personalizado. Acompanhar só campos
    -- herdados da pauta anterior, sem tocar no nome ou destino editado à mão.
-   previous_dest:=case when old.content->>'workId' is not null and private.ng_valid('#obra/'||(old.content->>'workId')) then '#obra/'||(old.content->>'workId') else old.content->>'section' end;
+   previous_dest:=coalesce('#obra/'||(old.content->>'workId'),old.content->>'section');
    if new.content->>'headline' is distinct from old.content->>'headline' then
      update public.ug_links set title=left(coalesce(nullif(trim(new.content->>'headline'),''),'Universo Gryphon'),155)
        where origin='post:'||new.id and title=left(coalesce(nullif(trim(old.content->>'headline'),''),'Universo Gryphon'),155);
@@ -350,6 +354,12 @@ CREATE OR REPLACE FUNCTION private.ng_prepare()
  SET search_path TO ''
 AS $function$
 begin
+ -- É seguro pausar um atalho cujo destino saiu do ar, sem editar mais nada.
+ if tg_op='UPDATE' and old.active and not new.active
+    and (to_jsonb(new)-'active')=(to_jsonb(old)-'active') then
+   new.updated=clock_timestamp();
+   return new;
+ end if;
  -- Um ensaio pode estar temporariamente fora do ar. Permitir apenas a
  -- troca interna do título herdado, sem autorizar um novo destino inválido.
  if not private.ng_valid(new.target) and not (
@@ -390,6 +400,10 @@ AS $function$
    select l.slug from public.ug_links l
    where l.origin like 'post:%' and not exists (
      select from public.ug_divulgacao p where p.id=substr(l.origin,6) and p.status='approved'
+       and p.content->>'storyOnly' is distinct from 'true'
+       and (p.content->>'fromStory' is distinct from 'true' or p.content->>'workId' is not null)
+       -- Também para atalhos antigos ou personalizados que apontam para uma seção.
+       and (p.content->>'workId' is null or private.ng_valid('#obra/'||(p.content->>'workId')))
    )
  )
  select jsonb_build_object('links',(
@@ -1811,7 +1825,7 @@ CREATE OR REPLACE FUNCTION public.ug_feed_report(days integer)
 AS $function$
   select d.content->>'headline',e.manual,e.collaboration,(e.updated at time zone 'America/Sao_Paulo')::date
   from public.ug_envios e join public.ug_divulgacao d on e.post=d.id
-  where e.state='sent' and days in (1,7,21,30,90)
+  where e.state='sent' and d.content->>'storyOnly' is distinct from 'true' and days in (1,7,21,30,90)
     and (e.updated at time zone 'America/Sao_Paulo')::date between (now() at time zone 'America/Sao_Paulo')::date-days+1 and (now() at time zone 'America/Sao_Paulo')::date
   order by e.updated desc
 $function$;
@@ -2375,6 +2389,36 @@ begin
  return null;
 end $function$;
 revoke all on function ug_dispatch.ask_cards() from public, anon, authenticated, service_role;
+
+-- O monitor atesta que consultou o GitHub e não há execução ativa.
+-- Só repor uma geração atrasada após sucesso. Falhas seguem visíveis no painel.
+CREATE OR REPLACE FUNCTION ug_dispatch.watch_cards()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare completed timestamptz;
+begin
+ if new.items->'cardsIdle' is distinct from 'true'::jsonb
+    or new.items#>>'{lastCards,conclusion}' is distinct from 'success'
+    or new.at not between now()-interval '10 minutes' and now()
+    or exists(select from ug_dispatch.cards_queue) then return null; end if;
+ begin
+   completed:=(new.items#>>'{lastCards,updated_at}')::timestamptz;
+ exception when invalid_datetime_format or datetime_field_overflow then return null;
+ end;
+ if completed is null or not isfinite(completed) or completed>now()-interval '110 minutes' then return null; end if;
+ -- Consultas repetidas ou simultâneas da Curadoria não multiplicam os pedidos.
+ insert into private.ug_last_command(kind,started) values('cards',now())
+ on conflict(kind) do update set started=excluded.started
+   where private.ug_last_command.started<=now()-interval '1 hour';
+ if found then
+   insert into ug_dispatch.cards_queue(id,changed) values(true,clock_timestamp()) on conflict(id) do nothing;
+ end if;
+ return null;
+end $function$;
+revoke all on function ug_dispatch.watch_cards() from public, anon, authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION ug_dispatch.ask_preview()
  RETURNS trigger

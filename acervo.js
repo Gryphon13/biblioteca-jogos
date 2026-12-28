@@ -353,7 +353,7 @@ export function privateMarket(context){
     const counts=group=>Object.entries(r.result?.[group]||{}).map(([name,n])=>esc(name)+' ('+Number(n)+')').join(', ');
     const issues=counts('errors'),unavailable=counts('unavailable'),unconfirmed=counts('unconfirmed');
     run.innerHTML=`<h2>Preços e De olho</h2>${r.finished?`<p>${Date.now()-Date.parse(r.finished)>7200000?'Consulta atrasada':issues.length?'Atenção':'Em dia'} · ${new Date(r.finished).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (Brasília)</p>
-    <small>${Number(r.result.prices)} preços físicos disponíveis · ${Number(r.result.queries)} consultas neste lote · ${Number(r.result.sent)} avisos enviados</small>
+    <small>${Number.isFinite(r.result?.prices)?r.result.prices+' preços físicos disponíveis':'Contagem de preços indisponível'}${Number.isFinite(r.result?.queries)?' · '+r.result.queries+' consultas neste lote':''} · ${Number(r.result?.sent||0)} avisos enviados</small>
     ${issues?'<p>Falha ao consultar ou enviar · '+issues+'</p>':''}
     ${unavailable?'<p>Sem exemplar · '+unavailable+'</p>':''}
     ${unconfirmed?'<p>Não confirmado · '+unconfirmed+'. A busca não confirmou um exemplar com preço.</p>':''}`:'Aguardando a primeira consulta.'}`;

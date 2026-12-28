@@ -17,11 +17,24 @@ CREATE TRIGGER ng_studio AFTER INSERT OR UPDATE OF content, status ON public.ug_
 CREATE OR REPLACE TRIGGER ng_status AFTER UPDATE ON public.ug_divulgacao
  FOR EACH ROW WHEN (old.status IS DISTINCT FROM new.status AND
    (new.status IN ('approved','archived') OR old.status='approved') AND
+   (old.content->>'storyOnly' IS DISTINCT FROM 'true' OR new.content->>'storyOnly' IS DISTINCT FROM 'true') AND
    old.content->>'extraId' IS NULL AND old.content->>'grifoId' IS NULL)
  EXECUTE FUNCTION ug_dispatch.ask_cards();
 CREATE OR REPLACE TRIGGER ng_delete AFTER DELETE ON public.ug_divulgacao
- FOR EACH ROW WHEN (old.content->>'extraId' IS NULL AND old.content->>'grifoId' IS NULL)
+ FOR EACH ROW WHEN (old.content->>'extraId' IS NULL AND old.content->>'grifoId' IS NULL
+   AND old.content->>'storyOnly' IS DISTINCT FROM 'true')
  EXECUTE FUNCTION ug_dispatch.ask_cards();
+CREATE OR REPLACE TRIGGER ng_watch AFTER INSERT ON public.ug_checks
+ FOR EACH ROW EXECUTE FUNCTION ug_dispatch.watch_cards();
+-- A retirada da última cópia e a restauração também mudam ug_linkable.
+CREATE OR REPLACE TRIGGER ng_game_title AFTER UPDATE OF data ON public.game_cards
+ FOR EACH ROW WHEN ((old.data->>'title') IS DISTINCT FROM (new.data->>'title')) EXECUTE FUNCTION ug_dispatch.ask_cards();
+CREATE OR REPLACE TRIGGER ng_game_copy AFTER INSERT OR DELETE ON public.game_cards
+ FOR EACH ROW EXECUTE FUNCTION ug_dispatch.ask_cards();
+CREATE OR REPLACE TRIGGER ng_work_visibility AFTER UPDATE OF published ON public.works
+ FOR EACH ROW WHEN (old.published IS DISTINCT FROM new.published) EXECUTE FUNCTION ug_dispatch.ask_cards();
+CREATE OR REPLACE TRIGGER ng_work_delete AFTER DELETE ON public.works
+ FOR EACH ROW WHEN (old.published) EXECUTE FUNCTION ug_dispatch.ask_cards();
 CREATE TRIGGER revisar_divulgacao BEFORE UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_revisar_divulgacao();
 CREATE TRIGGER ug_proteger_agenda BEFORE UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_proteger_agenda();
 CREATE TRIGGER z_extra_material BEFORE INSERT OR UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_extra_check_material();

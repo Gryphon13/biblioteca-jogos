@@ -1,7 +1,7 @@
 import {openPost} from './extra-post.js?v=ug155';
 import {editionText,updateDrafts} from './edicao-link.js?v=ug167';
 import {shareButton,pageURL} from './compartilhar.js?v=ug167';
-import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug168';
+import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug170';
 
 const $=q=>document.querySelector(q);
 const good=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,/9j/');

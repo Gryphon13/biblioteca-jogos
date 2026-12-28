@@ -1,15 +1,15 @@
-import {mountStory,storyCollection,storyDraft,storyItem} from './story-acervo.js?v=ug169';
+import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug170';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
-import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug168';
+import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug170';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
 import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug167';
 import {publicEdition} from './edicoes.js?v=ios135';
-import {protect,discard} from './edicao.js?v=ug168';
+import {protect,discard} from './edicao.js?v=ug170';
 import {libraryTools} from './cartoes.js?v=ug167';
 import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug167';
-import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug168';
+import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug170';
 import {studioLink} from './links.js?v=ug167';
 import {campaign,taggedLink} from './audiencia.js?v=ug167';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
@@ -122,6 +122,11 @@ function warning(data,prices){
 // A passagem da ficha à Central fica só na memória da aba, inclusive na prévia privada.
 let pendingStory=null;
 if(typeof window!=='undefined')window.addEventListener('ug-prepare-story',({detail})=>{
+  const studio=document.querySelector('#ug-studio');
+  if(studio&&/^#divulgacao(?:\/|$)/.test(location.hash)){
+    const event=new CustomEvent('studio-prepare',{detail,cancelable:true});
+    if(!studio.dispatchEvent(event))return;
+  }
   pendingStory=detail;
   location.hash='divulgacao';
 });
@@ -281,6 +286,15 @@ export async function mountStudio(root,ctx){
     if(closed)await closed;
     if(active()&&location.href===url&&!current&&!busy)open();
   }
+  function fromSheet(via){
+    if(!active())return;
+    if(busy||routePending)return app.toast('Aguarde a operação atual e tente novamente.');
+    const work=storyCollection(ctx).find(w=>w.id===via.id&&(!via.gameId||w.game?.id===via.gameId));
+    if(!work)return app.toast('Reabra a ficha para preparar o Story.');
+    if(unsaved()&&!confirm(discard))return;
+    if(current||box.hasAttribute('aria-busy'))returnList();
+    prepareStory(work);
+  }
   function prepareStory(work){
     if(!work)return app.toast('Reabra a ficha para preparar o Story.');
     const draft=storyDraft([storyItem(work)]);
@@ -306,7 +320,7 @@ export async function mountStudio(root,ctx){
       if(!works.length)results.textContent='Nenhuma obra encontrada neste quadro.';
       for(const work of works.slice(0,limit)){
         const button=document.createElement('button');
-        const label=[work.title,work.creator||work.game?.console||work.game?.platform].filter(Boolean);
+        const label=[work.title,work.game?storyEdition(work):work.creator].filter(Boolean);
         button.textContent=label.join(' · ');
         button.onclick=()=>afterClosing(button,()=>{
           if(vertical)return prepareStory(work);
@@ -1336,7 +1350,7 @@ export async function mountStudio(root,ctx){
       const target=current;
       const live=()=>active()&&current===target;
       return mountStory(editor,current,{
-        ctx,instagram,active:live,posted:jobFor(id)?.state==='sent',
+        ctx,instagram,active:live,mounted:()=>box.isConnected&&current===target,posted:jobFor(id)?.state==='sent',
         receipt:storyKits.find(k=>k.post===id&&k.revision===current.revision)?.accepted,
         change:value=>{dirty=value},
         start:saving=>{if(saving)beginSave();else{busy=true;select.disabled=true}},
@@ -1353,7 +1367,10 @@ export async function mountStudio(root,ctx){
         },
         refresh:()=>openEntry(id),
         received:(r,accepted)=>{storyKits=[{post:r.id,revision:r.revision,accepted},...storyKits.filter(k=>k.post!==r.id)]},
-        registered:()=>history()
+        registered:async revision=>{
+          await history();
+          return jobs.some(j=>j.post===id&&j.revision===revision&&j.state==='sent');
+        }
       });
     }
     const readonly=current.status==='archived'?'readonly':'';
@@ -1871,6 +1888,15 @@ export async function mountStudio(root,ctx){
     try{
       if(!await app.ensureSession()||!active())throw Error();
       clearTimeout(autosave);
+      const workId=current.content.workId;
+      if(status==='approved'&&workId){
+        const visible=await request('ug_linkable?select=id&id=eq.'+encodeURIComponent(workId)+'&limit=1').catch(()=>null);
+        if(!active())return;
+        if(!visible?.some(w=>w.id===workId)){
+          app.toast(visible?'A ficha deixou de ser pública. Confira a obra antes de aprovar.':'Não consegui conferir a ficha. Tente aprovar novamente.');
+          return;
+        }
+      }
       async function write(row,next){
         const insert=row.status==='idea';
         const path=insert?'':'?id=eq.'+encodeURIComponent(row.id)+'&revision=eq.'+row.revision+dateGuard(row);
@@ -1950,10 +1976,11 @@ export async function mountStudio(root,ctx){
     box.addEventListener('studio-route',routeStudio);
     list();
     const via=pendingStory;pendingStory=null;
-    if(via&&!routeId()){
-      const works=storyCollection(ctx);
-      prepareStory(works.find(w=>w.id===via.id&&(!via.gameId||w.game?.id===via.gameId)));
-    }
+    box.addEventListener('studio-prepare',event=>{
+      event.preventDefault();
+      fromSheet(event.detail);
+    });
+    if(via&&!routeId())fromSheet(via);
     else if(requested&&saved.some(x=>x.id===requested))await openEntry(requested);
     else if(routeId())await routeStudio();
     if(!active())return;

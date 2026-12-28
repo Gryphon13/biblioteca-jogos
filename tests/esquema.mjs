@@ -26,9 +26,9 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_tables where schemaname in '+app,61);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,111);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,112);
   await count('pg_policies',71);
-  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',26);
+  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',31);
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
   await count("storage.buckets where id='ug-posts' and not public and file_size_limit=2097152",1);
@@ -196,7 +196,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await db.exec('rollback to test_old');
   await run(sql('20261228001144_ug165_sincronizar_cartoes'),'atualizar da ug164 para a ug165');
   assert.deepEqual(await withdrawal(),[1,1],'retiradas após migração');
-  await db.exec('commit');
+  await db.exec('rollback'); // Retomar a versão instalada dos gatilhos.
   // Pausar um atalho não transforma o título da pauta em título personalizado.
   async function revisedCards(){
     await db.exec(`insert into ug_divulgacao(id,content)
@@ -269,8 +269,16 @@ if(process.argv[2]?.endsWith('index.js')){
   console.log('Cartões públicos OK · aprovação, volta ao rascunho, arquivo e link independente');
   console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
-  const definitions=async()=>JSON.stringify((await db.query(`select p.oid::regprocedure::text as signature,p.prosrc from pg_proc p where proname in ('ng_public_cards','ng_choice_valid','ug_publicado_no_app','ug_signals','ug_grifo_edit','ug_grifo_review','ug_update_work','ug_discard_work') order by 1,p.prosrc`)).rows);
-  const installed=await definitions();
+  const definitions=async()=>JSON.stringify((await db.query(`select p.oid::regprocedure::text as signature,p.prosrc from pg_proc p where proname in ('ng_prepare','ng_auto','watch_cards','ug_feed_report','ng_public_cards','ng_choice_valid','ug_publicado_no_app','ug_signals','ug_grifo_edit','ug_grifo_review','ug_update_work','ug_discard_work') order by 1,p.prosrc`)).rows);
+  const ug170=()=>run(readFileSync(new URL('./ug170.sql',import.meta.url),'utf8'),'Story, cartões e monitor');
+  const triggers=async()=>(await db.query(`select pg_get_triggerdef(oid) as def from pg_trigger where tgname in ('ng_game_title','ng_game_copy','ng_watch','ng_status','ng_delete','ng_work_visibility','ng_work_delete') order by tgname`)).rows;
+  const installed=await definitions(),installedTriggers=await triggers();
+  await ug170();
+  await run(sql('ug170-retorno'),'retorno conservador ug170');
+  await db.exec('drop trigger ng_game_title on public.game_cards;drop trigger ng_game_copy on public.game_cards;drop trigger ng_work_visibility on public.works;drop trigger ng_work_delete on public.works;');
+  await run(sql('20261228001144_ug165_sincronizar_cartoes'),'gatilhos anteriores à ug170');
+  await run(sql('ug168-cartoes'),'estado da ug168');
+  const ug168=await definitions();
   await run(sql('ug167-retorno'),'retorno ug166');
   await db.exec('set role anon');
   for(const key of ['Histórica','Série','Gerado','Personalizado','Manual'])assert.ok(!(await edits()).includes(key));
@@ -278,9 +286,9 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.ok(!(await one("select command from cron.job where jobname='ug-letter-expiry'")).command.includes('contact_quota'));
   await run(sql('20261228121952_ug167_acervo_e_alertas'),'incremental ug167');
   const ug167=await definitions();
-  assert.notEqual(ug167,installed);
+  assert.notEqual(ug167,ug168);
   await run(sql('ug168-cartoes'),'incremental ug168');
-  assert.equal(await definitions(),installed);
+  assert.equal(await definitions(),ug168);
   await db.exec("update works set published=true where id='t1';set role anon");
   assert.ok((await edits()).includes('Ficha com atalho'));
   await db.exec('reset role');
@@ -289,11 +297,25 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.ok(!(await edits()).includes('Ficha com atalho'));
   await db.exec('reset role');
   for(let i=0;i<2;i++)await run(sql('ug168-cartoes'),'reaplicação ug168');
-  assert.equal(await definitions(),installed);
+  assert.equal(await definitions(),ug168);
   await db.exec('set role anon');
   assert.ok((await edits()).includes('Ficha com atalho'));
   await db.exec('reset role');
   assert.ok((await one("select command from cron.job where jobname='ug-letter-expiry' and not active")).command.includes('contact_quota'));
-  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 111 funções, 71 políticas, 26 gatilhos e 15 tarefas inativas');
+  await run(sql('ug170-cartoes'),'migração ug170');
+  assert.equal(await definitions(),installed);
+  assert.deepEqual(await triggers(),installedTriggers);
+  await ug170();
+  await run(sql('ug170-retorno'),'retorno sem expor obras retiradas');
+  assert.equal((await one("select to_regprocedure('ug_dispatch.watch_cards()') as fn")).fn,null);
+  await count("pg_trigger where tgname='ng_watch'",0);
+  await count("pg_trigger where tgname in ('ng_work_visibility','ng_work_delete','ng_game_title','ng_game_copy')",4);
+  assert.ok((await one("select pg_get_functiondef('private.ng_public_cards()'::regprocedure) as def")).def.includes('workId'));
+  for(let i=0;i<2;i++)await run(sql('ug170-cartoes'),'reaplicação ug170');
+  assert.equal(await definitions(),installed);
+  assert.deepEqual(await triggers(),installedTriggers);
+  await ug170();
+  console.log('Story, separação do Feed, retirada da obra e geração preventiva de cartões OK');
+  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 112 funções, 71 políticas, 31 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

@@ -7,7 +7,10 @@ let handler,last,now,runs;
 globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://teste.invalid':'teste'},serve:f=>handler=f};
 globalThis.fetch=async(url,options={})=>{
   const {hostname,pathname}=new URL(url),json=data=>Response.json(data);
-  if(hostname==='api.github.com')return runs?json({workflow_runs:runs}):new Response('',{status:403});
+  if(hostname==='api.github.com'){
+    if(new URL(url).searchParams.has('status'))unexpected.push('Fila omitida');
+    return runs?json({workflow_runs:runs}):new Response('',{status:403});
+  }
   if(hostname==='raw.githubusercontent.com')return json({updated:now,checks:{},items:[{}]});
   if(hostname==='nogrifo.com.br')return pathname==='/health.json'?json({site:'nogrifo'}):new Response('No Grifo<script src="/go.js"></script>');
   if(hostname==='api.brevo.com'&&pathname.endsWith('aggregatedReport'))return json({requests:0,delivered:0});
@@ -25,7 +28,8 @@ globalThis.fetch=async(url,options={})=>{
     if(pathname==='/rest/v1/ug_link_service')return json([{ready:true,first_ok:now}]);
     if(pathname==='/rest/v1/ug_scans')return json([]);
     if(pathname==='/rest/v1/rpc/ng_catalog')return json({links:[]});
-    if(pathname==='/rest/v1/rpc/ug_signals')return json({now,cp:{mac:now},backup:{at:now},desk:{},feed:{},mail:{},games:{}});
+    if(pathname==='/rest/v1/rpc/ug_signals')return json({now,cp:{mac:now},backup:{at:now},desk:{},feed:{},mail:{},games:{},
+      profiles:{'universo.gryphon':{at:now,state:'valid'},'fabiosouza.psi':{at:now,state:'valid'}}});
     if(pathname==='/rest/v1/rpc/ug_new_connections')return json(null);
     if(['/rest/v1/rpc/ug_request_check','/rest/v1/rpc/ug_worker_ok','/rest/v1/rpc/ng_go'].includes(pathname))return json(true);
   }
@@ -34,7 +38,7 @@ globalThis.fetch=async(url,options={})=>{
 };
 async function scan(hour,...conclusions){
   now=new Date(Date.UTC(2026,11,21,hour)).toISOString();
-  runs=conclusions.length?conclusions.map(conclusion=>({updated_at:now,conclusion})):null;
+  runs=conclusions.length?conclusions.map(conclusion=>typeof conclusion==='object'?conclusion:{updated_at:now,conclusion,status:'completed'}):null;
   const response=await handler(new Request('https://teste.invalid',{method:'POST',headers:{'x-ug-cron':'teste'},body:'{"action":"scan"}'}));
   assert.deepEqual(unexpected,[]);
   assert.equal(response.status,200);
@@ -59,6 +63,36 @@ try{
     assert.equal(item.alert,h>10);
   }
   assert.equal(notices.length,3);
+  await scan(14,'success');
+  assert.equal(last.items.cardsIdle,true);
+  assert.deepEqual(last.notified,[]);
+  const success=last.items.lastCards;
+  await scan(15,...Array(30).fill('cancelled'));
+  assert.equal(last.items.cardsIdle,false);
+  assert.deepEqual(last.items.lastCards,success);
+  for(const status of ['queued','in_progress','waiting','pending']){
+    await scan(15,{status,conclusion:null},{...success,status:'completed'});
+    assert.equal(last.items.cardsIdle,false);
+    assert.deepEqual(last.items.lastCards,success);
+  }
+  await scan(16,'failure');
+  const first=now;
+  assert.equal(last.items.cardsIdle,false);
+  await scan(17);
+  assert.equal(last.items.cardsIdle,false);
+  assert.equal(last.items.since.cards,first);
+  assert.equal(last.items.since['cards-consulta'],now);
+  await scan(18,'failure');
+  assert.equal(notices.length,4);
+  assert.match(notices.at(-1),/geração de cartões falhou/);
+  await scan(19);
+  assert.ok(last.notified.includes('cards'));
+  await scan(20,'failure');
+  await scan(22,'failure');
+  assert.equal(notices.length,4);
+  await scan(23,'success');
+  assert.ok(!last.notified.includes('cards'));
+  assert.ok(!last.items.since.cards);
   console.log('Monitor · falha de consulta e erro de geração avisados separadamente em simulação');
 }finally{
   globalThis.fetch=originalFetch;

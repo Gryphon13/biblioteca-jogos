@@ -26,14 +26,27 @@ async function collect(watches,links,result,allBooks){
     const first=priority.length?hour*3%priority.length:0;
     todo.push(...new Set([...batch,...priority.slice(first),...priority.slice(0,first)].slice(0,cap)));
   }
-  todo.push(...list.filter(p=>!p.isbn&&!p.lp&&!p.sebo&&(hour%6===0||!lookup.has(p.id))).slice(0,12));
+  // Limite de 12 fichas diretas. Revezar os alertas a cada hora e reservar
+  // espaço para as demais obras na rodada regular de seis em seis horas.
+  const direct=list.filter(p=>!p.isbn&&!p.lp&&!p.sebo);
+  const watched=new Set(watches.map(w=>w.key));
+  const tracked=direct.filter(p=>watched.has(p.w.id));
+  const routine=direct.filter(p=>!watched.has(p.w.id)&&(hour%6===0||!lookup.has(p.id)));
+  function rotate(list,n){
+    if(!list.length)return [];
+    const start=n%list.length;
+    return [...list.slice(start),...list.slice(0,start)];
+  }
+  const priority=rotate(tracked,hour);
+  const slots=hour%6===0?12-Math.min(6,routine.length):12;
+  todo.push(...[...priority.slice(0,slots),...rotate(routine,Math.floor(hour/6)),...priority.slice(slots)].slice(0,12));
   const books=list.filter(p=>p.isbn);
   const selected=books.filter((p,i)=>allBooks||i%4===hour%4||watches.some(w=>w.key===p.w.id));
   const batches=bookBatches(selected);
   result.total=list.length;result.queries=todo.length+batches.length;
   result.books=selected.length;
   const remove=new Set(prev.filter(r=>!list.some(p=>p.id===r.id)).map(r=>r.id));
-  const rows=[],failed=new Set();
+  const rows=[],cached=new Set();
   let backup;
   async function readPage(p){
     if(p.shop==='Vinil Records'){
@@ -47,8 +60,11 @@ async function collect(watches,links,result,allBooks){
       backup??=get('https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/data/store.json').then(JSON.parse).catch(()=>null);
       const store=await backup;
       const entry=store?.vinyl?.[p.url];
-      if(entry&&Date.now()-Date.parse(store.vinylDate)<48*3600000)
+      if(entry&&Date.now()-Date.parse(store.vinylDate)<48*3600000){
+        if(api)count(result.errors,p.shop);
+        cached.add(p.id);
         return '<script type="application/ld+json">'+JSON.stringify(entry)+'</script>';
+      }
     }
     return get(p.url);
   }
@@ -82,7 +98,6 @@ async function collect(watches,links,result,allBooks){
       history.push([date,item.price]);
       rows.push({id:p.id,work:p.w.id,item:{...item,seen:checked,history},checked});
     }catch{
-      failed.add(p.id);
       count(result.errors,p.shop);
       // Não anunciar preço incerto nem descartar a série ao receber HTML incompleto.
       if(html!=null)hidePrice();
@@ -93,7 +108,7 @@ async function collect(watches,links,result,allBooks){
     try{
       const body=await get(url);
       await Promise.all(batch.map(p=>processItem(p,body)));
-    }catch{for(const p of batch)failed.add(p.id);count(result.errors,batch[0].shop)}
+    }catch{count(result.errors,batch[0].shop)}
   });
   for(let i=0;i<tasks.length;i+=4)await Promise.all(tasks.slice(i,i+4).map(run=>run()));
   if(rows.length)await db('ug_prices?on_conflict=id','POST',rows);
@@ -105,7 +120,7 @@ async function collect(watches,links,result,allBooks){
   const items=[...lookup.values()].map(p=>p.item).filter(x=>current(x));
   result.prices=items.length;
   // Mostrar a última cotação ainda válida não deve consumir um alerta de preço.
-  return items.filter(item=>!failed.has(item.id));
+  return rows.filter(p=>!cached.has(p.id)&&current(p.item)).map(p=>p.item);
 }
 async function alerts(watches,items,links,result){
   if(watches.some(w=>w.key.startsWith('game:'))){

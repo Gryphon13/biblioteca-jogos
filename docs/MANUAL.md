@@ -100,7 +100,7 @@ Enquanto houver pendência, evite editar o mesmo jogo em outro aparelho ou apaga
 
 **Capa com problema?** Use **Acervo → Revisar capas → Verificar imagens**. Confira a edição em **Ver ficha**, escolha **Editar capa** e reveja o resultado. Use só fotos que possam ficar públicas. O editor de jogos envia o arquivo escolhido para uma pasta pública. Qualquer pessoa com o link pode abrir a foto. Use uma cópia sem dados pessoais ou localização.
 
-**O que significam os avisos de preços?** Em **Preços e De olho**, **Sem exemplar** indica que a loja informou falta de oferta para aquele item. **Não confirmado** indica que a busca não permitiu confirmar um exemplar com preço. **Falha ao consultar ou enviar** indica um problema na consulta ou no aviso. Se a conexão cair ao abrir o produto, o preço anterior pode continuar visível por algum tempo. Confira a loja antes de comprar.
+**O que significam os avisos de preços?** Em **Curadoria → Integrações → Preços e De olho**, **Sem exemplar** indica que a loja informou falta de oferta para aquele item. **Não confirmado** indica que a busca não permitiu confirmar um exemplar com preço. **Falha ao consultar ou enviar** indica um problema na consulta ou no aviso. Se a conexão cair ao abrir o produto, o preço anterior pode continuar visível por algum tempo. Confira a loja antes de comprar.
 
 ## Escolher o que aparece na capa
 
@@ -120,7 +120,7 @@ Para corrigir, escolha **Editar destaque**. Para trocar a ordem, use **Ordenar n
 
 Nos editores de **Grifo nosso**, **Grifo Extra**, **Carta** e **Contraponto**, se aparecer uma oferta de recuperação, leia antes de continuar. Se o site já tiver uma versão diferente, confira os dois textos antes de salvar por cima. Ao recusar e voltar a digitar, a próxima gravação local pode substituir a cópia anterior. Se tiver dúvida, recupere e copie o texto para uma nota privada antes de começar outra versão. Salve o rascunho no site para que ele entre no backup.
 
-**O primeiro salvamento ficou sem resposta?** No ensaio ou no Grifo nosso, tente salvar de novo no mesmo editor. Se já fechou a página, entre com a mesma conta no mesmo navegador e aparelho. Abra **Novo ensaio** ou **+ Novo grifo** e aceite recuperar a cópia. Abrir a versão já listada no site pode mostrar só a parte que chegou ao servidor. Se aparecerem duas versões, compare os textos e guarde uma cópia antes de confirmar qualquer substituição. Evite escrever dois rascunhos novos do mesmo tipo em abas diferentes. Eles compartilham o espaço da cópia local.
+**O primeiro salvamento ficou sem resposta?** No ensaio ou no Grifo nosso, tente salvar de novo no mesmo editor. Se já fechou a página, entre com a mesma conta no mesmo navegador e aparelho. Abra **Novo ensaio** ou **+ Novo grifo** e aceite recuperar a cópia. Abrir a versão já listada no site pode mostrar só a parte que chegou ao servidor. Se aparecerem duas versões, compare os textos e guarde uma cópia antes de confirmar qualquer substituição. Ensaios novos têm cópias separadas. Se houver várias, confira o título e a hora. Recuse a primeira oferta de recuperação para ver a próxima. Nos outros editores, evite iniciar dois textos do mesmo tipo em abas diferentes.
 
 ## Criar um Grifo nosso
 
@@ -155,7 +155,7 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 1. Abra o ensaio no Substack como um leitor faria. Copie o endereço público sem as marcas de campanha que vêm depois do ponto de interrogação.
 2. No site, abra **Central editorial → Contraponto → Editar** no mesmo ensaio. Se o original ainda for inédito, deixe-o como rascunho privado.
-3. No ensaio já publicado, confira **Link público do ensaio no Substack**. Se o endereço estiver correto, pule para o último passo. Se estiver vazio, cole o endereço e salve. Se houver outro endereço ou conflito, pare e compare as versões.
+3. No ensaio já publicado, confira **Link público do ensaio no Substack**. Se o campo estiver escondido, abra **Transcrição, créditos e versão ampliada**. Se o endereço estiver correto, pule para o último passo. Se estiver vazio, cole o endereço e salve. Se houver outro endereço ou conflito, pare e compare as versões.
 4. Confira se a única mudança foi o link antes de tocar em **Aprovar atualização**. Se houver outras alterações, revise cada uma antes de decidir o que aprovar.
 5. Abra o ensaio público no site e toque em **Ler no Substack**. Confira se abriu o texto certo.
 
@@ -186,17 +186,19 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 
 Chegou um disco e você quer mostrar a foto dele na vitrola? Dá para preparar só a imagem vertical, sem criar um post para o Feed.
 
-1. Entre na conta do proprietário. Abra a ficha da obra e toque em **Preparar Story**. Outro caminho é **Curadoria → Central editorial → + Criar → Story do acervo**. Nesse caso, selecione o **Quadro** correspondente, por exemplo **Na vitrola** para um LP. Procure a obra e confira a edição.
+1. Entre na conta do proprietário. Abra a ficha da obra e toque em **Preparar Story**. Se houver várias cópias de um jogo, use o botão da plataforma e do formato que você quer mostrar. Outro caminho é **Curadoria → Central editorial → + Criar → Story do acervo**. Nesse caso, selecione o **Quadro** correspondente, por exemplo **Na vitrola** para um LP. Procure a obra e confira a edição.
 2. Use a capa ou toque em **Minha fotografia**. Escolha a foto no aparelho. Em **Enquadramento**, ajuste o zoom e a posição. **Usar capa da ficha** desfaz a troca na arte. A capa do acervo permanece a mesma.
 3. Em **Chamada**, escolha uma frase, **Escrever a minha** ou **Sem chamada**. Se quiser, ajuste o título e a edição em **Dados da arte**. A chamada aceita 40 caracteres. **Texto na arte** aparece na imagem e aceita até 140 caracteres em seis linhas não vazias. A **Legenda** de até 90 caracteres acompanha a imagem no e-mail para você copiar.
 4. Para mostrar mais de uma obra, toque em **＋ Outra obra**. Busque a próxima pelo título ou autor. Você pode reunir até cinco. Para começar com uma foto de todas juntas, abra **Sequência → ＋ Abertura com foto** e escolha a imagem em **Minha fotografia**. Três discos e uma abertura dão quatro Stories.
-5. Passe por **Anterior** e **Próximo**. Confira as fotos, os textos e a ordem. Em **Sequência**, use **Mover antes** ou **Mover depois** para trocar a posição da obra. Toque em **Salvar rascunho** e aguarde a confirmação.
-6. Toque em **Revisar Story**. Confira todas as imagens e legendas antes de tocar em **Aprovar Story** e confirmar. A aprovação vale para essa sequência e não envia nada. Depois dela, use **Copiar legenda** ou **Copiar link da ficha** quando disponíveis.
-7. Toque em **Receber no iPhone** e confirme. Você recebe um único e-mail na caixa editorial com as imagens numeradas na ordem, as legendas e os links disponíveis. A abertura e as fichas privadas ficam sem link. Confira o e-mail antes de repetir o pedido. Se a cota de e-mail estiver indisponível, aguarde e tente mais tarde.
+5. Passe por **Anterior** e **Próximo**. Confira as fotos, os textos e a ordem. Em **Sequência**, use **Mover antes** ou **Mover depois** para trocar a posição da obra. Toque em **Salvar rascunho**. **Mantenha a aba aberta até ver “Rascunho salvo”.** Se a confirmação falhar, tente salvar novamente na mesma tela. A cópia com as fotos e os textos pode já ter chegado ao site.
+6. Toque em **Revisar Story**. Confira todas as imagens e legendas antes de tocar em **Aprovar Story** e confirmar. A aprovação vale para essa sequência e não envia nada. Depois dela, use **Copiar legenda** ou **Copiar link da ficha** quando disponíveis. Avance com **Próximo** para copiar a legenda e o link de cada obra na ordem.
+7. Toque em **Receber no iPhone** e confirme. Você recebe um único e-mail na caixa editorial com as imagens numeradas na ordem, as legendas e os links disponíveis. A abertura e as fichas privadas ficam sem link. Confira o que aparece na imagem antes de compartilhar. A foto e o título de uma ficha privada continuam visíveis na arte. Aguarde pelo menos um minuto e confira a caixa de entrada e o spam antes de repetir o pedido. Se a cota de e-mail estiver indisponível, aguarde e tente mais tarde.
 8. Salve os anexos em **Fotos**. No Instagram, confira o perfil, abra **Story** e selecione os arquivos em ordem. Em cada imagem com endereço, toque em **Figurinhas → Link** e cole o link do mesmo número. Confira o destino e publique quando quiser.
 9. Depois de postar, volte à pauta na Central e toque em **Já publiquei**. Confirme para registrar em **Publicados**. O registro não envia uma segunda vez.
 
-**Quer fazer um ajuste?** Antes de publicar, toque em **Voltar a rascunho**, confirme, edite, salve e faça a revisão de novo. Para aproveitar o material outra vez, use **Mais opções → Reutilizar**. Para desenvolver o assunto no Feed, escolha **Mais opções → Preparar carrossel**, confirme, confira o recorte das fotos e salve a nova pauta. Cada cópia precisa de revisão própria.
+**O registro ficou sem confirmação?** Recarregue a Central e procure a pauta em **Publicados** antes de repetir **Já publiquei**. A sequência registrada fica fora da contagem de posts do Feed em Audiência.
+
+**Quer fazer um ajuste?** Antes de publicar, toque em **Voltar a rascunho**, confirme, edite, salve e faça a revisão de novo. Para aproveitar o material outra vez, use **Mais opções → Reutilizar**. Para desenvolver o assunto no Feed, escolha **Mais opções → Preparar carrossel**, confirme, confira o recorte das fotos e salve a nova pauta. Cada cópia precisa de revisão própria. Aprovar o carrossel vinculado a uma ficha pública pode tornar o título da pauta visível no No Grifo antes de você postar no Instagram.
 
 **Quer guardar para depois?** Em uma pauta salva e ainda sem publicação registrada, abra **Mais opções → Arquivar**. Para retomar, procure em **Arquivados** e use **Mais opções → Restaurar rascunho**.
 

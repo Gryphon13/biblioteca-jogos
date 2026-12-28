@@ -23,7 +23,51 @@ TARGET = CLOUD / 'Universo Gryphon/Backups'
 ENDPOINT = 'https://yasqxdskeawmpexwwmjj.supabase.co/functions/v1/ug-backup'
 HELPER = HOME/'Applications/Backup do Grifo.app/Contents/MacOS/BackupGrifo'
 BR = ZoneInfo('America/Sao_Paulo')
-TABLES = set('games works cp_articles cp_desk cp_history cp_images picks pinned_news ug_channels ug_connections ug_divulgacao ug_hidden_video ug_links ug_market_links ug_news_sources ug_story_captions ug_watch ug_extra ug_grifos ug_grifo_desk ug_grifo_history ug_mira ug_editorial_links ug_rank_versions ug_letter_issues ug_letter_history ug_envios ug_wa_groups cp_replies own_contributions'.split())
+# O programa instalado roda sozinho. O teste de contrato compara esta lista com export.js.
+COLUMNS = {
+    'cp_articles': set('id status content published_at updated_at revision'.split()),
+    'cp_desk': set('id revision base content status changed_at synced_at synced_revision substack_id conflict resolved'.split()),
+    'cp_history': set('id revision content status changed_at'.split()),
+    'cp_images': set('article position jpeg'.split()),
+    'ug_grifos': set('id content revision published_at updated_at featured'.split()),
+    'ug_grifo_desk': set('id content revision updated_at'.split()),
+    'ug_grifo_history': set('id content revision updated_at'.split()),
+    'ug_extra': set('id title body alt jpeg revision published_at updated_at featured'.split()),
+    'ug_letter_issues': set('week version subject body layout approved sent_count'.split()),
+    'ug_letter_history': set('week version saved subject body layout'.split()),
+    'ug_rank_versions': set('post revision content saved_at'.split()),
+    'ug_envios': set('post revision state due updated link collaboration manual'.split()),
+    'ug_wa_groups': set('code name active'.split()),
+    'cp_replies': set('id article reply'.split()),
+    'own_contributions': set('id entry target title kind alias message score link cover created_at approved_at'.split()),
+    'games': set('id data updated_at'.split()),
+    'picks': set('id work_id quote picked_at'.split()),
+    'pinned_news': set('url title source image summary date pinned_at display_order annotation'.split()),
+    'ug_channels': set('channel name area topic state priority shorts lives language priority_videos'.split()),
+    'ug_connections': set('id origin imdb candidate relation target state modality automatic found_at'.split()),
+    'ug_divulgacao': set('id content status revision updated_at approved_at'.split()),
+    'ug_editorial_links': set('url title source area image image_frame archive_video video date slot featured_at annotation'.split()),
+    'ug_mira': set('id escolhas dismissed extras'.split()),
+    'ug_hidden_video': set('work video'.split()),
+    'ug_links': set('slug title target kind active expires created updated origin custom'.split()),
+    'ug_market_links': set('id key label url'.split()),
+    'ug_news_sources': set('name language priority'.split()),
+    'ug_story_captions': set('post caption'.split()),
+    'ug_watch': set('key title platform target condition notified_at created_at'.split()),
+    'works': set('id kind title creator cover link editions rating description published collected genres reference_cover recommended watched watch_status personal_note personal_mark external_score score_url score_date services watch_url services_date'.split()),
+}
+TABLES = set(COLUMNS)
+BOOK_HEADER = 'Título;Tipo;Autor;Edições;Gêneros;Nota;Anotações;Descrição;Link;Capa;Capa de referência;Acervo;Indicação;Publicado;Assistido;Situação;Serviços;Assistir;Referência;ID'.split(';')
+HEADERS = {
+    'Jogos': 'Título;Plataforma;Console;Formato;Status;Prioridade;Nota;Campanha;Expansões;Anotações;Troféus;Capa;ID'.split(';'),
+    'LPs': BOOK_HEADER,
+    'Leituras': BOOK_HEADER,
+    'Jogos-de-mesa': BOOK_HEADER,
+    'Indicacoes': BOOK_HEADER,
+    'Todas-as-fichas': BOOK_HEADER,
+    'Contraponto': 'Título;Situação;Original;Ampliação;Música;Artista;YouTube;Spotify;Tidal;Substack;ID'.split(';'),
+    'Grifo-nosso': 'Data;Obra;Frase;ID'.split(';'),
+}
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -42,6 +86,8 @@ def validate(path, *, previous=False):
         if archive.testzip() or len(names)!=len(archive.namelist()):
             raise ValueError('ZIP inválido')
         doc = json.loads(archive.read('universo.json'))
+        if not isinstance(doc,dict) or set(doc)!={'format','covers','exportedAt','counts','data'}:
+            raise ValueError('Manifesto inesperado')
         timestamp(doc['exportedAt'])
         data = doc['data']
         # A cópia anterior pode ser de antes dos Grifos. Tabelas estranhas
@@ -51,13 +97,24 @@ def validate(path, *, previous=False):
             raise ValueError('Tabelas ausentes ou inesperadas')
         if not all(isinstance(rows,list) for rows in data.values()):
             raise ValueError('Formato de tabela inválido')
+        for table, rows in data.items():
+            if any(not isinstance(row,dict) or row.keys()-COLUMNS[table] or
+                   (not previous and row.keys()!=COLUMNS[table]) for row in rows):
+                raise ValueError('Colunas inesperadas em '+table)
         counts = {k:len(rows) for k,rows in data.items()}
         if (doc['format']!='universo-gryphon-2' or counts!=doc['counts']
+                or any(type(v) is not int for v in doc['counts'].values())
                 or not counts['works'] or not counts['games']):
             raise ValueError('Tabelas incompletas')
+        if not isinstance(doc['covers'],list):
+            raise ValueError('Lista de imagens inválida')
         files=set()
         paths=set()
         for obj in doc['covers']:
+            if not isinstance(obj,dict) or obj.keys()-{'file','name','type','size','sha256'}:
+                raise ValueError('Descrição de imagem inesperada')
+            if not previous and set(obj)!={'file','name','type','size','sha256'}:
+                raise ValueError('Descrição de imagem incompleta')
             file=obj['file']
             if (not re.fullmatch(r'covers/[0-9]{6}\.(jpg|png|webp|bin)',file)
                 or file in files or obj['name'] in paths or '\\' in obj['name']
@@ -66,7 +123,7 @@ def validate(path, *, previous=False):
             files.add(file)
             paths.add(obj['name'])
             raw=archive.read(file)
-            if len(raw)!=obj['size'] or hashlib.sha256(raw).hexdigest()!=obj['sha256']:
+            if type(obj['size']) is not int or len(raw)!=obj['size'] or hashlib.sha256(raw).hexdigest()!=obj['sha256']:
                 raise ValueError('Imagem incompleta')
         w = data['works']
         expected = {
@@ -81,10 +138,22 @@ def validate(path, *, previous=False):
         if names!=files|{name+'.csv' for name in expected}|{'universo.json','LEIA-ME.txt'}:
             raise ValueError('Arquivos inesperados')
         for name,n in expected.items():
-            rows = csv.reader(io.StringIO(archive.read(name+'.csv').decode('utf-8-sig'),newline=''),delimiter=';',strict=True)
-            width = len(next(rows))
-            if sum(1 for row in rows if len(row)==width)!=n:
-                raise ValueError('Planilha incompleta')
+            raw=archive.read(name+'.csv')
+            limit=csv.field_size_limit(max(csv.field_size_limit(),len(raw)))
+            try:
+                rows=csv.reader(io.StringIO(raw.decode('utf-8-sig'),newline=''),delimiter=';',strict=True)
+                header=next(rows,[])
+                if not header or (not previous and header!=HEADERS[name]):
+                    raise ValueError('Colunas da planilha inesperadas')
+                count=0
+                for row in rows:
+                    if len(row)!=len(header):
+                        raise ValueError('Linha de planilha inesperada')
+                    count+=1
+                if count!=n:
+                    raise ValueError('Planilha incompleta')
+            finally:
+                csv.field_size_limit(limit)
         return dict(covers=len(files),active_games=expected['Jogos'],tables=counts,exportedAt=doc['exportedAt'],rows=expected,images=counts['cp_images'],history=counts['cp_history'])
 
 

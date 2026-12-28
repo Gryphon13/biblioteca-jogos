@@ -1359,6 +1359,9 @@ await until("!!document.querySelector('.news-side .news-choice')");
 await noControls();
 console.log('Conta comum sem controles de curadoria OK');
 }
+await send('Page.navigate',{url:'http://127.0.0.1:8907/tests/story-safari.html'});
+await until("document.querySelector('#result')?.dataset.test==='ok'");
+console.log('Diagnóstico local do JPEG vertical sem envio OK');
 }finally{
   socket?.close();chrome.kill();server?.kill();
   await fs.rm(profile,{recursive:true,force:true,maxRetries:4});

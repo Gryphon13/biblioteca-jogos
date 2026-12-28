@@ -50,14 +50,14 @@ try{
   await import('../supabase/functions/ug-precos/index.js');
   assert.ok(current(item));
   assert.ok(hit(watch,item));
-  for(const page of ['<html>Aguarde</html>','<html><title>Access denied</title></html>']){
+  for(const page of ['<html>Aguarde</html>','<html><title>Access denied</title></html>','<title>403 Forbidden | iMusic</title>']){
     const result=await collect(page);
     assert.deepEqual(result.errors,{iMusic:1});
     assert.equal(result.prices,0);
     assert.deepEqual(price.item,{...item,price:null});
     assert.equal(current(price.item),false);
   }
-  for(const title of ['Ferro','Terror']){
+  for(const title of ['Ferro','Terror','Aguardente','Forbidden','Forbidden World']){
     assert.deepEqual((await collect('<title>'+title+' | iMusic</title>')).unconfirmed,{iMusic:1});
   }
   const ambiguous=await collect('<article class="search-teaser"></article>');
@@ -106,6 +106,9 @@ try{
   }
   assert.match(await display(missing),/Em dia.*Sem exemplar.*Martins.*Não confirmado.*Sebo/s);
   assert.match(await display(failed),/Atenção.*Falha.*Sebo/s);
+  const broken=await display({errors:{coleta:1},sent:0});
+  assert.doesNotMatch(broken,/NaN/);
+  assert.match(broken,/Atenção.*indisponível.*Falha/s);
   delete globalThis.document;
   price=null;
   active={id:'jogo',kind:'Board game',title:'Wingspan'};

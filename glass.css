@@ -71,7 +71,7 @@ summary{cursor:pointer}
 #more{display:block;margin:28px auto}
 .site-footer,.blank{text-align:center;margin-top:40px;color:var(--muted);font-size:14px}
 .site-footer a,.extras a{text-decoration:underline;text-underline-offset:3px}
-.subnav{margin:0 auto 18px}
+.subnav{margin:0 auto 18px;max-width:100%;flex-wrap:wrap;justify-content:center}
 #feature{padding:30px;gap:22px}
 #feature:before{background:linear-gradient(90deg,#050a1aec,transparent 78%),linear-gradient(0deg,#05102dcc,transparent 55%)}
 #rotation{align-self:end}

@@ -1,12 +1,26 @@
 import {readingCovers,usableImage} from './capas.js?v=ios120';
-import {collectionShows} from './pauta.js?v=ug168';
+import {collectionShows} from './pauta.js?v=ug170';
 import {checkPost} from './central.js?v=ug160';
-import {drawStory} from './story-arte.js?v=ug169';
+import {drawStory} from './story-arte.js?v=ug170';
 
 const now=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const prompts={album:'Girando na vitrola',book:'Lendo agora',board:'Na mesa',tela:'Assistindo agora',game:'Jogando agora'};
 const showOf=w=>collectionShows.find(([, , ,kinds])=>kinds.includes(({'RPG de mesa':'Board game',Indie:'Game'})[w.kind]||w.kind));
-const trim=(s,n)=>s.length<=n?s:s.slice(0,n-1).replace(/\s+\S*$/,'')+'…';
+function trim(s,n){
+  if(s.length<=n)return s;
+  const parts=Intl.Segmenter?new Intl.Segmenter('pt-BR').segment(s):s;
+  let text='';
+  for(const part of parts){
+    const glyph=part.segment??part;
+    if(text.length+glyph.length>=n)break;
+    text+=glyph;
+  }
+  return text.replace(/\s+\S*$/,'')+'…';
+}
+export function storyEdition(w){
+  const g=w.game;
+  return g?[g.console||g.platform,{digital:'Digital',fisico:'Físico'}[g.format]].filter(Boolean).join(' · '):w.creator||w.kind;
+}
 const order=c=>c.intro?[c.intro,...c.items]:c.items;
 const imageOf=i=>i.photo||i.snapshot||i.cover;
 const titleOf=c=>c.items.length===1?c.items[0].title:c.items.map(i=>i.title).join(' · ');
@@ -22,8 +36,20 @@ export function storyItem(w){
 export function storyDraft(items){
   return {id:'story-'+crypto.randomUUID(),status:'idea',content:{storyOnly:true,date:now(),kind:'Story do acervo',headline:titleOf({items}),items}};
 }
+export function validate(content){
+  for(const [n,item] of order(content).entries()){
+    if(!item.intro&&!item.title.trim())throw Error('Preencha o título de cada obra em Dados da arte.');
+    if(item.note.split(/\r?\n/).filter(t=>t.trim()).length>6)throw Error('Use até seis linhas de texto pessoal por Story.');
+    const fields=item.intro?[['title','Título da abertura',64]]:
+      [['title','Título',120],['author','Autoria',80],['meta','Edição',100]];
+    fields.push(['note','Texto na arte',140],['call','Chamada',40],['caption','Legenda',90]);
+    for(const [key,name,max] of fields){
+      if((item[key]||'').length>max)throw Error('Página '+(n+1)+' · '+name+' aceita até '+max+' caracteres.');
+    }
+  }
+}
 // O carrossel é outra pauta. As imagens e os textos são cópias, sem vínculo com a aprovação.
-export function carouselFromStory(c){
+export function carouselFromStory(c,linkable=false){
   const first=c.items[0],show=collectionShows.find(x=>x[0]===first.key);
   const uniform=c.items.every(i=>i.key===first.key);
   const content={fromStory:true,editorial:true,photoEssay:true,delivery:'manual',kind:uniform?first.board:'Acervo',
@@ -32,8 +58,14 @@ export function carouselFromStory(c){
     caption:order(c).map(i=>[i.title,i.note,i.caption].filter(Boolean).join('\n')).join('\n\n'),
     items:c.items.map(i=>({title:trim(i.title,64),line:i.note||i.caption||i.meta||i.author||i.title,tag:trim(i.author||i.board,72),scene:imageOf(i)}))};
   if(c.intro)content.albumCover={scene:imageOf(c.intro)};
-  if(c.items.length===1&&!first.noLink&&uniform){content.workId=first.id;content.section='#'+show[2]}
+  if(c.items.length===1&&!first.noLink&&linkable){content.workId=first.id;content.section='#'+show[2]}
   return {id:'acervo-'+crypto.randomUUID(),status:'idea',content};
+}
+export async function prepareCarousel(c,request){
+  const first=c.items[0];
+  if(c.items.length!==1||first.noLink)return carouselFromStory(c);
+  const rows=await request('ug_linkable?select=id&id=eq.'+encodeURIComponent(first.id)+'&limit=1');
+  return carouselFromStory(c,rows.some(row=>row.id===first.id));
 }
 export async function saveStoryRow(app,request,row,status){
   const {id,revision,content}=row,insert=row.status==='idea';
@@ -56,7 +88,28 @@ async function decode(src){
   if(!usableImage(image))throw Error('Imagem pequena demais.');
   return image;
 }
-// Recriar pelos pixels antes de guardar remove EXIF, localização e o nome do arquivo.
+// O Safari insere EXIF e Photoshop até no JPEG de um canvas vazio. Retire
+// APP1, APP13 e COM sem recodificar a imagem ou alterar o perfil ICC.
+const prefix='data:image/jpeg;base64,';
+export function storyJPEG(src){
+  const invalid=()=>{throw Error('Não consegui preparar a imagem JPEG. Confira a foto antes de continuar.')};
+  if(!src.startsWith(prefix))invalid();
+  const raw=atob(src.slice(prefix.length)),byte=i=>raw.charCodeAt(i);
+  const word=i=>byte(i)*256+byte(i+1);
+  if(word(0)!==0xffd8||word(raw.length-2)!==0xffd9)invalid();
+  let result='',start=0;
+  for(let i=2;i<raw.length-4;){
+    const type=byte(i+1),size=word(i+2),end=i+size+2;
+    if(byte(i)!==255||size<2||end>=raw.length-2)invalid();
+    if(type===0xda)return start?btoa(result+raw.slice(start)):src.slice(prefix.length);
+    if(type===0xe1||type===0xed||type===0xfe){
+      result+=raw.slice(start,i);start=end;
+    }
+    i=end;
+  }
+  invalid();
+}
+// Recriar pelos pixels antes de guardar remove os dados da fotografia original.
 // Seis imagens, incluindo a abertura, precisam caber na mesma revisão de 2,2 MB.
 export function compact(image){
   const canvas=document.createElement('canvas');
@@ -64,11 +117,12 @@ export function compact(image){
   for(let step=0;step<10;step++){
     canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
     canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    if(Math.min(canvas.width,canvas.height)<32)throw Error('Escolha uma imagem menos estreita.');
     const g=canvas.getContext('2d');
     g.fillStyle='#111827';g.fillRect(0,0,canvas.width,canvas.height);
     g.drawImage(image,0,0,canvas.width,canvas.height);
-    const src=canvas.toDataURL('image/jpeg',Math.max(.72,.92-step*.05));
-    if(src.startsWith('data:image/jpeg;base64,')&&src.length<339000)return src;
+    const src=prefix+storyJPEG(canvas.toDataURL('image/jpeg',Math.max(.72,.92-step*.05)));
+    if(src.length<339000)return src;
     scale*=.88;
   }
   throw Error('Escolha uma foto menor.');
@@ -88,7 +142,7 @@ export function storyCollection(ctx){
   return [...(ctx.storyWorks||ctx.works)(),...ctx.games()].filter(w=>w.title&&w.id&&showOf(w));
 }
 export function mountStory(editor,row,api){
-  const {ctx,instagram,active,change,start,end,update,open,refresh,receipt,posted}=api;
+  const {ctx,instagram,active,mounted=active,change,start,end,update,open,refresh,receipt,posted}=api;
   const {esc,app,request}=ctx;
   let c=row.content,index=0,busy=false,conflict=false,review=false,sent=posted,accepted=receipt,links;
   let alternative,duplicateId,before=JSON.stringify(c),seq=0,proof=[],edited=false;
@@ -98,9 +152,9 @@ export function mountStory(editor,row,api){
   const editedNow=()=>edited=before!==JSON.stringify(c);
   const frozen=()=>sent||row.status==='archived'||row.status==='approved'||review;
   const choices=()=>storyCollection(ctx);
-  const label=w=>[w.title,w.creator||w.game?.console||w.game?.platform||w.kind,w.editions?.[0]].filter(Boolean).join(' · ');
+  const label=w=>[w.title,storyEdition(w),w.editions?.[0]].filter(Boolean).join(' · ');
   const status=()=>sent?'Publicado':({idea:'Novo Story',approved:'Aprovado',archived:'Arquivado',draft:'Rascunho'})[row.status];
-  const note=msg=>{if(active())$('[data-note]').textContent=msg};
+  const note=msg=>{if(mounted())$('[data-note]').textContent=msg};
   const button=(id,title,main=false)=>'<button type="button" class="tool'+(main?' ce-main':'')+'" data-sp="'+id+'">'+title+'</button>';
   const field=(key,title,item,n)=>'<label>'+title+'<input data-field="'+key+'" maxlength="'+n+'" value="'+esc(item[key]||'')+'"></label>';
   const pack=()=>({id:row.id,revision:row.revision});
@@ -159,7 +213,7 @@ export function mountStory(editor,row,api){
       (!c.intro?button('intro','＋ Abertura com foto'):'')+'</div>'+
       (c.items.length<5?'<label>Adicionar outra obra<input type="search" data-search placeholder="Título ou autor"></label><div class="sp-results"></div>':'<small>Limite de cinco obras.</small>')+'</details>';
   }
-  function render(message=''){
+  function render(message='',focus){
     if(!active())return;
     const item=pages()[index],approved=row.status==='approved',archived=row.status==='archived';
     editor.dataset.mode='story-pack';editor.dataset.editing='false';
@@ -203,6 +257,7 @@ export function mountStory(editor,row,api){
     note(message);preview();
     if(approved&&!item.intro)showLink();
     bind();
+    if(focus)reveal($(focus));
   }
   async function showLink(){
     const dest=$('[data-link]');
@@ -226,7 +281,7 @@ export function mountStory(editor,row,api){
           const b=document.createElement('button');b.className='tool';b.type='button';b.textContent=label(work);
           b.onclick=()=>{
             if(busy||!active()||c.items.length>=5)return;
-            c.items.push(storyItem(work));index=pages().length-1;render();
+            c.items.push(storyItem(work));index=pages().length-1;render('','[data-photo]');
           };
           results.append(b);
         }
@@ -246,18 +301,21 @@ export function mountStory(editor,row,api){
       changed();preview();
     };
     if($('[data-photo]'))$('[data-photo]').onchange=e=>{
-      const file=e.target.files[0];if(!file)return;
+      const file=e.target.files[0];if(!file||busy||!mounted())return;
       e.target.value='';
+      change(true);
       perform(async()=>{
         const url=URL.createObjectURL(file);
+        let img;
         try{
-          const img=await decode(url);
-          const photo=compact(img);
-          Object.assign(item,{photo,x:0,y:0,zoom:1});delete item.snapshot;
-          render('Foto preparada sem os dados de localização. A capa da ficha foi mantida.');
+          img=await decode(url);
         }catch{throw Error('Não consegui abrir a foto. Tente uma imagem JPEG ou PNG.')}
         finally{URL.revokeObjectURL(url)}
-      });
+        if(!active())return;
+        const photo=compact(img);
+        Object.assign(item,{photo,x:0,y:0,zoom:1});delete item.snapshot;
+        render('Foto preparada sem os dados de localização. A capa da ficha foi mantida.');
+      },false,'[data-field=zoom]').finally(()=>{if(mounted())changed()});
     };
   }
   async function freezeImages(content){
@@ -269,19 +327,18 @@ export function mountStory(editor,row,api){
     }
     if(new Blob([JSON.stringify(content)]).size>2180000)throw Error('A sequência ficou grande demais. Retire uma obra e salve de novo.');
   }
-  function validate(content){
-    for(const item of order(content)){
-      if(!item.intro&&!item.title.trim())throw Error('Preencha o título de cada obra em Dados da arte.');
-      if(item.note.split(/\r?\n/).filter(t=>t.trim()).length>6)throw Error('Use até seis linhas de texto pessoal por Story.');
-      if(item.note.length>140||item.call.length>40||item.caption.length>90)throw Error('Confira o tamanho da chamada, do texto e da legenda.');
-    }
-  }
   async function save(status,duplicate=false){
-    const content=structuredClone(c);validate(content);
+    const content=structuredClone(c);
+    // Permita reabrir para edição uma pauta anterior aos limites.
+    if(duplicate||status==='approved'||status==='draft'&&!frozen())validate(content);
     if(status==='draft')await freezeImages(content);
     if(!active())return;
     const target=duplicate?{id:duplicateId??='story-'+crypto.randomUUID(),status:'idea',content:{...content,date:now()}}:{...row,content};
-    const result=await saveStoryRow(app,request,target,status);
+    const result=await saveStoryRow(app,request,target,status).catch(err=>{
+      // Compare a mesma foto congelada para gravação, em vez da URL da capa.
+      if(err.conflict&&active())c=content;
+      throw err;
+    });
     if(!active())return;
     conflict=false;review=false;change(false);edited=false;
     update(result);
@@ -297,7 +354,7 @@ export function mountStory(editor,row,api){
       const img=await image(item).catch(()=>null);
       if(!img)throw Error('Confira a imagem de cada Story.');
       drawStory(canvas,item,img);
-      const jpeg=canvas.toDataURL('image/jpeg',.93).split(',')[1];
+      const jpeg=storyJPEG(canvas.toDataURL('image/jpeg',.93));
       if(!jpeg||jpeg.length>2796200)throw Error('Confira o tamanho das imagens antes de enviar.');
       result.push(jpeg);
     }
@@ -307,18 +364,27 @@ export function mountStory(editor,row,api){
   function showReview(){
     review=true;index=0;render();
     const panel=document.createElement('section');panel.className='sp-proof';
-    panel.innerHTML='<h3>Confira a sequência</h3><small>Revise cada arte e legenda. A aprovação vale só para estes Stories.</small>'+
+    panel.innerHTML='<h3 tabindex="-1">Confira a sequência</h3><small>Revise cada arte e legenda. A aprovação vale só para estes Stories.</small>'+
       proof.map((src,n)=>'<figure><img alt="'+esc(description(pages()[n],n))+'" src="data:image/jpeg;base64,'+src+'"><figcaption>'+(n+1)+' · '+esc(pages()[n].caption||'Sem legenda')+'</figcaption></figure>').join('');
     $('.sp-saved').replaceWith(panel);
     panel.scrollIntoView({block:'start'});
   }
-  async function perform(fn,saving=false){
-    if(busy||!active())return;
+  function reveal(target){
+    if(!target)return;
+    target.focus({preventScroll:true});
+    const rect=target.getBoundingClientRect();
+    if(rect.top<90||rect.bottom>innerHeight-90)target.scrollIntoView({block:'center',behavior:'instant'});
+  }
+  const expired='Entre novamente para continuar. Se há alterações sem salvar, guarde seus textos e fotos antes de sair.';
+  async function perform(fn,saving=false,focus='[data-primary] button'){
+    if(busy||!mounted())return;
+    if(!active())return note(expired);
+    const previous=document.activeElement;
     busy=true;editor.inert=true;
     start(saving);
     let message='',failed=false;
     try{
-      if(!await app.ensureSession()||!active())throw Error('Entre novamente para continuar.');
+      if(!await app.ensureSession()||!active())throw Error(expired);
       message=await fn()||'';
       if(message&&active())note(message);
     }catch(err){
@@ -330,9 +396,13 @@ export function mountStory(editor,row,api){
         else duplicateId=null;
         conflict=true;review=false;render(message);
       }
-      if(active()){note(message);app.toast(message)}
+      if(mounted()){note(message);app.toast(message)}
     }finally{
       busy=false;editor.inert=false;end(message,failed);
+      if(mounted()&&(!document.activeElement||document.activeElement===document.body)){
+        const target=editor.contains(previous)?previous:$('[data-conflict] summary')||$(focus)||$('.sp-stack')?.parentElement.querySelector('summary');
+        reveal(target);
+      }
     }
   }
   function add(){
@@ -341,28 +411,32 @@ export function mountStory(editor,row,api){
   }
   editor.onclick=async e=>{
     const action=e.target.closest('[data-sp]')?.dataset.sp;
-    if(!action||busy||!active())return;
+    if(!action||busy||!mounted())return;
+    if(!active())return note(expired);
     const item=pages()[index],pos=c.items.indexOf(item);
     if(action==='prev'||action==='next'){
       index+=action==='prev'?-1:1;render();
       const b=$('[data-sp='+action+']');
-      (b.disabled?$('.sp-nav button:not(:disabled)'):b)?.focus({preventScroll:true});
+      reveal(b.disabled?$('.sp-nav button:not(:disabled)'):b);
       return;
     }
     if(action==='add')return add();
-    if(action==='cover'){delete item.photo;delete item.snapshot;Object.assign(item,{x:0,y:0,zoom:1});return render()}
+    if(action==='cover'){delete item.photo;delete item.snapshot;Object.assign(item,{x:0,y:0,zoom:1});return render('','[data-photo]')}
     if(action==='intro'){
-      c.intro={...initial,intro:true,board:'Acervo',call:'Chegaram por aqui',title:''};index=0;return render();
+      c.intro={...initial,intro:true,board:'Acervo',call:'Chegaram por aqui',title:''};index=0;return render('','[data-photo]');
     }
     if(action==='remove'&&confirm('Remover esta página da sequência?')){
       if(item.intro)delete c.intro;else c.items.splice(pos,1);
-      index=Math.min(index,pages().length-1);return render();
+      index=Math.min(index,pages().length-1);return render('','[data-sequence] summary');
     }
     if(action==='left'||action==='right'){
       const delta=action==='left'?-1:1;
-      c.items.splice(pos,1);c.items.splice(pos+delta,0,item);index+=delta;return render();
+      c.items.splice(pos,1);c.items.splice(pos+delta,0,item);index+=delta;render();
+      $('[data-sequence]').open=true;
+      reveal($('[data-sp='+action+']')||$('[data-sequence] summary'));
+      return;
     }
-    if(action==='cancel'){review=false;proof=[];return render()}
+    if(action==='cancel'){review=false;proof=[];return render('','[data-sp=review]')}
     if(action==='texts'){
       const text=pages().map(i=>[i.title,i.author,i.meta,i.call,i.note,i.caption].filter(Boolean).join('\n')).join('\n\n');
       try{await navigator.clipboard.writeText(text);note('Textos copiados. Para preservar as fotos, salve como outro rascunho.')}
@@ -391,7 +465,12 @@ export function mountStory(editor,row,api){
     if(action==='duplicate')return perform(()=>save('draft',true),true);
     if(action==='feed'){
       if(edited)return note('Salve o Story antes de preparar o carrossel.');
-      if(confirm('Preparar um rascunho separado para o Feed com as fotos e os textos? O Story será mantido.'))return open(carouselFromStory(c));
+      if(confirm('Preparar um rascunho separado para o Feed com as fotos e os textos? O Story será mantido.')){
+        return perform(async()=>{
+          const feed=await prepareCarousel(c,request).catch(()=>{throw Error('Não consegui conferir a visibilidade da ficha. Tente novamente.')});
+          if(active())open(feed);
+        });
+      }
       return;
     }
     if(conflict)return;
@@ -399,7 +478,7 @@ export function mountStory(editor,row,api){
     if(action==='archive'&&!edited&&confirm('Arquivar este Story?'))return perform(()=>save('archived'),true);
     if(action==='archive'&&edited)return note('Salve suas alterações antes de arquivar.');
     if(action==='edit'&&confirm('Voltar a rascunho? Será preciso revisar novamente.'))return perform(()=>save('draft'),true);
-    if(action==='review')return perform(async()=>{validate(c);proof=await arts();showReview()});
+    if(action==='review')return perform(async()=>{validate(c);proof=await arts();showReview()},false,'.sp-proof h3');
     if(action==='approve'&&review&&confirm('Aprovar somente estes Stories? Nada será enviado.'))return perform(()=>save('approved'),true);
     if(action==='mail'&&confirm('Enviar '+(pages().length===1?'a arte e a legenda':pages().length+' artes e as legendas')+' em um único e-mail para o seu iPhone? Nada será publicado no Instagram.')){
       return perform(async()=>{
@@ -417,9 +496,12 @@ export function mountStory(editor,row,api){
     }
     if(action==='register'&&confirm('Confirmar que você já publicou estes Stories no Instagram? Isso só registra a publicação.')){
       return perform(async()=>{
-        const result=await instagram({action:'manual',...pack(),link:'',collaboration:'solo'});
-        if(!result.revision)throw Error('Confira o histórico antes de registrar novamente.');
-        sent=true;render('Publicação registrada.');await api.registered();
+        const result=await instagram({action:'manual',...pack(),link:'',collaboration:'solo'}).catch(()=>null);
+        const recorded=await api.registered(row.revision).catch(()=>false);
+        if(!recorded&&result?.revision!==row.revision)throw Error('Registro não confirmado. Recarregue a Central e confira Publicados antes de registrar de novo.');
+        if(!active())return;
+        sent=true;render('Publicação registrada.');
+        if(!recorded)return 'Publicação registrada. Recarregue a Central para atualizar a lista.';
         return 'Publicação registrada.';
       });
     }

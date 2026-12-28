@@ -1,13 +1,13 @@
 import {mergePublic,readGames,syncGames,refreshRefused} from './jogos-sync.js?v=ug167';
-import {trackDialog,guardEditors,protectForm,mayLeave,hasChanges} from './edicao.js?v=ug168';
+import {trackDialog,guardEditors,protectForm,mayLeave,hasChanges} from './edicao.js?v=ug170';
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug168';
-import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug168';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug170';
+import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug170';
 import {startVisits,trackOpen} from './audiencia.js?v=ug167';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug169';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug169';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug170';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug170';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -386,7 +386,9 @@ function showDetails({primary,versions},refresh=false){
   }).join('');
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary)+marketDetail(primary));
   const id=gameKey(primary.title);
-  discussion($('#info-body'),id,primary.title,'Game',{id,gameId:primary.id});
+  discussion($('#info-body'),id,primary.title,'Game',versions.map(v=>({
+    id:gameKey(v.title),gameId:v.id,label:[consoleLabels(v).join(' / '),formatLabel(v)].filter(Boolean).join(' · ')
+  })));
   if(!info.open){info.showModal();trackDialog(info)}
   if(!refresh)trackOpen('game',primary.id);
   info.scrollTop=top;

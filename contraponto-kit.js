@@ -1,5 +1,5 @@
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
-import {essayMaterials,essayURL,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug168';
+import {essayMaterials,essayURL,oneLine,storyCaption,hashtagCount} from './pauta.js?v=ug170';
 import {draw} from './arte.js?v=ug163';
 
 // No public lookup of an unpublished article. Build the two formats locally.

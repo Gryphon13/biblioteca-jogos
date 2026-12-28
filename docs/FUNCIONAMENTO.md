@@ -114,6 +114,13 @@ A [sincronização dos jogos](../jogos-sync.js) lê páginas ordenadas pelo iden
 
 Na ug168, o [coletor de notícias](../scripts/portal.py) aceita até 8 MB e 45 segundos por tentativa apenas para o RSS do PC Gamer. O limite geral continua em 5 MB e 20 segundos. Um feed disponível sem artigos recentes pode aparecer em Integrações como fonte sem itens. O monitor dos cartões guarda o último resultado efetivo para que uma sequência de cancelamentos não esconda um atraso.
 
+### Conferências da ug170
+
+- O navegador retira os segmentos APP1, APP13 e COM do JPEG produzido pelo canvas, tanto ao reduzir a foto quanto ao preparar a arte. Mantém o perfil de cor e os pixels. O servidor continua recusando imagens com esses segmentos. A pauta guarda as fotos reduzidas. Ela não altera as capas das fichas.
+- Um Story avulso não gera cartão do No Grifo nem aumenta a contagem de posts do Feed. O carrossel criado a partir dele passa por uma revisão independente. Só uma obra pública vinculada pode gerar o respectivo atalho. Retirar a ficha invalida a consulta pública e pede nova geração. Páginas estáticas e caches de terceiros podem demorar a refletir a retirada.
+- A consulta do monitor distingue falha da geração, atraso e indisponibilidade do GitHub. Uma recusa de consulta preserva a contagem e o aviso de um incidente anterior. Após 110 minutos sem geração, o banco pode pedir uma atualização se a consulta recente confirmar sucesso anterior, ausência de execução em curso e fila local vazia. Há no máximo um pedido preventivo por hora. O alerta de três horas continua ativo.
+- Em **De olho**, a última cotação de uma loja física pode continuar visível. Para disparar o aviso, o coletor exige um preço confirmado na rodada. Os links diretos em observação se revezam com os demais dentro do limite de doze consultas. Uma coleta do PC Gamer sem artigos válidos merece conferência.
+
 ### Onze funções do servidor
 
 Cada nome leva à pasta de implantação. Inclua os arquivos importados por cada função. Consulte o painel e a versão implantada antes de substituir qualquer segredo. Os nomes abaixo são referências, nunca valores de acesso.
@@ -181,7 +188,7 @@ Horários previstos em Brasília. Há atrasos possíveis. Conferir [agenda SQL](
 - Segunda-feira, conexões às 3h, importação do Contraponto às 9h e resumo às 9h30. Pautas às segundas e quintas às 10h.
 - O [diário](../.github/workflows/historico.yml) está agendado para 00h37. Na amostra da auditoria, foi executado entre 7h31 e 14h40. Não há garantia de horário. Fecha até sete datas por execução a partir da versão registrada na página anterior. Consulte [o que fazer se faltar um dia](RECUPERACAO.md#falta-uma-data-no-diário).
 
-O monitor distingue uma chave recusada pela Brevo de uma conta sem permissão para consultar estatísticas. Confira o painel mesmo que o e-mail não chegue. Um envio ao Instagram parado por mais de 30 minutos pede conferência do histórico antes de qualquer nova tentativa. Quando a loja devolve uma página sem preço reconhecível, o histórico fica preservado. Se a agenda receber menos da metade dos lançamentos anteriores, a atualização é interrompida para preservar a edição anterior.
+O monitor distingue uma chave recusada pela Brevo de uma conta sem permissão para consultar estatísticas. Confira o painel mesmo que o e-mail não chegue. Atraso e falha de geração seguidos contam como um incidente até a recuperação. Se a Brevo aceitar um aviso e a confirmação se perder, outra tentativa pode repetir o e-mail. Um envio ao Instagram parado por mais de 30 minutos pede conferência do histórico antes de qualquer nova tentativa. Quando a loja devolve uma página sem preço reconhecível, o histórico fica preservado. Se a agenda receber menos da metade dos lançamentos anteriores, a atualização é interrompida para preservar a edição anterior.
 
 ### Capas e avaliações
 

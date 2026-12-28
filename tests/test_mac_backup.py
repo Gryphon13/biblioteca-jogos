@@ -135,7 +135,7 @@ class Rotina(unittest.TestCase):
                 ack.assert_called_once()
 
 
-def archive(day,active=20,picks=1,total=20,stamp=None,*,extra=None,legacy=False):
+def archive(day,active=20,picks=1,total=20,stamp=None,*,extra=None,legacy=False,modify=None,extra_csv=False,large=False):
     data={k:[] for k in mac.TABLES}
     if legacy:
         for key in ('ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'):
@@ -145,19 +145,44 @@ def archive(day,active=20,picks=1,total=20,stamp=None,*,extra=None,legacy=False)
     data['games']=[dict(data={} if i<active else {'deletedAt':'ontem'}) for i in range(total)]
     data['works']=[dict(kind='LP',collected=True,recommended=False)]
     data['picks']=[{}]*picks
+    for key, rows in data.items():
+        if key in mac.COLUMNS:
+            data[key]=[{**dict.fromkeys(mac.COLUMNS[key]),**row} for row in rows]
     doc=dict(format='universo-gryphon-2',data=data,covers=[],counts={k:len(v) for k,v in data.items()},
              exportedAt=stamp or datetime(2026,12,day,22,tzinfo=mac.BR).isoformat())
+    if modify: modify(doc)
     output=io.BytesIO()
     with zipfile.ZipFile(output,'w') as z:
         z.writestr('universo.json',json.dumps(doc))
         z.writestr('LEIA-ME.txt','teste')
         for name,n in [('Jogos',active),('Todas-as-fichas',1),('LPs',1),('Leituras',0),
                        ('Jogos-de-mesa',0),('Indicacoes',0),('Contraponto',0),('Grifo-nosso',picks)]:
-            z.writestr(name+'.csv','Título\n'+'teste\n'*n)
+            header=mac.HEADERS[name]+(['Extra'] if extra_csv else [])
+            row=('x'*150000 if large and name=='LPs' else 'teste')+';'*(len(header)-1)
+            z.writestr(name+'.csv',';'.join(header)+'\n'+(row+'\n')*n)
     return output.getvalue()
 
 
 class Confirmacoes(unittest.TestCase):
+    def test_campos_do_exportador(self):
+        import re
+        export=(Path(__file__).resolve().parents[1]/'supabase/functions/ug-backup/export.js').read_text()
+        fields=dict(re.findall(r'"(\w+)":\s*"([\w,]+)"',export))
+        self.assertEqual(mac.COLUMNS,{k:set(v.split(',')) for k,v in fields.items()})
+        with self.assertRaises(ValueError):
+            mac.validate(io.BytesIO(archive(25,extra_csv=True)))
+        original_limit=mac.csv.field_size_limit()
+        mac.validate(io.BytesIO(archive(25,large=True)))
+        self.assertEqual(mac.csv.field_size_limit(),original_limit)
+        for change in (lambda doc:doc.update(extra=True),
+                       lambda doc:doc.update(covers={}),
+                       lambda doc:doc['counts'].update(works=True),
+                       lambda doc:doc['data']['works'][0].pop('title'),
+                       lambda doc:doc['data']['works'][0].update(extra=True),
+                       lambda doc:doc['covers'].append(dict(extra=True))):
+            with self.assertRaises(ValueError):
+                mac.validate(io.BytesIO(archive(25,modify=change)))
+
     def test_lista_fechada_mesmo_com_contagens_coerentes(self):
         for legacy in (False, True):
             with self.subTest(legacy=legacy):

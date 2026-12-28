@@ -42,6 +42,7 @@ export async function integral(db,data,counts){
         and exists(select from storage.buckets where id='covers' and public)`,'inicialização em pausa');
       // Preservar datas e revisões. Só gatilhos de usuário nas tabelas de destino.
       // As chaves estrangeiras, restrições e o gerador de fichas públicas permanecem ativos.
+      // Ao reconstruir game_cards, suspenda apenas o pedido de geração externa.
       const order=new Set(['works','cp_articles','ug_grifo_desk','ug_divulgacao','ug_letter_issues',...Object.keys(columns)]);
       for(const name of order){
         stage=name;
@@ -49,6 +50,7 @@ export async function integral(db,data,counts){
         const fields=columns[name].split(',').map(x=>'"'+x+'"').join(',');
         const identity=({games:'owner_id',own_contributions:'author'})[name];
         if(name!=='games')await tx.exec('alter table '+target+' disable trigger user');
+        else await tx.exec('alter table public.game_cards disable trigger ng_game_copy');
         const rows=data[name];
         const expected=columns[name].split(',').sort().join(',');
         if(rows.some(row=>Object.keys(row).sort().join(',')!==expected))throw Error();
@@ -58,6 +60,7 @@ export async function integral(db,data,counts){
             [JSON.stringify(rows.slice(i,i+25))]);
         }
         if(name!=='games')await tx.exec('alter table '+target+' enable trigger user');
+        else await tx.exec('alter table public.game_cards enable trigger ng_game_copy');
         recovered[name]=(await tx.query('select count(*)::int n from '+target)).rows[0].n;
         if(recovered[name]!==counts[name])throw Error();
         // É importante comparar inclusive o conteúdo JSON, os IDs e os instantes com microssegundos.

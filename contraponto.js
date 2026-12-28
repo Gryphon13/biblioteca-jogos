@@ -1,7 +1,7 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
-import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug168';
+import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug170';
 import {publicPost} from './publicacao/substack.js?v=ios128';
-import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug168';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug170';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
 import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
@@ -568,9 +568,14 @@ function editArticle(row,resume=false){
     }
   };
   update();
+  let lastInput=snapshot();
   form.oninput=form.onchange=()=>{
     versions.hidden=true;
-    if(dirty())copy.write(JSON.parse(snapshot()));else copy.clear();
+    const text=snapshot();
+    if(text!==lastInput){
+      if(dirty())copy.write(JSON.parse(text));else copy.clear();
+      lastInput=text;
+    }
     update();
   };
   form.onsubmit=async e=>{

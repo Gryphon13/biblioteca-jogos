@@ -330,6 +330,8 @@ def feed(source,backup=False):
             a.update(source=source,date=date.isoformat())
             valid.append(a)
         except (ValueError,TypeError,AttributeError):pass
+    if source=='PC Gamer' and not valid:
+        failures.add(source)
     if source in ('Google DeepMind','EN World'):
         if not valid and not backup:
             print(source,'RSS sem itens válidos, tentando outra consulta ao site oficial')

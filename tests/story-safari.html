@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:">
+<title>Conferir imagem do Story · Universo Gryphon</title>
+<style>
+  body{font:1.1rem/1.5 system-ui;color:#edf6ff;background:#0c1628;margin:10vh auto;max-width:28rem;padding:1.5rem}
+  h1{font-size:1.6rem;line-height:1.2}small{color:#92d9ff}p{color:#bdcde1}
+  #result{padding:1rem;border:1px solid currentColor;border-radius:1rem;color:#ffcc82}
+  #result[data-test=ok]{color:#86e7c3}
+</style>
+<main>
+<small>Universo Gryphon · ug170</small>
+<h1>Imagem do Story</h1>
+<p id="result" role="status">Conferindo a imagem neste aparelho…</p>
+<p>O teste usa uma imagem de exemplo criada aqui, sem acessar sua câmera, suas fotos ou sua conta. Nenhum e-mail é enviado.</p>
+</main>
+<script type="module">
+const result=document.getElementById('result');
+try{
+  const {storyJPEG}=await import('../story-acervo.js?v=ug170');
+  const {verticalPages}=await import('../supabase/functions/ug-instagram/story-pack.js?v=ug170');
+  const c=document.createElement('canvas');
+  c.width=1080;c.height=1920;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#264f80';ctx.fillRect(0,0,c.width,c.height);
+  const image=storyJPEG(c.toDataURL('image/jpeg',.93));
+  if(!verticalPages([image],1))throw Error();
+  result.textContent='Passou. A imagem de 1080 × 1920 gerada aqui atende à verificação do servidor. Este teste não confere a entrega por e-mail.';
+  result.dataset.test='ok';
+}catch{
+  result.textContent='Não foi possível validar a imagem. Recarregue esta página com internet. Se persistir, guarde uma captura da tela.';
+}
+</script>
+</html>

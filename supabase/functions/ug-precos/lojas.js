@@ -116,7 +116,10 @@ export function parse(p,s){
 // Uma busca sem correspondência não prova falta de estoque. Exigir ao menos
 // sinais da loja para não confundir uma página de bloqueio com busca vazia.
 export function searchPage(p,html){
-  if(/<title[^>]*>[^<]*(?:access denied|acesso negado|forbidden|just a moment|captcha|aguarde|\b(?:error|erro)\b)|cf-challenge|challenge-platform/i.test(html))return false;
+  const title=html.match(/<title[^>]*>([^<]*)/i)?.[1]||'';
+  if(/cf-challenge|challenge-platform/i.test(html)||
+    /\b(?:access denied|acesso negado|just a moment|captcha|aguarde|error|erro)\b/i.test(title)||
+    /\b403\W*forbidden\b|^\s*forbidden\s*$/i.test(title))return false;
   return p.lp?/<article class="search-teaser|<title[^>]*>[^<]*imusic\b/i.test(html):
     /<div class="listagem-item |itemprop="(?:price|availability)"|<title[^>]*>[^<]*sebo espa[cç]o liter[aá]rio/i.test(html);
 }

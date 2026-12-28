@@ -154,6 +154,15 @@ Em 28/12/2026, Fábio decidiu que pode mostrar uma aquisição ou um momento de 
 |---|---|---|
 | UG-049 | Oferecer o Story do acervo na ficha e na Central, com revisão própria, foto pessoal opcional e publicação manual. Uma sequência pode ter até cinco obras e uma abertura. Preparar um carrossel a partir dela cria outra pauta. | Complementa UG-004, UG-013, UG-015, UG-018 e UG-021. Uma aquisição não implica recomendação. Conferir no [manual](MANUAL.md#preparar-um-story-do-acervo) e em simulação que a capa da ficha não muda, a foto reduzida fica no rascunho privado e no backup, a revisão do Story dispensa o Feed e só obras públicas recebem links. Conferir a ordem no e-mail e registrar a publicação separadamente. |
 
+## Deliberações da ug170
+
+Em 28/12/2026, Fábio aprovou as correções de continuidade, privacidade e revisão do Story do acervo.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-050 | Limpar metadados da foto e da arte do Story no navegador, mantendo a recusa do servidor. Revalidar a visibilidade da obra na conversão em carrossel, na aprovação da pauta vinculada e na consulta dos cartões. Separar o registro de Story dos posts do Feed. | Complementa UG-021 e UG-049. Conferir JPEG do WebKit, anexos na ordem da revisão, recusa de confirmação, ficha retirada e restauração da última cópia de um jogo. |
+| UG-051 | O aviso único de preço de produto físico exige cotação confirmada na rodada. O monitor pode solicitar uma geração preventiva de cartões se confirmar ociosidade e sucesso anterior. | Complementa UG-048. Testar duas consultas sem preço novo e intercalar uma falha de acesso ao GitHub com um incidente real. Não apagar o incidente nem repetir um aviso já entregue. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

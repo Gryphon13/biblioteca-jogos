@@ -72,6 +72,38 @@ function picture(c,item,image,top,height,accent){
   c.restore();
 }
 
+// Só quebrar dentro de uma palavra se ela não couber nem em uma linha só.
+// Respeitar acentos combinados e sequências de emojis.
+function wrap(c,text,max){
+  const lines=[''];
+  let split=false;
+  for(const word of text.split(' ')){
+    const i=lines.length-1,next=lines[i]?lines[i]+' '+word:word;
+    if(c.measureText(next).width<=max){lines[i]=next;continue}
+    if(lines[i])lines.push('');
+    if(c.measureText(word).width<=max){lines[lines.length-1]=word;continue}
+    split=true;
+    const letters=Intl.Segmenter?
+      Array.from(new Intl.Segmenter('pt-BR').segment(word),p=>p.segment):Array.from(word);
+    for(const letter of letters){
+      const j=lines.length-1;
+      if(lines[j]&&c.measureText(lines[j]+letter).width>max)lines.push(letter);
+      else lines[j]+=letter;
+    }
+  }
+  if(split)return lines;
+  // Equilibrar linhas sem unir os parágrafos escolhidos pelo autor.
+  for(let i=lines.length-1;i>0;i--){
+    const before=lines[i-1].split(' ');
+    while(before.length>1){
+      const next=before.at(-1)+' '+lines[i];
+      if(c.measureText(next).width>=c.measureText(lines[i-1]).width)break;
+      before.pop();lines[i-1]=before.join(' ');lines[i]=next;
+    }
+  }
+  return lines;
+}
+
 // Medir o bloco inteiro antes de distribuir o espaço entre a foto e o texto.
 function layout(c,item,accent,scale){
   const blocks=[];
@@ -82,26 +114,8 @@ function layout(c,item,accent,scale){
     const font=weight+' '+px+'px '+(personal?'Georgia, serif':sans);
     c.font=font;
     const max=personal?width-31:width;
-    const lines=[];
     const paragraphs=personal?value.trim().split(/\r?\n/).map(tidy).filter(Boolean):[text];
-    for(const paragraph of paragraphs){
-      const first=lines.length;
-      lines.push('');
-      for(const word of paragraph.split(' ')){
-        const line=lines.length-1,next=lines[line]?lines[line]+' '+word:word;
-        if(lines[line]&&c.measureText(next).width>max)lines.push(word);
-        else lines[line]=next;
-      }
-      // Equilibrar linhas sem unir os parágrafos escolhidos pelo autor.
-      for(let i=lines.length-1;i>first;i--){
-        const before=lines[i-1].split(' ');
-        while(before.length>1){
-          const next=before.at(-1)+' '+lines[i];
-          if(c.measureText(next).width>=c.measureText(lines[i-1]).width)break;
-          before.pop();lines[i-1]=before.join(' ');lines[i]=next;
-        }
-      }
-    }
+    const lines=paragraphs.flatMap(p=>wrap(c,p,max));
     const space=blocks.length?Math.ceil(gap*scale):0;
     blocks.push({font,lines,max,lineHeight,space,px,color,personal,height:space+lineHeight*lines.length});
   }
@@ -124,9 +138,16 @@ export function drawStory(canvas,item,image){
   let top=354;
   if(call){
     c.fillStyle=accent;c.fillRect(margin,379,65,6);
-    c.fillStyle=ink;c.font='700 52px '+sans;
-    c.fillText(call,163,399,845);
-    top=448;
+    c.fillStyle=ink;
+    let px=52,lines;
+    do{
+      c.font='700 '+px+'px '+sans;
+      lines=wrap(c,call,845);
+      if(lines.length===1||px<=40&&lines.length<=2||px<=30)break;
+      px-=2;
+    }while(true);
+    lines.forEach((line,n)=>c.fillText(line,163,399+n*(px+4),845));
+    top=448+(lines.length-1)*(px+4);
   }
   let body;
   for(let i=20;i>=7;i--){

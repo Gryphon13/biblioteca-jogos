@@ -234,11 +234,19 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug169 para a ug170
+
+1. Execute a suíte acima. Confira [migração](../banco/ug170-cartoes.sql), [retorno](../banco/ug170-retorno.sql) e reaplicação no banco isolado. O exportador não mudou de colunas. Se ele mudar, ajuste também a lista de campos em `mac/acervo.py` e o teste de contrato.
+2. Com autorização, aplique primeiro a migração, depois implante `ug-monitor` e `ug-precos` com suas dependências. Confira as funções e os gatilhos antes de publicar o site. Mantenha a validação de imagens do `ug-instagram`. A geração preventiva usa a fila existente. Não execute uma postagem ou um envio para testar.
+3. No Mac, compare `~/Library/Application Support/Universo Gryphon/acervo.py` com a versão anterior e substitua só esse arquivo pela versão testada, mantendo as permissões. Preserve fila, chaves e cópias anteriores. A validação recusa chaves de manifesto e colunas desconhecidas. Cada sequência de fotos pode somar cerca de 2,2 MB antes da compressão. Acompanhe o tamanho dos ZIPs datados no Finder e o espaço disponível no iCloud. Não apague pautas ou cópias para simular um teste.
+4. Após salvar o que estiver em edição, recarregue as abas antigas. No iPhone, abra o [teste de imagem do Safari](../tests/story-safari.html) no site atualizado. Aguarde “Passou” e confira a sequência em **Revisar Story** sem enviar. Se for necessário comprovar entrega real, obtenha autorização específica antes do envio.
+5. Para voltar, suspenda as edições, restaure as versões conferidas do site, das duas funções e do programa do Mac. Aplique o retorno SQL em transação. Ele mantém a privacidade dos cartões e a fila de atualização por mudança de visibilidade. Preserve também as cópias locais separadas de ensaios novos, que a ug169 não reconhece.
+
 ### Atualizar da ug168 para a ug169
 
 1. Não há mudança de esquema. Em ambiente descartável, salve uma sequência com fotos fictícias. Confira a presença do conteúdo privado na cópia e a ausência de acesso para visitante e outra conta. Simule uma revisão vencida, o envio de um e-mail com as artes em ordem e o registro manual. Confirme que não há publicação pela Meta.
 2. Com autorização, implante primeiro `ug-instagram` com [story-pack.js](../supabase/functions/ug-instagram/story-pack.js) e as demais dependências. Confira os arquivos, a autenticação e os testes antes de publicar a interface. Atualize abas antigas antes de abrir a Central.
-3. Para desfazer, preserve os rascunhos e suspenda a edição das sequências. A interface da ug168 não reconhece esse formato. Mantenha no servidor o bloqueio de envio delas como Feed até uma versão compatível estar disponível. Não remova a marca `storyOnly` dos registros.
+3. Para desfazer, preserve os rascunhos e suspenda a edição das sequências. A interface da ug168 não reconhece esse formato. Mantenha no servidor o bloqueio de envio delas como Feed até uma versão compatível estar disponível. Não remova a marca `storyOnly` dos registros. Ao preparar o commit de retorno, preserve a pasta `supabase/functions/ug-instagram`, esta seção e a decisão UG-049. Confira o que será revertido antes de confirmar o commit.
 
 ### Atualizar da ug167 para a ug168
 

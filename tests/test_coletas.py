@@ -81,6 +81,11 @@ class DeepMind(unittest.TestCase):
                 portal.get(portal.feeds[self.source])
 
 class PCGamer(unittest.TestCase):
+    def test_vazio_sinaliza_falha(self):
+        with patch.object(portal,'failures',set()), patch.object(portal,'get',return_value='<rss><channel/></rss>'):
+            self.assertEqual(portal.feed('PC Gamer'),[])
+            self.assertIn('PC Gamer',portal.failures)
+
     def test_limite_exclusivo_do_rss(self):
         address=portal.feeds['PC Gamer']
         with patch.object(portal,'MAX_FEED_BYTES',5), patch.object(portal,'PC_GAMER_BYTES',8), \

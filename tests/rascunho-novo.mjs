@@ -4,6 +4,7 @@ import {setupColumn,loadColumn,renderColumn,columnSnapshot,restoreColumn} from '
 
 const entries=new Map();
 Object.defineProperty(globalThis,'localStorage',{value:{
+  get length(){return entries.size},key:i=>[...entries.keys()][i],
   getItem:k=>entries.get(k)??null,setItem:(k,v)=>entries.set(k,v),removeItem:k=>entries.delete(k)
 }});
 globalThis.window={confirm:()=>true};
@@ -25,13 +26,38 @@ for(const essay of [true,false]){
   assert.deepEqual(open().recover(),first);
   tabB.clear();
   tabA.write(first);
-  const removing=open();
-  removing.capture();
-  tabB.write(next);
-  removing.clear();
-  assert.deepEqual(open().recover(),next);
-  removing.capture();
-  removing.clear();
+  if(essay){
+    tabB.write(next);
+    tabA.write(first);
+    assert.equal(entries.size,2);
+    tabA.clear();
+    assert.deepEqual(open().recover(),next);
+    window.confirm=()=>false;
+    const third=open();
+    assert.equal(third.recover(),undefined);
+    third.write(first);
+    third.clear();
+    window.confirm=()=>true;
+    assert.deepEqual(open().recover(),next);
+    tabB.clear();
+    tabA.write(first);
+    const shared=open();
+    assert.deepEqual(shared.recover(),first);
+    tabA.write(next);
+    shared.write({...first,original:'Revisão em outra aba'});
+    assert.equal(shared.draftId,tabA.draftId);
+    shared.clear();
+    assert.deepEqual(open().recover(),next);
+    tabA.clear();
+  }else{
+    const removing=open();
+    removing.capture();
+    tabB.write(next);
+    removing.clear();
+    assert.deepEqual(open().recover(),next);
+    removing.capture();
+    removing.clear();
+  }
   assert.equal(open().recover(),undefined);
   const status=essay?'draft':undefined;
   let copy=open(),remote,offline=true,active=true,creates=0,updates=0;

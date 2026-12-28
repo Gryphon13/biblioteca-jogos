@@ -1,30 +1,30 @@
-import {setupGrifo} from './grifo.js?v=ug168';
+import {setupGrifo} from './grifo.js?v=ug170';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
-import {setupExtra} from './extra.js?v=ug168';
-import {setupSearch} from './busca.js?v=ug168';
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug168';
+import {setupExtra} from './extra.js?v=ug170';
+import {setupSearch} from './busca.js?v=ug170';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug170';
 import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug168';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug170';
 import {setupGroups} from './grupos.js?v=ios137';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug167';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug168';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug170';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug168';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug170';
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug168';
-import {mountStudio} from './divulgacao.js?v=ug169';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug170';
+import {mountStudio} from './divulgacao.js?v=ug170';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug168';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug170';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
 import {gallery} from './midia.js?v=ug159';
 const $=s=>document.querySelector(s);
@@ -1529,13 +1529,15 @@ export function discussion(parent,id,title,kind,story){
     const actions=document.createElement('div');
     actions.className='ug-actions ug-share';
     if(shareable)actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',workInvite(id,title),'work');
-    if(prepare){
+    const options=prepare?(Array.isArray(story)?story:[story]):[];
+    for(const [index,option] of options.entries()){
       const button=document.createElement('button');
       button.type='button';
       button.className='tool';
       button.dataset.prepareStory='';
-      button.textContent='Preparar Story';
-      button.onclick=()=>prepareStory(story);
+      const repeated=options.some(o=>o!==option&&o.label===option.label);
+      button.textContent=['Preparar Story',options.length>1&&option.label,repeated&&'Cópia '+(index+1)].filter(Boolean).join(' · ');
+      button.onclick=()=>prepareStory(option);
       actions.append(button);
     }
     if(shareable&&grifo){
@@ -1818,7 +1820,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug168';
+import {signup} from './carta.js?v=ug170';
 export function setupUniverse(context){
   window.addEventListener('popstate',()=>{
     if(screen==='indica'&&location.hash.split('?')[0]==='#indica'){
