@@ -28,8 +28,9 @@ globalThis.fetch=async(url,options={})=>{
   if(pathname==='/rest/v1/ug_divulgacao'){
     checks++;
     const row=await entry();
-    return json(q.get('id')==='eq.teste'&&q.get('revision')==='eq.'+row.revision&&
-      q.get('status')==='eq.'+row.status?[row]:[]);
+    // Como no PostgREST, um filtro omitido não elimina nenhuma linha.
+    const matches=(field,value)=>!q.has(field)||q.get(field)==='eq.'+value;
+    return json(matches('id','teste')&&matches('revision',row.revision)&&matches('status',row.status)?[row]:[]);
   }
   if(pathname==='/rest/v1/ug_ig_access')return json([]);
   if(pathname.endsWith('/123')&&q.get('fields')==='id,username')return json({id:'123',username:'universo.gryphon'});

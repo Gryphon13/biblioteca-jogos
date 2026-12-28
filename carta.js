@@ -1,4 +1,4 @@
-import {discard,protect,localCopy} from './edicao.js?v=ug167';
+import {discard,protect,localCopy} from './edicao.js?v=ug168';
 import {plain,valid,markup,safe,visible} from './carta-layout.js?v=ios131';
 const site='https://www.universogryphon.com.br/';
 export function signup(app){
@@ -211,7 +211,8 @@ export async function review(root,app){
       if(!b.until&&/R\$|desconto|oferta/i.test(b.title))warnings.push('Confira a validade de “'+b.title+'”');
     }
     if(expired)warnings.push('Há uma oferta vencida. Retire ou atualize antes de enviar.');
-    if(invalid)warnings.push('Confira títulos, links HTTPS e o limite de 16.000 caracteres.');
+    if(layout.blocks.length>35)warnings.push('A Carta tem '+layout.blocks.length+' blocos. Retire blocos até chegar a 35. Os ocultos também contam.');
+    else if(invalid)warnings.push('Confira os títulos, os links HTTPS e os limites de 35 blocos e 16.000 caracteres.');
     $('[data-warn]').textContent=warnings.join(' · ');
     const audience=!locked&&count<10?count+' de 10 inscrições confirmadas para iniciar o envio':count===1?'1 inscrição confirmada':count+' inscrições confirmadas';
     $('[data-count]').textContent=(week===regular?'Semana de ':'Edição de ')+date(week)+' · '+audience+' · '+available+' envios disponíveis com margem de segurança';

@@ -66,11 +66,13 @@ export function summarize(d,external,previous={}){
   if('cards' in external){
     const run=external.cards;
     const stale=run&&late(run.updated_at,3);
-    const broken=run&&run.conclusion!=='success';
-    add('cards','Cartões do No Grifo',!run?'warn':broken||stale?'error':'ok',
+    const cancelled=run?.conclusion==='cancelled';
+    const broken=run&&!cancelled&&run.conclusion!=='success';
+    add('cards','Cartões do No Grifo',!run?'warn':broken||stale?'error':cancelled?'waiting':'ok',
       !run?'Não foi possível consultar o GitHub.':broken?'A geração de cartões falhou. Confira o GitHub Actions.':
-      stale?'Sem geração confirmada há mais de três horas.':'Última geração concluída.',run?.updated_at,
+      stale?'Sem geração confirmada há mais de três horas.':cancelled?'Geração cancelada. Aguardando a próxima execução.':'Última geração concluída.',run?.updated_at,
       ['Confira a execução de Cartões do No Grifo antes de compartilhar uma prévia recente.'],!run||!!broken||!!stale);
+    if(!run)items.at(-1).key='cards-consulta';
   }
   const s=d.connections;
   if(s){

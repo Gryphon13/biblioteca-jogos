@@ -44,8 +44,15 @@ def validate(path, *, previous=False):
         doc = json.loads(archive.read('universo.json'))
         timestamp(doc['exportedAt'])
         data = doc['data']
+        # A cópia anterior pode ser de antes dos Grifos. Tabelas estranhas
+        # ao exportador nunca entram, nem se as contagens forem coerentes.
+        optional={'ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'} if previous else set()
+        if not isinstance(data,dict) or not TABLES-optional <= data.keys() <= TABLES:
+            raise ValueError('Tabelas ausentes ou inesperadas')
+        if not all(isinstance(rows,list) for rows in data.values()):
+            raise ValueError('Formato de tabela inválido')
         counts = {k:len(rows) for k,rows in data.items()}
-        if (doc['format']!='universo-gryphon-2' or not (TABLES-({'ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'} if previous else set())).issubset(counts) or counts!=doc['counts']
+        if (doc['format']!='universo-gryphon-2' or counts!=doc['counts']
                 or not counts['works'] or not counts['games']):
             raise ValueError('Tabelas incompletas')
         files=set()

@@ -107,6 +107,8 @@ A leitura cotidiana termina aqui. Abaixo ficam o mapa técnico, os responsáveis
 
 A [sincronização dos jogos](../jogos-sync.js) lê páginas ordenadas pelo identificador. Uma página pública sem anotações não substitui o registro pendente do dono. A gravação de um jogo existente confere a data de alteração antes de aceitar a nova versão. Nas [demais fichas](../fichas.js), a operação `ug_update_work` confere os campos originais e os que devem mudar dentro da mesma transação.
 
+Na ug168, o [coletor de notícias](../scripts/portal.py) aceita até 8 MB e 45 segundos por tentativa apenas para o RSS do PC Gamer. O limite geral continua em 5 MB e 20 segundos. Um feed disponível sem artigos recentes pode aparecer em Integrações como fonte sem itens. O monitor dos cartões guarda o último resultado efetivo para que uma sequência de cancelamentos não esconda um atraso.
+
 ### Onze funções do servidor
 
 Cada nome leva à pasta de implantação. Inclua os arquivos importados por cada função. Consulte o painel e a versão implantada antes de substituir qualquer segredo. Os nomes abaixo são referências, nunca valores de acesso.

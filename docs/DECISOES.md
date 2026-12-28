@@ -137,6 +137,15 @@ Em 28/12/2026, Fábio escolheu reunir os avisos de manutenção no aplicativo qu
 |---|---|---|
 | UG-046 | Usar **Lembretes da Apple → 🦅 Universo Gryphon → ⚙️ Manutenção** para os avisos de manutenção, às **14h de Brasília**. Reservar o calendário para compromissos. | Substitui apenas a parte da UG-045 sobre o calendário. Para evitar avisos duplicados, não criar eventos equivalentes no iCloud ou no Google Agenda. Na migração, foram conferidos dez avisos em quatro tarefas, quatro subtarefas e dois lembretes antecipados. A cada renovação, [conferir os avisos](MANUAL.md#avisos-de-manutenção) com o inventário privado. |
 
+## Deliberações da ug168
+
+Em 28/12/2026, Fábio aprovou os ajustes da auditoria da ug167.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-047 | Proteger o primeiro salvamento de um ensaio ou Grifo nosso mesmo quando o banco grava e a confirmação se perde. Antes de substituir uma versão divergente, mostrar o que mudou. | Complementa UG-021 e UG-034. Simular a perda da resposta, continuar digitando e recuperar a cópia. Conferir que existe um único rascunho e que uma aba antiga não confirma o trabalho de outra. |
+| UG-048 | Distinguir falta de exemplar, busca inconclusiva e falha de consulta. Conservar o histórico de preços. | Evitar alarmes falsos e preservar o aviso único do De olho. Simular uma loja sem estoque, uma busca ambígua e a interrupção ao abrir a página do produto. A última cotação ainda válida pode continuar visível sem disparar o aviso naquela falha. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

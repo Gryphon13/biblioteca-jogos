@@ -74,9 +74,16 @@ export function parse(p,s){
   if(isbn){
     const data=JSON.parse(s);
     const sku=data.flatMap(product=>product.items.map(item=>({item,product}))).find(a=>a.item.ean===isbn);
-    if(!sku)return null;
-    const o=sku.item.sellers.map(a=>a.commertialOffer).filter(a=>a?.AvailableQuantity>0&&a.Price>0&&a.IsAvailable!==false).sort((a,b)=>a.Price-b.Price)[0];
-    if(!o)return null;
+    if(!sku){
+      if(data.some(product=>!product.items.some(item=>/^\d{8,14}$/.test(item?.ean))))throw Error('Catálogo sem EAN');
+      return null;
+    }
+    const offers=sku.item.sellers.map(a=>a.commertialOffer);
+    const o=offers.filter(a=>a?.AvailableQuantity>0&&a.Price>0&&a.IsAvailable!==false).sort((a,b)=>a.Price-b.Price)[0];
+    if(!o){
+      if(offers.length&&offers.every(a=>a?.AvailableQuantity===0||a?.IsAvailable===false))return null;
+      throw Error('Oferta incompleta');
+    }
     url=sku.product.link;
     if(new URL(url).origin!==new URL(p.url).origin)throw Error('Origem divergente');
     price=Math.round(o.Price*100);original=Math.round(o.ListPrice*100);edition='ISBN '+isbn;
@@ -87,19 +94,31 @@ export function parse(p,s){
     const product=catalog?vinylProduct(p,s):jsonld(s);
     if(!product)return null;
     if(p.match&&!norm(product.name).includes(p.match))throw Error('Produto divergente');
-    const o=[product.offers].flat().find(x=>x?.priceCurrency==='BRL'&&/\bInStock$/.test(x.availability)&&Number(x.price)>0);
-    if(!o)return null;
+    const offers=[product.offers].flat();
+    const o=offers.find(x=>x?.priceCurrency==='BRL'&&/\bInStock$/.test(x.availability)&&Number(x.price)>0);
+    if(!o){
+      if(offers.length&&offers.every(x=>/\b(OutOfStock|SoldOut|Discontinued|BackOrder|PreOrder)$/.test(x?.availability)))return null;
+      throw Error('Oferta incompleta');
+    }
     if(catalog)original=o.regular;
     condition=catalog?product.condition:shop==='Sebo do Messias'?'Sebo':/UsedCondition$/.test(o.itemCondition)?'Usado':/NewCondition$/.test(o.itemCondition)?'Novo':'';
-    if(!condition)return null;
+    if(!condition)throw Error('Estado do exemplar ausente');
     description=product.name;
     price=Math.round(Number(o.price)*100);
     image=[product.image].flat()[0];
   }
-  if(!Number.isInteger(price)||price<1)return null;
+  if(!Number.isInteger(price)||price<1)throw Error('Preço inválido');
   if(!(original>price))original=null;
   return {work:w.id,title:w.title,platform:'',department:group(w.kind),url,id,shop,price,original,
     discount:original?Math.round(100*(1-price/original)):0,condition,edition,description,image:typeof image==='string'&&image.startsWith('https://')?image:w.cover||'',currency:'BRL'};
+}
+
+// Uma busca sem correspondência não prova falta de estoque. Exigir ao menos
+// sinais da loja para não confundir uma página de bloqueio com busca vazia.
+export function searchPage(p,html){
+  if(/<title[^>]*>[^<]*(?:access denied|acesso negado|forbidden|just a moment|captcha|aguarde|\b(?:error|erro)\b)|cf-challenge|challenge-platform/i.test(html))return false;
+  return p.lp?/<article class="search-teaser|<title[^>]*>[^<]*imusic\b/i.test(html):
+    /<div class="listagem-item |itemprop="(?:price|availability)"|<title[^>]*>[^<]*sebo espa[cç]o liter[aá]rio/i.test(html);
 }
 
 const decode=s=>s.replaceAll('&amp;','&').replaceAll('&#039;',"'").replaceAll('&quot;','"');

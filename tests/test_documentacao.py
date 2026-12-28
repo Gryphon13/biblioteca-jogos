@@ -37,7 +37,9 @@ class Documentacao(unittest.TestCase):
         decisoes = (ROOT/'docs/DECISOES.md').read_text()
         regra = next(linha for linha in decisoes.splitlines() if linha.startswith('| UG-038 |'))
         manual = (ROOT/'docs/MANUAL.md').read_text()
-        procedimento = next(linha for linha in manual.splitlines() if linha.startswith('**Fechamento da publicação no Substack (UG-038).**'))
+        procedimento = manual.split('### Vincular o ensaio publicado no Substack\n', 1)[1].split('\n### ', 1)[0]
+        self.assertNotIn('UG-038', procedimento)
+        self.assertEqual(re.findall(r'^(\d+)\. ', procedimento, re.M), list('12345'))
         for controle in ('Link público do ensaio no Substack', 'Ler no Substack'):
             self.assertIn(controle, regra)
             self.assertIn(controle, procedimento)
@@ -45,6 +47,26 @@ class Documentacao(unittest.TestCase):
         self.assertIn('somente para esse vínculo', procedimento)
         self.assertIn('rascunho privado', procedimento)
         self.assertIn('autorização própria', procedimento)
+
+    def test_manutencao_do_obsidian(self):
+        docs = ROOT/'docs'
+        guia = (docs/'RECUPERACAO.md').read_text()
+        procedimento = guia.split('### Obsidian e Contraponto\n', 1)[1].split('\n## ', 1)[0]
+        tamanho = re.search(r'key.length\s*!==\s*(\d+)', (ROOT/'supabase/functions/cp-obsidian/index.js').read_text())
+        caracteres = int(tamanho.group(1))
+        self.assertEqual(caracteres % 2, 0)
+        self.assertIn(f'secrets.token_hex({caracteres//2})', procedimento)
+        self.assertIn(f'{caracteres} caracteres hexadecimais', procedimento)
+        inventario = (docs/'INVENTARIO-MODELO.md').read_text()
+        for nome in ('Contraponto.app', 'br.gryphon.contraponto.plist', 'sincronizar.py'):
+            self.assertIn(nome, inventario)
+
+    def test_rotas_do_manual(self):
+        manual = (ROOT/'docs/MANUAL.md').read_text()
+        for controle in ('Com trilha sonora · iPhone', 'Manual · iPhone', 'Nome da faixa', 'Como publicar'):
+            self.assertIn(controle, manual)
+        self.assertNotIn('**Criar link**. Nos **Detalhes**', manual)
+        self.assertIn('35 blocos', manual)
 
     def test_avisos_de_manutencao(self):
         docs = ROOT/'docs'

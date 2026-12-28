@@ -350,9 +350,12 @@ export function privateMarket(context){
   if(area)area.innerHTML=watchList(true);
   const run=document.getElementById('cr-prices');
   if(run)context.api('/rest/v1/ug_price_runs?select=*').then(([r])=>{
-    const issues=Object.entries(r.result?.errors||{}).map(([name,n])=>esc(name)+' ('+Number(n)+')');
+    const counts=group=>Object.entries(r.result?.[group]||{}).map(([name,n])=>esc(name)+' ('+Number(n)+')').join(', ');
+    const issues=counts('errors'),unavailable=counts('unavailable'),unconfirmed=counts('unconfirmed');
     run.innerHTML=`<h2>Preços e De olho</h2>${r.finished?`<p>${Date.now()-Date.parse(r.finished)>7200000?'Consulta atrasada':issues.length?'Atenção':'Em dia'} · ${new Date(r.finished).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})} (Brasília)</p>
     <small>${Number(r.result.prices)} preços físicos disponíveis · ${Number(r.result.queries)} consultas neste lote · ${Number(r.result.sent)} avisos enviados</small>
-    ${issues.length?'<p>Falha ao consultar ou enviar · '+issues.join(', ')+'</p>':''}`:'Aguardando a primeira consulta.'}`;
+    ${issues?'<p>Falha ao consultar ou enviar · '+issues+'</p>':''}
+    ${unavailable?'<p>Sem exemplar · '+unavailable+'</p>':''}
+    ${unconfirmed?'<p>Não confirmado · '+unconfirmed+'. A busca não confirmou um exemplar com preço.</p>':''}`:'Aguardando a primeira consulta.'}`;
   }).catch(()=>run.textContent='Registro de preços indisponível.');
 }

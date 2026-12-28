@@ -90,3 +90,9 @@ for(const [conclusion,updated_at,alert] of [['success',now,false],['failure',now
   assert.equal(service('cards',{},200,{conclusion,updated_at}).alert,alert);
 }
 assert.equal(service('cards').alert,true);
+const failedCards=service('cards',{},200,{conclusion:'failure',updated_at:now});
+assert.notEqual(incidentKey(service('cards')),incidentKey(failedCards),'Falha de consulta não pode silenciar falha de geração');
+const cancelled=service('cards',{},200,{conclusion:'cancelled',updated_at:now});
+assert.equal(cancelled.alert,false);
+assert.ok(!['error','warn'].includes(cancelled.state));
+assert.match(cancelled.detail,/cancelada/i);

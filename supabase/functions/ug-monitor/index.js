@@ -23,11 +23,13 @@ async function remote(){
   if(!Array.isArray(items)||!items.length)return null;
   return {updated,checks};
 }
-async function cardsRun(){
-  const r=await fetch('https://api.github.com/repos/Gryphon13/nogrifo/actions/workflows/cartoes.yml/runs?branch=main&status=completed&per_page=1',
+async function cardsRun(previous){
+  const r=await fetch('https://api.github.com/repos/Gryphon13/nogrifo/actions/workflows/cartoes.yml/runs?branch=main&status=completed&per_page=10',
     {headers:{'User-Agent':'Universo-Gryphon-monitor'},signal:AbortSignal.timeout(8500)});
   if(!r.ok)return null;
-  const run=(await r.json()).workflow_runs?.[0];
+  // Um cancelamento não deve encobrir a última geração efetivamente concluída.
+  const runs=(await r.json()).workflow_runs||[];
+  const run=runs.find(x=>x.conclusion!=='cancelled')||previous||runs.at(-1);
   return run?.updated_at?{updated_at:run.updated_at,conclusion:run.conclusion}:null;
 }
 async function brevo(){
@@ -88,9 +90,11 @@ async function linkStatus(){
 }
 async function scan(scheduled,previous){
   const links=linkStatus().catch(()=>({id:'links',title:'No Grifo · Central de links',state:'warn',detail:'Falha ao consultar os atalhos.',at:new Date().toISOString(),more:[],alert:true}));
-  const [report,mail,data,cards]=await Promise.all([remote().catch(()=>null),brevo().catch(()=>({code:0})),rpc('signals'),cardsRun().catch(()=>null)]);
+  const [report,mail,data,cards]=await Promise.all([remote().catch(()=>null),brevo().catch(()=>({code:0})),rpc('signals'),cardsRun(previous?.items?.lastCards).catch(()=>null)]);
   data.connections=await scanInfo().catch(()=>null);
   const summary=summarize(data,{report,mail,cards},previous?.items);
+  // Mesmo dez cancelamentos ou uma recusa de acesso não reiniciam a contagem.
+  summary.lastCards=cards||previous?.items?.lastCards;
   summary.items.push(await links);
   const incidents=summary.items.filter(i=>i.alert).flatMap(incidentsOf);
   const since={};

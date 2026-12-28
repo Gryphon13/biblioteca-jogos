@@ -2,7 +2,7 @@ import {extraPost,openPost} from './extra-post.js?v=ug155';
 import {updateDrafts} from './edicao-link.js?v=ug167';
 import {shareButton,sharePublic,preferredLink} from './compartilhar.js?v=ug167';
 import {plainProse,prose,extraSubtitle,extraPhotoName} from './publicacao/texto.js?v=ios138';
-import {localCopy,protect} from './edicao.js?v=ug167';
+import {localCopy,protect} from './edicao.js?v=ug168';
 import {prepareCover} from './capas.js?v=ios120';
 
 const $=s=>document.querySelector(s);
@@ -281,10 +281,12 @@ export function setupExtra({app,isAdmin,esc,modal,close,refresh}){
           if(!confirm('Publicar “'+r.title+'” no arquivo e na busca do site? O repositório é público. O histórico pode guardar uma cópia da página e da imagem mesmo depois de despublicar.'))return;
         }
         if(action==='feature'&&featured()&&!confirm('Substituir “'+featured().title+'” na capa? O texto continuará no arquivo.'))return;
+        const deletedCopy=action==='delete'?localCopy(app.user(),'extra:'+r.id,app.toast):null;
+        deletedCopy?.capture();
         if(action==='delete'&&!confirm('Excluir definitivamente o rascunho “'+r.title+'” e a cópia neste aparelho?'))return;
         if(action==='unpublish'&&!confirm('Voltar “'+r.title+'” para rascunho e retirar da capa, da busca e do arquivo público?'))return;
         await save(r,action);
-        if(action==='delete')localCopy(app.user(),'extra:'+r.id,app.toast).clear();
+        deletedCopy?.clear();
         await load();
         if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
         if(action==='publish'){

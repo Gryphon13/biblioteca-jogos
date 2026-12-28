@@ -1,13 +1,13 @@
 import {mergePublic,readGames,syncGames,refreshRefused} from './jogos-sync.js?v=ug167';
-import {trackDialog,guardEditors,protectForm,mayLeave,hasChanges} from './edicao.js?v=ug167';
+import {trackDialog,guardEditors,protectForm,mayLeave,hasChanges} from './edicao.js?v=ug168';
 import {pageURL,collectionURL,shareButton} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
-import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug167';
-import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug167';
+import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectionLink,gameTags,matchesTags,selectTags} from './selecao.js?v=ug168';
+import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug168';
 import {startVisits,trackOpen} from './audiencia.js?v=ug167';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug167';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug167';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug168';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug168';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -25,7 +25,7 @@ let games = [];
 let seedCovers = new Map();
 let seedConsoles = new Map();
 let trophyData = {};
-let currentId = null, editorVersion;
+let currentId = null, editorVersion, editorSession=0;
 let rating = 0;
 let previewObjectUrl = '';
 let session = null;
@@ -105,7 +105,7 @@ function stamp(game,keepSeed=true){
   catch(error){
     game.updatedAt=previousStamp;
     if(!pending)dirty.delete(game.id);
-    showToast('Não foi possível salvar neste aparelho. Copie sua alteração e confira o espaço e as outras abas.');
+    showToast('Não foi possível salvar neste aparelho. Copie sua alteração e confira o espaço e as outras abas ou recarregue esta página.');
     throw error;
   }
 }
@@ -835,7 +835,7 @@ function renderTriage() {
   $('#triage-progress').textContent=`${triageIndex+1} de ${triageList.length}`+(triageMode==='every'?' · revisão':` · ${pending} pendentes`);
   $('#triage-game').innerHTML=`<div class="triage-cover">${cover?`<img src="${escapeHtml(cover)}" alt="">`:`<span>${escapeHtml(initials(g.title))}</span>`}</div><div><span class="eyebrow">${g.platform==='Switch'?'NINTENDO':'PLAYSTATION'}</span><h3>${escapeHtml(g.title)}</h3>${trophyHtml(g)}</div>`;
   renderTriageChoices();
-  const notes=$('#triage-notes'); notes.value=g.notes||''; notes.dataset.id=g.id;triageOriginal=notes.value;
+  const notes=$('#triage-notes'); notes.value=g.notes||''; notes.dataset.id=g.id;triageOriginal=notes.value;triageBase=g.notes||'';
   $('#triage-prev').disabled=triageIndex===0;
   $('#triage-next').textContent=triageIndex===triageList.length-1?'Concluir':'Próximo →';
 }
@@ -856,7 +856,8 @@ function onTriageClick(e) {
   else if(star){ const n=Number(star.dataset.triStar); g.rating=g.rating===n?0:n; saveTriage(g); }
   else if(flag){ const k=flag.dataset.triFlag; if(k==='disliked'||k==='returnLater'){ g[k]=!g[k]; saveTriage(g); } }
 }
-let triageNotesTimer,triageOriginal='';
+// O campo conserva espaços durante a digitação. A base é a nota efetivamente gravada.
+let triageNotesTimer,triageOriginal='',triageBase='';
 function onTriageNotes() {
   clearTimeout(triageNotesTimer);
   if($('#triage-notes').validity.valid)triageNotesTimer=setTimeout(flushTriageNotes,500);
@@ -872,14 +873,21 @@ function flushTriageNotes() {
   if((g.notes||'')!==box.value.trim()){
     const previous={...g};
     // Um refresh pode ter trazido outra anotação durante a digitação.
-    if((g.notes||'')!==triageOriginal){
-      conflicts.set(g.id,{data:previous,updated_at:versions.get(g.id)});
-      versions.set(g.id,'conflito');
-    }
+    const diverged=(g.notes||'')!==triageBase;
+    const version=versions.get(g.id);
+    if(diverged)versions.set(g.id,'conflito');
     g.notes=box.value.trim();
-    try{stamp(g)}catch{Object.assign(g,previous);return false}
+    try{stamp(g)}catch{
+      Object.assign(g,previous);
+      if(diverged){
+        if(version===undefined)versions.delete(g.id);else versions.set(g.id,version);
+      }
+      return false;
+    }
+    if(diverged)conflicts.set(g.id,{data:previous,updated_at:version});
     scheduleSync(2000);
   }
+  triageBase=g.notes||'';
   triageOriginal=box.value;
   return true;
 }
@@ -907,6 +915,7 @@ function openEditor(id=null) {
   if (!canEditGames()) return;
   clearPreviewObjectUrl();
   currentId=id; const g=id?games.find(x=>x.id===id):null; const f=$('#editor-form'); f.reset();
+  editorSession++;
   editorVersion=g?.updatedAt;
   $('#editor-title').textContent=g?'Editar jogo':'Adicionar jogo';
   $('#delete-button').hidden=!g;
@@ -1000,12 +1009,31 @@ function onEditorChipClick(e) {
   renderEditorChips();
 }
 async function saveEditor(event) {
-  event.preventDefault(); if (!ownerAccess) return; const f=$('#editor-form'); const existing=currentId?games.find(x=>x.id===currentId):null;
-  const title=f.elements.title.value.trim(); if(!title)return;
+  event.preventDefault();
+  const f=$('#editor-form'),opened=editorSession;
+  const error=message=>{
+    if(opened!==editorSession||!$('#editor-dialog').open)return;
+    $('#editor-error').textContent=message;
+    $('#editor-error').hidden=false;
+  };
+  const expired='A sessão terminou. Copie suas alterações e entre novamente para salvar.';
+  if(!ownerAccess)return error(expired);
+  if(!f.elements.title.value.trim()||f.dataset.uploading===String(opened))return;
   const editing=currentId,version=editorVersion;
-  const file=$('#cover-file').files[0]; let cover=f.elements.cover.value.trim();
-  if(file) { try { cover=await uploadCover(file,currentId||crypto.randomUUID()); } catch(err){ $('#editor-error').textContent=err.message;$('#editor-error').hidden=false;return; } }
-  if(!ownerAccess||!$('#editor-dialog').open||editing!==currentId)return;
+  const picker=$('#cover-file'),file=picker.files[0];
+  let cover=f.elements.cover.value.trim();
+  if(file){
+    f.dataset.uploading=String(opened);
+    try{cover=await uploadCover(file,currentId||crypto.randomUUID())}
+    catch(err){return error(ownerAccess?err.message:expired)}
+    finally{if(opened===editorSession)delete f.dataset.uploading}
+  }
+  if(!$('#editor-dialog').open||opened!==editorSession||editing!==currentId)return;
+  if(!ownerAccess)return error(expired);
+  if(file!==picker.files[0])return error('A capa mudou. Confira a imagem e salve novamente.');
+  const title=f.elements.title.value.trim();
+  if(!title)return error('Preencha o título antes de salvar.');
+  const existing=editing?games.find(x=>x.id===editing):null;
   if(editing&&(!existing||version!==existing.updatedAt||existing.deletedAt)){
     $('#editor-error').textContent='O jogo mudou desde a abertura. Copie suas anotações e reabra a ficha antes de salvar.';
     $('#editor-error').hidden=false;
@@ -1018,7 +1046,7 @@ async function saveEditor(event) {
   try{stamp(existing||game,false)}
   catch{
     if(existing)Object.assign(existing,before);else games.pop();
-    $('#editor-error').textContent='Não consegui salvar neste aparelho. Copie seu texto, confira o espaço e as outras abas e tente novamente.';
+    $('#editor-error').textContent='Não consegui salvar neste aparelho. Copie seu texto, confira o espaço e as outras abas ou recarregue esta página.';
     $('#editor-error').hidden=false;return;
   }
   $('#editor-dialog').close(); clearPreviewObjectUrl(); render(); showToast('Jogo salvo'); scheduleSync();
@@ -1050,6 +1078,14 @@ function restoreGame(id,stamp){
   render(false,true);
   showToast('Jogo restaurado');
 }
+function gameFieldLabel(game,key){
+  if(key==='status')return STATUS[game.status];
+  if(key==='format')return formatLabel(game);
+  if(key==='deletedAt'&&game[key])return new Date(game[key]).toLocaleString('pt-BR');
+  if(key==='extraConsoles')return game[key]?.join(' / ');
+  const option=choiceFields(game.platform).find(c=>c.name===key)?.options.find(([id])=>id===game[key]);
+  return option?.[1]??game[key];
+}
 function gameConflicts(){
   if(!ownerAccess||!privateGamesReady)return [];
   return [...conflicts].map(([id,row])=>({id,stamp:row.updated_at,site:normalized(row.data),local:games.find(g=>g.id===id)}));
@@ -1073,7 +1109,7 @@ function resolveGame(id,revision,which){
     Object.assign(item.local,before);
     if(previous===undefined)versions.delete(id);else versions.set(id,previous);
     dirty.add(id);
-    showToast('O conflito continua aberto. Confira o espaço e as outras abas.');
+    showToast('O conflito continua aberto. Confira o espaço e as outras abas ou recarregue esta página.');
     return;
   }
   conflicts.delete(id);
@@ -1138,7 +1174,19 @@ function setCardPriorities(changes,total,undoing=false){
     setCardPriorities(changes.map(({id,from,to})=>({id,from:to,to:from})),total,true);
   });
 }
-function setQuickStatus(id,status){if(!canEditGames())return;const g=games.find(x=>x.id===id);if(!g)return;g.status=status;stamp(g);render();showToast('Status atualizado');scheduleSync();}
+function setQuickStatus(id,status){
+  if(!canEditGames())return;
+  const game=games.find(x=>x.id===id);
+  if(!game)return;
+  const previous={...game};
+  game.status=status;
+  try{stamp(game)}catch{
+    Object.assign(game,previous);
+    render();
+    return;
+  }
+  render();showToast('Status atualizado');scheduleSync();
+}
 
 function apiHeaders(access=true){const h={'apikey':config.publishableKey,'Content-Type':'application/json'};if(access&&session?.access_token)h.Authorization=`Bearer ${session.access_token}`;return h;}
 async function api(path,options={}){const response=await fetch(config.supabaseUrl+path,{...options,headers:{...apiHeaders(options.access!==false),...(options.headers||{})}});const text=await response.text();let data;try{data=text?JSON.parse(text):null}catch{data=text}if(!response.ok)throw Object.assign(new Error(data?.msg||data?.error_description||data?.message||`Erro ${response.status}`),{status:response.status,code:data?.error_code||data?.code||data?.error});return data;}
@@ -1302,7 +1350,7 @@ async function boot(){
   const hadSession=configured&&!!savedSession();
   let checkingSession=hadSession||(configured&&returning);
   setupUniverse({api,checkingSession:()=>checkingSession,sessionUntil:()=>1000*(session?.expires_at||0),retryGames:()=>ownerAccess?sync():loadPublic(),uploadCover,ensureSession,owner:()=>ownerAccess,user:()=>session?.user,toast:showToast,
-    gameTrash,restoreGame,gameConflicts,resolveGame,
+    gameTrash,restoreGame,gameConflicts,gameFieldLabel,resolveGame,
     games:activeGames,scores,consoleFor,devicesOf,openEditor,openTriage,triageQueue,syncState:()=>({pending:dirty.size,last:lastSyncAt,busy:syncBusy}),coverOf,openGame:g=>showDetails({primary:g,versions:activeGames().filter(v=>gameKey(v.title)===gameKey(g.title))})});
   document.addEventListener('ug-market',()=>{if(!$('#library').hidden)render()});
   for(const [value,label] of Object.entries(STATUS)){$('#status-filter').add(new Option(label,value));}

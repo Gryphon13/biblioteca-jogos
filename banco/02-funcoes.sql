@@ -402,8 +402,10 @@ AS $function$
    where c.code not in (select slug from hidden)
    and (exists(select from public.ug_links l where l.slug=c.code and l.active and (l.expires is null or l.expires>now()) and private.ng_valid(l.target))
         or (not exists(select from public.ug_links l where l.slug=c.code)
-            and c.generated_route is not null
-            and case when c.generated_route like '#obra/series:%' then
+            and c.generated_route is not null))
+   -- Um atalho válido não torna pública a personalização de uma obra retirada.
+   and (c.generated_route is null or (
+            case when c.generated_route like '#obra/series:%' then
               (select count(distinct v.value) from jsonb_each_text(case when jsonb_typeof(c.generated_volumes)='object'
                   then c.generated_volumes else '{}'::jsonb end) v join public.works w on w.id=v.key where w.published and w.collected)>=2
             else private.ng_valid(c.generated_route) end

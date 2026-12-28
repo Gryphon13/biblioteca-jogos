@@ -99,6 +99,8 @@ Enquanto houver pendência, evite editar o mesmo jogo em outro aparelho ou apaga
 
 **Capa com problema?** Use **Acervo → Revisar capas → Verificar imagens**. Confira a edição em **Ver ficha**, escolha **Editar capa** e reveja o resultado. Use só fotos que possam ficar públicas. O editor de jogos envia o arquivo escolhido para uma pasta pública. Qualquer pessoa com o link pode abrir a foto. Use uma cópia sem dados pessoais ou localização.
 
+**O que significam os avisos de preços?** Em **Preços e De olho**, **Sem exemplar** indica que a loja informou falta de oferta para aquele item. **Não confirmado** indica que a busca não permitiu confirmar um exemplar com preço. **Falha ao consultar ou enviar** indica um problema na consulta ou no aviso. Se a conexão cair ao abrir o produto, o preço anterior pode continuar visível por algum tempo. Confira a loja antes de comprar.
+
 ## Escolher o que aparece na capa
 
 **O Grifo Extra destacado fica acima do Grifo nosso.** Se acabou de publicar um Grifo nosso e encontrou primeiro o Extra, role a página. Para deixar o carrossel no topo, abra o Extra na Central e escolha **Retirar da capa**. O texto segue no arquivo público.
@@ -116,6 +118,8 @@ Para corrigir, escolha **Editar destaque**. Para trocar a ordem, use **Ordenar n
 ## Antes de retomar um texto
 
 Nos editores de **Grifo nosso**, **Grifo Extra**, **Carta** e **Contraponto**, se aparecer uma oferta de recuperação, leia antes de continuar. Se o site já tiver uma versão diferente, confira os dois textos antes de salvar por cima. Ao recusar e voltar a digitar, a próxima gravação local pode substituir a cópia anterior. Se tiver dúvida, recupere e copie o texto para uma nota privada antes de começar outra versão. Salve o rascunho no site para que ele entre no backup.
+
+**O primeiro salvamento ficou sem resposta?** No ensaio ou no Grifo nosso, tente salvar de novo no mesmo editor. Se já fechou a página, entre com a mesma conta no mesmo navegador e aparelho. Abra **Novo ensaio** ou **+ Novo grifo** e aceite recuperar a cópia. Abrir a versão já listada no site pode mostrar só a parte que chegou ao servidor. Se aparecerem duas versões, compare os textos e guarde uma cópia antes de confirmar qualquer substituição. Evite escrever dois rascunhos novos do mesmo tipo em abas diferentes. Eles compartilham o espaço da cópia local.
 
 ## Criar um Grifo nosso
 
@@ -146,7 +150,15 @@ Para retirar o texto público, use **Voltar para rascunho**. Só um rascunho pod
 
 **Contraponto** reúne os ensaios. Em **Central editorial → Contraponto**, toque em **Editar** na linha do rascunho. Confira o original, a ampliação, a data e os links. Escolha **Salvar rascunho** ou **Enviar para revisão** para continuar depois. **Aprovar e publicar** coloca o ensaio no site. O Substack tem publicação própria. Se a opção mencionar enviar e-mails, leia a confirmação antes de prosseguir.
 
-**Fechamento da publicação no Substack (UG-038).** Quando você publicar o ensaio no Substack, abra a página que um leitor veria. Copie o endereço, sem as marcas de campanha depois do ponto de interrogação. No site, abra o mesmo ensaio em **Central editorial → Contraponto → Editar** e confira **Link público do ensaio no Substack**. Se já estiver correto, abra **Ler no Substack** no ensaio público e confira o destino. Se o campo estiver vazio e o ensaio já estiver publicado, cole o endereço e salve. Confira se ficou só essa mudança antes de usar **Aprovar atualização**. Se preferir, você já autorizou o Codex a fazer o fechamento somente para esse vínculo quando ele publicar a seu pedido. Se houver outro endereço, conflito ou outras mudanças, compare as versões antes de aprovar. Um original inédito continua como rascunho privado. Publicar, aprovar outras alterações ou enviar material exige autorização própria.
+### Vincular o ensaio publicado no Substack
+
+1. Abra o ensaio no Substack como um leitor faria. Copie o endereço público sem as marcas de campanha que vêm depois do ponto de interrogação.
+2. No site, abra **Central editorial → Contraponto → Editar** no mesmo ensaio. Se o original ainda for inédito, deixe-o como rascunho privado.
+3. No ensaio já publicado, confira **Link público do ensaio no Substack**. Se o endereço estiver correto, pule para o último passo. Se estiver vazio, cole o endereço e salve. Se houver outro endereço ou conflito, pare e compare as versões.
+4. Confira se a única mudança foi o link antes de tocar em **Aprovar atualização**. Se houver outras alterações, revise cada uma antes de decidir o que aprovar.
+5. Abra o ensaio público no site e toque em **Ler no Substack**. Confira se abriu o texto certo.
+
+Quando você pede ao Codex que publique no Substack, ele também pode fazer esse fechamento. A autorização permanente vale somente para esse vínculo. Publicar, aprovar outras alterações ou enviar material exige autorização própria.
 
 ### Levar o ensaio inteiro ao Instagram
 
@@ -189,7 +201,7 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 1. Na **Central editorial**, toque em **+ Criar → Escolher do acervo**.
 2. Em **Quadro**, escolha **Na vitrola** para LPs, **Jogos à mesa** para jogos de tabuleiro, **Da minha estante** para leituras, **Vale o play?** para filmes, séries ou animes, ou **Fim de semana** para videogames.
 3. Em **Buscar por título ou autor**, digite parte do nome. Toque na obra e confira a edição. Isso prepara uma sugestão nova. Para aproveitá-la depois, toque em **Salvar rascunho**.
-4. Confira os cartões, as fotos e os créditos. Se escolheu **Com trilha sonora · iPhone**, preencha a faixa em **Música e colaboração** antes da revisão.
+4. Confira os cartões, as fotos e os créditos. Nos LPs, **Com trilha sonora · iPhone** já vem selecionado. Abra **Música e colaboração** e preencha **Nome da faixa** antes da revisão. Para seguir sem trilha, em **Como publicar**, escolha **Manual · iPhone**.
 
 **Para editar um ranking**
 
@@ -239,7 +251,7 @@ O lembrete não publica nem envia nada. Você pode publicar antes da hora. Em **
 A Carta é gratuita e sai de vez em quando. A semana organiza as sugestões. Você decide quando enviar. Para iniciar um envio aos leitores, é preciso ter pelo menos **10 inscrições confirmadas**. Antes disso, você pode preparar o rascunho e receber uma prévia.
 
 1. Entre em **Central editorial → Carta do Grifo**. Confira a semana ou escolha **Edição especial**.
-2. Revise a seleção, o assunto e os textos. Se usar **Atualizar seleção**, confira novamente o que entrou. Toque em **Salvar rascunho**.
+2. Revise a seleção, o assunto e os textos. Se usar **Atualizar seleção**, confira novamente o que entrou. A edição aceita até **35 blocos**, incluindo os ocultos. Se ultrapassar esse limite, retire os blocos que não quiser usar. Toque em **Salvar rascunho**.
 3. Abra **Prévia do e-mail**. Alterne entre **Celular** e **Computador**. Se quiser receber um teste na caixa editorial, volte ao lado de **Salvar rascunho**, escolha **Receber prévia por e-mail** e confira o destinatário.
 4. Para ficar só no rascunho, pare aqui. Para enviar aos leitores, abra **Prévia do e-mail** e role até **depois da prévia**, abaixo do aviso do link de cancelamento. Toque em **Confirmar envio**. Confira o assunto e o número de destinatários do lote na pergunta que aparece. Só confirme se quiser aprovar a versão salva e começar a entrega agora. A edição fica bloqueada e entra no arquivo público após o primeiro aceite.
 5. Se houver interrupção, confira os números antes de tocar em **Retomar pendentes**. A retomada da mesma edição só inclui entregas reservadas que ainda não começaram. Não é preciso atingir o mínimo outra vez. Se houver entregas incertas, peça conferência. Não duplique a edição para tentar de novo.
@@ -253,7 +265,7 @@ Em **Audiência e links → Acessos ao site**, escolha um período. Uma pessoa p
 1. Em **Curadoria → Audiência e links → Central de links**, toque em **＋ Novo link**.
 2. Em **Título**, escreva o nome que vai reconhecer depois. Em **Atalho**, confira o trecho depois de `nogrifo.com.br/`. Use letras minúsculas, números e hífens, por exemplo `noite-de-jogos`. Depois de criar, você pode mudar o destino, mas esse endereço fica fixo.
 3. Escolha **Destino no Universo Gryphon**. Se escolher **Ensaio, jogo ou ficha do acervo**, use **Buscar obra ou ensaio** e confira **Resultado**. Escolha **Permanente** ou **Campanha** e, se quiser limitar a campanha, defina o último dia.
-4. Toque em **Criar link**. Nos **Detalhes**, confira o destino e selecione **Canal de divulgação**. Use **Copiar link** ou **QR Code**. Teste o endereço sem login e confira se a prévia corresponde ao conteúdo antes de compartilhar.
+4. Toque em **Criar link**. O painel abre com o título que você escolheu. Confira o destino. Com o link **Ativo**, selecione **Canal de divulgação**. Use **Copiar link** ou **QR Code**. Teste o endereço sem login e confira se a prévia corresponde ao conteúdo antes de compartilhar.
 
 Mesmo depois de escolher **Excluir minhas visitas** no Universo Gryphon, o No Grifo continua contando os cliques nos atalhos.
 

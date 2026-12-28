@@ -80,16 +80,18 @@ ENWORLD_HOME = 'https://www.enworld.org/'
 AVMAG = 'Clube do Áudio e Vídeo'
 AVMAG_SEARCH = 'https://news.google.com/rss/search?q=site%3Aavmag.com.br+when%3A100d&hl=pt-BR&gl=BR&ceid=BR%3Apt-419'
 MAX_FEED_BYTES = 5_000_000
+PC_GAMER_BYTES = 8_000_000  # O RSS completo ultrapassou 5 MB em dezembro de 2026.
 
 def get(u):
+    limit = PC_GAMER_BYTES if u == feeds['PC Gamer'] else MAX_FEED_BYTES
     options = ['--compressed'] if u in (feeds['Google DeepMind'], DEEPMIND_RETRY, feeds['EN World'], ENWORLD_HOME) else []
     data = subprocess.check_output(['curl','-fsSL',*options,'--proto','=https','--max-filesize',
-                                    str(MAX_FEED_BYTES),'--max-time','20','--retry','1',u])
+                                    str(limit),'--max-time','45' if limit == PC_GAMER_BYTES else '20','--retry','1',u])
     # Some caches serve gzip without declaring the content encoding.
     if data.startswith(b'\x1f\x8b'):
         with gzip.GzipFile(fileobj=io.BytesIO(data)) as stream:
-            data = stream.read(MAX_FEED_BYTES + 1)
-    if len(data) > MAX_FEED_BYTES:
+            data = stream.read(limit + 1)
+    if len(data) > limit:
         raise ValueError('Resposta acima do limite de tamanho')
     return data.decode('utf8','replace')
 def clean(t):

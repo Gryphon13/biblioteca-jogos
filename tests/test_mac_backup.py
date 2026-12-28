@@ -135,8 +135,13 @@ class Rotina(unittest.TestCase):
                 ack.assert_called_once()
 
 
-def archive(day,active=20,picks=1,total=20,stamp=None):
+def archive(day,active=20,picks=1,total=20,stamp=None,*,extra=None,legacy=False):
     data={k:[] for k in mac.TABLES}
+    if legacy:
+        for key in ('ug_extra','ug_grifos','ug_grifo_desk','ug_grifo_history'):
+            del data[key]
+    if extra:
+        data[extra]=[{'message':'Exemplo fictício'}]
     data['games']=[dict(data={} if i<active else {'deletedAt':'ontem'}) for i in range(total)]
     data['works']=[dict(kind='LP',collected=True,recommended=False)]
     data['picks']=[{}]*picks
@@ -153,6 +158,17 @@ def archive(day,active=20,picks=1,total=20,stamp=None):
 
 
 class Confirmacoes(unittest.TestCase):
+    def test_lista_fechada_mesmo_com_contagens_coerentes(self):
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                mac.validate(io.BytesIO(archive(25,legacy=legacy)),previous=legacy)
+                for extra in ('contributions','ug_letter_members'):
+                    raw=archive(25,extra=extra,legacy=legacy)
+                    with self.assertRaises(ValueError):
+                        mac.validate(io.BytesIO(raw),previous=legacy)
+        with self.assertRaises(ValueError):
+            mac.validate(io.BytesIO(archive(25,legacy=True)))
+
     def setUp(self):
         temp=tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

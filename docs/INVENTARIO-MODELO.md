@@ -11,6 +11,7 @@ Copie este modelo para uma pasta privada fora do Git. Preencha apenas referênci
 | Brevo | Domínio, SMTP, contatos e transacionais | Consentimentos, cancelamentos, remetente e cota |
 | Instagram e Meta | Aplicativo e dois perfis | Função, permissão e vencimento de cada vínculo |
 | Mac e iCloud | Agente, cópias, Obsidian | Último ZIP validado e segunda cópia independente |
+| Obsidian e Contraponto | Cópia privada de `Contraponto.app`, da tarefa `br.gryphon.contraponto.plist` e da pasta do sincronizador | A tarefa abre o aplicativo ao iniciar a sessão gráfica. Registre como o aplicativo chama `sincronizar.py`, o cofre passado como argumento, os programas necessários e a frequência efetiva da sincronização. Guarde onde recuperar o iniciador e o último estado verificado. |
 | Substack | Conta editorial | Acesso independente e acervo próprio |
 
 Para cada linha, anote onde recuperar o acesso, quando foi conferido, validade, contato alternativo e o que ainda falta testar. Atualize após troca de dispositivo, responsável ou credencial. Nunca compartilhe a versão preenchida em uma auditoria pública.

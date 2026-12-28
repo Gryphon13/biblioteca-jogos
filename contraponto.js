@@ -1,7 +1,7 @@
 import {instagramPost,editorSource} from './supabase/functions/contraponto-import/source.js?v=ios138';
-import {protect,localCopy} from './edicao.js?v=ug167';
+import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug168';
 import {publicPost} from './publicacao/substack.js?v=ios128';
-import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug167';
+import {prepareManual,preparePublished} from './contraponto-kit.js?v=ug168';
 import {articleBody,prose,shortExcerpt} from './publicacao/texto.js?v=ios138';
 import {pageURL,shareButton,sharePublic,preferredLink,legacyItem} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
@@ -31,6 +31,13 @@ const services = {
 };
 let app, desk=[], articles=[], comments=[], loaded=false, failed=false, generation=0;
 let currentView='', editor, observer, stopReading, pendingReturn;
+// O portal guarda os filtros só na memória da visita, junto com a posição.
+let columnFilters;
+export function columnSnapshot(){
+  if($('#cp-search'))return {query:$('#cp-search').value,topic:$('#cp-tag').value};
+  return columnFilters;
+}
+export function restoreColumn(filters){columnFilters=filters}
 export const searchArticles=()=>({articles:published(),drafts:isOwner()?desk:[]});
 const isOwner = () => app.isAdmin();
 const published = () => articles.filter(a=>a.status==='published');
@@ -137,7 +144,12 @@ async function approve(items){
   const n=await app.request('rpc/cp_approve','POST',{items:items.map(({id,revision})=>({id,revision}))});
   if(n!==items.length)throw Error();
 }
+function checkOriginal(base,content){
+  if(base&&instagram(base.content)&&(content.source!==base.content.source||content.original!==base.content.original))
+    throw Object.assign(Error('Original do Instagram protegido'),{draftConflict:base,fixedOriginal:true});
+}
 async function savePrivate(row,content,status='draft',resolve=false){
+  if(row.id)checkOriginal(row,content);
   const payload={status,content:{...content,source:editorSource(content.source,row.id&&row.content?.source)}};
   if(row.conflict&&!resolve)throw Error('Conflito');
   if(resolve){payload.conflict=null;payload.resolved=row.conflict.stamp}
@@ -265,6 +277,10 @@ function archive(view){
       ${admin?`<select id="cp-status" aria-label="Estado editorial"><option value="">Todos os estados</option>${options(statusNames)}</select>`:''}</div>`:''}
     <div id="cp-rows"></div>`}</div>`;
   if(view==='autor')return;
+  if(!admin&&list.length&&columnFilters){
+    $('#cp-search').value=columnFilters.query;
+    if(topics.includes(columnFilters.topic))$('#cp-tag').value=columnFilters.topic;
+  }
   const display=()=>{
     const q=norm($('#cp-search')?.value||''), topic=$('#cp-tag')?.value, status=$('#cp-status')?.value;
     const matches=list.filter(a=>(!topic||tags(a.content.tags).includes(topic))&&(!status||a.status===status)&&norm(Object.values(a.content).join(' ')).includes(q));
@@ -278,7 +294,10 @@ function archive(view){
       $('#cp-rows').onchange=update;update();
     }
   };
-  $('.cp-filters')?.addEventListener('input',()=>rearrange($('#cp-rows'),display,'.cp-row'));
+  $('.cp-filters')?.addEventListener('input',()=>{
+    if(!admin)columnFilters=columnSnapshot();
+    rearrange($('#cp-rows'),display,'.cp-row');
+  });
   display();
   if(admin)$('#cp-import').onchange=async e=>{
     try{
@@ -503,7 +522,7 @@ function editArticle(row,resume=false){
     <p>Busque a interpretação e cole abaixo os links que conferiu.</p>
     <div id="cp-find" class="cp-links"></div>${field('youtube')}<div id="cp-player"></div>
     ${group('spotify tidal apple note')}</fieldset>
-    </fieldset><p role="status"></p>
+    </fieldset><p role="status"></p><div data-draft-versions hidden></div>
     <div class="cp-actions"><button class="tool" type="button" data-cp="preview">Prévia</button>
     <button type="button" data-cp="export">Exportar .md</button>
     <button type="button" data-cp="copy">Copiar para Substack</button>
@@ -514,6 +533,8 @@ function editArticle(row,resume=false){
     <button class="cp-primary" name="published">${get(row.id)?.status==='published'?'Aprovar atualização':'Aprovar e publicar'}</button>
     ${row.id?'<button name="archived">Arquivar</button>':''}`}</div></form></section>`;
   const form=$('#cp-form');
+  const account=app.user(),activeEditor=()=>isOwner()&&app.user()?.id===account.id&&form.isConnected;
+  const versions=form.querySelector('[data-draft-versions]');
   const copy=resume&&row.draftCopy||localCopy(app.user(),'ensaio:'+(row.id||'novo'),app.toast,row.revision);
   const snapshot=()=>JSON.stringify(Object.fromEntries(new FormData(form)));
   const base=resume?row.editBase:snapshot();
@@ -548,6 +569,7 @@ function editArticle(row,resume=false){
   };
   update();
   form.oninput=form.onchange=()=>{
+    versions.hidden=true;
     if(dirty())copy.write(JSON.parse(snapshot()));else copy.clear();
     update();
   };
@@ -560,6 +582,7 @@ function editArticle(row,resume=false){
     const content=formData();
     const msg=form.querySelector('[role=status]');
     msg.textContent='';
+    versions.hidden=true;
     for(const key of Object.keys(services)){
       if(content[key]&&!url(content[key],key)){msg.textContent='Confira o link de '+fields[key]+'.';return}
     }
@@ -572,7 +595,24 @@ function editArticle(row,resume=false){
       if(status==='manual'){
         if(!isOwner())return;
         const id=row.id||row.newId;
-        return prepareManual(app,{id,revision:row.revision??null,content},async()=>{
+        let revision=row.revision??null;
+        if(!row.id&&(copy.attempted||copy.recovered)){
+          form.dataset.busy='true';form.inert=true;
+          try{
+            const [base]=await app.request('cp_desk?id=eq.'+id+'&select=*');
+            if(base){
+              checkOriginal(base,content);
+              if(base.id!==id||base.conflict||base.revision!==1||!['draft','review'].includes(base.status)
+                ||!await copy.matches(base.content))throw Error('Revisão divergente');
+              revision=base.revision;
+            }
+            if(!activeEditor())return;
+          }catch{
+            msg.textContent='Confira o original e salve o rascunho antes de preparar o Instagram. Nenhum material foi enviado.';
+            return;
+          }finally{form.inert=false;delete form.dataset.busy}
+        }
+        return prepareManual(app,{id,revision,content},async()=>{
           if(!form.isConnected)return;
           savedText();editor=null;
           await loadColumn();
@@ -589,7 +629,13 @@ function editArticle(row,resume=false){
       if(status==='archived'){
         await app.request('rpc/cp_shelve','POST',{item:id,version:row.revision});
       }else{
-        const saved=await savePrivate(row,content,status==='review'?'review':'draft');
+        const target=status==='review'?'review':'draft';
+        const saved=row.id?await savePrivate(row,content,target):await saveNewDraft({
+          copy,content,status:target,active:activeEditor,
+          read:id=>app.request('cp_desk?id=eq.'+id+'&select=*').then(rows=>rows[0]),
+          write:base=>savePrivate(base||row,content,target)
+        });
+        if(!activeEditor())return;
         id=saved.id;
         if(status==='published'){
           editor={...row,...saved};row=editor;
@@ -600,7 +646,17 @@ function editArticle(row,resume=false){
       await loadColumn();
       location.hash=status==='published'?'contraponto/ler/'+id:'contraponto/curadoria';
       app.toast('Ensaio salvo.');
-    }catch{msg.textContent='Confira o acesso, a conexão e se a publicação já foi importada.'}
+    }catch(error){
+      if(!activeEditor())return;
+      const latest=error.draftConflict;
+      if(latest){
+        msg.textContent=error.fixedOriginal?'A fonte e o texto original do Instagram já foram registrados. Copie suas alterações e confira as duas versões antes de reabrir o rascunho.':
+          error.canRetry?'Compare os textos. Para usar o deste aparelho, toque em Salvar rascunho de novo e confirme.':
+          'O ensaio mudou no site. Compare e copie o que quiser manter antes de reabrir o ensaio pela Curadoria.';
+        versions.innerHTML=comparison(content,latest.content,'Neste aparelho','Site · versão '+latest.revision);
+        versions.hidden=false;
+      }else msg.textContent='Não consegui confirmar o salvamento. Confira sua conexão e tente novamente no mesmo rascunho. Confira também se a publicação já foi importada.';
+    }
     finally{form.inert=false;delete form.dataset.busy}
   };
 }

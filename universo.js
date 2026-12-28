@@ -1,30 +1,30 @@
-import {setupGrifo} from './grifo.js?v=ug167';
+import {setupGrifo} from './grifo.js?v=ug168';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
-import {setupExtra} from './extra.js?v=ug167';
-import {setupSearch} from './busca.js?v=ug167';
-import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug167';
+import {setupExtra} from './extra.js?v=ug168';
+import {setupSearch} from './busca.js?v=ug168';
+import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug168';
 import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug167';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug168';
 import {setupGroups} from './grupos.js?v=ios137';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug167';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug167';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug168';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug167';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug168';
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug167';
-import {mountStudio} from './divulgacao.js?v=ug167';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug168';
+import {mountStudio} from './divulgacao.js?v=ug168';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug167';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug168';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
 import {gallery} from './midia.js?v=ug159';
 const $=s=>document.querySelector(s);
@@ -250,6 +250,10 @@ async function patchWork(work,values,initial){
   if(!Object.keys(patch.changes).length)return work;
   const result=await request('rpc/ug_update_work','POST',patch);
   if(!result?.ok)throw Error(workConflict);
+  // O formulário pode ter fechado enquanto o banco confirmava a alteração.
+  // Formulários já abertos ainda precisam da base original para detectar conflito.
+  const index=works.indexOf(work);
+  if(index!==-1)works[index]={...work,...patch.changes};
   return result;
 }
 function errorText(err){
@@ -1790,7 +1794,7 @@ async function click(button){
   }else return;
   await saved('Alteração salva.');
 }
-import {signup} from './carta.js?v=ug167';
+import {signup} from './carta.js?v=ug168';
 export function setupUniverse(context){
   window.addEventListener('popstate',()=>{
     if(screen==='indica'&&location.hash.split('?')[0]==='#indica'){

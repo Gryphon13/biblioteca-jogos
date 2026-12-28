@@ -32,6 +32,9 @@ begin
  assert public.ug_letter_op('send',send_args||'{"count":9}')->>'blocked'='true';
  insert into private.ug_letter_members(subscriber_ref,confirmed,contact_id) values(lpad('9',64,'0'),now(),9);
  send_args:=send_args||'{"count":10}';
+ assert public.ug_letter_op('proof',send_args||jsonb_build_object('approval','PROVA','version',gen_random_uuid()))->>'blocked'='true';
+ -- Com todos os demais requisitos válidos, só a versão vencida deve barrar o envio.
+ assert public.ug_letter_op('send',send_args||jsonb_build_object('version',gen_random_uuid()))->>'changed'='true';
  p:=public.ug_letter_op('send',send_args);
  assert jsonb_array_length(p->'ids')=10;
  delete from private.ug_letter_receipts where member in(select id from private.ug_letter_members where contact_id<10);
@@ -40,6 +43,7 @@ begin
  assert public.ug_letter_op('send',send_args)->>'changed'='true';
  assert public.ug_letter_op('resume',send_args)->>'blocked'='true';
  send_args:=send_args||'{"approval":"RETOMAR","count":1}';
+ assert public.ug_letter_op('resume',send_args||jsonb_build_object('version',gen_random_uuid()))->>'blocked'='true';
  assert public.ug_letter_op('resume',send_args)->'ids'=p->'ids';
  claim:=jsonb_build_object('week',p->>'week','id',p#>>'{ids,0}');
  assert public.ug_letter_op('claim',claim)->>'ref'=a->>'ref';

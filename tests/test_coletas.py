@@ -80,6 +80,20 @@ class DeepMind(unittest.TestCase):
             with self.assertRaises(ValueError):
                 portal.get(portal.feeds[self.source])
 
+class PCGamer(unittest.TestCase):
+    def test_limite_exclusivo_do_rss(self):
+        address=portal.feeds['PC Gamer']
+        with patch.object(portal,'MAX_FEED_BYTES',5), patch.object(portal,'PC_GAMER_BYTES',8), \
+             patch.object(portal.subprocess,'check_output',return_value=b'123456') as request:
+            self.assertEqual(portal.get(address),'123456')
+            args=request.call_args.args[0]
+            self.assertEqual(args[args.index('--max-filesize')+1],'8')
+            with self.assertRaises(ValueError):
+                portal.get(address+'outro')
+            request.return_value=gzip.compress(b'123456789')
+            with self.assertRaises(ValueError):
+                portal.get(address)
+
 class ENWorld(unittest.TestCase):
     source='EN World'
 

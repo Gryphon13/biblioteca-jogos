@@ -152,7 +152,7 @@ for(const choice of ['local','site']){
 }
 for(const typed of ['antiga','edição']){
   const box={value:typed,dataset:{id:'jogo'},validity:{valid:true}};
-  const ctx={box,$:()=>box,ownerAccess:true,privateGamesReady:true,triageOriginal:'antiga',games:[{...latest}],
+  const ctx={box,$:()=>box,ownerAccess:true,privateGamesReady:true,triageOriginal:'antiga',triageBase:'antiga',games:[{...latest}],
     conflicts:new Map(),versions:new Map(),stamp(){},scheduleSync(){},clearTimeout(){},triageNotesTimer:null};
   vm.runInNewContext(chunk('function flushTriageNotes','function moveTriage')+';flushTriageNotes()',ctx);
   assert.equal(ctx.games[0].notes,typed==='antiga'?'nova':typed);
@@ -195,3 +195,45 @@ for(const choice of ['local','site']){
   assert.ok(ctx.conflicts.has('jogo')&&ctx.dirty.has('jogo'));
   assert.equal(ctx.versions.get('jogo'),then);
 }
+
+// Pausa de digitação, inclusive em notas antigas que já tinham espaço final.
+for(const base of ['', 'Terminei '])for(const end of [' ', '\n']){
+  const box={value:'Terminei'+end,dataset:{id:'jogo'},validity:{valid:true}};
+  const ctx={$:()=>box,ownerAccess:true,privateGamesReady:true,triageOriginal:base,triageBase:base,
+    games:[{id:'jogo',notes:base}],conflicts:new Map(),versions:new Map(),stamp(){},scheduleSync(){},clearTimeout(){},triageNotesTimer:null};
+  vm.runInNewContext(chunk('function flushTriageNotes','function moveTriage'),ctx);
+  assert.ok(ctx.flushTriageNotes());
+  box.value+='ontem.';
+  assert.ok(ctx.flushTriageNotes());
+  assert.equal(ctx.games[0].notes,box.value);
+  assert.equal(ctx.conflicts.size,0);
+}
+{
+  const game={id:'jogo',status:'jogando'};
+  let shown;
+  const ctx={games:[game],canEditGames:()=>true,stamp(){throw Error('cota')},render(){shown=game.status}};
+  vm.runInNewContext(chunk('function setQuickStatus','function apiHeaders')+';setQuickStatus("jogo","pausado")',ctx);
+  assert.equal(shown,'jogando');
+}
+{
+  const form={dataset:{},elements:new Proxy({title:{value:'Inicial'}},{get:(obj,key)=>obj[key]||{value:''}})};
+  const fields={'#editor-dialog':{open:true},'#editor-form':form,'#cover-file':{files:[{}]},'#editor-error':{hidden:true}};
+  let finish;
+  const ctx={$:k=>fields[k]||{value:''},ownerAccess:false,editorSession:1,editorVersion:null,currentId:null,
+    editorDevices:[],rating:0,games:[],safeCover:()=>true,crypto,normalized:g=>g,stamp(){throw Error('cota')},
+    uploadCover:()=>new Promise(r=>finish=r)};
+  vm.runInNewContext(chunk('async function saveEditor','function changeDeletion'),ctx);
+  const submit=()=>ctx.saveEditor({preventDefault(){}});
+  await submit();
+  assert.match(fields['#editor-error'].textContent,/entre novamente/i);
+  ctx.ownerAccess=true;
+  const saving=submit();
+  form.elements.title.value='Título revisado';
+  let saved;
+  Object.assign(ctx,{stamp:g=>saved=g,render(){},clearPreviewObjectUrl(){},showToast(){},scheduleSync(){}});
+  fields['#editor-dialog'].close=()=>{};
+  finish('https://teste.invalid/capa');
+  await saving;
+  assert.equal(saved.title,'Título revisado');
+}
+console.log('Triagem com pausa, status sem espaço, sessão encerrada e título durante envio OK');

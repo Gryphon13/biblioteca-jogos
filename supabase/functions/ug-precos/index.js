@@ -1,5 +1,5 @@
 import {current,hit,denied,priceText} from '../../../mercado.js';
-import {sources,parse,seboLink,vinylCatalog,bookBatches} from './lojas.js';
+import {sources,parse,seboLink,vinylCatalog,bookBatches,searchPage} from './lojas.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
 const iso=()=>new Date().toISOString(),enc=encodeURIComponent;
 async function api(path,method='GET',body){
@@ -33,7 +33,7 @@ async function collect(watches,links,result,allBooks){
   result.total=list.length;result.queries=todo.length+batches.length;
   result.books=selected.length;
   const remove=new Set(prev.filter(r=>!list.some(p=>p.id===r.id)).map(r=>r.id));
-  const rows=[];
+  const rows=[],failed=new Set();
   let backup;
   async function readPage(p){
     if(p.shop==='Vinil Records'){
@@ -52,24 +52,40 @@ async function collect(watches,links,result,allBooks){
     }
     return get(p.url);
   }
-  function failed(shop){result.errors[shop]=(result.errors[shop]||0)+1}
+  function count(group,shop){group[shop]=(group[shop]||0)+1}
   async function processItem(p,body){
     let html;
+    const prior=lookup.get(p.id);
+    function hidePrice(){
+      if(prior)rows.push({id:p.id,work:p.w.id,item:{...prior.item,price:null},checked:iso()});
+    }
     try{
       html=body??await readPage(p);
       const product=p.sebo&&seboLink(p.w,html);
-      const item=p.sebo?(product&&parse({...p,url:product},await get(product))):parse(p,html);
-      if(!item)throw Error('Produto não reconhecido');
+      if(product){
+        // A página de busca não substitui a ficha do exemplar em caso de queda.
+        html=undefined;
+        html=await get(product);
+      }
+      const item=p.sebo?(product&&parse({...p,url:product},html)):parse(p,html);
+      if(!item){
+        if(p.lp||p.sebo){
+          if(!searchPage(p,html))throw Error('Página não reconhecida');
+          count(result.unconfirmed,p.shop);
+        }else count(result.unavailable,p.shop);
+        hidePrice();
+        return;
+      }
       const checked=iso(),date=checked.slice(0,10);
-      const prevItem=lookup.get(p.id)?.item;
+      const prevItem=prior?.item;
       const history=(prevItem?.url===item.url?prevItem.history:[]).filter(a=>a[0]!==date).slice(-89);
       history.push([date,item.price]);
       rows.push({id:p.id,work:p.w.id,item:{...item,seen:checked,history},checked});
     }catch{
-      failed(p.shop);
-      const prior=lookup.get(p.id);
+      failed.add(p.id);
+      count(result.errors,p.shop);
       // Não anunciar preço incerto nem descartar a série ao receber HTML incompleto.
-      if(html!=null&&prior)rows.push({id:p.id,work:p.w.id,item:{...prior.item,price:null},checked:iso()});
+      if(html!=null)hidePrice();
     }
   }
   const tasks=todo.map(p=>()=>processItem(p));
@@ -77,7 +93,7 @@ async function collect(watches,links,result,allBooks){
     try{
       const body=await get(url);
       await Promise.all(batch.map(p=>processItem(p,body)));
-    }catch{failed(batch[0].shop)}
+    }catch{for(const p of batch)failed.add(p.id);count(result.errors,batch[0].shop)}
   });
   for(let i=0;i<tasks.length;i+=4)await Promise.all(tasks.slice(i,i+4).map(run=>run()));
   if(rows.length)await db('ug_prices?on_conflict=id','POST',rows);
@@ -88,7 +104,8 @@ async function collect(watches,links,result,allBooks){
   for(const p of rows)lookup.set(p.id,p);
   const items=[...lookup.values()].map(p=>p.item).filter(x=>current(x));
   result.prices=items.length;
-  return items;
+  // Mostrar a última cotação ainda válida não deve consumir um alerta de preço.
+  return items.filter(item=>!failed.has(item.id));
 }
 async function alerts(watches,items,links,result){
   if(watches.some(w=>w.key.startsWith('game:'))){
@@ -125,7 +142,7 @@ async function alerts(watches,items,links,result){
 Deno.serve(async req=>{
   const bearer=req.headers.get('x-ug-cron');
   if(req.method!=='POST'||!bearer||!await db('rpc/ug_worker_ok','POST',{bearer}))return new Response('',{status:403});
-  const started=iso(),result={errors:{},sent:0};
+  const started=iso(),result={errors:{},unavailable:{},unconfirmed:{},sent:0};
   const path='ug_price_runs?id=is.true';
   await db(path,'PATCH',{started});
   try{

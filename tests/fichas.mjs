@@ -1,4 +1,5 @@
 // Dados fictícios. Sem conexão com a API de produção.
+import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -54,6 +55,17 @@ try{
   assert.equal(await discard(await get()),false);
   await db.exec("update works set published=false where id='obra'");
   assert.equal(await discard(draft),false);
+  // A resposta tardia da primeira aba atualiza a lista sem mudar a base da segunda.
+  const works=[await get()],other=works[0];
+  const source=readFileSync(new URL('../universo.js',import.meta.url),'utf8');
+  const patch=vm.runInNewContext('('+source.slice(source.indexOf('async function patchWork'),source.indexOf('function errorText'))+')',
+    {works,workChange,workConflict:'Conflito',request:(_url,_method,data)=>write(data)});
+  await patch(other,{personal_note:'Privada',cover:'capa'});
+  assert.equal(works[0].personal_note,'Privada');
+  assert.equal(other.cover,'');
+  await assert.rejects(patch(other,{published:true}),/Conflito/);
+  await assert.rejects(patch(other,{personal_note:'Minha versão'}),/Conflito/);
+  assert.equal((await get()).published,false);
   assert.equal(await discard(await get()),true);
   console.log('Fichas · alterações independentes, conflitos, revisão da publicação e permissões OK');
 }finally{await db.close()}

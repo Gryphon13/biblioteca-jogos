@@ -1,18 +1,19 @@
 import {publicEdition} from './edicoes.js?v=ios135';
-import {pageHistory} from './historico.js?v=ug167';
+import {pageHistory} from './historico.js?v=ug168';
+import {columnSnapshot,restoreColumn} from './contraponto.js?v=ug168';
 import {fromMedia} from './cartoes.js?v=ug167';
 import {prepareDrag} from './ordem.js?v=ios112';
 import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
 import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ug167';
 import {rearrange} from './leituras.js?v=ios115';
-import {choices,selectionRoute} from './selecao.js?v=ug167';
+import {choices,selectionRoute} from './selecao.js?v=ug168';
 import {current as freshOffer} from './mercado.js?v=ios60';
-import {activePrices,onShelf,marketAgenda,watchList,countHits,favoriteWorks} from './acervo.js?v=ug167';
+import {activePrices,onShelf,marketAgenda,watchList,countHits,favoriteWorks} from './acervo.js?v=ug168';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ug156';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug167';
+import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug168';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
@@ -925,6 +926,7 @@ export function startPortal(refresh,libraryRoute,librarySnapshot){
   }
   const visits=pageHistory(()=>({
     library:tab==='biblioteca'?librarySnapshot():null,
+    column:columnSnapshot(),
     collection:collectionSnapshot(),search:$('#find-news')?.value||'',topics:$('#news-tools .topics')?.scrollLeft||0,
     videoMode,scope,condition,saleType,query,source,subject,lens,format,platform,department,priceRange,filter,
     agendaHighlight,agendaPlatform,offerOrder,slide,videoSlide,limit
@@ -937,8 +939,9 @@ export function startPortal(refresh,libraryRoute,librarySnapshot){
     const shop=rawHash.match(/^ofertas\/(psn|steam|nintendo|xbox|humble)$/)?.[1];
     const posted=rawHash==='lancamentos/radar';
     const hash=posted?'lancamentos':shop?'ofertas':rawHash;
-    const remember=!/^(painel|divulgacao|obra)(\/|$)|^contraponto\/(editar|curadoria|revisar|comentarios|versoes)/.test(hash);
+    const remember=!/^(painel|divulgacao)(\/|$)|^contraponto\/(editar|curadoria|revisar|comentarios|versoes)/.test(hash);
     const previous=visits.enter(remember),back=previous?.filters;
+    restoreColumn(back?.column);
     const current=routeUniverse(hash==='inicio'&&read?'noticias':hash,selection,back?.collection);
     front=current.section==='inicio';
     const media=['noticias','analises'].includes(current.section);

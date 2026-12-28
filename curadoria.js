@@ -1,6 +1,6 @@
 import {volumeNames} from './supabase/functions/ug-monitor/volume-names.js?v=ug158';
-import {review} from './carta.js?v=ug167';
-import {privateMarket} from './acervo.js?v=ug167';
+import {review} from './carta.js?v=ug168';
+import {privateMarket} from './acervo.js?v=ug168';
 import {managePress,newsFailures} from './noticias.js?v=ios70';
 import {manageChannels,videoFailures} from './canais.js?v=ios70';
 import {manageLinks,loadLinks,linkState} from './links.js?v=ug167';
@@ -315,14 +315,15 @@ export function bindPanel(app){
     const queues=[['all','Tudo que falta'],['console','Definir consoles'],['format','Definir mídia'],['status','Definir status'],['every','Revisar todos']];
     const refresh=()=>{
       if(!games.isConnected||!app.owner())return;
+      const expanded=new Set([...games.querySelectorAll('[data-conflict][open]')].map(el=>el.dataset.conflict));
       const showTrash=games.querySelector('[data-trash]')?.open;
       const trash=app.gameTrash(),conflicts=app.gameConflicts();
       const issues=conflicts.map(({id,local,site,stamp})=>{
         const labels={title:'Título',platform:'Plataforma',console:'Console',extraConsoles:'Outros consoles',format:'Mídia',status:'Situação',priority:'Prioridade',rating:'Nota',completion:'Campanha',expansions:'Expansões',disliked:'Não gostei',returnLater:'Pretendo voltar',trophiesEarned:'Troféus obtidos',trophiesTotal:'Troféus totais',trophiesMissing:'Troféus faltantes',critic:'Crítica',audience:'Público',notes:'Anotações',cover:'Capa',coverPositionX:'Enquadramento horizontal',coverPositionY:'Enquadramento vertical',deletedAt:'Exclusão'};
         const keys=Object.keys(labels).filter(k=>String(local[k])!==String(site[k]));
         const value=v=>esc(typeof v==='boolean'?v?'Sim':'Não':v==null||String(v)===''?'—':v);
-        const diff=game=>keys.map(k=>'<p>'+labels[k]+' · '+value(game[k])+'</p>').join('');
-        return `<details class="cr-queue" data-conflict="${esc(id)}" data-stamp="${esc(stamp)}" style="overflow-wrap:anywhere">
+        const diff=game=>keys.map(k=>'<p>'+labels[k]+' · '+value(app.gameFieldLabel(game,k))+'</p>').join('');
+        return `<details class="cr-queue" ${expanded.has(id)?'open':''} data-conflict="${esc(id)}" data-stamp="${esc(stamp)}" style="overflow-wrap:anywhere">
           <summary>Comparar versões de ${esc(local.title)}</summary>
           <h3>Neste aparelho</h3>${diff(local)}
           <h3>No site</h3>${diff(site)}

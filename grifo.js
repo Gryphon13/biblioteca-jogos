@@ -1,7 +1,7 @@
 import {openPost} from './extra-post.js?v=ug155';
 import {editionText,updateDrafts} from './edicao-link.js?v=ug167';
 import {shareButton,pageURL} from './compartilhar.js?v=ug167';
-import {protect,localCopy} from './edicao.js?v=ug167';
+import {protect,localCopy,saveNewDraft} from './edicao.js?v=ug168';
 
 const $=q=>document.querySelector(q);
 const good=s=>typeof s==='string'&&s.startsWith('data:image/jpeg;base64,/9j/');
@@ -270,10 +270,12 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       <button type="button" class="tool" data-remove>Retirar</button></div>
       <details><summary>Música e fichas relacionadas</summary><div class="gn-related"></div></details>
       <details class="gn-check"><summary>Prévia da edição</summary><div></div></details>
-      <small role="status"></small><button class="tool" type="submit">Salvar rascunho</button></form>`);
+      <small role="status"></small><div data-draft-versions hidden></div>
+      <button class="tool" type="submit">Salvar rascunho</button></form>`);
     const f=$('.gn-form'),q=s=>f.querySelector(s),fields=q('.gn-fields'),note=q('[role=status]'),sel=q('select');
+    const versions=q('[data-draft-versions]'),activeEditor=()=>own()&&f.isConnected;
     const stop=protect(f,()=>dirty||busy);
-    const update=()=>{dirty=true;copy.write(c);q('.gn-check').open=false;note.textContent='Alterações locais · salve para continuar em outro aparelho.'};
+    const update=()=>{dirty=true;copy.write(c);q('.gn-check').open=false;versions.hidden=true;note.textContent='Alterações locais · salve para continuar em outro aparelho.'};
     function input(container,o,k,label,max,multi=false){
       const el=document.createElement(multi?'textarea':'input'),l=document.createElement('label');
       if(multi)el.rows=4;
@@ -357,14 +359,45 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
       e.preventDefault();if(busy||!own())return;
       if(!c.headline.trim()){note.textContent='Dê um título à capa.';return}
       if(new Blob([JSON.stringify(c)]).size>2170000){note.textContent='A edição ultrapassa 2,17 MB. Reduza as fotos antes de salvar.';return}
-      busy=true;f.inert=true;
+      busy=true;f.inert=true;versions.hidden=true;
       try{
-        await action('save',row||{id:copy.draftId},c);
-        if(!own())return;
+        if(row)await action('save',row,c);
+        else await saveNewDraft({copy,content:c,active:activeEditor,read:desk,
+          write:base=>action('save',base||{id:copy.draftId},c)});
+        if(!activeEditor())return;
         stop();copy.clear();if(f.isConnected)close();
         app.toast('Rascunho salvo na Central editorial.');panel();
         document.querySelector('#ug-studio')?.dispatchEvent(new Event('source-saved'));
-      }catch{note.textContent='Não consegui salvar. Confira a conexão ou reabra a edição se ela mudou em outra aba.'}
+      }catch(error){
+        if(!activeEditor())return;
+        const latest=error.draftConflict;
+        if(latest){
+          note.textContent=error.canRetry?'Compare os cartões. Para usar a versão deste aparelho, toque em Salvar rascunho de novo e confirme.':
+            'O grifo mudou no site. Compare e copie o que quiser manter antes de reabrir a edição pela Curadoria.';
+          versions.replaceChildren();
+          for(const [label,content] of [['Neste aparelho',c],['Site · versão '+latest.revision,normalized(latest.content)]]){
+            const box=document.createElement('details');
+            box.innerHTML='<summary>'+esc(label)+'</summary>'+hero({id:'preview',headline:content.headline});
+            const info=document.createElement('p');
+            info.style.overflowWrap='anywhere';
+            const music=[content.music.title,content.music.artist,content.music.url].filter(Boolean);
+            const fields=[music.length?'Música · '+music.join(' · '):'Sem música',
+              ...content.works.map(id=>'Ficha · '+(works().find(w=>w.id===id)?.title||id))];
+            for(const [index,p] of [content.albumCover,...content.items].entries()){
+              const name=index?'Cartão '+index:'Capa';
+              if(p.alt)fields.push(name+' · Descrição da foto · '+p.alt);
+              if(p.url)fields.push(name+' · Fonte · '+p.url);
+            }
+            info.textContent=fields.join('\n');
+            info.style.whiteSpace='pre-line';
+            box.append(info);
+            versions.append(box);
+            reader(box.querySelector('[data-gn]'),{},content);
+            box.querySelectorAll('a').forEach(a=>a.onclick=e=>e.preventDefault());
+          }
+          versions.hidden=false;
+        }else note.textContent='Não consegui confirmar o salvamento. Confira a conexão e tente novamente no mesmo rascunho. Se a edição mudou, copie seus textos antes de reabrir.';
+      }
       finally{f.inert=false;busy=false}
     };
   }
@@ -446,9 +479,11 @@ function setupGrifo({app,request,getAll,isAdmin,modal,close,esc,works,refresh,re
           if(['publish','feature'].includes(a)&&issue)return showIssues(issue);
           const msg={remove:'Retirar da capa e manter no arquivo?',withdraw:'Retirar do site e voltar para rascunho privado?',delete:'Excluir este rascunho e seu histórico definitivamente?',
             feature:'Publicar na capa e no arquivo? O destaque anterior ficará no arquivo.',publish:'Publicar somente no arquivo, fora da capa?'};
+          const deletedCopy=a==='delete'?localCopy(app.user(),'grifo:'+id,app.toast):null;
+          deletedCopy?.capture();
           if(!confirm(msg[a]+(['publish','feature'].includes(a)?' A prévia irá para o repositório público e poderá permanecer no histórico mesmo após despublicar. Nenhum post será enviado.':'')))return;
           await action(a,r);
-          if(a==='delete')localCopy(app.user(),'grifo:'+id,app.toast).clear();
+          deletedCopy?.clear();
           await load(true);refresh();panel();
           if(only)$('#ug-studio')?.dispatchEvent(new Event('source-saved'));
           app.toast('Grifo atualizado.');

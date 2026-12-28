@@ -24,7 +24,7 @@ export function protectForm(form,extra=()=>form.note?.mark){
 // A cópia só é consultada no editor autenticado, por conta e por texto.
 export function localCopy(user,entry,report,revision=null){
   const key='ug-edicao:'+user?.id+':'+entry;
-  let warned=false, draftId;
+  let warned=false, draftId, attempted;
   function access(fn){
     if(!user?.id)return;
     try{return fn()}catch{
@@ -33,22 +33,91 @@ export function localCopy(user,entry,report,revision=null){
     }
   }
   const thisId=()=>entry.endsWith(':novo')?(draftId??=crypto.randomUUID()):undefined;
-  const clear=()=>access(()=>localStorage.removeItem(key));
+  let lastCopy,recovered=false;
+  const ownsCopy=()=>localStorage.getItem(key)===(lastCopy??null);
+  const clear=()=>access(()=>{
+    if(ownsCopy())localStorage.removeItem(key);
+    lastCopy=undefined;
+  });
   return {
     clear,
     get draftId(){return draftId??=crypto.randomUUID()},
-    write:value=>access(()=>localStorage.setItem(key,JSON.stringify({value,time:Date.now(),revision,draftId:thisId()}))),
+    write:value=>access(()=>{
+      const raw=JSON.stringify({value,time:Date.now(),revision,draftId:thisId(),attempted});
+      localStorage.setItem(key,raw);
+      lastCopy=raw;
+    }),
+    get attempted(){return attempted},
+    get recovered(){return recovered},
+    async matches(content){return attempted===await signature(content)},
+    // Exclusão explícita. Só limpar a cópia que existia antes da confirmação.
+    capture(){lastCopy=access(()=>localStorage.getItem(key))},
+    recordAttempt(value,signature){
+      attempted=signature;
+      // Um salvamento atrasado não pode substituir a cópia mais recente de outra aba.
+      if(access(ownsCopy))this.write(value);
+    },
     recover(){
-      const copy=access(()=>JSON.parse(localStorage.getItem(key)));
+      const raw=access(()=>localStorage.getItem(key));
+      const copy=raw&&access(()=>JSON.parse(raw));
       if(!copy?.value)return;
       const stale=revision!=null&&copy.revision!==revision;
       const warning=stale?'A versão do site mudou ou a cópia não tem revisão. Recuperar pode substituir texto mais novo no editor. ':'';
       if(window.confirm(warning+'Recuperar a cópia não salva deste aparelho de '+new Date(copy.time).toLocaleString('pt-BR')+'? A versão do site só muda ao salvar.')){
-        if(/^[a-f0-9-]{36}$/.test(copy.draftId))draftId=copy.draftId;
+        lastCopy=raw;recovered=true;
+        if(/^[a-f0-9-]{36}$/.test(copy.draftId)){
+          draftId=copy.draftId;
+          attempted=copy.attempted;
+        }
         return copy.value;
       }
     }
   };
+}
+// O banco pode reordenar as chaves de um objeto JSON. Só a assinatura da tentativa
+// anterior acompanha a cópia local, sem duplicar as fotos na memória do aparelho.
+async function signature(content){
+  const json=JSON.stringify(content,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+    ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+  const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(json));
+  return Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+}
+// Um salvamento novo pode terminar no banco mesmo se a resposta não chegar.
+// Reutilize só a revisão que este editor enviou. O UPDATE ainda exige essa versão.
+export async function saveNewDraft({copy,content,status,read,write,active}){
+  const id=copy.draftId, current=await signature(content);
+  const check=()=>{if(!active())throw Error('Editor fechado')};
+  check();
+  const recover=async row=>{
+    const stored=await signature(row.content);
+    check();
+    if(row.id!==id)throw Error('Rascunho diferente');
+    if(!row.conflict&&(!status||['draft','review'].includes(row.status))){
+      if(stored===current&&row.status===status)return row;
+      if(row.revision===1){
+        if(stored===copy.attempted||stored===current)return write(row);
+        // Cópias antigas podem conter o ID, mas não a assinatura do primeiro envio.
+        // Primeiro mostre as diferenças. Só permita usar a base vista pelo autor.
+        if(copy.compared===stored&&window.confirm('Você conferiu as duas versões? Salvar a deste aparelho sobre a versão 1 do site?'))return write(row);
+        copy.compared=stored;
+        throw Object.assign(Error('Compare as versões'),{draftConflict:row,canRetry:true});
+      }
+    }
+    throw Object.assign(Error('Compare as versões'),{draftConflict:row});
+  };
+  if(copy.attempted){
+    const row=await read(id);
+    check();
+    if(row)return recover(row);
+  }
+  copy.recordAttempt(content,current);
+  try{return await write(null)}
+  catch(error){
+    check();
+    const row=await read(id);
+    if(!row)throw error;
+    return recover(row);
+  }
 }
 // Uma entrada com o mesmo endereço mantém filtros, posição e links #obra/ intactos.
 let layer;

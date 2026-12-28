@@ -7,6 +7,7 @@ a{color:inherit;text-decoration:none}
 .brand svg,.brand b{color:#89d9ff}
 [data-theme=light] .brand :is(svg,b){color:#1359a6}
 .header-actions{margin:0;gap:8px}
+.storage-notice{margin:12px max(var(--gutter,16px),env(safe-area-inset-left),env(safe-area-inset-right))}
 #notices{position:fixed;inset:auto 6vw var(--dock-space,22px);display:flex;flex-direction:column;align-items:center;gap:8px;z-index:30;pointer-events:none;overflow-wrap:anywhere}
 #notices #toast{left:auto;position:static;max-width:100%;transform:none;transition:opacity .2s}
 #notices #toast:empty{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
@@ -137,24 +138,31 @@ summary{cursor:pointer}
 #sheet-body .topics{flex-wrap:wrap;margin-top:16px}
 #sheet-body select{font:inherit;font-size:16px;color:var(--text);background:var(--control-bg);border:1px solid var(--rim);border-radius:15px;padding:12px;width:100%}
 #sheet-done{width:100%;min-height:48px;margin-top:18px;border-radius:30px}
+/* Com letras ampliadas, distribuir o menu do computador em mais linhas.
+   Na barra do celular, as palavras inteiras podem deslizar na horizontal. */
+@media (min-width:761px){
+  .topbar>nav{min-width:0;flex-wrap:wrap}
+  .topbar>nav #cp-more{flex-shrink:0}
+}
 @media (max-width:760px),(max-height:500px) and (pointer:coarse){
   :root{--dock-space:calc(96px + env(safe-area-inset-bottom));scroll-padding-bottom:var(--dock-space)}
   body{background-attachment:scroll;background-size:100% 100vh;background-repeat:no-repeat}
   .app-shell{padding:env(safe-area-inset-top) max(var(--gutter),env(safe-area-inset-right)) var(--dock-space) max(var(--gutter),env(safe-area-inset-left))}
-  .topbar{min-height:0;gap:4px;flex-wrap:nowrap;padding:12px 0 16px;z-index:10}
+  .topbar{min-height:0;gap:4px;flex-wrap:wrap;padding:12px 0 16px;z-index:10}
   .header-actions{gap:4px;flex-shrink:0}
   .header-actions .glass[data-icon],#account-button{height:42px;width:42px;padding:0;border-radius:50%;font-size:0}
   .brand{font-size:18px;white-space:normal;line-height:1.04;gap:6px}
   .brand svg{width:30px}
   :where(.topbar)>nav{
     position:fixed;z-index:20;bottom:calc(9px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
-    width:min(96%,510px);padding:5px;gap:1px;overflow:visible;display:grid;grid-template-columns:1fr 1.15fr 1.05fr 1fr 1fr;
+    width:min(96%,510px);padding:5px;gap:1px;overflow:auto;scrollbar-width:thin;justify-content:start;display:grid;grid-template-columns:1fr 1.15fr 1.05fr 1fr 1fr;
     border-radius:36px;background:linear-gradient(140deg,#ffffff24,#ffffff05 60%),#101d35c9;
     -webkit-backdrop-filter:blur(28px) saturate(185%);backdrop-filter:blur(28px) saturate(185%);
     color:#f2f7ff;box-shadow:inset 0 1px 1px #ffffff5c,inset 0 -1px 1px #ffffff20,0 7px 28px #02091955
   }
   [data-theme=light] :where(.topbar)>nav{background:#f3f9ffcf;color:#1a3048}
   :where(.topbar)>nav a{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:7px 0;min-width:0;font-size:clamp(12px,2.85vw,12px);letter-spacing:-.02em;line-height:1.2;min-height:54px;border-radius:28px}
+  .topbar>nav :is(a,#cp-more){min-width:min-content;padding-inline:2px}
   :where(.topbar)>nav [data-icon]{display:flex}
   :where(.topbar)>nav svg{width:23px;height:23px}
   :where(.topbar)>nav .long-name{display:none}

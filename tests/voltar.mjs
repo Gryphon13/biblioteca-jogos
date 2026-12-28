@@ -52,3 +52,42 @@ win.history.state={ugOriginal:true};
 visits.enter(false);
 assert.deepEqual(win.history.state,{ugOriginal:true});
 console.log('Voltar e Avançar · rolagem, filtros, carregamento tardio, janela e Central OK');
+
+// Ao recarregar no meio do histórico, a memória da aba pode estar vazia.
+// Só o deslocamento e o identificador devem ser recuperáveis nesse caso.
+const reload=()=>Object.assign(new EventTarget(),{history:win.history,clearTimeout,setTimeout});
+const page=reload();
+const beforeReload=pageHistory(()=>({query:'privado'}),page);
+page.history.state={keep:true};
+beforeReload.enter(true);
+page.scrollY=901;
+page.dispatchEvent(new Event('scroll'));
+page.dispatchEvent(new Event('click'));
+const oldPage=page.history.state;
+assert.equal(oldPage.keep,true);
+assert.equal(oldPage.ugTop,901);
+page.history.state=null;
+beforeReload.enter(true);
+page.scrollY=740;
+page.dispatchEvent(new Event('scroll'));
+page.dispatchEvent(new Event('pagehide'));
+const afterReload=pageHistory(()=>({}),reload());
+assert.equal(afterReload.enter(true).top,740);
+page.history.state=oldPage;
+assert.equal(afterReload.enter(true).top,901);
+assert.ok(!JSON.stringify(oldPage).includes('privado'));
+
+// Uma entrada usada há pouco mantém os filtros mesmo que seja a mais antiga.
+const recent=pageHistory(()=>({filter}),page);
+page.history.state=null;
+recent.enter(true);
+const oldest=page.history.state;
+for(let i=0;i<99;i++){page.history.state=null;recent.enter(true)}
+page.history.state=oldest;
+assert.ok(recent.enter(true));
+filter='último filtro';
+page.history.state=null;
+recent.enter(true);
+page.history.state=oldest;
+assert.equal(recent.enter(true).filters.filter,filter);
+console.log('Recarga, privacidade e 100 visitas recentes OK');

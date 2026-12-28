@@ -22,6 +22,7 @@ if(document.documentElement.dataset.temporaryStorage){
   document.addEventListener('DOMContentLoaded',()=>{
     const notice=document.createElement('p');
     notice.setAttribute('role','status');
+    notice.className='storage-notice';
     notice.textContent='Armazenamento bloqueado. As alterações locais podem se perder ao sair ou recarregar. Habilite o armazenamento antes de editar.';
     document.body.prepend(notice);
   },{once:true});

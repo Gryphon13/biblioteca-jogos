@@ -1,24 +1,39 @@
-// Uma visita por entrada do navegador. Só o identificador opaco vai ao
-// histórico. Buscas e filtros ficam na memória da aba, nunca na URL.
+// Só o identificador opaco e a altura de rolagem vão ao histórico.
+// Buscas e filtros ficam na memória da aba, nunca na URL.
 export function pageHistory(snapshot,win=window){
   const visits=new Map(),{history}=win;
-  let current,stop;
+  let current,stop,timer;
+  function savePosition(){
+    win.clearTimeout(timer);
+    const state=history.state;
+    if(!current||stop||state?.ugVisit!==current.id||state.ugDialog||state.ugTop===current.top)return;
+    // O navegador pode limitar replaceState. A posição da aba continua em memória.
+    try{history.replaceState({...state,ugTop:current.top},'')}catch{}
+  }
   win.addEventListener('scroll',()=>{
-    if(current&&history.state?.ugVisit===current.id&&!history.state.ugDialog&&!stop)current.top=win.scrollY;
+    if(!current||history.state?.ugVisit!==current.id||history.state.ugDialog||stop)return;
+    current.top=Math.max(0,win.scrollY);
+    win.clearTimeout(timer);
+    timer=win.setTimeout(savePosition,200);
   },{passive:true});
+  win.addEventListener('click',savePosition,true);
+  win.addEventListener('pagehide',savePosition);
   function enter(remember){
+    win.clearTimeout(timer);
     stop?.();
     if(current)current.filters=snapshot();
     current=null;
     // A Central e as janelas administram a própria posição.
     if(!remember)return;
-    const previous=visits.get(history.state?.ugVisit);
+    const {ugVisit,ugTop}=history.state||{};
+    let previous=visits.get(ugVisit);
+    if(!previous&&ugVisit&&Number.isFinite(ugTop))previous={id:ugVisit,top:ugTop};
     current=previous||{id:crypto.randomUUID(),top:0};
-    if(!previous){
-      history.replaceState({...history.state,ugVisit:current.id},'');
-      visits.set(current.id,current);
-      if(visits.size>100)visits.delete(visits.keys().next().value);
-    }
+    if(!previous)history.replaceState({...history.state,ugVisit:current.id,ugTop:0},'');
+    // Manter as últimas cem visitas usadas, inclusive no Voltar e Avançar.
+    visits.delete(current.id);
+    visits.set(current.id,current);
+    if(visits.size>100)visits.delete(visits.keys().next().value);
     return previous;
   }
   function restore(entry){
