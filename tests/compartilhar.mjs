@@ -92,6 +92,14 @@ assert.equal(captured.url,site+'extras/local');
 await sharePublic(site+'contraponto/ler/carteiro','Ensaio','','article');
 assert.equal(captured.url,short+'carteiro');
 const available=await essayPreview(essay.section);
+for(const [left,right] of [['*','*'],['_','_'],['<','>'],['(*_<','>_*).']]){
+  const whatsapp='Texto '+left+stale+right;
+  assert.equal(essayWhatsApp({...essay,whatsapp},available),'Texto '+left+short+'carteiro/?via=wa'+right);
+  assert.equal(essayWhatsApp({...essay,whatsapp},{page:'',url:''}),null);
+}
+for(const whatsapp of [stale+'_', '_'+stale+'_outro_', '<'+stale+'?outro>']){
+  assert.equal(essayWhatsApp({...essay,whatsapp},available),whatsapp);
+}
 for(const old of [stale,stale.replace('www.',''),stale.replace('/#','/?via=wa#'),fallback.page,fallback.page+'?via=wa',short+'carteiro?via=wa']){
   const whatsapp='Meu texto\n('+old+').';
   assert.equal(essayWhatsApp({...essay,whatsapp},available),'Meu texto\n('+short+'carteiro/?via=wa).');

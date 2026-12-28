@@ -12,6 +12,16 @@ CREATE TRIGGER desk_change BEFORE UPDATE ON public.cp_desk FOR EACH ROW EXECUTE 
 CREATE TRIGGER refresh_game_card AFTER INSERT OR DELETE OR UPDATE ON public.games FOR EACH ROW EXECUTE FUNCTION private.publish_game();
 CREATE TRIGGER guardar_ranking AFTER UPDATE OF content ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_rank_history();
 CREATE TRIGGER ng_studio AFTER INSERT OR UPDATE OF content, status ON public.ug_divulgacao FOR EACH ROW WHEN (((new.content ->> 'extraId'::text) IS NULL)) EXECUTE FUNCTION private.ng_auto();
+-- A retirada pode ocorrer sem gravar um atalho. Usar a mesma fila que
+-- preserva a espera de uma prévia já solicitada e reúne pedidos simultâneos.
+CREATE OR REPLACE TRIGGER ng_status AFTER UPDATE ON public.ug_divulgacao
+ FOR EACH ROW WHEN (old.status IS DISTINCT FROM new.status AND
+   (new.status IN ('approved','archived') OR old.status='approved') AND
+   old.content->>'extraId' IS NULL AND old.content->>'grifoId' IS NULL)
+ EXECUTE FUNCTION ug_dispatch.ask_cards();
+CREATE OR REPLACE TRIGGER ng_delete AFTER DELETE ON public.ug_divulgacao
+ FOR EACH ROW WHEN (old.content->>'extraId' IS NULL AND old.content->>'grifoId' IS NULL)
+ EXECUTE FUNCTION ug_dispatch.ask_cards();
 CREATE TRIGGER revisar_divulgacao BEFORE UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_revisar_divulgacao();
 CREATE TRIGGER ug_proteger_agenda BEFORE UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_proteger_agenda();
 CREATE TRIGGER z_extra_material BEFORE INSERT OR UPDATE ON public.ug_divulgacao FOR EACH ROW EXECUTE FUNCTION private.ug_extra_check_material();

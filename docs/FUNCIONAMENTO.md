@@ -148,7 +148,8 @@ Revise o código de origem, os endereços de retorno do login, o domínio de cad
 1. O [gerador](../publicacao/previas.mjs) usa conteúdo público. A [rotina principal](../.github/workflows/previas.yml) sincroniza `obra/`, `ensaio/` e `extra/`, mais `previas.json` e `sitemap.xml`. `extra/grifo-…` corresponde ao Grifo nosso. Despublicar retira a página na próxima geração. O histórico e o cache das redes podem conservar cópias. Não editar saídas geradas.
 2. Depois do aceite do pedido, a [fila encadeada](../previas-encadeadas.sql) espera ao menos 90 segundos antes de pedir cartões ao [No Grifo](https://github.com/Gryphon13/nogrifo). Aceite do pedido não prova que a página já existe.
 3. O segundo repositório usa `cartoes.py`, `direto.js` e páginas próprias para cartões estáticos. `404.html` e `go.js` resolvem atalhos dinâmicos. Manter [ir/go.js](../ir/go.js) em sintonia com o domínio curto. Verificar destino, origem e imagem antes de preferir um atalho.
-4. Na mudança de projeto, siga a [busca nos dois repositórios](#identificadores-fixos-e-mudança-de-projeto) para incluir páginas de retorno, arquivo da Carta, geradores e redirecionamentos.
+4. Arquivar ou excluir uma pauta com atalho automático pede a atualização na mesma fila. O prazo de uma prévia pendente é preservado. Na geração, o No Grifo troca a página retirada e a imagem antiga por versões genéricas. Uma nova aprovação volta a gerar a arte. Aplicativos e o histórico do Git podem conservar cópias anteriores.
+5. Na mudança de projeto, siga a [busca nos dois repositórios](#identificadores-fixos-e-mudança-de-projeto) para incluir páginas de retorno, arquivo da Carta, geradores e redirecionamentos.
 
 ### Quando as tarefas rodam
 

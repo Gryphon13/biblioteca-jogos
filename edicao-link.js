@@ -59,10 +59,14 @@ export function essayWhatsApp(c,preview){
   const replacement=preview?.url&&taggedLink(preview.url,'wa');
   let pending=false;
   const result=text.replace(/\S+/g,token=>{
+    // Exigir o par completo para não cortar um endereço que termine em "_".
+    const left=token.match(/^[([{"'“‘«]*([*_<]+)/u)?.[1]||'';
+    const right=[...left].reverse().join('').replaceAll('<','>');
     for(const url of urls){
-      const at=locate(token,url);
-      if(at==null)continue;
+      const start=locate(token,left+url+right);
+      if(start==null)continue;
       if(!replacement){pending=true;return token}
+      const at=start+left.length;
       return token.slice(0,at)+replacement+token.slice(at+url.length);
     }
     return token;

@@ -69,8 +69,12 @@ const prose=exact+'\n\n'+end;
 const phrase='ficou no movimento #cinema';
 assert.equal(essayFeed({original:phrase,extra:'Nota.'}).caption,phrase+'\n\nNota.');
 assert.ok(essayFeed({original:prose+'\n'+phrase}).firstComment.endsWith(phrase));
+const parenthesis='gosto do cinema (o antigo) #glauber';
+assert.equal(essayFeed({original:parenthesis,extra:'Nota.'}).caption,parenthesis+'\n\nNota.');
+assert.ok(essayFeed({original:prose+'\n'+parenthesis}).firstComment.endsWith(parenthesis));
+assert.equal(tagHint(parenthesis),'');
 for(const block of ['#arte, #cinema, #musica','#arte - #cinema - #musica']){
-  for(const sep of ['. ',') ','\r\n']){
+  for(const sep of ['. ',')! ','\r\n']){
     const feed=essayFeed({original:prose+'Final'+sep+block});
     assert.ok(feed.caption.endsWith(marker+' '+block));
     assert.ok(feed.firstComment.endsWith('Final'+sep.trim()));
@@ -98,9 +102,18 @@ for(const tail of ['https://example.org/#obra','# Capítulo','Uma #ideia no meio
 }
 assert.ok(tagHint(end+'\n'+tags));
 assert.equal(tagHint(end),'');
+const withHyphen='#arte #sci-fi #cinema';
+assert.ok(essayFeed({original:prose+'\n'+withHyphen}).firstComment.endsWith(withHyphen));
+assert.match(tagHint(end+'\n'+withHyphen),/hífen/u);
+assert.equal(tagHint('Gosto de #sci-fi'),'');
 assert.ok(continuationWarning({kind:'Contraponto',caption:moved.caption,firstComment:' '}));
-for(const suffix of ['.', '. #cinema', '. #arte, #cinema']){
-  assert.ok(continuationWarning({kind:'Contraponto',caption:marker+suffix,firstComment:''}));
+for(const mark of [marker,marker.replace('continua','Continua')]){
+  assert.equal(essayFeed({original:exact+'\n'+mark+' '+tags,extra:end}).caption,exact+footer);
+  for(const suffix of ['.', '. #cinema', '. #arte, #cinema',' #cinema.', ' #sci-fi',' '+withHyphen+'!']){
+    const c={kind:'Contraponto',caption:mark+suffix,firstComment:''};
+    assert.ok(continuationWarning(c));
+    assert.equal(continuationWarning({...c,firstComment:'Texto.'}),'');
+  }
 }
 assert.equal(splitAt('x'.repeat(2199)+'🎵',2200)[1],'🎵');
 const long=comments('🎵'.repeat(3000));

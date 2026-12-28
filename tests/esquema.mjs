@@ -28,7 +28,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_views where schemaname in '+app,1);
   await count('pg_proc where pronamespace::regnamespace::text in '+app,108);
   await count('pg_policies',71);
-  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',24);
+  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',26);
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
   await count("storage.buckets where id='ug-posts' and not public and file_size_limit=2097152",1);
@@ -158,9 +158,65 @@ if(process.argv[2]?.endsWith('index.js')){
   await checkCards(false);
   await db.exec("update ug_divulgacao set status='archived' where id='pre-publicacao'");
   await checkCards(false);
+  async function withdrawal(){
+    const pending=[];
+    for(const action of ["update ug_divulgacao set status='archived'", "delete from ug_divulgacao"]){
+      await db.exec(`update ug_divulgacao set status='approved' where id='pre-publicacao';`);
+      await checkCards(true);
+      await db.exec(`delete from ug_dispatch.cards_queue; ${action} where id='pre-publicacao'`);
+      await checkCards(false);
+      pending.push((await one('select count(*)::int as n from ug_dispatch.cards_queue')).n);
+    }
+    return pending;
+  }
+  await db.exec('begin; savepoint test_withdrawal');
+  assert.deepEqual(await withdrawal(),[1,1],'pedidos ao arquivar e ao apagar');
+  await db.exec('rollback to test_withdrawal');
+  await run(sql('ug165-retorno'),'retorno à ug164');
+  await db.exec('savepoint test_old');
+  assert.deepEqual(await withdrawal(),[0,0],'ug164 sem os dois pedidos');
+  await db.exec('rollback to test_old');
+  await run(sql('20261228001144_ug165_sincronizar_cartoes'),'atualizar da ug164 para a ug165');
+  assert.deepEqual(await withdrawal(),[1,1],'retiradas após migração');
+  await db.exec('commit');
+  // Pausar um atalho não transforma o título da pauta em título personalizado.
+  async function revisedCards(){
+    await db.exec(`insert into ug_divulgacao(id,content)
+      select x,jsonb_build_object('headline','Rascunho '||x,'section','#biblioteca')
+      from unnest(array['pausa','manual','invalida']) as x;
+      update ug_links set active=false where origin='post:pausa';
+      update ug_links set active=true where origin='post:pausa';
+      update ug_links set title='Nome escolhido',target='#mesa' where origin='post:manual';
+      update ug_divulgacao set content=jsonb_build_object('headline','Final '||id,
+        'section',case when id='invalida' then '#ausente' else '#livros' end)
+        where id in ('pausa','manual','invalida');
+      update ug_divulgacao set status='approved' where id in ('pausa','manual','invalida');
+      set role anon;`);
+    const {links}=await one("select public.ng_public_cards()->'links' as links");
+    await db.exec('reset role');
+    assert.ok(!links.some(l=>l.title.startsWith('Rascunho ')), 'título jamais aprovado');
+    assert.ok(links.some(l=>l.title==='Final pausa' && l.target==='#livros'));
+    assert.ok(links.some(l=>l.title==='Nome escolhido' && l.target==='#mesa'));
+    await db.exec(`insert into cp_articles(id,status,content) values('exemplo','published','{"title":"Teste","original":"Exemplo"}');
+      insert into ug_divulgacao(id,content) values ('oculta','{"headline":"Reservado","section":"#contraponto/ler/exemplo"}');
+      update ug_links set active=false where origin='post:oculta';
+      update ug_links set active=true where origin='post:oculta';
+      update cp_articles set status='draft' where id='exemplo';
+      update ug_divulgacao set content='{"headline":"Atual","section":"#livros"}' where id='oculta';
+      update ug_divulgacao set status='approved' where id='oculta';
+      update cp_articles set status='published' where id='exemplo';`);
+    await count("ug_links where origin='post:oculta' and title='Atual' and target='#livros'",1);
+    await db.exec(`update ug_divulgacao set content=content||'{"section":"#ausente"}' where id='pausa';
+      delete from ug_dispatch.cards_queue;
+      update ug_divulgacao set status='approved' where id='pausa';`);
+    await count('ug_dispatch.cards_queue',1);
+    await db.exec(`update ug_divulgacao set content=content||'{"section":"#mesa"}' where id='pausa'`);
+    await count("ug_links where origin='post:pausa' and target='#mesa'",1);
+  }
+  await revisedCards();
   console.log('Cartões públicos OK · aprovação, volta ao rascunho, arquivo e link independente');
   console.log('Extra restaurado como rascunho, aprovação ainda bloqueada');
   console.log('Grifo nosso OK · isolamento, revisão, histórico, destaque, arquivo e retirada');
-  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 108 funções, 71 políticas, 24 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 108 funções, 71 políticas, 26 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

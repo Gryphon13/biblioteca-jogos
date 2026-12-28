@@ -5,11 +5,18 @@ export function trailingTags(text){
   const value=text?.trimEnd()||'';
   // A pontuação pertence ao texto. Um espaço em “movimento #cinema”
   // não inicia um rodapé. Conserve vírgulas e traços entre as tags.
-  const match=value.match(/(?:^\s*|[\r\n][ \t]*|[.!?…)][”’"']*\s+)([#＃][\p{L}\p{M}\p{N}_]+(?:(?:\s+|\s*[,\-–—]\s*)[#＃][\p{L}\p{M}\p{N}_]+)*)$/u);
+  // Um parêntese comum ainda faz parte da frase. Só a marca encerra o texto.
+  const match=value.match(/(?:^\s*|[\r\n][ \t]*|[.!?…][”’"']*\s+|\(continua no primeiro comentário\)\s+)([#＃][\p{L}\p{M}\p{N}_]+(?:(?:\s+|\s*[,\-–—]\s*)[#＃][\p{L}\p{M}\p{N}_]+)*)$/iu);
   return match?{body:value.slice(0,-match[1].length).trimEnd(),tags:match[1].replace(/\s+/gu,' ')}:{body:value,tags:''};
 }
+// Só para validar. O texto original, inclusive #sci-fi, fica intacto.
+function checkFooter(text){
+  return trailingTags(text?.replace(/([#＃][\p{L}\p{M}\p{N}_]+)(?:-[\p{L}\p{M}\p{N}_]+)+/gu,'$1'));
+}
 export function tagHint(comment){
-  return trailingTags(comment).tags?'Coloque as hashtags na legenda, na mesma linha de “'+marker+'”, depois do aviso.':'';
+  const text=comment?.trimEnd().replace(/[.!?…]+$/u,'');
+  if(trailingTags(text).tags)return 'Coloque as hashtags na legenda, na mesma linha de “'+marker+'”, depois do aviso.';
+  return checkFooter(text).tags?'Uma hashtag com hífen deixou o bloco no comentário. Confira as hashtags e passe o bloco para a legenda.':'';
 }
 export function splitAt(text,limit){
   if(text.length<=limit)return [text,''];
@@ -33,7 +40,8 @@ export function comments(value){
 export function continuationWarning(c){
   if(c.kind!=='Contraponto')return '';
   if(c.firstComment!=null&&typeof c.firstComment!=='string')return 'Confira o primeiro comentário.';
-  if(!c.firstComment?.trim()&&trailingTags(c.caption).body.replace(/[.!?…]+$/u,'').trimEnd().endsWith(marker))
+  const text=c.caption?.trimEnd().replace(/[.!?…]+$/u,'');
+  if(!c.firstComment?.trim()&&checkFooter(text).body.replace(/[.!?…]+$/u,'').trimEnd().toLowerCase().endsWith(marker))
     return 'Preencha o primeiro comentário ou retire a indicação de continuação da legenda.';
   if(c.firstComment?.trim()&&c.delivery==='automatic')return 'Para incluir o primeiro comentário, escolha a publicação pelo iPhone.';
   return '';

@@ -136,7 +136,7 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 
 1. Confira cada imagem em **Prévia**. Na capa e no Story, o subtítulo deve ficar abaixo do título. Ele pode ter até **72 caracteres** em cada arte. Se precisar encurtar, confira os dois formatos. Essas alterações não mudam o ensaio.
 2. Leia **Legenda do carrossel** e **Primeiro comentário para fixar**. Cole sua adaptação nos campos correspondentes. Se tudo couber na legenda, deixe o comentário vazio. Confira créditos, nota final, música, colaboração e a legenda curta do Story.
-3. A legenda pode ter até 2.200 caracteres e cinco hashtags. Havendo continuação, confira a última linha, por exemplo, **(continua no primeiro comentário) #cinema #música**. Deixe o bloco de hashtags em uma linha própria no original para que a Central o reconheça. Uma hashtag que faz parte de uma frase permanece nela.
+3. A legenda pode ter até 2.200 caracteres e cinco hashtags. Havendo continuação, confira a última linha, por exemplo, **(continua no primeiro comentário) #cinema #música**. Deixe o bloco de hashtags em uma linha própria no original para que a Central o reconheça. Uma hashtag que faz parte de uma frase permanece nela, inclusive depois de um parêntese. Se houver uma hashtag com hífen, como `#sci-fi`, confira se o bloco ficou no comentário e ajuste a legenda antes da revisão.
 4. Para um ensaio publicado, escolha **Só carrossel**, **Só Story** ou os dois formatos. Toque em **Enviar por e-mail** e confirme. Se o ensaio ainda for inédito, releia o aviso acima antes de confirmar a publicação no site. Confira o histórico e a caixa de entrada antes de repetir qualquer pedido.
 5. No Instagram, selecione as imagens numeradas em ordem, cole a legenda e publique quando quiser. Se houver continuação, cole a segunda parte como primeiro comentário e fixe-o. Publique os blocos adicionais na ordem indicada no e-mail.
 6. Copie o link da publicação no Instagram. Na mesma pauta da **Central editorial**, abra **Feed → ••• → Registrar publicação**. Cole o endereço em **Link do post para o Story**, confira a colaboração e só então toque em **Já publiquei no Instagram**.
@@ -144,7 +144,7 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 ### Compartilhar um ensaio no WhatsApp
 
 1. Abra a pauta na **Central editorial**. Se ainda for rascunho, salve os ajustes e escolha **Feed → Revisar post**. Confira os cartões e **Legenda e publicação**. Toque em **Concluir revisão** para liberar a cópia. A aprovação não publica o post.
-2. Abra **WhatsApp**. Aguarde a conferência do endereço. A Central prefere **nogrifo.com.br**. O endereço completo com `/ensaio/` também leva à prévia do texto.
+2. Abra **WhatsApp**. Aguarde a conferência do endereço. A Central prefere **nogrifo.com.br**. O link também é conferido quando está entre asteriscos, sublinhados ou sinais de menor e maior. O endereço completo com `/ensaio/` também leva à prévia do texto.
 3. Toque em **Copiar texto**, cole no grupo e confira título e imagem antes de enviar. Se a prévia estiver em preparação, espere alguns minutos e toque em **Tentar novamente**.
 4. Se continuar sem prévia, confirme que o ensaio está publicado. Abra a leitura pública e teste **Compartilhar**. Não copie um endereço com `#contraponto/ler/` ou um atalho provisório `ler-` seguido de oito letras ou números. Se ainda faltar a imagem, guarde a mensagem e peça ao Codex para conferir a prévia, informando o título do ensaio e o horário da tentativa.
 
