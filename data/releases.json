@@ -343,7 +343,7 @@
   "artChecked": "2026-12-18",
   "summary": "DUNGEON ARTIFACT is a title that fuses authentic card game mechanics with the deep complexity of roguelike deck-building.",
   "studio": "いとこん",
-  "linksChecked": "2026-12-21",
+  "linksChecked": "2026-12-28",
   "psChecked": "2026-12-28"
  },
  {
@@ -358,7 +358,7 @@
   "artChecked": "2026-12-19",
   "summary": "O \"Vivid World\" é o um título completamente novo, sequência do aclamado \"Vivid Night\", um roguelike com formação de party.",
   "studio": "Asobism.Co.,Ltd",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-28"
  },
  {
   "title": "Armatus",
@@ -1501,7 +1501,7 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · Entergram",
   "artChecked": "2026-12-27",
-  "linksChecked": "2026-12-21",
+  "linksChecked": "2026-12-28",
   "psChecked": "2026-12-22"
  },
  {
@@ -1511,8 +1511,11 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Plataforma · Dream Potion Games, Resistance Studio",
   "artChecked": "2026-12-27",
-  "linksChecked": "2026-12-21",
-  "psChecked": "2026-12-22"
+  "linksChecked": "2026-12-28",
+  "psChecked": "2026-12-22",
+  "stores": {
+   "Switch": "https://www.nintendo.com/pt-br/store/products/mago-hyperdelicious-edition-switch/"
+  }
  },
  {
   "title": "Metroid Ravenous",
@@ -1528,7 +1531,7 @@
   "stores": {
    "Switch 2": "https://www.nintendo.com/pt-br/store/products/metroid-ravenous-switch-2/"
   },
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-28"
  },
  {
   "title": "Mirth Island",
@@ -1549,7 +1552,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/mirth-island/9PM7CJHG3KTF",
    "Switch": "https://www.nintendo.com/pt-br/store/products/mirth-island-switch/"
   },
-  "linksChecked": "2026-12-21",
+  "linksChecked": "2026-12-28",
   "psChecked": "2026-12-22"
  },
  {
@@ -1559,7 +1562,7 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Visual novel · iMel",
   "artChecked": "2026-12-27",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-28"
  },
  {
   "title": "Taito Milestones 5 (JP)",
@@ -1568,7 +1571,7 @@
   "url": "https://en.wikipedia.org/wiki/Taito#Compilations",
   "context": "Shoot 'em up · Hamster Corporation",
   "artChecked": "2026-12-27",
-  "linksChecked": "2026-12-21"
+  "linksChecked": "2026-12-28"
  },
  {
   "title": "Tropico 7",
@@ -1588,7 +1591,7 @@
   "stores": {
    "PS5": "https://store.playstation.com/pt-br/product/EP4365-PPSA39307_00-00000000TROPICO7"
   },
-  "linksChecked": "2026-12-21",
+  "linksChecked": "2026-12-28",
   "psChecked": "2026-12-22"
  },
  {
@@ -1625,7 +1628,7 @@
   "stores": {
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/warhammer-40-000-dark-heresy/9P1J4TL3M04Q"
   },
-  "linksChecked": "2026-12-21",
+  "linksChecked": "2026-12-28",
   "psChecked": "2026-12-22"
  },
  {
