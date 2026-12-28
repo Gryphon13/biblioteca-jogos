@@ -1511,11 +1511,11 @@
   "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
   "context": "Plataforma · Dream Potion Games, Resistance Studio",
   "artChecked": "2026-12-27",
-  "linksChecked": "2026-12-28",
-  "psChecked": "2026-12-22",
   "stores": {
    "Switch": "https://www.nintendo.com/pt-br/store/products/mago-hyperdelicious-edition-switch/"
-  }
+  },
+  "linksChecked": "2026-12-28",
+  "psChecked": "2026-12-22"
  },
  {
   "title": "Metroid Ravenous",
