@@ -29,6 +29,7 @@ Se precisar de ajuda, procure quem mantém o site ou abra a conversa do projeto 
 - **Anotação de jogo perdida.** Preserve o que aparece em cada aparelho e os ZIPs datados anteriores à perda. Abra uma cópia de `Jogos.csv` e procure **Anotações** na linha do jogo e console certos. Compare com a ficha atual antes de recuperar só o trecho perdido. Se o jogo já estava excluído, a manutenção pode procurar o mesmo identificador em `games` de `universo.json` e conferir `data.notes`. Um texto que só estava no aparelho ainda não entrou no ZIP.
 - **Texto de uma ficha.** Em `Todas-as-fichas.csv`, procure o título e confira a edição. Veja as colunas **Descrição** e **Anotações**. A planilha também inclui rascunhos.
 - **Ensaio do Contraponto.** Em `Contraponto.csv`, procure o título e compare **Original** e **Ampliação**. Para consultar versões anteriores, peça ajuda para localizar o mesmo ID em `cp_history` dentro de `universo.json`.
+- **Story do acervo.** Procure primeiro em **Central editorial → Todas** pelo título da obra. Se a pauta salva sumiu, peça ajuda para procurar em `universo.json`, em `data.ug_divulgacao`, a pauta com `content.storyOnly` verdadeiro. Consulte `content.items` e, se houver, `content.intro`. A cópia contém os textos e as fotos reduzidas que estavam salvos naquela data. Guarde os arquivos originais separadamente.
 - **Apóstrofo no início do texto.** As planilhas podem mostrar um apóstrofo extra antes de `-`, `=`, `+` ou `@`. Essa proteção evita que o programa trate o texto como fórmula. Se tiver dúvida ao copiar, confira o original em `universo.json`, que preserva o texto sem essa proteção.
 - **Texto ainda no aparelho.** Volte à mesma conta, no mesmo navegador e aparelho. Confira a recuperação local, revisões e rascunhos. Compare antes de aceitar uma versão. A publicação pode ser mais antiga que a edição em andamento.
 - **Para assistência:** localizar o identificador em cópia privada, comparar datas e versões com o registro atual e testar a correção isolada. Recuperar só o registro atingido, com autorização e uma cópia anterior. Não importar tudo para recuperar uma única nota.
@@ -200,6 +201,7 @@ Após recuperar o acesso ou trocar de aparelho, compare os prazos confirmados co
 - Contas, lista de leitores, comentários e contribuições de terceiros, destinatários, recibos de entrega e o campo `audience` da Carta. As respostas do próprio autor podem constar sem a mensagem do leitor.
 - Medições de audiência, cliques dos atalhos, preços coletados e seu histórico.
 - Arquivos temporários do espaço privado `ug-posts`, além de `result`, `media_id`, `container` e `files` de `ug_envios`. As capas de `covers` entram no ZIP.
+- Comprovantes de e-mail do Story em `ug_story_email`. Depois de uma recuperação, confira a caixa editorial e o próprio Instagram antes de reenviar ou marcar como publicado.
 - Prévias de `ug_preview_cards`. As geradas podem ser refeitas. Guarde à parte eventuais ajustes manuais.
 
 Confira o histórico na plataforma antes de repetir qualquer ação. A lista de exclusões justificadas das tabelas fica no [teste de colunas](../tests/colunas.mjs).
@@ -231,6 +233,12 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 5. Confira `git status --short`, `git diff --check` e as alterações selecionadas com `git diff --cached`. Inclua só os arquivos revisados. Confirme a identidade pública do autor e o endereço privado de commits do GitHub. Não inclua ZIP, credenciais, textos privados ou dados de leitores. Com autorização para publicar, envie a revisão testada para `main`. A [Verificação isolada](../.github/workflows/verificacao.yml) roda a bateria de testes do script em propostas de alteração e envios a `main`. Ela não roda os navegadores nem lê o ZIP privado. Aguarde o resultado e confira separadamente a publicação do Pages.
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
+
+### Atualizar da ug168 para a ug169
+
+1. Não há mudança de esquema. Em ambiente descartável, salve uma sequência com fotos fictícias. Confira a presença do conteúdo privado na cópia e a ausência de acesso para visitante e outra conta. Simule uma revisão vencida, o envio de um e-mail com as artes em ordem e o registro manual. Confirme que não há publicação pela Meta.
+2. Com autorização, implante primeiro `ug-instagram` com [story-pack.js](../supabase/functions/ug-instagram/story-pack.js) e as demais dependências. Confira os arquivos, a autenticação e os testes antes de publicar a interface. Atualize abas antigas antes de abrir a Central.
+3. Para desfazer, preserve os rascunhos e suspenda a edição das sequências. A interface da ug168 não reconhece esse formato. Mantenha no servidor o bloqueio de envio delas como Feed até uma versão compatível estar disponível. Não remova a marca `storyOnly` dos registros.
 
 ### Atualizar da ug167 para a ug168
 

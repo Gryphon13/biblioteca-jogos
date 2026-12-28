@@ -125,6 +125,19 @@ try{
     insert into ug_divulgacao(id,content,status)
     values('sem-data','{"headline":"Sem data","section":"#biblioteca"}','approved')`);
   assert.equal((await one("select ug_feed_queue('sem-data',1,now(),array['teste.jpg'],false) ok")).ok,false);
+  // Stories independentes não têm destino de campanha. O servidor só usa
+  // as fichas públicas individuais, sem criar atalhos com títulos privados.
+  await db.exec(`reset role;
+    insert into ug_divulgacao(id,content) values('story-teste',
+      '{"storyOnly":true,"headline":"Story reservado","items":[{"id":"lp-a","title":"Um disco"}]}');
+    update ug_divulgacao set status='approved' where id='story-teste';`);
+  assert.equal(await one("select slug from ug_links where origin='post:story-teste'"),undefined);
+  assert.doesNotMatch(JSON.stringify(await one("select ng_public_cards()")),/Story reservado|story-teste/);
+  const story=await one("select revision from ug_divulgacao where id='story-teste'");
+  assert.equal((await one("select ug_reservar_story('story-teste',$1) ok",[story.revision])).ok,true);
+  assert.equal((await one("select ug_reservar_story('story-teste',$1) ok",[story.revision])).ok,false);
+  assert.equal((await one("select ug_feed_manual('story-teste',$1,null,'solo') rev",[story.revision])).rev,story.revision);
+  assert.deepEqual(await one("select state,manual,link from ug_envios where post='story-teste'"),{state:'sent',manual:true,link:null});
   assert.deepEqual(unexpected,[]);
   console.log('Instagram · revisão, aprovação, conflito de edição e revalidação na execução OK');
 }finally{

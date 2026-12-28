@@ -22,7 +22,7 @@ let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug168';
-import {mountStudio} from './divulgacao.js?v=ug168';
+import {mountStudio} from './divulgacao.js?v=ug169';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug168';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
@@ -1095,7 +1095,7 @@ function paint(){
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/carta')&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),games:allGames,reference:w=>referenceScore(w,false,true)});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),storyWorks:()=>isAdmin()?works:[],games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
   if(screen==='extras')return extra.archive();
@@ -1485,10 +1485,23 @@ function openWork(id,count=true){
       await saved('Avaliação salva.',true,viewing);
     },viewing);
   }
-  discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind);
+  const canPrepare=reading.includes(w.kind)||onScreen(w.kind)||['LP','Board game','RPG de mesa','Game','Indie'].includes(w.kind);
+  discussion($('#ug-body'),w.kind==='Game'?gameKey(w.title):id,w.title,w.kind,canPrepare?{id}:null);
 }
 const workInvite=(id,title)=>id===indie.id?'Curte jogo de cartas? Dá uma olhada no No Dawn. Encontra lá no Grifo.':title+' · Encontra lá no Grifo.';
-export function discussion(parent,id,title,kind){
+async function prepareStory(detail){
+  if(!isAdmin()||!mayLeave($('#ug-modal'))||!mayLeave($('#info')))return;
+  // Uma ficha pode abrir outra. Só a última janela a fechar consome a entrada do histórico.
+  const origin=location.hash;
+  const closed=history.state?.ugDialog&&new Promise(resolve=>window.addEventListener('popstate',resolve,{once:true}));
+  $('#info').close();
+  close();
+  if(closed)await closed;
+  // Em links diretos o Voltar da janela normaliza #obra/ para a seção da ficha.
+  if(!isAdmin()||history.state?.ugDialog||location.hash!==origin&&!origin.startsWith('#obra/'))return;
+  window.dispatchEvent(new CustomEvent('ug-prepare-story',{detail}));
+}
+export function discussion(parent,id,title,kind,story){
   const section=document.createElement('div');
   section.className='ug-talk';
   section.innerHTML=`${kind==='Game'?groupComment(id):''}<h3>Comunidade</h3>${!app.user()&&!window.APP_CONFIG.communityEmail?'<small>Prévia · envios restritos à equipe</small>':''}<p>${communityScore(id)}</p><button class="tool" data-review>Avaliar e comentar</button>
@@ -1508,23 +1521,34 @@ export function discussion(parent,id,title,kind){
   extra.refresh=()=>extra.innerHTML=explore(id,title);
   extra.refresh();
   section.prepend(extra);
-  if(findWork(id)?.published||kind==='Game'&&allGames().some(g=>g.id===id)){
+  const shareable=findWork(id)?.published||kind==='Game'&&allGames().some(g=>g.id===id);
+  const prepare=story&&isAdmin()&&!document.body.classList.contains('ug-public-look');
+  parent.querySelector(':scope > .ug-share')?.remove();
+  if(shareable||prepare){
     const grifo=picks.find(p=>p.id&&(p.work_id===id||kind==='Game'&&byId(p.work_id)?.kind==='Game'&&gameKey(byId(p.work_id).title)===id));
     const actions=document.createElement('div');
     actions.className='ug-actions ug-share';
-    actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',workInvite(id,title),'work');
-    if(grifo){
+    if(shareable)actions.innerHTML=shareButton(pageURL('obra/'+encodeURIComponent(id)),title,'Compartilhar ficha',workInvite(id,title),'work');
+    if(prepare){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='tool';
+      button.dataset.prepareStory='';
+      button.textContent='Preparar Story';
+      button.onclick=()=>prepareStory(story);
+      actions.append(button);
+    }
+    if(shareable&&grifo){
       const entry=document.createElement('a');
       entry.className='ug-link';entry.href='#escolhas/'+encodeURIComponent(grifo.id);
       entry.textContent='Grifo nosso · '+date(grifo.picked_at)+' →';
       entry.onclick=()=>{$('#info').close();close()};
       actions.append(entry);
     }
-    parent.querySelector(':scope > .ug-share')?.remove();
     parent.prepend(actions);
   }
   attachVideos(section,{...byId(id),id,title,kind},app,()=>feed);
-  section.refresh=()=>{section.remove();discussion(parent,id,title,kind)};
+  section.refresh=()=>{section.remove();discussion(parent,id,title,kind,story)};
   parent.append(section);
 }
 function community(){

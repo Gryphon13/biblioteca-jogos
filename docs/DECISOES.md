@@ -146,6 +146,14 @@ Em 28/12/2026, Fábio aprovou os ajustes da auditoria da ug167.
 | UG-047 | Proteger o primeiro salvamento de um ensaio ou Grifo nosso mesmo quando o banco grava e a confirmação se perde. Antes de substituir uma versão divergente, mostrar o que mudou. | Complementa UG-021 e UG-034. Simular a perda da resposta, continuar digitando e recuperar a cópia. Conferir que existe um único rascunho e que uma aba antiga não confirma o trabalho de outra. |
 | UG-048 | Distinguir falta de exemplar, busca inconclusiva e falha de consulta. Conservar o histórico de preços. | Evitar alarmes falsos e preservar o aviso único do De olho. Simular uma loja sem estoque, uma busca ambígua e a interrupção ao abrir a página do produto. A última cotação ainda válida pode continuar visível sem disparar o aviso naquela falha. |
 
+## Deliberação da ug169
+
+Em 28/12/2026, Fábio decidiu que pode mostrar uma aquisição ou um momento de uso da coleção sem preparar uma publicação para o Feed.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-049 | Oferecer o Story do acervo na ficha e na Central, com revisão própria, foto pessoal opcional e publicação manual. Uma sequência pode ter até cinco obras e uma abertura. Preparar um carrossel a partir dela cria outra pauta. | Complementa UG-004, UG-013, UG-015, UG-018 e UG-021. Uma aquisição não implica recomendação. Conferir no [manual](MANUAL.md#preparar-um-story-do-acervo) e em simulação que a capa da ficha não muda, a foto reduzida fica no rascunho privado e no backup, a revisão do Story dispensa o Feed e só obras públicas recebem links. Conferir a ordem no e-mail e registrar a publicação separadamente. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

@@ -1,6 +1,7 @@
 import {publishedLink,needsPostLink} from './story-link.js';
 import {picture} from './pictures.js';
 import {withMusic,postLink,kit,validPages} from './kit.js';
+import {storyFrames,verticalPages,storyLinks,storyMail} from './story-pack.js';
 import {continuationWarning} from './continuacao.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
 // O endereço do perfil é fixo. As credenciais ficam nos segredos da função.
@@ -11,6 +12,7 @@ const ownerId='e5723e52-41e4-46cd-85cb-37ae533251d4';
 const host='https://graph.facebook.com/v25.0/';
 const checkCaption=content=>check((content.caption.match(/[#＃][\p{L}\p{M}\p{N}_]+/gu)?.length||0)<=5,'Use até 5 hashtags na legenda do feed.');
 function checkMeta(content){
+  check(!content.storyOnly,'O Story avulso é publicado manualmente no Instagram.');
   checkCaption(content);
   // A fila sempre usa a Meta, independentemente do formato salvo pela tela.
   const warning=continuationWarning({...content,delivery:'automatic'});
@@ -107,6 +109,42 @@ async function notice(subject,content,route='divulgacao',attachment){
     attachment,textContent:route?content+'\n\nhttps://www.universogryphon.com.br/#'+route:content
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
+}
+async function availableStoryMail(){
+  const key=env('CP_BREVO_KEY');
+  if(!key)return false;
+  // Mesma margem diária da Carta. Uma sequência inteira consome um e-mail.
+  const r=await fetch('https://api.brevo.com/v3/smtp/statistics/aggregatedReport?days=1',{
+    headers:{'api-key':key},redirect:'error',signal:AbortSignal.timeout(7000)});
+  if(!r.ok)return false;
+  const {requests}=await r.json();
+  return Number.isSafeInteger(requests)&&requests>=0&&requests<300;
+}
+async function independentStory(data,filter){
+  const source='ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=eq.approved';
+  const [row]=await db(source);
+  const frames=row?.approved_at&&storyFrames(row.content);
+  check(frames,'Salve e revise a versão atual do Story.');
+  const preview=data.action==='storyLinks';
+  if(!preview){
+    check(verticalPages(data.pages,frames.length),'Confira todas as imagens do Story em 1080 × 1920.');
+    check(await availableStoryMail().catch(()=>false),'Cota de e-mail indisponível ou esgotada. Tente novamente mais tarde.');
+  }
+  const links=await storyLinks(row.content,db);
+  if(preview)return reply({links});
+  const pack=storyMail(row.content,frames,data.pages,links);
+  const reserved=await db('rpc/ug_reservar_story','POST',{p:data.id,v:data.revision});
+  check(reserved,'A versão mudou ou já foi solicitada. Confira a pauta e aguarde um minuto antes de reenviar.');
+  // A reserva compartilhada também aceita rascunhos do Contraponto. Aqui, só a
+  // versão aprovada ainda vigente pode sair, mesmo com demora nas consultas.
+  const [confirmed]=await db(source+'&select=approved_at');
+  check(confirmed?.approved_at,'A revisão mudou. Reabra a pauta antes de enviar.');
+  const heading=[...row.content.headline];
+  const subject=heading.length>120?heading.slice(0,119).join('')+'…':row.content.headline;
+  await notice(subject+(frames.length===1?' · Story':' · Stories')+' para o Instagram',pack.body,null,pack.attachment);
+  const accepted=new Date().toISOString();
+  const saved=await db('ug_story_email'+filter,'PATCH',{accepted}).catch(()=>[]);
+  return reply({accepted,links,recorded:saved.length===1});
 }
 async function maintenance(reading=false){
   const now=Date.now(),path=reading?'ug_ig_access?profile=eq.fabiosouza.psi':accessPath;
@@ -247,12 +285,21 @@ async function action(req){
   if(data.action==='status'){await account();return reply({ok:true})}
   check(/^[a-z0-9-]{1,80}$/.test(data.id)&&Number.isInteger(data.revision),'Versão inválida.');
   const filter='?post=eq.'+data.id+'&revision=eq.'+data.revision;
+  if(data.action==='storyPack'||data.action==='storyLinks')return independentStory(data,filter);
   if(data.action==='cancel'){
     const [job]=await db('ug_envios'+filter+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
     check(job,'Agendamento indisponível ou envio já iniciado.');
     await cleanup(job.files);return reply({ok:true});
   }
   const validCollab=value=>['solo','pending','confirmed'].includes(value);
+  if(data.action==='manual'||data.action==='collaboration'){
+    // O estado da colaboração pode pertencer a uma revisão anterior do Feed.
+    const revision=data.action==='manual'?'&revision=eq.'+data.revision:'';
+    const [row]=await db('ug_divulgacao?id=eq.'+data.id+revision+'&select=status,approved_at,storyOnly:content->storyOnly');
+    check(row,'A versão mudou. Reabra a pauta.');
+    if(row.storyOnly)check(data.action==='manual'&&row.status==='approved'&&row.approved_at&&
+        !data.link&&(!data.collaboration||data.collaboration==='solo'),'Registre apenas o Story aprovado, sem colaboração ou link de Feed.');
+  }
   if(data.action==='collaboration'){
     check(validCollab(data.previous)&&validCollab(data.collaboration),'Confira o estado da colaboração.');
     const [record]=await db('ug_envios'+filter+'&state=eq.sent&collaboration=eq.'+data.previous,'PATCH',{collaboration:data.collaboration});
@@ -272,6 +319,7 @@ async function action(req){
     const story=data.action==='story';
     const [row]=await db('ug_divulgacao?id=eq.'+data.id+'&revision=eq.'+data.revision+'&status=in.(draft,approved)');
     check(row,'Salve a versão atual antes de enviar por e-mail.');
+    check(!row.content.storyOnly,'Use Receber Story na pauta avulsa.');
     if(!story)checkCaption(row.content);
     let shortcut=null;
     if(story){

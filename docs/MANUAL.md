@@ -12,6 +12,7 @@ Quer descobrir um disco ou achar um jogo? Comece pela lupa. Quer cuidar da cole�
 - [Escolher o que aparece na capa](#escolher-o-que-aparece-na-capa)
 - [Criar e publicar um Grifo nosso](#criar-um-grifo-nosso)
 - [Escrever um Extra ou um ensaio](#escrever-um-extra-ou-um-ensaio)
+- [Preparar um Story do acervo](#preparar-um-story-do-acervo)
 - [Preparar o Instagram e o WhatsApp](#preparar-o-instagram-e-o-whatsapp)
 - [Resolver um conflito entre abas](#conflito-entre-abas)
 - [Mac perdido ou roubado](RECUPERACAO.md#se-o-mac-for-perdido-ou-roubado)
@@ -181,7 +182,31 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 3. Toque em **Copiar texto**, cole no grupo e confira título e imagem antes de enviar. Se a prévia estiver em preparação, espere alguns minutos e toque em **Tentar novamente**.
 4. Se continuar sem prévia, confirme que o ensaio está publicado. Abra a leitura pública e teste **Compartilhar**. Não copie um endereço com `#contraponto/ler/` ou um atalho provisório `ler-` seguido de oito letras ou números. Se ainda faltar a imagem, guarde a mensagem e peça ao Codex para conferir a prévia, informando o título do ensaio e o horário da tentativa.
 
+## Preparar um Story do acervo
+
+Chegou um disco e você quer mostrar a foto dele na vitrola? Dá para preparar só a imagem vertical, sem criar um post para o Feed.
+
+1. Entre na conta do proprietário. Abra a ficha da obra e toque em **Preparar Story**. Outro caminho é **Curadoria → Central editorial → + Criar → Story do acervo**. Nesse caso, selecione o **Quadro** correspondente, por exemplo **Na vitrola** para um LP. Procure a obra e confira a edição.
+2. Use a capa ou toque em **Minha fotografia**. Escolha a foto no aparelho. Em **Enquadramento**, ajuste o zoom e a posição. **Usar capa da ficha** desfaz a troca na arte. A capa do acervo permanece a mesma.
+3. Em **Chamada**, escolha uma frase, **Escrever a minha** ou **Sem chamada**. Se quiser, ajuste o título e a edição em **Dados da arte**. A chamada aceita 40 caracteres. **Texto na arte** aparece na imagem e aceita até 140 caracteres em seis linhas não vazias. A **Legenda** de até 90 caracteres acompanha a imagem no e-mail para você copiar.
+4. Para mostrar mais de uma obra, toque em **＋ Outra obra**. Busque a próxima pelo título ou autor. Você pode reunir até cinco. Para começar com uma foto de todas juntas, abra **Sequência → ＋ Abertura com foto** e escolha a imagem em **Minha fotografia**. Três discos e uma abertura dão quatro Stories.
+5. Passe por **Anterior** e **Próximo**. Confira as fotos, os textos e a ordem. Em **Sequência**, use **Mover antes** ou **Mover depois** para trocar a posição da obra. Toque em **Salvar rascunho** e aguarde a confirmação.
+6. Toque em **Revisar Story**. Confira todas as imagens e legendas antes de tocar em **Aprovar Story** e confirmar. A aprovação vale para essa sequência e não envia nada. Depois dela, use **Copiar legenda** ou **Copiar link da ficha** quando disponíveis.
+7. Toque em **Receber no iPhone** e confirme. Você recebe um único e-mail na caixa editorial com as imagens numeradas na ordem, as legendas e os links disponíveis. A abertura e as fichas privadas ficam sem link. Confira o e-mail antes de repetir o pedido. Se a cota de e-mail estiver indisponível, aguarde e tente mais tarde.
+8. Salve os anexos em **Fotos**. No Instagram, confira o perfil, abra **Story** e selecione os arquivos em ordem. Em cada imagem com endereço, toque em **Figurinhas → Link** e cole o link do mesmo número. Confira o destino e publique quando quiser.
+9. Depois de postar, volte à pauta na Central e toque em **Já publiquei**. Confirme para registrar em **Publicados**. O registro não envia uma segunda vez.
+
+**Quer fazer um ajuste?** Antes de publicar, toque em **Voltar a rascunho**, confirme, edite, salve e faça a revisão de novo. Para aproveitar o material outra vez, use **Mais opções → Reutilizar**. Para desenvolver o assunto no Feed, escolha **Mais opções → Preparar carrossel**, confirme, confira o recorte das fotos e salve a nova pauta. Cada cópia precisa de revisão própria.
+
+**Quer guardar para depois?** Em uma pauta salva e ainda sem publicação registrada, abra **Mais opções → Arquivar**. Para retomar, procure em **Arquivados** e use **Mais opções → Restaurar rascunho**.
+
+**Se outra aba salvou antes**, abra **Comparar versões**. Use **Salvar como outro rascunho** para preservar as fotos e os textos desta aba. **Copiar meus textos** guarda só as palavras. **Reabrir versão salva** descarta as mudanças desta aba após sua confirmação.
+
+**Guarde as fotos originais.** A Central guarda uma cópia reduzida na pauta privada, sem os dados de localização do arquivo. Confira também o que aparece na foto, como uma etiqueta de entrega ou um reflexo.
+
 ## Preparar o Instagram e o WhatsApp
+
+Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical com itens da coleção, use [Story do acervo](#preparar-um-story-do-acervo).
 
 1. Abra **Curadoria → Central editorial**. Para localizar uma pauta, escolha **Todas** e digite parte do título. Para criar uma nova, toque em **+ Criar**. Uma sugestão precisa ser salva para virar rascunho.
 
@@ -221,6 +246,8 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 ### Conflito entre abas
 
 A pauta de divulgação e a legenda do Story **não têm cópia de recuperação neste aparelho**. Se a gravação falhar, deixe a aba aberta. Copie cada texto para uma nota privada antes de recarregar. Uma sugestão também pode ter sido salva por outra aba.
+
+**No Story do acervo**, se outra aba já mudou a pauta, escolha **Salvar como outro rascunho** para preservar a sua edição. Confira as duas em **Todas**. **Reabrir versão salva** pede confirmação para descartar as alterações desta aba. Siga os passos abaixo para as pautas com Feed.
 
 1. Deixe a tela aberta e toque em **Comparar versões**. No Feed, leia **Diferenças entre as versões**. A lista inclui mudanças das duas abas. No Story, compare as duas legendas. Compare **Nesta aba** com **Versão salva**.
 2. Use **Copiar meus textos** ou **Copiar minha legenda**. Cole em uma nota privada, confira a cópia e anote também mudanças de ordem, imagens e horários. Se editou o Feed e o Story, guarde os dois antes de sair.

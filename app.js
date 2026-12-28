@@ -6,8 +6,8 @@ import {gamePriorities,choices,selectionLink,shareList,selectedIds,clearSelectio
 import {marketDetail,badge as priceBadge,marketFilter,meets,catalogGames} from './acervo.js?v=ug168';
 import {startVisits,trackOpen} from './audiencia.js?v=ug167';
 import {label as colorLabel,tintSelect} from './classificacoes.js?v=ios67';
-import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug168';
-import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug168';
+import {gameData,startPortal,libraryState,scores,scoreHtml,detailLinks,recommendations} from './portal.js?v=ug169';
+import {setupUniverse, finishGameLoad, openLinkedWork, discussion, updateUniverse, resumeParticipation, gameKey, titleCount, miraButton} from './universo.js?v=ug169';
 const STORE_KEY = 'biblioteca-jogos-v1';
 const SESSION_KEY = 'biblioteca-jogos-session-v1';
 const THEME_KEY = 'biblioteca-jogos-theme-v1';
@@ -385,7 +385,8 @@ function showDetails({primary,versions},refresh=false){
     return `<section><strong>${consoleLabels(v).map(colorLabel).join(' / ')} · ${escapeHtml(meta.join(' · '))}</strong>${scoreHtml(v,true)}${trophyHtml(v)}${ownerAccess&&v.notes?`<p>${escapeHtml(v.notes)}</p>`:''}${ownerAccess?`<button class="ghost-button" data-edit="${v.id}">Editar ${consoleFor(v)||'jogo'}</button>`:''}</section>`;
   }).join('');
   $('#info-body').insertAdjacentHTML('beforeend',detailLinks(primary)+marketDetail(primary));
-  discussion($('#info-body'),gameKey(primary.title),primary.title,'Game');
+  const id=gameKey(primary.title);
+  discussion($('#info-body'),id,primary.title,'Game',{id,gameId:primary.id});
   if(!info.open){info.showModal();trackDialog(info)}
   if(!refresh)trackOpen('game',primary.id);
   info.scrollTop=top;

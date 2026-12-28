@@ -1,7 +1,8 @@
+import {mountStory,storyCollection,storyDraft,storyItem} from './story-acervo.js?v=ug169';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug168';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
-import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ios143';
+import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
 import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug167';
 import {publicEdition} from './edicoes.js?v=ios135';
@@ -118,6 +119,12 @@ function warning(data,prices){
   }
   return '';
 }
+// A passagem da ficha à Central fica só na memória da aba, inclusive na prévia privada.
+let pendingStory=null;
+if(typeof window!=='undefined')window.addEventListener('ug-prepare-story',({detail})=>{
+  pendingStory=detail;
+  location.hash='divulgacao';
+});
 export async function mountStudio(root,ctx){
   const {app,request,esc,isAdmin}=ctx;
   root.innerHTML=`<div id="curadoria" class="cr-inner ce-root">${panelHeader()}<div class="cr-layout">${navigation('#divulgacao')}
@@ -179,7 +186,7 @@ export async function mountStudio(root,ctx){
   async function openEntry(id,original=false){
     if(busy||!active())return;
     const seq=++opening;
-    const reopening=current?.id===id&&!!feedConflict;
+    const reopening=current?.id===id&&(!!feedConflict||current.content.storyOnly);
     if(reopening)editor.inert=true;
     const post=saved.find(row=>row.id===id);
     if(post){
@@ -208,7 +215,7 @@ export async function mountStudio(root,ctx){
     if(!active()||busy||seq!==opening)return;
     feedConflict=null;
     edit(id,null,0,original);
-    if(original)format('content');
+    if(original&&!current?.content.storyOnly)format('content');
   }
   const shelf=library($('#ce-index'),ctx,openEntry,filter=>{
     const note=$('#studio-reminders');
@@ -219,7 +226,7 @@ export async function mountStudio(root,ctx){
     opening++;editor.inert=false;openingPost(false);
     feedConflict=storyConflict=null;
     clearTimeout(autosave);dirty=false;storyEdits.clear();loading++;batch=null;current=null;
-    editor.replaceChildren();editor.hidden=true;
+    editor.onclick=null;editor.replaceChildren();editor.hidden=true;
     $('#ce-library').hidden=false;$('#ce-back').hidden=true;$('#ig-history').hidden=false;
     $('#ce-notice').textContent=message;
     list();shelf.refresh();
@@ -231,7 +238,7 @@ export async function mountStudio(root,ctx){
   }
   function beginSave(story=false){
     saving={story,url:location.href,state:window.history.state,top:scrollY};
-    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     controls();
   }
   function finishBusy(message='',failed=false){
@@ -274,8 +281,13 @@ export async function mountStudio(root,ctx){
     if(closed)await closed;
     if(active()&&location.href===url&&!current&&!busy)open();
   }
-  function chooseWork(){
-    ctx.modal('Escolher do acervo',`<div class="ce-create ce-choose">
+  function prepareStory(work){
+    if(!work)return app.toast('Reabra a ficha para preparar o Story.');
+    const draft=storyDraft([storyItem(work)]);
+    ideas.unshift(draft);list();openEntry(draft.id);
+  }
+  function chooseWork(vertical=false){
+    ctx.modal(vertical?'Story do acervo':'Escolher do acervo',`<div class="ce-create ce-choose">
       <label>Quadro<select>${collectionShows.map(([key,kind,,kinds])=>`<option value="${key}">${kind} · ${kinds.join(', ')}</option>`).join('')}</select></label>
       <label>Buscar por título ou autor<input type="search"></label>
       <small>Toque na obra para preparar uma nova pauta. Confira os cartões e salve como rascunho.</small>
@@ -287,7 +299,7 @@ export async function mountStudio(root,ctx){
     function draw(){
       const key=selectShow.value,kinds=collectionShows.find(s=>s[0]===key)[3];
       const search=keyOf(query.value.trim());
-      const pool=key==='game'?ctx.games().filter(w=>!w.private&&!w.game?.private):ctx.works().filter(w=>w.published&&kinds.includes(w.kind));
+      const pool=vertical?storyCollection(ctx).filter(w=>storyItem(w).key===key):key==='game'?ctx.games().filter(w=>!w.private&&!w.game?.private):ctx.works().filter(w=>w.published&&kinds.includes(w.kind));
       const works=pool.filter(w=>w.title&&keyOf(w.title+' '+(w.creator||'')).includes(search))
         .sort((a,b)=>a.title.localeCompare(b.title,'pt-BR',{numeric:true}));
       results.replaceChildren();
@@ -297,6 +309,7 @@ export async function mountStudio(root,ctx){
         const label=[work.title,work.creator||work.game?.console||work.game?.platform].filter(Boolean);
         button.textContent=label.join(' · ');
         button.onclick=()=>afterClosing(button,()=>{
+          if(vertical)return prepareStory(work);
           const draft=chosenDraft(work,today(),ctx.reference);
           ideas.unshift(draft);list();openEntry(draft.id);
         });
@@ -312,10 +325,12 @@ export async function mountStudio(root,ctx){
     ctx.modal('Criar pauta',`<div class="ce-create">
       <a class="tool" href="#painel/grifos">Grifo nosso</a><a class="tool" href="#painel/extra">Grifo Extra</a>
       <a class="tool" href="#contraponto/editar/novo">Contraponto</a><a class="tool" href="#painel/carta">Carta do Grifo</a>
+      <button class="tool" data-story-work>Story do acervo</button>
       <button class="tool" data-choose-work>Escolher do acervo</button>
       <button class="tool" data-ranking-new>Criar ranking</button>
       <button class="tool" data-agenda>Outros quadros e tema da semana</button></div>`);
-    document.querySelector('[data-choose-work]').onclick=chooseWork;
+    document.querySelector('[data-choose-work]').onclick=()=>chooseWork();
+    document.querySelector('[data-story-work]').onclick=()=>chooseWork(true);
     document.querySelector('[data-ranking-new]').onclick=e=>afterClosing(e.currentTarget,()=>$('#new-rank').click());
     document.querySelector('[data-agenda]').onclick=()=>{ctx.close();$('[data-filter=idea]').click();$('#ce-agenda').open=true};
   };
@@ -480,7 +495,7 @@ export async function mountStudio(root,ctx){
     if(!active()||busy||story||job?.state!=='sent'||job.collaboration===collaboration)return;
     if(!confirm('Registrar “'+collabLabels[collaboration]+'” para “'+current.content.headline+'”? Isso só altera o histórico e as estatísticas do site.'))return;
     const msg=$('#ig-message');
-    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     try{
       const result=await instagram({action:'collaboration',id:job.post,revision:job.revision,previous:job.collaboration,collaboration});
       job.collaboration=result.collaboration;
@@ -496,7 +511,7 @@ export async function mountStudio(root,ctx){
     const link=$('#ig-permalink').value.trim();
     const collaboration=$('#ig-actual').value;
     if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'))return;
-    busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
+    busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
     msg.textContent='Registrando no histórico…';
     try{
@@ -523,7 +538,7 @@ export async function mountStudio(root,ctx){
     }
     if(!cancel&&(content.delivery!=='automatic'||current.status!=='approved'))return;
     if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon agora${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
-    busy=true;select.disabled=true;$('fieldset').disabled=true;
+    busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
     try{
       if(cancel)await instagram({action:'cancel',id,revision});
@@ -729,7 +744,7 @@ export async function mountStudio(root,ctx){
     return '';
   }
   function controls(){
-    if(!current||!active())return;
+    if(!current||current.content.storyOnly||!active())return;
     const c=current.content;
     const published=jobFor(current.id)?.state==='sent';
     const grifoNote=c.grifoId&&(!grifoSource?'Conferindo a edição do Grifo nosso…':grifoSource.revision!==c.grifoRevision?'Grifo nosso alterado. Confira a revisão antes de aprovar.':'');
@@ -1246,7 +1261,7 @@ export async function mountStudio(root,ctx){
       ctx.close();
       const msg=$('#ig-message'),reports=[];
       delete msg.dataset.storyWarning;delete msg.dataset.previous;
-      busy=true;select.disabled=true;$('fieldset').disabled=true;controls();
+      busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
       msg.textContent='Preparando as artes…';
       try{
         if(vertical&&!await checkStory(id)){
@@ -1315,6 +1330,32 @@ export async function mountStudio(root,ctx){
     const c=current.content;
     dirty=!!working;page=start;pictures=[];pages=[];story=mode==='story';pictureError=false;
     select.value=id;
+    editor.onclick=null;
+    if(c.storyOnly){
+      $('#ig-history').hidden=true;
+      const target=current;
+      const live=()=>active()&&current===target;
+      return mountStory(editor,current,{
+        ctx,instagram,active:live,posted:jobFor(id)?.state==='sent',
+        receipt:storyKits.find(k=>k.post===id&&k.revision===current.revision)?.accepted,
+        change:value=>{dirty=value},
+        start:saving=>{if(saving)beginSave();else{busy=true;select.disabled=true}},
+        end:finishBusy,
+        update:row=>{
+          saved=[row,...saved.filter(r=>r.id!==row.id)];
+          ideas=ideas.filter(r=>r.id!==row.id);
+          list();app.refreshCounts();
+        },
+        open:row=>{
+          if(row.status==='idea')ideas.unshift(row);
+          dirty=false;list();edit(row.id);
+          if(row.status==='idea')dirty=true;
+        },
+        refresh:()=>openEntry(id),
+        received:(r,accepted)=>{storyKits=[{post:r.id,revision:r.revision,accepted},...storyKits.filter(k=>k.post!==r.id)]},
+        registered:()=>history()
+      });
+    }
     const readonly=current.status==='archived'?'readonly':'';
     const sticker=c.kind==='Contraponto'?(c.music?.title?'Ler com música':'Ler o ensaio'):c.section?.startsWith('#ofertas')?'Ver ofertas':
       c.section==='#games'||c.workId==='no-dawn'?'Conhecer No Dawn':c.section==='#lancamentos'?'Ver agenda':c.workId?'Abrir ficha':'Ver no site';
@@ -1382,7 +1423,7 @@ export async function mountStudio(root,ctx){
       ${c.items.map(i=>`<p>${external(i.url)?`<a href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)} ↗</a>`:esc(i.title)} ${i.price!=null?money(i):''} ${i.low?'· Menor preço observado no site':''}
       ${i.audience?`<br>Metacritic · ${esc(i.platform)} · ${i.score}/100 · Público geral ${i.audience}/10 · base histórica<br><a href="${esc(i.source)}" target="_blank" rel="noopener">Fonte da cena e do resumo ↗</a>`:''}
       ${external(i.meta)?`<br><a href="${esc(i.meta)}" target="_blank" rel="noopener noreferrer">Metacritic · ${esc(i.platform)} · ${esc(i.score)}/100 ↗</a>`:''}</p>`).join('')}
-      <a ${c.grifoId?'hidden':''} class="ug-link" href="${esc(c.section)}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
+      <a ${c.grifoId||!c.section?'hidden':''} class="ug-link" href="${esc(c.section||'')}" target="_blank" rel="noopener">Abrir seção ↗</a></details>
       ${c.extraId?'<details hidden id="extra-review"><summary>Revisar com o texto publicado</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font:inherit"></pre><button type="button" class="tool">Conferi o texto e as artes</button></details>':''}
       </div>
       <div data-feed-only class="gn-actions">${c.grifoId?'<a href="#painel/grifos" class="ug-link">Grifo nosso · Abrir Curadoria</a><button class="tool" id="gn-review" hidden>Comparar revisões</button>':'<button class="tool" id="gn-convert">Criar Grifo nosso com esta pauta</button>'}</div>
@@ -1908,7 +1949,12 @@ export async function mountStudio(root,ctx){
     const requested=takePost();
     box.addEventListener('studio-route',routeStudio);
     list();
-    if(requested&&saved.some(x=>x.id===requested))await openEntry(requested);
+    const via=pendingStory;pendingStory=null;
+    if(via&&!routeId()){
+      const works=storyCollection(ctx);
+      prepareStory(works.find(w=>w.id===via.id&&(!via.gameId||w.game?.id===via.gameId)));
+    }
+    else if(requested&&saved.some(x=>x.id===requested))await openEntry(requested);
     else if(routeId())await routeStudio();
     if(!active())return;
     const [base,psn,xbox,releases,news,assets,articles,stats,rules]=await Promise.all([

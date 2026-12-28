@@ -11,5 +11,6 @@ export function publishedLink(job,post,revision){
   return postLink(job.link)||null;
 }
 export function needsPostLink(content){
-  return !!content.rankingVersion||(!content.workId&&/^#(?:biblioteca|games-biblioteca|livros|colecoes|mesa|indica|inicio)$/.test(content.section));
+  return !!content.rankingVersion||(!content.workId&&(content.fromStory===true||
+    /^#(?:biblioteca|games-biblioteca|livros|colecoes|mesa|indica|inicio)$/.test(content.section)));
 }

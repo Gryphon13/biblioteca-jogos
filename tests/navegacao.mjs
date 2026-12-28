@@ -343,6 +343,10 @@ window.fetch=async (input,opts)=>{
   return Response.json([]);
 };
 `});
+// Isolar a leitura da Carta feita pela lista da Central do teste de confirmação da Carta.
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&story=1#painel/catalogar'});
+await until("location.search.includes('story=1')&&!!document.querySelector('[data-queue=every]')");
+await (await import('./story-interface.js')).exerciseStory({go,click,inspect,until,wait});
 if(process.argv[4]==='auditoria'){
   await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1#divulgacao'});
   await until("!!document.querySelector('#ce-index [data-entry]')");

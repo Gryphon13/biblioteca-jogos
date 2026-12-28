@@ -5,10 +5,12 @@
 ## Imagine que você quer indicar um disco
 
 1. **Você procura o disco** na lupa. A ficha reúne informações do álbum, edições, nota e comentário. Sua coleção e suas indicações podem se sobrepor. É possível indicar algo que você ainda não tem.
-2. **Você decide como falar dele.** Uma frase cabe na Mira. Para contar a história da gravação, abra **Central editorial → + Criar → Escolher do acervo**. Escolha **Na vitrola** e procure o disco pelo nome. Uma descoberta que liga o disco a um jogo pode ganhar um Grifo nosso.
+2. **Você decide como falar dele.** Uma frase cabe na Mira. Para mostrar o disco na vitrola, abra a ficha e toque em [Preparar Story](MANUAL.md#preparar-um-story-do-acervo). Para contar a história da gravação, abra **Central editorial → + Criar → Escolher do acervo**. Escolha **Na vitrola** e procure o disco pelo nome. Uma descoberta que liga o disco a um jogo pode ganhar um Grifo nosso.
 3. **Você salva o trabalho.** Um rascunho salvo na sua conta pode ser retomado em outro aparelho. Se a conexão caiu e só existe uma cópia local, volte ao aparelho onde escreveu. Não limpe o navegador.
 4. **Você decide se o leitor já pode ver.** No Grifo nosso, publicar cria uma versão pública. É possível preparar a próxima revisão sem alterar a que está no ar.
 5. **Você escolhe onde divulgar.** A Central aproveita as imagens e o texto para montar o carrossel. Você pode adaptar a legenda sem reescrever o original. Publicar no site, publicar no Instagram e enviar uma Carta são decisões separadas.
+
+**Se chegaram três discos**, você pode usar uma foto dos três para abrir a sequência e escolher uma foto para cada disco. A revisão do Story já basta. Quando você confirma o pedido, um único e-mail leva as quatro imagens e o endereço de cada ficha pública. O Instagram só recebe o que você postar lá. Se depois decidir fazer um carrossel, ele começa em outra pauta, com revisão própria.
 
 Se você **mudar só o lembrete**, a pauta mantém a aprovação. Se editar o texto ou a arte, volte a conferir o material. O relógio da Central usa a hora de Brasília e nunca dispara uma publicação.
 
@@ -90,7 +92,9 @@ Ao colar um link, o WhatsApp tenta ler o título e a imagem disponíveis naquele
 
 ### Quando duas pessoas ou aparelhos editam a mesma pauta
 
-A Central compara a versão aberta com a salva ao gravar, inclusive na primeira gravação de uma sugestão. Se os dados forem iguais, a gravação pode ser reconhecida sem criar outra versão. A legenda do Story é independente do Feed. Se houver conflito, mantenha a tela aberta e use **Comparar versões**. Antes de reabrir, preserve cada texto em uma nota privada. Uma falha ao consultar a legenda do Story impede usá-la como se nunca tivesse sido salva.
+A Central compara a versão aberta com a salva ao gravar, inclusive na primeira gravação de uma sugestão. Se os dados forem iguais, a gravação pode ser reconhecida sem criar outra versão. No **Story do acervo**, as fotos e as legendas são salvas junto com a sequência. Se outra aba já mudou a pauta, preserve a sua versão antes de reabrir.
+
+Nas pautas com **Feed**, a legenda do Story é independente. Se houver conflito, mantenha a tela aberta e use **Comparar versões**. Antes de reabrir, preserve cada texto em uma nota privada. Uma falha ao consultar a legenda do Story impede usá-la como se nunca tivesse sido salva.
 
 ## Para quem mantém o site
 
@@ -102,6 +106,7 @@ A leitura cotidiana termina aqui. Abaixo ficam o mapa técnico, os responsáveis
 - O [portal](../portal.js) lê as coletas de [edicoes](https://github.com/Gryphon13/biblioteca-jogos/tree/edicoes/data) e tem dados de reserva. [Rotina](../.github/workflows/portal.yml), [planejamento](../scripts/saude.py), [fontes](../scripts/editorias.py), [regras de assunto](../editorial.js). Preços físicos usam `ug_prices`, `ug_market_links` e `ug_watch`. A vitrine [filtra](../mercado.js) registros antigos.
 - `games` mantém as versões e anotações privadas. As estrelas da avaliação são públicas. `game_cards` é a tabela de exposição reduzida. `works` reúne acervo e indicações. [Pilhas](../leituras.js) e versões agrupadas são apresentações. Um total por título pode diferir do total de linhas.
 - [Central](../divulgacao.js), [índice](../central.js), [sugestões](../pauta.js) e [artes](../arte.js) distinguem pauta, mensagem, revisão e envio. `ug_divulgacao` não substitui `ug_envios`. [Grifo nosso](../grifo.js) separa mesa, histórico e publicação. `picks` preserva a seleção inaugural. [Extra](../extra.js) e [Contraponto](../contraponto.js) têm fluxos próprios.
+- O [Story do acervo](../story-acervo.js) guarda a sequência em `ug_divulgacao.content` com `storyOnly` verdadeiro. A [arte vertical](../story-arte.js) mede 1080 × 1920. A função `ug-instagram` confere proprietário, revisão e aprovação antes de atender `storyLinks` e `storyPack`. O [módulo de envio](../supabase/functions/ug-instagram/story-pack.js) usa `ug_linkable` para checar as fichas públicas e dá preferência a `nogrifo.com.br`. A abertura fica sem link. O pedido de e-mail exige cota disponível na Brevo. O aceite em `ug_story_email` e o registro manual em `ug_envios` são independentes.
 - A [Carta](../carta.js) usa edições e histórico privados, contatos na Brevo e referências protegidas no banco. A tela e a função de servidor precisam manter o mesmo [modelo](../carta-layout.js).
 - [Segurança](../SECURITY.md) inclui perfis, exposição de fotos e resposta a incidentes. As definições SQL em [banco](../banco/) não contêm os registros reais de configuração.
 
