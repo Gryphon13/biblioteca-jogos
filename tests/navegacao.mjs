@@ -1,4 +1,5 @@
 import os from 'node:os';
+import {checkAgeColors} from './auditoria.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import fs from 'node:fs/promises';
@@ -479,10 +480,12 @@ await click('#cr-mira fieldset button');
 await click('#cr-mira [data-save]');
 await until("!!window.slot?.length");
 await until("document.querySelector('#cr-mira time.ug-age-old')?.textContent==='Escolhido há 11 dias'");
+await checkAgeColors(inspect,'#cr-mira time.ug-age');
 await go('inicio');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!document.querySelector('.mira img')");
 assert.equal(await inspect("document.querySelectorAll('.mira time.ug-age-old').length"),1);
+await checkAgeColors(inspect,'.mira time.ug-age');
 await click('.mira [data-mira-edit=test]');
 assert.equal(await inspect("document.querySelector('.mira-edit mark').textContent"),'frase');
 assert.equal(await inspect("document.querySelector('.mira-edit .char-count').textContent"),'9 / 400 caracteres');
@@ -991,6 +994,8 @@ const openVideo=async()=>{
 };
 await openVideo();
 assert.ok(await inspect("document.querySelector('.ug-videos time.ug-age-old')?.textContent==='Fixado há 12 dias' && document.querySelector('.news-list time.ug-age:not(.ug-age-old)')?.textContent==='Fixada há 10 dias'"));
+await checkAgeColors(inspect,'.ug-videos time.ug-age');
+await checkAgeColors(inspect,'.news-list time.ug-age');
 const sourceVideo=await inspect("window.links.find(v=>v.slot===1).title");
 await fillText(headline,'Destaque <ao vivo>');
 await click('.mira-edit [data-image-url]');

@@ -169,7 +169,7 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
-| UG-052 | Mostrar só ao dono na capa e na Curadoria os dias de fixação de notícias, vídeos e escolhas explícitas da Mira. A partir do dia 11, usar vermelho e agrupar um único aviso por fixação. Não retirar nada automaticamente. | Contar dias de calendário em Brasília. Preservar a data de cada notícia fixada. Contar os vídeos e escolhas antigas da Mira desde a implantação. Testar edição, troca de ordem, retirada e nova fixação. |
+| UG-052 | Mostrar só ao dono na capa e na Curadoria os dias de fixação de notícias, vídeos e escolhas explícitas da Mira. Usar o dourado do tema até o 10º dia, com tom mais escuro no tema claro. A partir do dia 11, usar vermelho e agrupar um único aviso por fixação. Não retirar nada automaticamente. | Contar dias de calendário em Brasília. Preservar a data de cada notícia fixada. Contar os vídeos e escolhas antigas da Mira desde a implantação. Testar edição, troca de ordem, retirada e nova fixação. |
 | UG-053 | Reservar as 14h de Brasília aos avisos automáticos do site dirigidos a Fábio. Manter imediatos o contato de leitores, acesso à conta e envios pedidos por ele. | Complementa UG-046. Monitorar em segundo plano e testar em simulação o próximo horário antes e depois das 14h. A regra não muda a entrega da Carta aos leitores. |
 
 ## Como acrescentar uma decisão

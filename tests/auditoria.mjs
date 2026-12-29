@@ -456,6 +456,32 @@ async function grifoBar(inspect,root){
       ['.gn-nav','.gn-steps'].every(q=>nav.querySelector(q).scrollWidth<=nav.querySelector(q).clientWidth);
   })()`),'Grifo nosso · controle do último cartão em '+root);
 }
+export async function checkAgeColors(inspect,selector){
+  const colors=await inspect(`(()=>{
+    const root=document.documentElement,original=root.getAttribute('data-theme');
+    const tag=document.querySelector(${JSON.stringify(selector)}),sample=tag.cloneNode(true);
+    tag.after(sample);
+    try{
+      return ['dark','original','console','light'].map(theme=>{
+        root.dataset.theme=theme;
+        return [false,true].map(old=>{
+          sample.classList.toggle('ug-age-old',old);
+          return getComputedStyle(sample).color;
+        });
+      });
+    }finally{
+      sample.remove();
+      if(original===null)root.removeAttribute('data-theme');else root.dataset.theme=original;
+    }
+  })()`);
+  assert.deepEqual(colors,[
+    ['rgb(255, 214, 125)','rgb(255, 153, 159)'],
+    ['rgb(255, 212, 102)','rgb(255, 153, 159)'],
+    ['rgb(255, 215, 126)','rgb(255, 153, 159)'],
+    ['rgb(112, 70, 0)','rgb(158, 20, 40)']
+  ],selector);
+}
+
 async function editorialLayout({inspect,until,go,click,wait}){
   const menu="['.cr-side','.cr-title','.cr-scale'].map(q=>{const b=document.querySelector(q).getBoundingClientRect();return [b.x,b.y,b.width,b.height]}).concat(document.querySelector('.cr-sub').getBoundingClientRect().top)";
   await go('painel/noticias');
@@ -465,6 +491,7 @@ async function editorialLayout({inspect,until,go,click,wait}){
     assert.deepEqual(await inspect(menu),metrics);
     assert.equal(await inspect("document.querySelectorAll('.cr-media time.ug-age').length"),3);
     assert.equal(await inspect("document.querySelectorAll('.cr-media time.ug-age-old').length"),page==='videos'?3:0);
+    await checkAgeColors(inspect,'.cr-media time.ug-age');
     const aligned=await inspect(`(()=>{
       const rows=[...document.querySelectorAll('.cr-media .cr-pin')];
       const bounds=r=>[...r.querySelectorAll('button')].map(b=>b.getBoundingClientRect());
