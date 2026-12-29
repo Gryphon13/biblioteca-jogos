@@ -14,13 +14,18 @@ do $$begin
  assert (select count(*) from private.ug_cover_age where started=(now() at time zone 'America/Sao_Paulo')::date)=3;
  assert not has_function_privilege('anon','public.ug_cover_dates()','execute');
  assert not has_function_privilege('authenticated','public.ug_cover_due(uuid,jsonb)','execute');
+ assert not (select prosecdef from pg_proc where oid='public.ug_cover_dates()'::regprocedure);
+ assert not has_column_privilege('authenticated','private.ug_cover_age','batch','select');
  assert not has_table_privilege('authenticated','private.ug_cover_age','select');
 end$$;
 set local role authenticated;
 set local test.uid='00000000-0000-0000-0000-000000000001';
 do $$begin assert (select count(*) from public.ug_cover_dates())=4; end$$;
 set local test.uid='00000000-0000-0000-0000-000000000099';
-do $$begin assert not exists(select from public.ug_cover_dates()); end$$;
+do $$begin
+ assert not exists(select from public.ug_cover_dates());
+ assert not exists(select item from private.ug_cover_age);
+end$$;
 reset role;
 update private.ug_cover_age set started=(now() at time zone 'America/Sao_Paulo')::date-10 where section='mira';
 update private.ug_cover_age set started=(now() at time zone 'America/Sao_Paulo')::date-12 where section='video';

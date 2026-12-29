@@ -2634,7 +2634,7 @@ end $$;
 revoke all on function private.ug_cover_change() from public, anon, authenticated, service_role;
 
 create or replace function public.ug_cover_dates() returns table(section text,item text,started date)
-language sql stable security definer set search_path = '' as $$
+language sql stable security invoker set search_path = '' as $$
   select a.section,a.item,a.started from private.ug_cover_age a
     where (select private.is_library_owner(auth.uid())) is true
 $$;

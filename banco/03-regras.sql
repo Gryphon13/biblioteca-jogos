@@ -302,6 +302,11 @@ create policy "Somente o dono apaga capas" on storage.objects as RESTRICTIVE for
 create policy "Somente o dono envia capas" on storage.objects as RESTRICTIVE for INSERT to authenticated
   with check (((bucket_id <> 'covers'::text) OR private.is_library_owner(( SELECT auth.uid() AS uid))));
 
+-- A consulta usa as permissões de quem a chama. Nem o dono lê reservas de envio.
+drop policy if exists ug_cover_owner on private.ug_cover_age;
+create policy ug_cover_owner on private.ug_cover_age for select to authenticated
+  using ((select private.is_library_owner(auth.uid())) is true);
+grant select(section,item,started) on private.ug_cover_age to authenticated;
 -- ug171 · ug_set_highlights esvazia todos os slots antes de reordenar os vídeos.
 -- Observar a seleção final da transação, sem reiniciar o prazo de quem ficou.
 drop trigger if exists ug_age_videos on public.ug_editorial_links;

@@ -27,7 +27,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
   await count('pg_proc where pronamespace::regnamespace::text in '+app,117);
-  await count('pg_policies',71);
+  await count('pg_policies',72);
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',34);
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
@@ -325,6 +325,6 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual(await triggers(),installedTriggers);
   await ug170();
   console.log('Story, separação do Feed, retirada da obra e geração preventiva de cartões OK');
-  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 117 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 117 funções, 72 políticas, 34 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }
