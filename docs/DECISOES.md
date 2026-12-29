@@ -163,6 +163,15 @@ Em 28/12/2026, Fábio aprovou as correções de continuidade, privacidade e revi
 | UG-050 | Limpar metadados da foto e da arte do Story no navegador, mantendo a recusa do servidor. Revalidar a visibilidade da obra na conversão em carrossel, na aprovação da pauta vinculada e na consulta dos cartões. Separar o registro de Story dos posts do Feed. | Complementa UG-021 e UG-049. Conferir JPEG do WebKit, anexos na ordem da revisão, recusa de confirmação, ficha retirada e restauração da última cópia de um jogo. |
 | UG-051 | O aviso único de preço de produto físico exige cotação confirmada na rodada. O monitor pode solicitar uma geração preventiva de cartões se confirmar ociosidade e sucesso anterior. | Complementa UG-048. Testar duas consultas sem preço novo e intercalar uma falha de acesso ao GitHub com um incidente real. Não apagar o incidente nem repetir um aviso já entregue. |
 
+## Deliberações da ug171
+
+Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário dos avisos pessoais.
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-052 | Mostrar só ao dono na capa e na Curadoria os dias de fixação de notícias, vídeos e escolhas explícitas da Mira. A partir do dia 11, usar vermelho e agrupar um único aviso por fixação. Não retirar nada automaticamente. | Contar dias de calendário em Brasília. Preservar a data de cada notícia fixada. Contar os vídeos e escolhas antigas da Mira desde a implantação. Testar edição, troca de ordem, retirada e nova fixação. |
+| UG-053 | Reservar as 14h de Brasília aos avisos automáticos do site dirigidos a Fábio. Manter imediatos o contato de leitores, acesso à conta e envios pedidos por ele. | Complementa UG-046. Monitorar em segundo plano e testar em simulação o próximo horário antes e depois das 14h. A regra não muda a entrega da Carta aos leitores. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

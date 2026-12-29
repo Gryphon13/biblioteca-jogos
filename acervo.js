@@ -244,7 +244,7 @@ export function watchList(privateView=false){
   }).sort((a,b)=>Number(!!b.found)-Number(!!a.found));
 
   return `<section class="mk mk-desk"><h2>De olho · ${list.length}</h2><p>${owner()?'Suas metas estão sincronizadas.':'Seus avisos ficam neste navegador.'} ${list.length?'Preços encontrados · '+list.filter(a=>a.found).length:'Abra uma ficha do acervo e toque em De olho para acompanhar.'}</p>${list.map(({a,w,found})=>`<article data-market="${esc(a.key)}"><button data-show-market>${esc(a.title)} ›</button>
-    <small>${esc([a.platform,a.condition,a.target?'Até '+priceText(a.target):'Qualquer promoção',a.notified_at?'E-mail enviado':''].filter(Boolean).join(' · '))}</small>
+    <small>${esc([a.platform,a.condition,a.target?'Até '+priceText(a.target):'Qualquer promoção',a.notified_at?'Aviso solicitado para as 14h':''].filter(Boolean).join(' · '))}</small>
     ${found?url('Preço encontrado · '+priceText(found.price)+' · '+found.shop,found.url):'<small>Nenhuma oferta que atenda à meta agora.</small>'}
     ${watchForm(w||a,a.key)}<small role="status"></small></article>`).join('')}
     ${!privateView?favoriteWorks():''}

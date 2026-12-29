@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {ageTag} from '../tempo-capa.js';
+import {nextNotice,atTwo} from '../supabase/functions/avisos.js';
+const at=stamp=>Date.parse('2026-12-29T'+stamp+'Z');
+assert.match(ageTag('news','2026-12-28',at('02:59')),/Fixada hoje/);
+assert.match(ageTag('news','2026-12-28',at('03:00')),/Fixada há 1 dia</);
+assert.doesNotMatch(ageTag('video','2026-12-19',at('17:00')),/ug-age-old/);
+assert.match(ageTag('video','2026-12-18',at('17:00')),/ug-age-old.*Fixado há 11 dias/);
+assert.match(ageTag('mira','2026-12-18',at('17:00')),/Escolhido há 11 dias/);
+assert.equal(ageTag('mira',null),'');
+assert.deepEqual(nextNotice(at('16:59')),{scheduledAt:'2026-12-29T17:00:00.000Z'});
+assert.deepEqual(nextNotice(at('17:00')), {});
+assert.deepEqual(nextNotice(at('17:01')),{scheduledAt:'2026-12-30T17:00:00.000Z'});
+for(let hour=0;hour<24;hour++)assert.equal(atTwo(at(String(hour).padStart(2,'0')+':00')),hour===17);
+console.log('Capa · dia civil em Brasília, 10/11 dias, horário privado OK');

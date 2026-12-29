@@ -183,10 +183,14 @@ O gerador ignora as fichas que ainda aguardam página de prévia ao escolher cap
 
 Horários previstos em Brasília. Há atrasos possíveis. Conferir [agenda SQL](../banco/04-agenda.sql) e os arquivos de automação antes de atribuir uma falha.
 
-- Portal nos minutos 12 e 42. A rodada de 12 inclui agenda e ofertas rápidas. Catálogos completos têm intervalo próprio. Preços físicos no minuto 17 e monitor no 36.
+- Portal nos minutos 12 e 42. A rodada de 12 inclui agenda e ofertas rápidas. Catálogos completos têm intervalo próprio. Preços físicos no minuto 17 e monitor na hora cheia.
 - Filas de prévias, cartões e Instagram a cada minuto. Lembretes não alimentam publicação automática. A geração principal tem reserva às 01h26 e 13h26. Cartões têm reserva nos minutos 08 e 38.
-- Segunda-feira, conexões às 3h, importação do Contraponto às 9h e resumo às 9h30. Pautas às segundas e quintas às 10h.
+- Segunda-feira, conexões às 3h, importação do Contraponto às 9h e resumo às 14h. Pautas às segundas e quintas às 14h.
 - O [diário](../.github/workflows/historico.yml) está agendado para 00h37. Na amostra da auditoria, foi executado entre 7h31 e 14h40. Não há garantia de horário. Fecha até sete datas por execução a partir da versão registrada na página anterior. Consulte [o que fazer se faltar um dia](RECUPERACAO.md#falta-uma-data-no-diário).
+
+A partir da ug171, os avisos pessoais automáticos são previstos para as **14h de Brasília** (17h UTC). O monitor consulta os serviços a cada hora. Na rodada das 14h ele comunica incidentes persistentes, backup, conexões e lembretes da capa. O Contraponto mantém a verificação da importação a cada 15 minutos e pede o aviso de sincronização às 14h. Preços e avisos automáticos do Instagram usam [o próximo horário](../supabase/functions/avisos.js) na Brevo. O horário de aceitação pode anteceder a entrega. O preço pode ter mudado até lá.
+
+A [migração da capa](../banco/ug171-capa.sql) mantém os dias e as reservas de aviso em uma tabela privada. O gatilho de vídeos observa o fim da transação porque a reordenação libera as posições temporariamente. O lote reúne fixações de 11 dias ou mais sem aviso. Em caso de recusa explícita, o monitor libera a reserva para o dia seguinte. Se o resultado for incerto, mantém a reserva para evitar duplicação. Não repetir o envio sem conferir o histórico da Brevo.
 
 O monitor distingue uma chave recusada pela Brevo de uma conta sem permissão para consultar estatísticas. Confira o painel mesmo que o e-mail não chegue. Atraso e falha de geração seguidos contam como um incidente até a recuperação. Se a Brevo aceitar um aviso e a confirmação se perder, outra tentativa pode repetir o e-mail. Um envio ao Instagram parado por mais de 30 minutos pede conferência do histórico antes de qualquer nova tentativa. Quando a loja devolve uma página sem preço reconhecível, o histórico fica preservado. Se a agenda receber menos da metade dos lançamentos anteriores, a atualização é interrompida para preservar a edição anterior.
 

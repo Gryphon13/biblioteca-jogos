@@ -1,3 +1,4 @@
+import {nextNotice} from '../avisos.js';
 import {current,hit,denied,priceText} from '../../../mercado.js';
 import {sources,parse,seboLink,vinylCatalog,bookBatches,searchPage} from './lojas.js';
 const env=k=>Deno.env.get(k),base=env('SUPABASE_URL'),service=env('SUPABASE_SERVICE_ROLE_KEY');
@@ -144,8 +145,8 @@ async function alerts(watches,items,links,result){
   try{
     const {email}=await api('/auth/v1/admin/users/e5723e52-41e4-46cd-85cb-37ae533251d4');
     const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
-      sender:{name:'Universo Gryphon',email},to:[{email}],subject:'De olho · preço encontrado no seu acervo',
-      textContent:claims.map(c=>c.line).join('\n\n')+'\n\nConfira a edição e o frete na loja. Para criar outro alerta, acesse https://www.universogryphon.com.br/#painel/de-olho'
+      ...nextNotice(),sender:{name:'Universo Gryphon',email},to:[{email}],subject:'De olho · preço encontrado no seu acervo',
+      textContent:'Consulta de '+new Date().toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'})+' (Brasília). O preço pode mudar.\n\n'+claims.map(c=>c.line).join('\n\n')+'\n\nConfira a edição e o frete na loja. Para criar outro alerta, acesse https://www.universogryphon.com.br/#painel/de-olho'
     }),signal:AbortSignal.timeout(12000)});
     if(!r.ok)throw Error();
     result.sent=claims.length;

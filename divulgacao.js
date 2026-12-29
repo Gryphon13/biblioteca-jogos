@@ -1,6 +1,6 @@
-import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug170';
+import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug171';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
-import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug170';
+import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
@@ -9,7 +9,7 @@ import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug170';
 import {libraryTools} from './cartoes.js?v=ug167';
 import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug167';
-import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug170';
+import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug171';
 import {studioLink} from './links.js?v=ug167';
 import {campaign,taggedLink} from './audiencia.js?v=ug167';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';

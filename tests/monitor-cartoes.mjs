@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 // Uma falha de leitura e uma geração com erro são incidentes independentes.
 // Exercita a persistência de "since" e "notified" sem chamar nenhum serviço.
 const originalFetch=globalThis.fetch,notices=[],unexpected=[];
-let handler,last,now,runs;
+const originalNow=Date.now;
+let handler,last,now,runs,claims=0,receipt,due=[],mailCode=200,series;
+Date.now=()=>Date.parse('2026-12-21T17:00Z');
 globalThis.Deno={env:{get:k=>k==='SUPABASE_URL'?'https://teste.invalid':'teste'},serve:f=>handler=f};
 globalThis.fetch=async(url,options={})=>{
   const {hostname,pathname}=new URL(url),json=data=>Response.json(data);
@@ -16,7 +18,7 @@ globalThis.fetch=async(url,options={})=>{
   if(hostname==='api.brevo.com'&&pathname.endsWith('aggregatedReport'))return json({requests:0,delivered:0});
   if(hostname==='api.brevo.com'&&pathname==='/v3/smtp/email'){
     notices.push(JSON.parse(options.body).textContent);
-    return json({});
+    return new Response('{}',{status:mailCode});
   }
   if(hostname==='teste.invalid'){
     if(pathname==='/auth/v1/admin/users/teste')return json({email:'teste@teste.invalid'});
@@ -30,6 +32,10 @@ globalThis.fetch=async(url,options={})=>{
     if(pathname==='/rest/v1/rpc/ng_catalog')return json({links:[]});
     if(pathname==='/rest/v1/rpc/ug_signals')return json({now,cp:{mac:now},backup:{at:now},desk:{},feed:{},mail:{},games:{},
       profiles:{'universo.gryphon':{at:now,state:'valid'},'fabiosouza.psi':{at:now,state:'valid'}}});
+    if(pathname==='/rest/v1/ug_mira')return json([{escolhas:[{id:'series:hq teste'}]}]);
+    if(pathname==='/rest/v1/works')return json([1,2].map(n=>({kind:'HQ',title:'Teste Vol. '+n})));
+    if(pathname==='/rest/v1/rpc/ug_cover_due'){claims++;series=JSON.parse(options.body).series;return json(due)}
+    if(pathname==='/rest/v1/rpc/ug_cover_finish'){receipt=JSON.parse(options.body);return json(true)}
     if(pathname==='/rest/v1/rpc/ug_new_connections')return json(null);
     if(['/rest/v1/rpc/ug_request_check','/rest/v1/rpc/ug_worker_ok','/rest/v1/rpc/ng_go'].includes(pathname))return json(true);
   }
@@ -46,6 +52,11 @@ async function scan(hour,...conclusions){
 }
 try{
   await import('../supabase/functions/ug-monitor/index.js');
+  Date.now=()=>Date.parse('2026-12-21T12:00Z');
+  await scan(0,'success');
+  assert.equal(claims,0);
+  assert.equal(notices.length,0);
+  Date.now=()=>Date.parse('2026-12-21T17:00Z');
   for(const hour of [1,2,3])await scan(hour);
   assert.equal(notices.length,1);
   assert.match(notices[0],/consultar o GitHub/);
@@ -93,8 +104,18 @@ try{
   await scan(23,'success');
   assert.ok(!last.notified.includes('cards'));
   assert.ok(!last.items.since.cards);
+  due=[{section:'news',title:'Fato',days:11},{section:'video',title:'Trailer',days:12},{section:'mira',title:'Livro',days:11}];
+  await scan(24,'success');
+  assert.equal(notices.length,5);
+  assert.match(notices.at(-1),/Fato — há 11 dias.*Trailer — há 12 dias.*Livro — há 11 dias/s);
+  assert.deepEqual(series,{'series:hq teste':'Teste'});
+  assert.equal(receipt.accepted,true);
+  mailCode=429;
+  await scan(25,'success');
+  assert.equal(receipt.accepted,false);
   console.log('Monitor · falha de consulta e erro de geração avisados separadamente em simulação');
 }finally{
+  Date.now=originalNow;
   globalThis.fetch=originalFetch;
   delete globalThis.Deno;
 }

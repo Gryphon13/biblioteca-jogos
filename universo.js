@@ -1,3 +1,4 @@
+import {ageTag,refreshAges} from './tempo-capa.js?v=ug171';
 import {setupGrifo} from './grifo.js?v=ug170';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
@@ -8,23 +9,23 @@ import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug170';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug171';
 import {setupGroups} from './grupos.js?v=ios137';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug167';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug170';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
-import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug170';
+import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,marketFilter,meets,marketFeed,loadMarket} from './acervo.js?v=ug171';
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
 import {noDawn} from './nodawn.js?v=ug166';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
-import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug170';
-import {mountStudio} from './divulgacao.js?v=ug170';
+import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug171';
+import {mountStudio} from './divulgacao.js?v=ug171';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug170';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug171';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
 import {gallery} from './midia.js?v=ug159';
 const $=s=>document.querySelector(s);
@@ -115,6 +116,15 @@ function referenceScore(w,detail=false,raw=false){
   return `<a class="ug-reference-score" href="${href}" target="_blank" rel="noopener noreferrer">${name} · ${value}/${board?10:5}${count} ↗</a>`+
     (detail?`<small>Média dos usuários ${music?'para o álbum':board?'para o jogo':'para a obra'} · ${date(day+'T12:00:00')}</small>`:'');
 }
+let coverDates=new Map();
+const readDates=()=>request('rpc/ug_cover_dates').catch(()=>[]);
+function applyDates(rows){
+  coverDates=new Map((Array.isArray(rows)?rows:[]).map(r=>[r.section+':'+r.item,r.started]));
+}
+function coverAge(section,id){
+  if(!isAdmin()||document.body.classList.contains('ug-public-look'))return '';
+  return ageTag(section,coverDates.get(section+':'+id));
+}
 export async function updateUniverse(){
   const seq=++generation;
   worksLoaded=false;
@@ -130,6 +140,8 @@ export async function updateUniverse(){
   loadColumn().finally(()=>{columnReady=true;updateLetter();refreshSearch?.()});
   refreshBadge(app);
   if(!owner){
+    coverDates.clear();
+    document.querySelectorAll('time.ug-age').forEach(el=>el.remove());
     connections=connections.filter(c=>c.state==='approved');
     works=works.filter(w=>w.published);
     posts=posts.filter(p=>p.approved_at);
@@ -141,9 +153,10 @@ export async function updateUniverse(){
       getAll('ug_connections?select='+(owner?'*':'origin,target,relation,state,modality')+'&order=id').catch(()=>null),
       getAll('ug_linkable?select=id,title,kind,creator&kind='+(owner?'in.(Game,Contraponto)':'eq.Contraponto')+'&order=id').catch(()=>null),
       request('ug_mira?select=escolhas,dismissed,extras&id=eq.1').catch(()=>null),
-      getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null),snapshot]);
+      getAll('ug_editorial_links?select=*&order=date.desc,url').catch(()=>null),snapshot,owner?readDates():[]]);
     references=data[8];
     if(generation!==seq||owner!==isAdmin())return;
+    applyDates(data[9]);
     [works,picks,pins,posts]=data;
     linksReady=Array.isArray(data[7]);
     if(linksReady)links=data[7];
@@ -457,7 +470,7 @@ export const ownerOrder=()=>isAdmin()&&linksReady&&!document.body.classList.cont
 export function mediaControls(item){
   const note=item.annotation;
   return (note?.phrase?`<q class="editor-quote">${marked(note.phrase,note.mark)}</q>`:'')+
-    (ownerOrder()?handle(item.title):'');
+    (ownerOrder()?coverAge(item.video?'video':'news',item.url)+handle(item.title):'');
 }
 export function pinnedNews(){
   return pins.slice(0,4).map(p=>({...homepageItem(p),categories:[],more:[]}));
@@ -552,7 +565,7 @@ function publicPool(){
 }
 function currentShelf(home=true){
   const fixed=isAdmin()&&curationReady&&!document.body.classList.contains('ug-public-look')?new Set(curated.map(v=>v.id)):null;
-  return shelf(highlightsFor(publicPool(),curated,dismissed),artwork,home,fixed);
+  return shelf(highlightsFor(publicPool(),curated,dismissed),artwork,home,fixed,coverAge);
 }
 function publicCounts(){
   if(!worksLoaded||!gamesLoaded||offline||gamesUnavailable)return lastCounts;
@@ -806,7 +819,8 @@ async function saveChoices(escolhas,hidden=dismissed,previous=curated){
       else Object.assign(byId(id),{personal_note:phrase,personal_mark:mark??null,...(rating===undefined?{}:{rating})});
     }
   }else await request('ug_mira?id=eq.1','PATCH',{escolhas:selection,dismissed:excluded});
-  const rows=await request('ug_mira?select=escolhas,dismissed,extras&id=eq.1');
+  const [rows,dates]=await Promise.all([request('ug_mira?select=escolhas,dismissed,extras&id=eq.1'),readDates()]);
+  if(isAdmin())applyDates(dates);
   if(!sameChoices(rows?.[0]?.escolhas,selection))throw Error();
   curated=rows[0].escolhas;dismissed=rows[0].dismissed||[];groupNotes=rows[0].extras||{};
 }
@@ -1169,7 +1183,7 @@ function paint(){
     const preview=$('#cr-visitor');
     if(preview)preview.onclick=()=>{showVisitor=true;location.hash='inicio'};
     if($('#cr-mira')&&!curationReady)$('#cr-mira').textContent='Não foi possível carregar suas escolhas. Reabra a Curadoria antes de editar.';
-    else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices);
+    else if($('#cr-mira'))editShelf($('#cr-mira'),publicPool(),curated,saveChoices,coverAge);
     if($('#cr-covers'))coverReview($('#cr-covers'),works,app,coverChoices);
     const cx=$('#cr-connections');
     if(cx)manageConnections(cx,{works:connectionWorks(),links:connections,request,watchStates,reload:saved,failed:connectionError||offline});
@@ -1621,7 +1635,7 @@ function panel(){
     <details><summary>Moderar publicações</summary>${posts.filter(p=>p.approved_at).map(p=>`<p>${esc(p.title)} · ${esc(p.message)} <button data-discard="${p.id}">Remover</button></p>`).join('')}</details>
   `;
   const mediaList=(items,video)=>`<div class="cr-media ${video?'cr-videos':''}">`+addLinkButton(video,items.length>0)+
-    (items.map(p=>`<div class="cr-pin"><span>${esc(p.title)}</span>${newsPin({...p,video},true)}</div>`).join('')||'<p class="cr-empty">Nenhum destaque.</p>')+'</div>';
+    (items.map(p=>`<div class="cr-pin"><span>${esc(p.title)}${coverAge(video?'video':'news',p.url)}</span>${newsPin({...p,video},true)}</div>`).join('')||'<p class="cr-empty">Nenhum destaque.</p>')+'</div>';
   const news=mediaList(pins,false),videos=mediaList(pinnedVideos(),true);
   const placement=(path,name,title)=>`<a href="#${path}"><span><strong>${name}</strong><small>${esc(title)}</small></span>›</a>`;
   const cover=`<section class="cr-box"><div class="cr-bar"><h2>Capa do site</h2><button id="cr-visitor">Prévia como visitante</button></div><div class="cr-queue">
@@ -1897,6 +1911,9 @@ export function setupUniverse(context){
   }
   document.addEventListener('error',e=>fallback(e.target),true);
   document.addEventListener('load',e=>{if(e.target.matches?.('.ug-art img,.ug-haze'))usableImage(e.target)?rememberImage(e.target,true):fallback(e.target)},true);
+  const tick=()=>{if(!document.hidden&&isAdmin())refreshAges(document)};
+  document.addEventListener('visibilitychange',tick);
+  setInterval(tick,60000);
   if(!location.hash.includes('access_token'))updateUniverse();
 }
 export function resumeParticipation(){

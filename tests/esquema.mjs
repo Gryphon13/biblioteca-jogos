@@ -23,12 +23,12 @@ if(process.argv[2]?.endsWith('index.js')){
   await run(readFileSync(new URL('./carta.sql',import.meta.url),'utf8'),'Carta · inscrições e bloqueio');
   const app="('private','public','ug_dispatch')";
   const count=async (from,n)=>assert.equal((await one('select count(*)::int as n from '+from)).n,n,from);
-  await count('pg_tables where schemaname in '+app,61);
+  await count('pg_tables where schemaname in '+app,62);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,112);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,117);
   await count('pg_policies',71);
-  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',31);
+  await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',34);
   await count('cron.job where not active',15);
   await count('public.ug_linkable',0);
   await count("storage.buckets where id='ug-posts' and not public and file_size_limit=2097152",1);
@@ -53,6 +53,15 @@ if(process.argv[2]?.endsWith('index.js')){
   }
   assert.deepEqual((await one('select data from game_cards')).data,{title:'Teste',id:'00000000-0000-0000-0000-000000000002'});
   await count('public.ug_linkable',1);
+  await db.exec('reset role');
+  await run(sql('ug171-retorno'),'retorno ug171');
+  await count("cron.job where jobname='ug-monitor' and schedule='36 * * * *' and not active",1);
+  for(let n=0;n<2;n++)await run(sql('ug171-capa'),'reaplicação ug171');
+  await count("cron.job where jobname in ('ug-pauta','contraponto-resumo-semanal') and schedule like '0 17 %' and not active",2);
+  await count("cron.job where jobname='ug-monitor' and schedule='0 * * * *' and not active",1);
+  await run(readFileSync(new URL('./ug171.sql',import.meta.url),'utf8'),'prazos privados da capa');
+  await db.exec('set role anon');
+  console.log('Capa · prazos, sigilo, troca, reordenação e reserva única OK');
   await assert.rejects(()=>db.query('select * from private.ug_extra_counts'),e=>e.code==='42501');
   const extra='00000000-0000-0000-0000-000000000003';
   await run(`reset role;
@@ -316,6 +325,6 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual(await triggers(),installedTriggers);
   await ug170();
   console.log('Story, separação do Feed, retirada da obra e geração preventiva de cartões OK');
-  console.log('PostgreSQL vazio OK · 61 tabelas, 1 view, 112 funções, 71 políticas, 31 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 117 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

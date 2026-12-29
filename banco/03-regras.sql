@@ -302,4 +302,16 @@ create policy "Somente o dono apaga capas" on storage.objects as RESTRICTIVE for
 create policy "Somente o dono envia capas" on storage.objects as RESTRICTIVE for INSERT to authenticated
   with check (((bucket_id <> 'covers'::text) OR private.is_library_owner(( SELECT auth.uid() AS uid))));
 
+-- ug171 · ug_set_highlights esvazia todos os slots antes de reordenar os vídeos.
+-- Observar a seleção final da transação, sem reiniciar o prazo de quem ficou.
+drop trigger if exists ug_age_videos on public.ug_editorial_links;
+create constraint trigger ug_age_videos after insert or update of slot,video,url or delete on public.ug_editorial_links
+  deferrable initially deferred for each row execute function private.ug_cover_change('video');
+drop trigger if exists ug_age_news on public.pinned_news;
+create trigger ug_age_news after insert or update of url or delete on public.pinned_news
+  for each statement execute function private.ug_cover_change('news');
+drop trigger if exists ug_age_mira on public.ug_mira;
+create trigger ug_age_mira after insert or update of escolhas or delete on public.ug_mira
+  for each statement execute function private.ug_cover_change('mira');
+
 commit;

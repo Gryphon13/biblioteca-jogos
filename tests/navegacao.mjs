@@ -251,6 +251,10 @@ window.fetch=async (input,opts)=>{
   if(window.savedKit&&url.includes('/rest/v1/ug_story_email?'))return Response.json([]);
   if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',revision:3,status:'published',published_at:'2026-12-21',content:{...window.publishKit.essay,title:'Título público'}}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
+  if(url.endsWith('/rpc/ug_cover_dates')){
+    const rows=(section,items,n)=>items.map(v=>({section,item:v.url||v.id,started:new Date(Date.now()-n*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}));
+    return Response.json([...rows('mira',window.slot||[],11),...rows('news',window.news||[],10),...rows('video',window.links.filter(v=>v.slot),12)]);
+  }
   if(url.includes('/rest/v1/pinned_news?'))return Response.json(window.news||[]);
   if(url.endsWith('/rpc/ug_set_highlights')){
     const {section,items,entry}=JSON.parse(opts.body);
@@ -474,9 +478,11 @@ assert.equal(await inspect("document.querySelector('#cr-mira textarea').nextElem
 await click('#cr-mira fieldset button');
 await click('#cr-mira [data-save]');
 await until("!!window.slot?.length");
+await until("document.querySelector('#cr-mira time.ug-age-old')?.textContent==='Escolhido há 11 dias'");
 await go('inicio');
 await until("document.querySelector('.mira mark')?.textContent==='frase'");
 await until("!document.querySelector('.mira img')");
+assert.equal(await inspect("document.querySelectorAll('.mira time.ug-age-old').length"),1);
 await click('.mira [data-mira-edit=test]');
 assert.equal(await inspect("document.querySelector('.mira-edit mark').textContent"),'frase');
 assert.equal(await inspect("document.querySelector('.mira-edit .char-count').textContent"),'9 / 400 caracteres');
@@ -984,6 +990,7 @@ const openVideo=async()=>{
   await until('!!'+highlightPreview);
 };
 await openVideo();
+assert.ok(await inspect("document.querySelector('.ug-videos time.ug-age-old')?.textContent==='Fixado há 12 dias' && document.querySelector('.news-list time.ug-age:not(.ug-age-old)')?.textContent==='Fixada há 10 dias'"));
 const sourceVideo=await inspect("window.links.find(v=>v.slot===1).title");
 await fillText(headline,'Destaque <ao vivo>');
 await click('.mira-edit [data-image-url]');

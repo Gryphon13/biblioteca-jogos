@@ -1,3 +1,4 @@
+import {nextNotice} from '../avisos.js';
 import {publishedLink,needsPostLink} from './story-link.js';
 import {picture} from './pictures.js';
 import {withMusic,postLink,kit,validPages} from './kit.js';
@@ -101,11 +102,11 @@ async function ready(token,id){
 async function cleanup(files){
   if(files?.length)await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>{});
 }
-async function notice(subject,content,route='divulgacao',attachment){
+async function notice(subject,content,route='divulgacao',attachment,automatic=false){
   const {email}=await api('/auth/v1/admin/users/'+ownerId);
   check(email&&env('CP_BREVO_KEY'),'Aviso indisponível.');
   const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},body:JSON.stringify({
-    sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
+    ...(automatic?nextNotice():{}),sender:{name:'Universo Gryphon',email},to:[{email}],subject:'Universo Gryphon · '+subject,
     attachment,textContent:route?content+'\n\nhttps://www.universogryphon.com.br/#'+route:content
   }),signal:AbortSignal.timeout(12000)});
   check(r.ok,'Falha no aviso.');
@@ -181,7 +182,7 @@ async function maintenance(reading=false){
     await save(patch);
     const alert=reminder(info,now);
     if(alert){
-      await notice(alert.subject,alert.message,reading?'contraponto/curadoria':'divulgacao');
+      await notice(alert.subject,alert.message,reading?'contraponto/curadoria':'divulgacao',undefined,true);
       await save({last_notice:alert.level});
     }
   }finally{await save({locked_until:new Date(0).toISOString()})}
@@ -190,7 +191,7 @@ async function digest(){
   const r=await fetch(raw+'garimpo.json');
   const edition=await r.json();
   if(!r.ok||edition.entries?.length<5||Date.parse(edition.checked)<Date.now()-36*3600000)return;
-  await notice('Garimpo para revisar','A nova seleção da semana já está disponível. Confira os jogos, ajuste suas frases e escolha quando publicar no @universo.gryphon. Só uma confirmação de envio na Central publica no Instagram.');
+  await notice('Garimpo para revisar','A nova seleção da semana já está disponível. Confira os jogos, ajuste suas frases e escolha quando publicar no @universo.gryphon. Só uma confirmação de envio na Central publica no Instagram.','divulgacao',undefined,true);
 }
 async function run(){
   const now=new Date().toISOString();
@@ -237,7 +238,7 @@ async function run(){
   }catch(e){
     const result=sending?'Confira o Instagram. O envio não será repetido sem confirmação.':e instanceof Issue?e.message:'Falha ao preparar o envio. Nada foi publicado.';
     await change(sending?'sending':'running',sending?'uncertain':'failed',{result,files:[]});
-    await notice('Confira o envio de '+job.post,result).catch(()=>{});
+    await notice('Confira o envio de '+job.post,result,'divulgacao',undefined,true).catch(()=>{});
   }finally{await cleanup(job.files)}
 }
 async function upload(path,file){

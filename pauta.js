@@ -1,7 +1,7 @@
 import {articleBody} from './publicacao/texto.js?v=ios138';
 import {marker,splitAt,trailingTags} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {cardImage} from './nodawn-cartas.js?v=ug158';
-import {tableFacts} from './acervo.js?v=ug170';
+import {tableFacts} from './acervo.js?v=ug171';
 // Só a Central privada usa estas pautas. As frases continuam editáveis até a aprovação.
 import {destinations,platformNames,localRelease} from './agenda.js?v=ug156';
 import {areas} from './editorial.js?v=ios67';

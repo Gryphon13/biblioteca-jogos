@@ -56,6 +56,7 @@ try{
   assert.equal(await run('2027-02-11T12:00Z'),200);
   assert.equal(messages.length,1);
   assert.deepEqual(messages[0].to,[{email:'curador@example.invalid'}]);
+  assert.equal(messages[0].scheduledAt,'2027-02-11T17:00:00.000Z');
   assert.match(messages[0].textContent,/7 dias/);
   assert.equal(await run('2027-02-15T12:00Z'),200);
   assert.equal(messages.length,2);

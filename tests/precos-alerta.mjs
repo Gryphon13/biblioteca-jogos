@@ -73,6 +73,7 @@ try{
   }});
   merchants.set(board.url,()=>new Response('<script type="application/ld+json">'+JSON.stringify(product('Wingspan'))+'</script>'));
   await collect(2,1);
+  assert.match(sent[0].scheduledAt,/T17:00:00.000Z$/);
   assert.match(sent[0].textContent,/75,00/);
   // Uma reserva que ficou de fora do lote não consome o aviso. O revezamento a inclui depois.
   const games=Array.from({length:13},(_,i)=>({id:'obra'+i,title:'Jogo '+i,kind:'Board game'}));

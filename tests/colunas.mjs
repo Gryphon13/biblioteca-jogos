@@ -24,6 +24,7 @@ const skipped=new Map();
 function exclude(schema,names,reason){
   for(const name of names.split(' '))skipped.set(schema+'.'+name,reason);
 }
+exclude('private','ug_cover_age','Contadores e recibos operacionais. Não reenviar lembretes antigos ao restaurar.');
 exclude('private','contact_quota cp_sync_ticket ug_last_command ug_letter_usage','Limites ou autorizações transitórias.');
 exclude('private','cp_delivery ug_letter_members ug_letter_receipts','Destinatários, confirmações e dados de entrega.');
 exclude('private','cp_health ug_letter_health ug_backup_health ug_letter_sender','Estado das integrações e configuração local.');

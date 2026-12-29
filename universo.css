@@ -787,3 +787,11 @@ a.ug-instagram:is(:hover,:focus-visible){text-decoration:underline;text-underlin
 .topic-strip .topics{min-width:0;flex:1}
 .topic-strip>button{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--rim);color:var(--ink);background:var(--selected);font-size:24px;padding:0;line-height:1}
 .topic-strip>button[hidden]{display:none}
+
+/* Prazo informativo, exclusivo do dono. */
+time.ug-age{display:block;width:fit-content;max-width:100%;margin-block:5px;font-size:.82em;font-weight:600;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+time.ug-age-old{color:#ff999f}
+:root[data-theme=light] time.ug-age-old{color:#b22031}
+.ug-public-look time.ug-age{display:none}
+.ug-pinned .news-row time.ug-age{grid-column:1}
+#cr-mira [data-age]:empty{display:none}

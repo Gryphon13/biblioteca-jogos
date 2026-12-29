@@ -20,7 +20,7 @@ export function marked(text,mark){
   if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<=a||b>text.length)return esc(text);
   return esc(text.slice(0,a))+'<mark>'+esc(text.slice(a,b))+'</mark>'+esc(text.slice(b));
 }
-export function shelf(list,artwork,home,fixed){
+export function shelf(list,artwork,home,fixed,age=()=>""){
   if(!list.length)return '';
   return `<section class="mira" aria-label="Na mira do Grifo">
     ${home?`<header><h2>Na mira do Grifo</h2>${fixed?orderButton('mira'):''}<a href="#indica">Ver todas <span aria-hidden="true">→</span></a></header>`:''}
@@ -32,6 +32,7 @@ export function shelf(list,artwork,home,fixed){
         </svg></button>${handle(w.title,!fixed.has(w.id))}`:''}
       <button data-work="${esc(w.id)}">
       ${artwork(w)}<small>${esc(w.kind)}${w.volumes?' · '+w.volumes.length+' '+w.unit:''}</small><strong>${esc(w.title)}</strong>
+      ${home&&fixed?.has(w.id)?age('mira',w.id):''}
       ${phrase?`<q>${marked(phrase,mark)}</q>`:''}</button></div>`).join('')}</div></section>`;
 }
 export const phraseFields=`<label>Comentário público e grifo (opcional)<textarea name="personal_note" maxlength="400" rows="3"></textarea></label>
@@ -175,7 +176,7 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
   dialog.showModal();trackDialog(dialog);
 }
 
-export function editor(root,pool,saved,save){
+export function editor(root,pool,saved,save,age=()=>''){
   const list=structuredClone(saved);
   root.innerHTML=`<p>Escolha até cinco fichas públicas. As vagas livres mostram primeiro suas frases e depois as notas 5.</p>
     <div class="ug-form"><label>Buscar título<input type="search"></label><label>Obra<select></select></label>
@@ -195,6 +196,7 @@ export function editor(root,pool,saved,save){
     list.forEach((item,i)=>{
       const w=pool.find(v=>v.id===item.id),el=document.createElement('fieldset');
       el.innerHTML=`<legend>${i+1}. ${esc(w?.title||'Ficha indisponível')}</legend>
+        <div data-age>${age('mira',item.id)}</div>
         ${phraseFields}<div class="ug-actions" data-order><button>Subir</button><button>Descer</button><button>Retirar</button></div>`;
       bindPhrase(el,item,w,status);
       const [up,down,remove]=el.querySelectorAll('[data-order] button');
@@ -212,7 +214,9 @@ export function editor(root,pool,saved,save){
   get('[data-save]').onclick=async e=>{
     for(const field of root.querySelectorAll('textarea'))if(!field.reportValidity())return;
     const b=e.currentTarget;b.disabled=true;
-    try{const value=structuredClone(list);await save(value);baseline=JSON.stringify(value);status.textContent='Seleção salva.'}
+    try{const value=structuredClone(list);await save(value);baseline=JSON.stringify(value);
+      get('[data-list]').querySelectorAll('[data-age]').forEach((el,i)=>{el.innerHTML=age('mira',list[i].id)});
+      status.textContent='Seleção salva.'}
     catch{status.textContent='Não foi possível salvar. Confira a conexão e a sessão.'}
     finally{b.disabled=false}
   };

@@ -234,6 +234,12 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug170 para a ug171
+
+1. Teste [a migração](../banco/ug171-capa.sql) e [o retorno](../banco/ug171-retorno.sql) em banco separado. A migração mantém o estado ativo ou inativo de cada tarefa. As três agendas afetadas são monitor, Garimpo e resumo do Contraponto.
+2. Com autorização, aplique a migração e implante `ug-monitor`, `ug-precos` e `ug-instagram` com o módulo compartilhado `avisos.js`. O monitor também importa `leituras.js` para os nomes das séries. Preserve as dependências e a autenticação. Confira os horários e publique o site. Para voltar, restaure site e funções anteriores e aplique o retorno. Ele preserva as datas privadas. Confira se já há avisos programados na Brevo.
+3. O ZIP conserva as escolhas. Só as notícias trazem a data original de fixação. A tabela operacional `private.ug_cover_age` e recibos de aviso ficam fora dele. Ao reconstruir em ambiente isolado com as tarefas desligadas, depois de carregar os dados e religar os gatilhos, execute as três chamadas de `private.ug_cover_sync` da migração. Vídeos e Mira recomeçam a contagem. Antes de religar o monitor, confira se as notícias antigas já receberam aviso.
+
 ### Atualizar da ug169 para a ug170
 
 1. Execute a suíte acima. Confira [migração](../banco/ug170-cartoes.sql), [retorno](../banco/ug170-retorno.sql) e reaplicação no banco isolado. O exportador não mudou de colunas. Se ele mudar, ajuste também a lista de campos em `mac/acervo.py` e o teste de contrato.

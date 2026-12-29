@@ -4,7 +4,7 @@ set local search_path=public,pg_catalog;
 -- Instalação deliberadamente inativa. Ativar somente depois de revisar os destinos.
 select cron.alter_job(cron.schedule('contraponto-avisos','*/15 * * * *',$job$select private.cp_monitor()$job$),active:=false);
 select cron.alter_job(cron.schedule('contraponto-instagram-semanal','0 12 * * 1',$job$select private.cp_import_checked()$job$),active:=false);
-select cron.alter_job(cron.schedule('contraponto-resumo-semanal','30 12 * * 1',$job$select private.cp_ping('weekly')$job$),active:=false);
+select cron.alter_job(cron.schedule('contraponto-resumo-semanal','0 17 * * 1',$job$select private.cp_ping('weekly')$job$),active:=false);
 select cron.alter_job(cron.schedule('cp-ig-acesso','0 11,18 * * *',$job$select private.cp_verificar_acesso()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-cards-queue','* * * * *',$job$select ug_dispatch.refresh_cards()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-conexoes-catalogo','*/2 * * * *',$job$select private.ug_scan_catalog()$job$),active:=false);
@@ -17,8 +17,8 @@ select cron.alter_job(cron.schedule('ug-letter-expiry','17 4 * * *',$job$
  delete from private.ug_letter_usage where stamp<now()-interval '24 hours';
  delete from private.ug_letter_receipts where week+7<=current_date-90;
 $job$),active:=false);
-select cron.alter_job(cron.schedule('ug-monitor','36 * * * *',$job$select private.ug_monitor()$job$),active:=false);
-select cron.alter_job(cron.schedule('ug-pauta','0 13 * * 1,4',$job$select private.ug_nova_pauta()$job$),active:=false);
+select cron.alter_job(cron.schedule('ug-monitor','0 * * * *',$job$select private.ug_monitor()$job$),active:=false);
+select cron.alter_job(cron.schedule('ug-pauta','0 17 * * 1,4',$job$select private.ug_nova_pauta()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-portal','12,42 * * * *',$job$select ug_dispatch.refresh_portal()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-precos','17 * * * *',$job$select private.ug_check_prices()$job$),active:=false);
 select cron.alter_job(cron.schedule('ug-preview-queue','* * * * *',$job$select ug_dispatch.refresh_preview()$job$),active:=false);

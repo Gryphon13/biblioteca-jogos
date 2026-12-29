@@ -1130,4 +1130,16 @@ grant update(notice_at) on table public.ug_scans to service_role;
 grant insert(caption), update(caption) on table public.ug_story_captions to authenticated;
 grant insert(post), update(post) on table public.ug_story_captions to authenticated;
 
+-- ug171 · estado operacional, acessível somente pelas rotinas abaixo
+create table if not exists private.ug_cover_age (
+  section text not null check(section in ('news','video','mira')),
+  item text not null,
+  started date not null,
+  batch uuid,
+  notified_at timestamptz,
+  primary key(section,item)
+);
+alter table private.ug_cover_age enable row level security;
+revoke all on private.ug_cover_age from public, anon, authenticated, service_role;
+
 commit;

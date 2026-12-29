@@ -463,6 +463,8 @@ async function editorialLayout({inspect,until,go,click,wait}){
   for(const page of ['noticias','videos']){
     if(page==='videos')await go('painel/videos');
     assert.deepEqual(await inspect(menu),metrics);
+    assert.equal(await inspect("document.querySelectorAll('.cr-media time.ug-age').length"),3);
+    assert.equal(await inspect("document.querySelectorAll('.cr-media time.ug-age-old').length"),page==='videos'?3:0);
     const aligned=await inspect(`(()=>{
       const rows=[...document.querySelectorAll('.cr-media .cr-pin')];
       const bounds=r=>[...r.querySelectorAll('button')].map(b=>b.getBoundingClientRect());

@@ -1,3 +1,5 @@
+import {shelves} from '../../../leituras.js';
+import {atTwo} from '../avisos.js';
 function requiredSetting(name) {
   const value = Deno.env.get(name)
   if (!value) throw new Error('Falta configurar ' + name)
@@ -51,6 +53,37 @@ async function notify(list){
     textContent:['As verificações detectaram problemas persistentes.',...list.map(i=>i.title+' — '+i.detail),'Confira os detalhes na Curadoria.','https://www.universogryphon.com.br/#painel/integracoes'].join('\n\n')
   })});
   return r.ok;
+}
+async function selectedSeries(){
+  const [mira]=await db('/rest/v1/ug_mira?id=eq.1&select=escolhas');
+  const ids=new Set(mira?.escolhas?.map(x=>x.id).filter(id=>id?.startsWith('series:')));
+  if(!ids.size)return {};
+  const works=[];
+  for(;;){
+    const batch=await db('/rest/v1/works?published=is.true&collected=is.true&kind=in.(Livro,HQ,Mang%C3%A1)&select=kind,title&order=title,id&limit=500&offset='+works.length);
+    works.push(...batch);
+    if(batch.length<500)break;
+  }
+  return Object.fromEntries(shelves(works).filter(g=>g.volumes&&ids.has('series:'+g.key)).map(g=>['series:'+g.key,g.name]));
+}
+async function coverMail(){
+  const {email}=await db('/auth/v1/admin/users/'+owner);
+  if(!email||!env('CP_BREVO_KEY'))return;
+  const ticket=crypto.randomUUID();
+  const series=await selectedSeries().catch(()=>({}));
+  const due=await rpc('cover_due',{ticket,series});
+  if(!due.length)return;
+  const names={mira:'Na mira do Grifo',news:'Notícias fixadas',video:'Vídeos indicados'};
+  const lines=due.map(({section,title,days})=>names[section]+' · '+title.replace(/\s+/g,' ')+' — há '+days+' dias na capa.');
+  const textContent=[...lines,'É só um lembrete. Você pode manter tudo como está. Este aviso não se repete enquanto o item continuar fixado.',
+    'https://www.universogryphon.com.br/#painel/capa'].join('\n\n');
+  // Sem resposta, conservar a reserva para não duplicar um e-mail já aceito.
+  const r=await fetch('https://api.brevo.com/v3/smtp/email',{method:'POST',
+    headers:{'Content-Type':'application/json','api-key':env('CP_BREVO_KEY')},signal:AbortSignal.timeout(12000),
+    body:JSON.stringify({sender:{name:'Universo Gryphon',email},to:[{email}],
+      subject:'Universo Gryphon · Há 11 dias ou mais na capa',textContent})});
+  await rpc('cover_finish',{ticket,accepted:r.ok});
+  await r.body?.cancel();
 }
 async function connectionsMail(){
   const {email}=await db('/auth/v1/admin/users/'+owner);
@@ -146,9 +179,13 @@ async function handler(req){
       message=ready?'Verificação concluída.':'Consulta enviada. A confirmação da Meta ainda pode demorar.';
     }else message='Já houve uma consulta neste minuto. Confira os horários abaixo.';
   }
-  if((bearer||action==='verify'||!row)&&await rpc('request_check',{kind:'scan'}))row=await scan(!!bearer,row);
+  const daily=!!bearer&&atTwo();
+  if((bearer||action==='verify'||!row)&&await rpc('request_check',{kind:'scan'}))row=await scan(daily,row);
   if(bearer){
-    await connectionsMail();
+    if(daily){
+      const jobs=await Promise.allSettled([connectionsMail(),coverMail()]);
+      if(jobs.some(x=>x.status==='rejected'))return reply({ok:false},502);
+    }
     return reply({ok:true});
   }
   if(!row)return reply({},503);
