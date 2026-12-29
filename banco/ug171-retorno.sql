@@ -22,7 +22,6 @@ select cron.alter_job(jobid, schedule:='30 12 * * 1') from cron.job where jobnam
 select cron.alter_job(jobid, schedule:='0 13 * * 1,4') from cron.job where jobname='ug-pauta';
 select cron.alter_job(jobid, schedule:='36 * * * *') from cron.job where jobname='ug-monitor';
 -- Preservar os prazos privados e seus gatilhos. Suspender o acesso até a reaplicação.
-revoke select(section,item,started) on private.ug_cover_age from authenticated;
-revoke execute on function public.ug_cover_dates() from authenticated;
+revoke execute on function private.ug_cover_dates(), public.ug_cover_dates() from authenticated;
 revoke execute on function public.ug_cover_due(uuid,jsonb), public.ug_cover_finish(uuid,boolean) from service_role;
 commit;

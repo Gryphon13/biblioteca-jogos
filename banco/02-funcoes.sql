@@ -2633,10 +2633,17 @@ begin
 end $$;
 revoke all on function private.ug_cover_change() from public, anon, authenticated, service_role;
 
-create or replace function public.ug_cover_dates() returns table(section text,item text,started date)
-language sql stable security invoker set search_path = '' as $$
+create or replace function private.ug_cover_dates() returns table(section text,item text,started date)
+language sql stable security definer set search_path = '' as $$
   select a.section,a.item,a.started from private.ug_cover_age a
     where (select private.is_library_owner(auth.uid())) is true
+$$;
+revoke all on function private.ug_cover_dates() from public, anon, authenticated, service_role;
+grant execute on function private.ug_cover_dates() to authenticated;
+
+create or replace function public.ug_cover_dates() returns table(section text,item text,started date)
+language sql stable security invoker set search_path = '' as $$
+  select * from private.ug_cover_dates()
 $$;
 revoke all on function public.ug_cover_dates() from public, anon, authenticated, service_role;
 grant execute on function public.ug_cover_dates() to authenticated;
