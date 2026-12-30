@@ -1,7 +1,10 @@
-from datetime import date
+from datetime import date, datetime
+from io import BytesIO
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlsplit
 import re
 import unittest
@@ -100,6 +103,66 @@ class Documentacao(unittest.TestCase):
             diario,'git',side_effect=['a'*40,'b'*40,'','docs/MANUAL.md','docs/DECISOES.md']):
             report = diario.render(date(2026, 12, 26))
             self.assertIn('/blob/'+'a'*40+'/docs/DECISOES.md', report)
+
+    def test_diario_recupera_duas_datas_apos_limite(self):
+        previous = diario.BASE + '/tree/' + '1'*40 + ')'
+        limit = HTTPError('https://api.github.com/', 403, 'rate limit exceeded',
+                          {'Retry-After': '15'}, None)
+        def commits():
+            return BytesIO(b'[{"sha":"' + b'3'*40 + b'"}]')
+        with TemporaryDirectory() as temp, patch.dict(os.environ, GITHUB_TOKEN='ficticio'), \
+                patch.object(diario, 'git', side_effect=['2'*40, '', '', '']*2), \
+                patch('urllib.request.urlopen', side_effect=[limit, *[commits() for _ in range(4)]]) as get, \
+                patch.object(diario, 'sleep') as sleep:
+            folder = Path(temp)
+            prior = folder/'2026-12-27.md'
+            prior.write_text(previous)
+            diario.close(folder, date(2026, 12, 30))
+            diario.close(folder, date(2026, 12, 30))
+            self.assertEqual(prior.read_text(), previous)
+            self.assertEqual(get.call_count, 5)
+            sleep.assert_called_once_with(15)
+            for call in get.call_args_list:
+                request = call.args[0]
+                self.assertEqual(request.host, 'api.github.com')
+                self.assertEqual(request.get_header('Authorization'), 'Bearer ficticio')
+                self.assertNotIn('Authorization', request.headers)
+            self.assertEqual(get.call_args_list[0].args[0].full_url, get.call_args_list[1].args[0].full_url)
+            for day in ('28', '29'):
+                name = f'2026-12-{day}.md'
+                self.assertIn(name, (folder/'README.md').read_text())
+                page = (folder/name).read_text()
+                self.assertNotIn('ficticio', page)
+                self.assertEqual(page.count('3'*40), 2)
+
+    def test_diario_limita_tentativas_e_nao_repete_recusa(self):
+        for error, count in [(URLError('sem rede'), 2),
+                             (HTTPError('', 503, 'indisponível', {}, None), 2),
+                             (HTTPError('', 429, 'limite', {}, None), 2),
+                             (HTTPError('', 403, 'acesso recusado', {}, None), 1),
+                             (HTTPError('', 401, 'recusado', {}, None), 1)]:
+            with self.subTest(error=error), patch('urllib.request.urlopen', side_effect=error) as get, \
+                    patch.object(diario, 'sleep') as sleep:
+                with self.assertRaises(URLError):
+                    diario.snapshot(diario.REPO, 'edicoes', datetime.now(diario.BR))
+                self.assertEqual(get.call_count, count)
+                self.assertEqual(sleep.call_count, count-1)
+
+    def test_diario_respeita_reabertura_da_cota(self):
+        end = datetime.now(diario.BR)
+        for delay in (40, 600):
+            limit = HTTPError('', 403, 'Forbidden', {'X-RateLimit-Remaining': '0',
+                              'X-RateLimit-Reset': str(1000+delay)}, None)
+            with patch.object(diario, 'timestamp', return_value=1000), \
+                    patch.object(diario, 'sleep') as sleep, \
+                    patch('urllib.request.urlopen', side_effect=[limit, BytesIO(b'[]')]):
+                if delay > 180:
+                    with self.assertRaises(HTTPError):
+                        diario.snapshot(diario.SHORT, 'main', end)
+                    sleep.assert_not_called()
+                else:
+                    self.assertEqual(diario.snapshot(diario.SHORT, 'main', end), 'Sem registro anterior')
+                    sleep.assert_called_once_with(delay+1)
 
     def test_diario_conserva_fechamento_real(self):
         with patch.object(diario,'snapshot',return_value='simulado'), patch.object(

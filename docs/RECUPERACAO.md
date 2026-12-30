@@ -210,7 +210,14 @@ Confira o histórico na plataforma antes de repetir qualquer ação. A lista de 
 
 ### Falta uma data no diário
 
-Confira o [índice de datas](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) e o último fechamento. O dia atual só entra depois da meia-noite de Brasília. A execução agendada para 00h37 pode atrasar. A página anterior fornece o identificador da última versão registrada, para que uma alteração enviada ao GitHub após o fechamento ainda entre no período seguinte. Em Actions, abra **Histórico diário do Universo Gryphon** e confira o resultado da execução. Se necessário, use **Run workflow** na ramificação main e reveja o índice. A rotina recompõe até sete datas em falta por execução, inclusive entre dias existentes. Preserva os dias já fechados. Repita somente se ainda houver lacunas.
+Confira o [índice de datas](https://github.com/Gryphon13/biblioteca-jogos/tree/historico) e o último fechamento. O dia atual só entra depois da meia-noite de Brasília. A execução agendada para 00h37 pode atrasar. A página anterior fornece o identificador da última versão registrada, para que uma alteração enviada ao GitHub após o fechamento ainda entre no período seguinte.
+
+1. Abra [Histórico diário do Universo Gryphon](https://github.com/Gryphon13/biblioteca-jogos/actions/workflows/historico.yml) e confira a execução mais recente.
+2. Se ainda estiver em andamento, aguarde. A rotina tenta consultar o GitHub mais uma vez em caso de falha temporária.
+3. Se a execução falhou e ainda faltam datas, use **Run workflow** na ramificação **main**. Se o aviso indicar limite de consultas, aguarde a liberação antes de repetir.
+4. Quando a execução terminar, abra o índice novamente e confira as datas.
+
+A rotina recompõe até sete datas em falta por execução, inclusive entre dias existentes. Preserva os dias já fechados. Repita somente se ainda houver lacunas.
 
 Sem nenhum registro, a execução começa pela véspera. Dias anteriores ao primeiro arquivo existente precisam de apuração manual pelo histórico do Git. Se o índice inteiro tiver sumido, recupere primeiro a ramificação historico da cópia independente.
 

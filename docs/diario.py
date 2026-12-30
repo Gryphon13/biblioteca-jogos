@@ -4,9 +4,12 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 import html
 import json
+import os
 import re
 import subprocess
 import sys
+from time import sleep, time as timestamp
+from urllib.error import HTTPError, URLError
 import urllib.request
 
 BR = ZoneInfo("America/Sao_Paulo")
@@ -20,12 +23,43 @@ def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
 
-def snapshot(repo, branch, end):
+def read_commits(repo, branch, end):
     until = end.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     url = f"https://api.github.com/repos/{repo}/commits?sha={branch}&per_page=1&until={until}"
-    # Ambos os destinos são públicos. Não envie credenciais para outros serviços.
-    with urllib.request.urlopen(url, timeout=20) as response:
-        rows = json.load(response)
+    request = urllib.request.Request(url)
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        # A autorização temporária não acompanha redirecionamentos.
+        request.add_unredirected_header("Authorization", "Bearer " + token)
+    for attempt in range(2):
+        wait = 10
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return json.load(response)
+        except HTTPError as error:
+            headers = error.headers or {}
+            limited = error.code == 429 or (error.code == 403 and (
+                headers.get("X-RateLimit-Remaining") == "0" or
+                "Retry-After" in headers or "rate limit" in str(error.reason).lower()))
+            if attempt or not (limited or 500 <= error.code < 600):
+                raise
+            if headers.get("Retry-After", "").isdigit():
+                wait = max(1, int(headers["Retry-After"]))
+            elif limited and headers.get("X-RateLimit-Reset", "").isdigit():
+                wait = max(1, int(headers["X-RateLimit-Reset"]) - int(timestamp()) + 1)
+            elif limited:
+                wait = 60
+            if wait > 180:  # Não ultrapassar o prazo da tarefa nem antecipar o limite.
+                raise
+        except (URLError, TimeoutError, ConnectionError):
+            if attempt:
+                raise
+        print(f"Consulta temporariamente indisponível. Nova tentativa em {wait} s.", flush=True)
+        sleep(wait)
+
+
+def snapshot(repo, branch, end):
+    rows = read_commits(repo, branch, end)
     if not rows:
         return "Sem registro anterior"
     sha = rows[0]["sha"]

@@ -29,9 +29,12 @@ jobs:
           else
             git worktree add --orphan -b historico ../diario
           fi
-      - name: Fechar o dia anterior e publicar apenas o diário
+      - name: Completar as datas em falta até o dia anterior
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python3 docs/diario.py ../diario
+      - name: Publicar apenas o diário
         run: |
-          python3 docs/diario.py ../diario
           cd ../diario
           git add -- README.md ????-??-??.md
           if ! git diff --cached --quiet; then
