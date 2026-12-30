@@ -2316,6 +2316,27 @@
   "psChecked": "2026-12-23"
  },
  {
+  "title": "Warhammer 40,000: Dark Heresy",
+  "date": "2027-02-25",
+  "platform": "PC, PS5, Xbox Series",
+  "url": "https://en.wikipedia.org/wiki/Warhammer_40,000:_Dark_Heresy",
+  "context": "RPG · Owlcat Games",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/c9cff4a2e091c0590909762a6d4296eeee5859a1/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3710600/cd2229a7ff133a38176eeec7db0272ad21269d7f/ss_cd2229a7ff133a38176eeec7db0272ad21269d7f.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/3710600/",
+  "artChecked": "2026-12-19",
+  "summary": "Torne-se um acólito da Inquisição neste cRPG sombrio e narrativo.",
+  "studio": "Owlcat Games",
+  "steamBR": "2027-02-25",
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/warhammer-40-000-dark-heresy/9P1J4TL3M04Q"
+  },
+  "linksChecked": "2026-12-28",
+  "psChecked": "2026-12-29"
+ },
+ {
   "title": "Ys VIII: Lacrimosa of Dana",
   "date": "2027-02-25",
   "platform": "Switch 2",
