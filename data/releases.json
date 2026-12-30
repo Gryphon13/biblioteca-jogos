@@ -1,73 +1,5 @@
 [
  {
-  "title": "Dome Keeper",
-  "date": "2026-12-14",
-  "platform": "Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Ação, Roguelike · Bippinbits",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/334439c379674a719de3f12028f76977aeb176c6/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1637320/ss_f2a52537a6dc3458eadd0cfc40b3916b4eb70bae.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/1637320/",
-  "artChecked": "2026-12-18",
-  "summary": "Defenda-se de hordas de alienígenas neste roguelike de ação e mineração.",
-  "studio": "Bippinbits",
-  "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/dome-keeper-switch/",
-   "PS5": "https://store.playstation.com/pt-br/product/EP2187-PPSA34216_00-00000000000001DK"
-  },
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "The Invincible",
-  "date": "2026-12-14",
-  "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/The_Invincible_(video_game)",
-  "context": "Action-adventure · Starward Industries",
-  "image": "https://upload.wikimedia.org/wikipedia/en/5/59/The_Invincible_cover_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/The_Invincible_%28video_game%29",
-  "summary": "The Invincible is a 2023 adventure video game developed by Starward Industries and published by 11 Bit Studios. It is an adaptation…",
-  "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/the-invincible-switch/"
-  },
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Silver Palace",
-  "date": "2026-12-14",
-  "platform": "PC, PS5, iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/Silver_Palace",
-  "context": "RPG de ação · Silver Studio",
-  "artChecked": "2026-12-26",
-  "summary": "Silver Palace is an open-world, steampunk detective game developed by Silver Studio and published by Elementa, released on December 14, 2026.",
-  "psChecked": "2026-12-25",
-  "stores": {
-   "PS5": "https://store.playstation.com/pt-br/product/UB1822-PPSA33325_00-0451717124780584"
-  }
- },
- {
-  "title": "Stardust: Wish of Witch",
-  "date": "2026-12-14",
-  "platform": "Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Tactical RPG · Kniv Studio",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3936730/00ae9ab26a9331a0b7e4d033c569c435c8ed2f8c/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3936730/f401a6117d9a592ea2c16c0b181e47dfbe7578f6/ss_f401a6117d9a592ea2c16c0b181e47dfbe7578f6.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/3936730/",
-  "artChecked": "2026-12-18",
-  "summary": "STARDUST: Wish of Witch is a single-player SRPG beautifully crafted in pixel art.",
-  "studio": "Kniv Studio Co., Ltd.",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/stardust-wish-of-witch-switch-2/",
-   "PS5": "https://store.playstation.com/pt-br/product/UB1335-PPSA39857_00-0437194406646365"
-  },
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
   "title": "Commandos: Origins Deluxe Edition",
   "date": "2026-12-15",
   "platform": "Switch 2",
@@ -1694,7 +1626,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/UP4133-PPSA21225_00-ELTAGAME00000000"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-22"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Curse Warrior (WW)",
@@ -1724,7 +1656,7 @@
    "Switch": "https://www.nintendo.com/pt-br/store/products/he-man-and-the-masters-of-the-universe-dragon-pearl-of-destruction-switch/"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Metro 2039",
@@ -1745,7 +1677,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/EP8459-PPSA18995_00-GOZO0000000PS5WW"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Muramasa: Revenant Blades",
@@ -1762,7 +1694,7 @@
   "steamBR": "2027-02-04",
   "earlyAccess": false,
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Romancing SaGa 3: Destinies United",
@@ -1784,7 +1716,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/JP0082-PPSA34811_00-ROMANCINGSAGA3RW"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "They Are Here: Alien Abduction Horror",
@@ -1804,7 +1736,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/they-are-here-alien-abduction-horror/9P9DH0C0X294"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Sagas of Lumin",
@@ -1872,7 +1804,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/rideshare-stimulator/9NGH7K546BZW"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Rizz Dungeon: Skeleton Key to My Heart",
@@ -1923,7 +1855,7 @@
    "Switch": "https://www.nintendo.com/pt-br/store/products/astonishia-story-switch/"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Company of Heroes : Definitive Edition",
@@ -1952,7 +1884,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/demi-and-the-fractured-dream/9P7VKK2708Q6"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-30"
  },
  {
   "title": "Gunny Ascend",
