@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="616" viewBox="0 0 480 616" role="img" aria-labelledby="titulo descricao">
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="686" viewBox="0 0 480 686" role="img" aria-labelledby="titulo descricao">
   <title id="titulo">Ordem dos blocos na capa do Universo Gryphon</title>
-  <desc id="descricao">O Extra pode ficar acima do carrossel. Depois vêm Contraponto, Mira, números do acervo, vídeos, notícias e a Carta.</desc>
+  <desc id="descricao">O Extra pode ficar acima do carrossel. Depois vêm Contraponto, Mira, números do acervo, vídeos, Grifo em Jogo, notícias e a Carta.</desc>
   <style>
     text{font-family:system-ui,sans-serif;fill:#f6f8ff;font-weight:650;font-size:21px}
     .n{font-size:17px;fill:#90dcff;text-anchor:middle}
@@ -9,7 +9,7 @@
   <defs>
     <g id="linha"><rect x="12" width="456" height="64" rx="12" fill="#182435"/><circle cx="46" cy="32" r="20" fill="#0c1929"/></g>
   </defs>
-  <rect width="480" height="616" rx="20" fill="#0d1421"/>
+  <rect width="480" height="686" rx="20" fill="#0d1421"/>
   <text x="24" y="37">Início</text>
   <text class="sub" x="450" y="36" text-anchor="end">De cima para baixo</text>
   <g transform="translate(0 50)">
@@ -35,9 +35,12 @@
     <use href="#linha"/><text class="n" x="46" y="38">6</text><text x="82" y="39">Vídeos indicados</text>
   </g>
   <g transform="translate(0 470)">
-    <use href="#linha"/><text class="n" x="46" y="38">7</text><text x="82" y="39">Notícias fixadas</text>
+    <use href="#linha"/><text class="n" x="46" y="38">7</text><text x="82" y="39">Grifo em Jogo</text>
   </g>
   <g transform="translate(0 540)">
-    <use href="#linha"/><text class="n" x="46" y="38">8</text><text x="82" y="39">Carta do Grifo</text>
+    <use href="#linha"/><text class="n" x="46" y="38">8</text><text x="82" y="39">Notícias fixadas</text>
+  </g>
+  <g transform="translate(0 610)">
+    <use href="#linha"/><text class="n" x="46" y="38">9</text><text x="82" y="39">Carta do Grifo</text>
   </g>
 </svg>

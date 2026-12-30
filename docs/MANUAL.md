@@ -106,7 +106,9 @@ Enquanto houver pendência, evite editar o mesmo jogo em outro aparelho ou apaga
 
 **O Grifo Extra destacado fica acima do Grifo nosso.** Se acabou de publicar um Grifo nosso e encontrou primeiro o Extra, role a página. Para deixar o carrossel no topo, abra o Extra na Central e escolha **Retirar da capa**. O texto segue no arquivo público.
 
-![Ordem dos blocos da capa, de cima para baixo. Grifo Extra em destaque, Grifo nosso, Contraponto, Mira, totais do acervo, vídeos, notícias e Carta do Grifo.](imagens/ordem-da-capa.svg)
+![Ordem dos blocos da capa, de cima para baixo. Grifo Extra em destaque, Grifo nosso, Contraponto, Mira, totais do acervo, vídeos, Grifo em Jogo, notícias e Carta do Grifo.](imagens/ordem-da-capa.svg)
+
+Para abrir o canal no YouTube, toque em **Mais → Grifo em Jogo**. A chamada também aparece abaixo dos vídeos na capa e em **Games → Indies**.
 
 Os blocos podem variar conforme as seleções disponíveis. **Publicar só no arquivo** deixa a edição fora dos destaques.
 

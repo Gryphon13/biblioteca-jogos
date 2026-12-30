@@ -20,7 +20,8 @@ import {countHits,marketDetail,priceSummary,cheapestVolume,badge as priceBadge,m
 import {fromInstagram} from './agenda.js?v=ug156';
 import {manageConnections,connectList,modeLabel} from './conexoes.js?v=ios57';
 let nodes=[],connections=[],connectionError=false;
-import {noDawn} from './nodawn.js?v=ug166';
+import {channel,channelCall} from './grifo-em-jogo.js?v=ug173';
+import {noDawn} from './nodawn.js?v=ug173';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug171';
 import {mountStudio} from './divulgacao.js?v=ug171';
@@ -1117,7 +1118,7 @@ function paint(){
   if(screen==='contraponto'){renderColumn();return}
   let html='';
   if(screen==='games'){
-    html=`<div class="ug-between ug-game-heading">${heading('Games','Independentes')}${channelLink()}</div>`+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
+    html=channelCall()+heading('Games','Independentes')+works.filter(w=>w.kind==='Indie'&&w.published).map(w=>`<article class="ug-indie">
       ${w.id===indie.id?gallery():artwork(w,false)}<div><span class="ug-overline">${esc(w.creator)}</span><h2>${esc(w.title)}</h2>
       <p>${esc(w.description)}</p>${w.id==='no-dawn'?'<p>Gratuito para jogar · Em desenvolvimento para Windows, macOS, Linux, iOS e Android.</p>':''}
       <div class="ug-actions">${link(w.link,w.id===indie.id?'Beta aberta na Steam':'Lista de desejos na Steam')}${w.id===indie.id?link('https://nodawntcg.com/pt-br','Site oficial'):''}<button class="tool" data-work="${w.id}">Ver ficha</button>${shareButton(pageURL(w.id===indie.id?'games':'obra/'+encodeURIComponent(w.id)),w.title,'Compartilhar')}</div></div></article>${w.id===indie.id?noDawn():''}`).join('');
@@ -1125,6 +1126,7 @@ function paint(){
     html=`<article class="ug-prose">${heading('Sobre o projeto','Universo Gryphon')}<p>Criei o Universo Gryphon para organizar meu acervo, reunir o que acompanho e compartilhar boas descobertas.</p>
       <p>Tudo começou com minha biblioteca de jogos. Aos poucos, o espaço ganhou notícias, vídeos e uma agenda de lançamentos. Agora também tem lugar para um disco que voltei a ouvir, um livro que quero recomendar ou um jogo de mesa que vale reunir os amigos para jogar.</p>
       <p>Quando uma coisa me chama a atenção, eu grifo. Às vezes é uma frase. Às vezes é um disco inteiro.</p><p>Se alguma dessas descobertas render uma boa leitura, uma partida ou uma conversa, o site já cumpriu seu papel.</p><p>— Gryphon</p>${invitationLink}
+      <p>${esc(channel.intro)}</p>
       <div class="ug-social">${$('.site-footer .ug-instagram').outerHTML}${channelLink()}</div><p><a class="ug-link" href="#contato">Fale com o Gryphon →</a></p>
       <a class="ug-link" href="#comunidade">Compartilhe uma descoberta →</a>
       <details><summary>Privacidade e acessos</summary>
@@ -1853,7 +1855,7 @@ export function setupUniverse(context){
   refreshSearch=setupSearch(()=>({
     owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,legacy:true,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
-    choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[...links,...pins,...feed]
+    choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[{title:channel.name,source:'YouTube',area:channel.handle,url:channel.url,video:true},...links,...pins,...feed]
   }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult);
   setupBack();
   setupOrder(openOrder,reorder);

@@ -13,8 +13,9 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits,favoriteWorks} fro
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ug156';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug171';
+import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug173';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
+import {channelCall} from './grifo-em-jogo.js?v=ug173';
 import {channelReport} from './canais.js?v=ios70';
 import {updateVideoConfig} from './videoteca.js?v=ios116';
 const $=s=>document.querySelector(s);
@@ -713,7 +714,7 @@ function videoShelf(){
 function results(){
   if(front){
     const pinned=pinnedNews();
-    $('#feed').innerHTML=videoShelf()+(pinned.length||ownerOrder()?`<section class="ug-pinned">
+    $('#feed').innerHTML=videoShelf()+channelCall()+(pinned.length||ownerOrder()?`<section class="ug-pinned">
       <header class="ug-between"><h2>Notícias fixadas</h2>${ownerOrder()?addLinkButton(false,!!pinned.length):''}
         <a class="ug-link" href="#noticias">Ver todas as notícias →</a></header>
       <div class="news-list" data-zone="news">${pinned.map(editorialRow).join('')}</div></section>`:'<a class="ug-link" href="#noticias">Ver todas as notícias →</a>');

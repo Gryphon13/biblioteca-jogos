@@ -299,9 +299,17 @@ select[data-hue] option{color:var(--text);background:var(--panel)}
 .by bdi[data-hue],.card-meta bdi[data-hue]{white-space:nowrap}
 .offer-row .news-sources a{display:inline-block;max-width:100%}
 
-.ug-game-heading .ug-head{margin:0}
+.ug-game-channel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,2.5vw,36px);max-width:1240px;margin:20px auto 32px;padding:clamp(12px,1.5vw,20px);background:var(--film);border:1px solid var(--rim);border-radius:20px;text-decoration:none;color:var(--text);font-size:16px;line-height:1.5}
+.ug-game-channel img{display:block;width:100%;height:auto;aspect-ratio:4/1;object-fit:cover;object-position:38% center;border-radius:12px}
+.ug-game-channel>span{min-width:0;overflow-wrap:anywhere}
+.ug-game-channel .ug-channel{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px;font-weight:650;color:var(--accent)}
+.ug-game-channel:is(:hover,:focus-visible) .ug-channel{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:850px){
+  .ug-game-channel{grid-template-columns:minmax(0,1fr);gap:12px}
+  .ug-game-channel img{max-height:140px}
+}
 a.ug-channel,.site-footer a.ug-channel{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-weight:600;font-size:14px;text-decoration:none;color:var(--text)}
-a.ug-channel::before{content:"";width:21px;height:15px;flex:none;border-radius:5px;background:#d81727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 15'%3E%3Cpath fill='white' d='M8 4l6 3.5L8 11z'/%3E%3C/svg%3E") center/contain no-repeat}
+.ug-channel::before{content:"";width:21px;height:15px;flex:none;border-radius:5px;background:#d81727 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 21 15'%3E%3Cpath fill='white' d='M8 4l6 3.5L8 11z'/%3E%3C/svg%3E") center/contain no-repeat}
 a.ug-channel:hover,a.ug-channel:focus-visible{text-decoration:underline;text-underline-offset:4px}
 
 html.fast-scroll,html.fast-scroll body{scrollbar-width:none}

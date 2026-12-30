@@ -1,3 +1,4 @@
+import {channel} from './grifo-em-jogo.js?v=ug173';
 import {cardImage} from './nodawn-cartas.js?v=ug158';
 const masters=[
   ['Nobres','Aurelio Torretti','As Serpentes Douradas','Aurelio compra uma carta e força um adversário a perder dois pontos de Vitae. Uma só ação mexe nas duas reservas.','aurelio-torretti'],
@@ -62,7 +63,7 @@ export function noDawn(){
     <div class="nd-card" aria-live="polite" aria-atomic="true">${card(0)}</div>
     <p class="nd-note">Cartas em inglês, ainda em desenvolvimento. A equipe autoriza lives e vídeos monetizados sobre o jogo.</p>
     <div class="ug-actions">${link('https://nodawntcg.com/rules','Regras do jogo')}${link('https://nodawntcg.com/creators','Artes e kit para criadores')}</div>
-    <blockquote>Se você é fã de jogos de cartas como eu e já jogou Vampiro: A Máscara ou algum dos seus sucessores, coloque No Dawn no seu radar. Vou fazer umas lives no ${link('https://www.youtube.com/@clasouzagames','Clã Souza Games')} pra mostrar como se joga!<footer>— Gryphon</footer></blockquote>
+    <blockquote>Se você é fã de jogos de cartas como eu e já jogou Vampiro: A Máscara ou algum dos seus sucessores, coloque No Dawn no seu radar. Vou fazer umas lives no ${link(channel.url,channel.name)} pra mostrar como se joga!<footer>— Gryphon</footer></blockquote>
   </section>`;
 }
 document.addEventListener('click',e=>{

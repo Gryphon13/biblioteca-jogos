@@ -79,6 +79,8 @@ socket.addEventListener('message',e=>{const o=JSON.parse(e.data);if(o.method==='
 await send('Network.setBlockedURLs',{urls:['https://*']});
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 localStorage.setItem('ug-sem-metricas','1');
+// Conservar as medições de imagens após percorrer também a capa e Games.
+performance.setResourceTimingBufferSize(3000);
 const nativeFetch=window.fetch;
 const visitorExtra={id:'visita',title:'Extra da visita',body:'Subtítulo',alt:'Foto',featured:true,
   updated_at:'2026-12-22',published_at:'2026-12-22',revision:1};
@@ -97,7 +99,7 @@ window.fetch=(url,options)=>${process.argv[4]==='auditoria'}&&String(url).includ
   Promise.resolve(Response.json(String(url).includes('select=jpeg')?[{jpeg:'${(await fs.readFile('covers/007-first-light-psn.jpg')).toString('base64')}'}]:[visitorExtra])):
   ${process.argv[4]==='auditoria'}&&String(url).includes('/rest/v1/picks?')?Promise.resolve(Response.json([{id:'primeiro',work_id:'visita',quote:'O grifo inaugural'}])):
   String(url).includes('/rest/v1/works?')?
-  new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true}]))}):String(url).startsWith('https://')?
+  new Promise(ok=>{window.releaseWorks=()=>ok(Response.json([{id:'visita',title:'Mangá da visita',kind:'Mangá',collected:true,published:true},{id:'no-dawn',kind:'Indie',title:'Indie de teste',creator:'Estúdio de teste',published:true}]))}):String(url).startsWith('https://')?
   Promise.resolve(Response.json(String(url).includes('/rest/v1/ug_mira?')?[{escolhas:[{id:'visita'}]}]:[])):nativeFetch(url,options);
 `});
 await send('Page.navigate',{url:'http://127.0.0.1:8907/#inicio'});
@@ -124,6 +126,29 @@ assert.equal(await inspect("!!document.querySelector('[data-mira-pin],[data-mira
 await go('indica');
 await until("!!document.querySelector('.ug-recs [data-work=visita]')");
 assert.equal(await inspect("!!document.querySelector('[data-mira-pin],[data-mira-edit],[data-grip]')"),false);
+const youtubeChannel='https://www.youtube.com/@GrifoEmJogo';
+for(const selector of ['link[rel=me]','#cp-menu .ug-channel','.site-footer .ug-channel']){
+  assert.equal(await inspect(`document.querySelector('${selector}').href`),youtubeChannel);
+}
+for(const [page,selector] of [['inicio','#feed'],['games','#universe']]){
+  await go(page);
+  const call=`document.querySelector('${selector} .ug-game-channel')`;
+  await until(`!!${call}`);
+  assert.equal(await inspect(call+'.href'),youtubeChannel);
+  await inspect(call+".scrollIntoView({block:'center',behavior:'instant'})");
+  await until(call+".querySelector('img').naturalWidth>0");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+}
+assert.equal(await inspect("document.querySelector('.nd-story blockquote a').href"),youtubeChannel);
+await go('sobre');
+assert.equal(await inspect("document.querySelector('.ug-prose .ug-channel').href"),youtubeChannel);
+await click('#ug-search-open');
+for(const term of ['Grifo em Jogo','@grifoemjogo']){
+  await inspect(`(()=>{const f=document.querySelector('#ug-search input');f.value='${term}';f.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await until(`[...document.querySelectorAll('#ug-search .ug-results a')].some(a=>a.href==='${youtubeChannel}')`);
+}
+await click('#ug-search .icon-button');
+console.log('Grifo em Jogo · menu, rodapé, capa, Games, No Dawn, Sobre e busca OK');
 await go('noticias');
 await until("!!document.querySelector('.news-side .news-choice')");
 if(await inspect('innerWidth<=414')){
