@@ -1034,13 +1034,13 @@
   "platform": "PC",
   "url": "https://en.wikipedia.org/wiki/Katyusha_(video_game)",
   "context": "Plataforma, RPG de ação · Loresoft",
-  "summary": "A 2D Platform/RPG with Pixel Art graphics.",
-  "studio": "Loresoft",
   "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/749160/header.jpg",
   "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/749160/ss_7fcb5dc4c791eeda9cf0d87c2294cf5306b42fbe.1920x1080.jpg",
   "imageSource": "Steam",
   "imagePage": "https://store.steampowered.com/app/749160/",
-  "artChecked": "2026-12-31"
+  "artChecked": "2026-12-31",
+  "summary": "A 2D Platform/RPG with Pixel Art graphics.",
+  "studio": "Loresoft"
  },
  {
   "title": "Lenin Street Geek Shop",
