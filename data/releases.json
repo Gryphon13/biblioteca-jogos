@@ -1,113 +1,5 @@
 [
  {
-  "title": "Commandos: Origins Deluxe Edition",
-  "date": "2026-12-15",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/Commandos:_Origins",
-  "context": "RTS · Claymore Game Studios, Engine Software",
-  "artChecked": "2026-12-27",
-  "summary": "Commandos: Origins is a real-time tactics video game, developed by Claymore Game Studios and published by Kalypso Media for PlayStation 5, Xbox…",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/commandos-origins-deluxe-edition-switch-2/"
-  },
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Crushed Nuts",
-  "date": "2026-12-15",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Brawler, Jogo de festa · Clever Beans",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/dfdb4da568b07a7ebad7554ac4b937deee69fcfd/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3431310/b299ba700f0e2e098fa9372452af6eba3135cdc9/ss_b299ba700f0e2e098fa9372452af6eba3135cdc9.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/3431310/",
-  "artChecked": "2026-12-19",
-  "summary": "Bata em tudo!",
-  "studio": "Clever Beans Ltd",
-  "steamBR": "2026-12-15",
-  "earlyAccess": false
- },
- {
-  "title": "Elements Destiny",
-  "date": "2026-12-15",
-  "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "RPG · ShrooMoon UG",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/bd1b5b72b15d39fa4c5c9b6b2eab1276a1b6f47e/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1635500/3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee/ss_3e484b6a57b2e9e3065d6f298bb91e33cb8e75ee.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/1635500/",
-  "artChecked": "2026-12-19",
-  "summary": "Unleash the power of the elements and face your destiny.",
-  "studio": "ShrooMoon UG",
-  "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/elements-destiny-switch/"
-  },
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Hubert",
-  "date": "2026-12-15",
-  "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/Hubert_(video_game)",
-  "context": "Aventura · Brocap Studio",
-  "image": "https://upload.wikimedia.org/wikipedia/en/d/d7/Hubert_header.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/Hubert_%28video_game%29",
-  "summary": "Hubert is an adventure video game developed by Brocap Studio.",
-  "psChecked": "2026-12-25",
-  "stores": {
-   "PS5": "https://store.playstation.com/pt-br/product/UB1712-PPSA31925_00-0575852919002799"
-  }
- },
- {
-  "title": "Sanitarium Enhanced",
-  "date": "2026-12-15",
-  "platform": "PC, PS4, PS5, Xbox Series",
-  "url": "https://en.wikipedia.org/wiki/Sanitarium_(video_game)",
-  "context": "Aventura point-and-click · DreamForge Intertainment , QUByte Interactive",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4980620/f54c350bbd38a844d695aba4784cd91c319a4bb8/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4980620/93a699da31e3cf6c827239f00c32479fd7c5f3ea/ss_93a699da31e3cf6c827239f00c32479fd7c5f3ea.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/4980620/",
-  "artChecked": "2026-12-18",
-  "summary": "A atemporal aventura de terror psicológico do tipo “apontar e clicar”, Sanitarium™, retorna com novas melhorias.",
-  "studio": "QUByte Interactive, DreamForge Intertainment",
-  "steamBR": "2026-12-15",
-  "earlyAccess": false,
-  "stores": {
-   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/sanitarium-enhanced/9MXK2BDBF8HS",
-   "PS4": "https://store.playstation.com/pt-br/product/EP6260-PPSA39407_00-0297941158076023",
-   "PS5": "https://store.playstation.com/pt-br/product/EP6260-PPSA39407_00-0297941158076023"
-  },
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "Star Wars: The Old Republic – Masters of the Force",
-  "date": "2026-12-15",
-  "platform": "PC, OSX",
-  "url": "https://en.wikipedia.org/wiki/Star_Wars:_The_Old_Republic#Masters_of_the_Force",
-  "context": "MMO, RPG · Broadsword Online Games",
-  "artChecked": "2026-12-26"
- },
- {
-  "title": "Yooka-Laylee and the Impossible Lair : Definitive Edition",
-  "date": "2026-12-15",
-  "platform": "PC, Switch 2, PS5",
-  "url": "https://en.wikipedia.org/wiki/Yooka-Laylee_and_the_Impossible_Lair",
-  "context": "Plataforma · Playtonic Games",
-  "artChecked": "2026-12-26",
-  "summary": "Yooka-Laylee and the Impossible Lair is a platform game developed by Playtonic Games and published by Team17 in 2019. A spin-off to…",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/yooka-laylee-and-the-impossible-lair-definitive-edition-switch-2/",
-   "PS5": "https://store.playstation.com/pt-br/product/UP1057-PPSA41324_00-0637703464282171"
-  },
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
   "title": "Bokura",
   "date": "2026-12-16",
   "platform": "PS4, PS5",
@@ -2700,7 +2592,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/UP4051-PPSA37617_00-0250901992812139"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-23"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Shadow of the Road",
@@ -2747,7 +2639,7 @@
   "steamBR": "2027-03-11",
   "earlyAccess": false,
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Nautus",
@@ -2782,7 +2674,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/road-kings/9NLZ1QJKT090"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "The Talos Principle 3",
@@ -2802,7 +2694,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/the-talos-principle-3/9NTKKWJHCGRG"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Nobunaga's Ambition : Hishou (JP/AS)",
@@ -2813,7 +2705,7 @@
   "artChecked": "2026-12-27",
   "summary": "Nobunaga's Ambition (信長の野望, Nobunaga no Yabō) is a series of turn-based grand strategy role-playing simulation video games developed and published by Koei…",
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Humankind 2",
@@ -2869,7 +2761,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/JP0106-PPSA39237_00-APPKUSURIYA00000"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "The Duskbloods",
@@ -2891,7 +2783,7 @@
   "url": "https://en.wikipedia.org/wiki/Earth_Defense_Force_6",
   "context": "Tiro em terceira pessoa · Sandlot",
   "artChecked": "2026-12-27",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Senxin Aleste (JP)",
@@ -2901,7 +2793,7 @@
   "context": "Tiro com rolagem vertical · M2",
   "artChecked": "2026-12-27",
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Wandering Sword",
@@ -2919,7 +2811,7 @@
    "PS5": "https://store.playstation.com/pt-br/product/JP5784-PPSA34054_00-WANDERINGSWORD00"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2026-12-31"
  },
  {
   "title": "Xplorite",
