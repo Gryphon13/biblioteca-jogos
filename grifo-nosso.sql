@@ -91,7 +91,11 @@ begin
  else
    select content,status='approved' and revision=new.revision into c,approved from public.ug_divulgacao where id=new.post for share;
    if tg_table_name='ug_envios' and c ? 'grifoId' then
-     if new.manual and new.state='sent' and exists(
+     -- A tentativa já passou pela revisão antes de sair para o Instagram.
+     if tg_op='UPDATE' and approved and old.state in ('sending','uncertain') and new.state='sent'
+       and old.post=new.post and old.revision=new.revision and old.due=new.due
+       and not old.manual and not new.manual then return new; end if;
+     if new.manual and new.state='sent' and (tg_op='INSERT' or old.state in ('failed','canceled')) and exists(
        select from public.ug_divulgacao p join public.ug_grifo_desk d on d.id=(p.content->>'grifoId')::uuid
        where p.id=new.post and p.revision=new.revision and p.status in ('draft','approved')
          and (d.revision=(c->>'grifoRevision')::int or exists(

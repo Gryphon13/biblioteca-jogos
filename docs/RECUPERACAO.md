@@ -7,6 +7,7 @@
 - [Conflito entre abas](MANUAL.md#conflito-entre-abas)
 - [Aviso de backup](#se-o-backup-der-aviso)
 - [Confirmação presa](#se-uma-confirmação-ficou-presa)
+- [Envio ao Instagram a conferir](MANUAL.md#consultar-os-posts-do-instagram)
 - [Reinstalar as tarefas do Mac](#reinstalar-as-tarefas-do-mac)
 
 ## Primeiros cinco minutos
@@ -30,6 +31,7 @@ Se precisar de ajuda, procure quem mantém o site ou abra a conversa do projeto 
 - **Texto de uma ficha.** Em `Todas-as-fichas.csv`, procure o título e confira a edição. Veja as colunas **Descrição** e **Anotações**. A planilha também inclui rascunhos.
 - **Ensaio do Contraponto.** Em `Contraponto.csv`, procure o título e compare **Original** e **Ampliação**. Para consultar versões anteriores, peça ajuda para localizar o mesmo ID em `cp_history` dentro de `universo.json`.
 - **Story do acervo.** Procure primeiro em **Central editorial → Todas** pelo título da obra. Se a pauta salva sumiu, peça ajuda para procurar em `universo.json`, em `data.ug_divulgacao`, a pauta com `content.storyOnly` verdadeiro. Consulte `content.items` e, se houver, `content.intro`. A cópia contém os textos e as fotos reduzidas que estavam salvos naquela data. Guarde os arquivos originais separadamente.
+- **Fichas de um post do Instagram.** Se o registro do post deu certo e a gravação das fichas falhou, preserve os dados do navegador. Na mesma conta, reabra a mesma pauta e [confira as fichas daquela tentativa](MANUAL.md#consultar-os-posts-do-instagram). O ZIP contém os vínculos já gravados em `ug_envios.archive`. Uma seleção que ficou só no navegador não entra na cópia.
 - **Apóstrofo no início do texto.** As planilhas podem mostrar um apóstrofo extra antes de `-`, `=`, `+` ou `@`. Essa proteção evita que o programa trate o texto como fórmula. Se tiver dúvida ao copiar, confira o original em `universo.json`, que preserva o texto sem essa proteção.
 - **Texto ainda no aparelho.** Volte à mesma conta, no mesmo navegador e aparelho. Confira a recuperação local, revisões e rascunhos. Compare antes de aceitar uma versão. A publicação pode ser mais antiga que a edição em andamento.
 - **Para assistência:** localizar o identificador em cópia privada, comparar datas e versões com o registro atual e testar a correção isolada. Recuperar só o registro atingido, com autorização e uma cópia anterior. Não importar tudo para recuperar uma única nota.
@@ -241,11 +243,18 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug176 para a ug177
+
+1. Em banco descartável, teste [a atualização](../banco/ug177-instagram.sql), [o retorno](../banco/ug177-retorno.sql) e a reaplicação. Compare com a instalação nova, inclusive permissões. Simule a edição do Grifo nosso antes e durante o envio e a confirmação de **A conferir**. Verifique uma capa própria e uma montagem com ensaio retirado. Confira no ZIP fictício os vínculos e os sinais privados `reviewWorks` e `noThumb`.
+2. Preserve edições e seleções locais. Sem envios ou gravações em curso, com autorização, aplique a atualização em uma transação e publique a interface. O SQL troca somente `private.ug_grifo_review` e `public.ug_index_instagram`. Mantenha a função **ug-instagram** da ug176, o exportador e o programa do Mac. Recarregue as abas da Central. Compare em leitura os totais de posts, links, vínculos e miniaturas e confira as pendências.
+3. Para voltar à ug176, suspenda as operações na Central, preserve as seleções que só estão no navegador e aguarde os envios em curso. Restaure a interface da ug176 e aplique o retorno da ug177. Recarregue as abas e repita as comparações. O retorno conserva os registros. Na ug176, evite **Salvar no arquivo** em cartões com dispensa de miniatura, pois a tela pode acrescentar a capa. Se um Grifo nosso mudou durante um envio ainda a conferir, preserve a tentativa até reinstalar a correção. Nunca responda **Não foi publicado** a um post que apareceu.
+4. Para recuar também à ug175, conclua primeiro o retorno à ug176 e siga a seção abaixo. Não use publicação, e-mail ou limpeza geral de artes antigas como teste.
+
 ### Atualizar da ug175 para a ug176
 
 1. Em banco descartável, teste [a atualização](../banco/ug176-instagram.sql), [o retorno](../banco/ug176-retorno.sql) e a reinstalação. Confira as duas respostas de **A conferir**, a recusa de tentativa antiga e a recuperação dos vínculos no ZIP. O campo `archive` já inclui as novas indicações. Não é preciso trocar o programa do Mac.
 2. Salve as edições abertas. Sem envios em curso, aplique o SQL de atualização, implante **ug-instagram** e publique a interface, nessa ordem. Recarregue as abas da Central. Compare os totais de posts, links, vínculos e miniaturas. Nunca use um envio real para testar. Se restarem artes temporárias, preserve as referências até confirmar a remoção pelo serviço de armazenamento.
-3. Para recuar, interrompa as operações na Central, restaure o site e a função da ug175 e aplique o SQL de retorno. Confira os totais de novo. O retorno não desfaz respostas já registradas. Não repita publicações nem abra o ZIP pessoal em produção.
+3. Para recuar, interrompa as operações na Central e identifique os posts com **conferir fichas** ou dispensa de miniatura antes de trocar a tela. Restaure o site e a função da ug175 e aplique o SQL de retorno da ug176. Confira os totais de novo. O retorno preserva os avisos e as respostas já registradas. **Na ug175, não use Atualizar miniatura em posts com “conferir fichas”.** A tela antiga apaga esse aviso ao gravar. Evite editar esses registros e os cartões com dispensa até voltar à versão compatível. Não repita publicações nem abra o ZIP pessoal em produção.
 
 ### Atualizar da ug174 para a ug175
 

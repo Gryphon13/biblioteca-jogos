@@ -325,6 +325,10 @@ window.fetch=async (input,opts)=>{
       {id:'teste-publicar',revision:2,status:'approved',content:{...content,headline:'Alarme de envio',delivery:'automatic'}},
       {id:'teste-grifo',revision:3,status:'approved',content:{...content,kind:'Grifo nosso',headline:'Registro da publicação',grifoId:'grifo-simulado',grifoRevision:2,section:'#escolhas/grifo-simulado'}}];
     const filter=new URL(url).searchParams.get('id');
+    if(opts.method==='PATCH'&&location.search.includes('draftPicks=1')){
+      window.igDraft=JSON.parse(opts.body);
+      return Response.json([{...rows[1],...window.igDraft,revision:3}]);
+    }
     return Response.json(rows.filter(r=>!filter||filter==='eq.'+r.id));
   }
   if(url.includes('/ug_grifo_desk?id=eq.grifo-simulado'))return Response.json([{revision:3,content:{items:[]}}]);
@@ -345,18 +349,23 @@ window.fetch=async (input,opts)=>{
     if(!window.cleaned||window.sent.state!=='uncertain'||window.sent.due!==q.attempt||q.rev!==2)return Response.json({message:'Registro alterado'},{status:400});
     window.sent.state=q.published?'sent':'canceled';
     window.sent.link=q.permalink;
-    if(q.published)throw Error('Resposta perdida');
+    if(location.search.includes('offline=1'))window.noHistory=true;
+    else if(q.published)throw Error('Resposta perdida');
+    if(q.published)return Response.json('sent');
     return Response.json('canceled');
   }
   if(url.endsWith('/rpc/ug_index_instagram')){
     const change=JSON.parse(opts.body);window.indexChange=change;
+    if(window.rejectIndex)return Response.json({message:'Falha simulada'},{status:503});
     if(window.sent&&change.previous!==(window.sent.index_version||0))return Response.json({message:'Registro alterado. Reabra a pauta.'},{status:409});
     if(change.photo)window.hasThumb=true;
     if(window.sent)Object.assign(window.sent,{index_ids:change.ids,index_version:change.previous+1,link:change.permalink||window.sent.link});
     return Response.json(change.previous+1);
   }
   if(url.includes('/rest/v1/ug_envios?')){
+    window.reads=(window.reads||0)+1;
     if(window.noHistory)return Response.json({},{status:503});
+    if(location.search.includes('restorePicks=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',manual:true,updated:'2026-12-21',due:'2026-12-21',link:'https://www.instagram.com/p/Local177/'};
     if(location.search.includes('uncertain='))window.sent??={post:'teste-publicar',revision:2,state:'uncertain',updated:'2026-12-21',due:'2026-12-21',index_ids:[]};
     if(location.search.includes('pending=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',index_version:1};
     if(url.includes('thumb=is.null')&&window.hasThumb)return Response.json([]);
@@ -446,9 +455,12 @@ await inspect("window.noHistory=true");
 await click('#ce-back');await until("!document.querySelector('#ce-library').hidden");
 await inspect("[...document.querySelectorAll('#ce-index [data-entry]')].find(b=>b.textContent.includes('Teste de recarga')).click()");
 await until("document.querySelector('#studio-alert')?.textContent.includes('Histórico indisponível')");
-for(const published of [true,false]){
-  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&uncertain='+published+'#divulgacao'});
-  await until("location.search.includes('uncertain="+published+"')&&!!document.querySelector('#ia-pending .ia-urgent')");
+await inspect("window.noHistory=false;window.dispatchEvent(new Event('online'))");
+await until("!document.querySelector('#studio-alert').textContent.includes('Histórico indisponível')");
+for(const [published,offline] of [[true,false],[false,false],[true,true],[false,true]]){
+  const tag=String(published)+'&offline='+Number(offline);
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&uncertain='+tag+'#divulgacao'});
+  await until("location.search.includes('uncertain="+tag+"')&&!!document.querySelector('#ia-pending .ia-urgent')");
   await click('#ia-pending summary');await click('#ia-pending .ia-urgent');
   await until("document.querySelector('#ig-check [data-no]')?.offsetWidth>0");
   assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
@@ -466,17 +478,64 @@ for(const published of [true,false]){
     assert.ok(await inspect("document.querySelector('#ig-check input').value.includes('Test176')"));
     await click('#ig-check [data-confirm]');
     await until("window.sent.link==='https://www.instagram.com/reel/Test176/'&&document.querySelector('#ig-message').textContent.includes('registrada')");
+    if(offline){
+      assert.ok(await inspect("!document.querySelector('#ig-history').textContent.includes('A conferir')"));
+      assert.ok(await inspect("!document.querySelector('#ig-check input')&&document.querySelector('#ig-receipt').textContent.includes('Publicado')&&!document.querySelector('#ig-receipt').textContent.includes('A conferir')"));
+      await inspect("window.noHistory=false;window.dispatchEvent(new Event('online'))");
+      await until("!document.querySelector('#studio-alert').textContent.includes('Histórico indisponível')");
+    }
     assert.ok(await inspect("document.querySelector('#ia-pending').textContent.includes('conferir fichas')"));
     await click('#ce-more');await click('#ia-editor summary');await click('#ia-editor [data-skip-thumb]');
-    await until("window.indexChange?.photo==='' && window.indexChange.ids===null");
+    await until("window.indexChange?.photo==='' && window.indexChange.ids===null && !document.querySelector('#ia-editor > button').disabled");
     assert.ok(await inspect("document.querySelector('#ia-pending').textContent.includes('conferir fichas')&&!document.querySelector('#ia-pending').textContent.includes('sem miniatura')"));
+    await click('#ia-editor > button');
+    await until("window.indexChange?.previous===1 && window.indexChange.photo===null && Array.isArray(window.indexChange.ids)");
+    assert.ok(await inspect("document.querySelector('#ia-editor [role=status]').textContent.includes('continua sem miniatura')"));
   }else{
     await click('#ig-check [data-no]');
     await until("window.sent.state==='canceled'&&document.querySelector('#ig-message').textContent.includes('cancelado')");
   }
+  if(offline&&!published){
+    assert.ok(await inspect("!document.querySelector('#ig-history').textContent.includes('A conferir')"));
+    assert.ok(await inspect("document.querySelector('#studio-head').readOnly && document.querySelector('#ig-receipt').textContent.includes('Cancelado')"));
+    await inspect("window.noHistory=false;window.dispatchEvent(new Event('online'))");
+    await until("!document.querySelector('#studio-head').readOnly");
+  }
+  assert.ok(await inspect("!document.querySelector('#ig-history').textContent.includes('A conferir')"));
   assert.ok(await inspect("window.resolutions.length===1 && !window.igActions?.length && !document.querySelector('#ig-check button')"));
 }
 console.log('Histórico indisponível, resolução em uma tentativa, resposta perdida e aviso sem foto OK');
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&savePicks=1#divulgacao/teste-publicar'});
+await until("location.search.includes('savePicks=1') && !!document.querySelector('#ia-editor [type=search]')");
+await inspect("window.confirm=()=>true;window.rejectIndex=true;const pick=document.querySelector('#ia-editor [type=search]');pick.value='Teste de leitura';pick.dispatchEvent(new Event('input'))");
+await until("!!document.querySelector('#ia-editor [data-found] button')");
+await click('#ia-editor [data-found] button');
+await inspect("document.querySelector('#ig-permalink').value='https://www.instagram.com/p/Local177/'");
+await click('#ig-manual');
+await until("window.indexChange?.ids?.includes('test') && document.querySelector('#ig-message').textContent.includes('Seleção guardada')");
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&restorePicks=1#divulgacao/teste-publicar'});
+await until("location.search.includes('restorePicks=1') && document.querySelector('#ia-editor [data-picked]')?.textContent.includes('Teste de leitura')");
+assert.ok(await inspect("!window.indexChange&&!window.igActions"));
+await click('#ia-editor > button');
+await until("window.indexChange?.ids?.includes('test') && !Object.keys(localStorage).some(k=>k.startsWith('ug:ig-works:'))");
+assert.ok(await inspect('!window.igActions'));
+console.log('Seleção restaurada na mesma tentativa sem repetir a publicação OK');
+if(process.argv[4]!=='auditoria'){
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&draftPicks=1#divulgacao/teste-publicar'});
+  await until("location.search.includes('draftPicks=1') && !!document.querySelector('#ia-editor [type=search]')");
+  await inspect("window.confirm=()=>true;const choose=document.querySelector('#ia-editor [type=search]');choose.value='Teste de leitura';choose.dispatchEvent(new Event('input'))");
+  await until("!!document.querySelector('#ia-editor [data-found] button')");
+  await click('#ia-editor [data-found] button');
+  await inspect("const cap=document.querySelector('#studio-text');cap.value='Nova legenda';cap.dispatchEvent(new Event('input'))");
+  await click('#studio-save');
+  await until("window.igDraft?.status==='draft' && !!document.querySelector('#ia-editor [data-picked] button')");
+  assert.deepEqual(await inspect('window.igDraft.content.archiveWorks'),['test']);
+  assert.equal(await inspect('window.igDraft.content.caption'),'Nova legenda');
+  await click('#studio-approve');await click('#ug-body [data-approve]');
+  await until("!document.querySelector('#studio-approve').disabled && !document.querySelector('#ug-modal[open]')");
+  assert.ok(await inspect("window.igDraft.status==='draft' && !window.igActions"));
+  console.log('Volta ao rascunho conserva a seleção e a aprovação recusa ficha retirada OK');
+}
 // Isolar a leitura da Carta feita pela lista da Central do teste de confirmação da Carta.
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&story=1#painel/catalogar'});
 await until("location.search.includes('story=1')&&!!document.querySelector('[data-queue=every]')");

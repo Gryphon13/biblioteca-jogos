@@ -118,6 +118,45 @@ export function thumbnail(content,pictures,custom){
   const ctx=mini.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(art,0,0,360,450);
   return mini.toDataURL('image/jpeg',.81).split(',')[1];
 }
+// Só identificadores, nunca imagens ou legendas. A reserva da fila usa milissegundos
+// em ISO. O registro manual só ganha o horário completo ao reler o banco.
+export function pendingLinks(owner){
+  const memory=new Map();
+  const key=j=>'ug:ig-works:'+JSON.stringify([owner,j.post,j.revision,j.manual?'manual':Date.parse(j.due)]);
+  function read(k){
+    try{return localStorage.getItem(k)??memory.get(k)}catch{return memory.get(k)}
+  }
+  return {
+    remember(j,ids){
+      if(!owner)return false;
+      const k=key(j),raw=JSON.stringify({due:j.manual?j.due:null,ids});
+      memory.set(k,raw);
+      try{localStorage.setItem(k,raw);return localStorage.getItem(k)===raw}catch{return false}
+    },
+    recover(j){
+      if(!owner||j.state!=='sent'||j.index_version&&!j.index_review)return null;
+      try{
+        const data=JSON.parse(read(key(j)));
+        if(!data||data.due&&data.due!==j.due)return null;
+        if(Array.isArray(data.ids)&&data.ids.every(id=>typeof id==='string')){
+          // Se a leitura do horário falhou logo após o registro manual, fixe-o
+          // na primeira confirmação. Um registro enviado não pode ser refeito.
+          if(j.manual&&!data.due&&j.due)this.remember(j,data.ids);
+          return data.ids;
+        }
+      }catch{}
+      return null;
+    },
+    clear(j){
+      if(!owner)return;
+      const k=key(j);
+      memory.delete(k);
+      try{localStorage.removeItem(k)}catch{}
+    }
+  };
+}
+
+export const maxArchiveWorks=60;
 export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   const works=[...new Map(ctx.indexWorks().map(w=>[w.id,w])).values()];
   const original=job?.ids??content.archiveWorks??[content.workId].filter(Boolean);
@@ -126,7 +165,7 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   node.innerHTML=`<summary>No Instagram · fichas relacionadas</summary>
     ${job?`<label>Link do post<input type="url" value="${ctx.esc(job.link||'')}" placeholder="https://www.instagram.com/p/…"></label>`:''}
     <div data-picked></div><label>Buscar uma ficha<input type="search" placeholder="Título ou autor"></label>
-    <small></small><div data-found></div>
+    <small aria-live="polite"></small><div data-found></div>
     ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><button type="button" class="tool" data-skip-thumb hidden>Manter sem miniatura</button><small role="status"></small>':''}`;
   const search=node.querySelector('[type=search]'),picked=node.querySelector('[data-picked]'),found=node.querySelector('[data-found]');
   const labels=new Map(works.map(w=>[w.id,[w.title,w.kind,creator(w)].filter(Boolean).join(' · ')]));
@@ -139,6 +178,10 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
     const key=fold(search.value);
     const items=(key?works.filter(w=>fold(w.title+' '+(creator(w)||'')).includes(key)):choices).filter(w=>!selected.has(w.id));
     picked.replaceChildren(...[...selected].map(id=>button(id,true)));
+    if(selected.size>=maxArchiveWorks){
+      node.querySelector('small').textContent='Limite de '+maxArchiveWorks+' fichas. Remova uma para escolher outra.';
+      found.replaceChildren();return;
+    }
     node.querySelector('small').textContent=key?(items.length?'Resultados':'Nenhuma outra ficha encontrada.'):
       choices.some(w=>!selected.has(w.id))?'Sugestões para conferir':'Você pode associar várias obras ao mesmo post.';
     found.replaceChildren(...items.slice(0,12).map(w=>button(w.id,false)));
@@ -150,11 +193,13 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
     const input=node.querySelector('[type=url]');
     const skip=node.querySelector('[data-skip-thumb]');
     skip.hidden=!job.missing||job.waived;
+    if(job.recovered)note.textContent='Recuperei as fichas deste aparelho. Confira a seleção e toque em Salvar no arquivo.';
     const snapshot=()=>JSON.stringify([input.value,...selected]);
     let baseline=snapshot();
     node.hasEdits=()=>snapshot()!==baseline;
     submit.onclick=refresh.onclick=skip.onclick=async e=>{
       const waive=e.currentTarget===skip,photoOnly=e.currentTarget!==submit;
+      if(!photoOnly&&selected.size>maxArchiveWorks){note.textContent='Mantenha até '+maxArchiveWorks+' fichas.';return}
       if(waive&&!confirm('Manter o cartão só com o título e encerrar o aviso da imagem? Você pode atualizar a miniatura depois.'))return;
       const url=postLink(node.querySelector('[type=url]').value);
       if(!photoOnly&&!url){note.textContent='Cole o link do post ou Reel.';return}
@@ -163,11 +208,13 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
       note.textContent='Salvando…';
       try{
         const photo=await save([...selected],url,photoOnly,waive);
-        if(photo===true||waive){skip.hidden=true;job.missing=!!waive}
+        if(photo===true||waive){skip.hidden=true;job.missing=job.waived=!!waive}
         const review=job.review?' Confira as fichas e toque em Salvar no arquivo.':'';
         if(!photoOnly){input.value=url;baseline=snapshot()}
         note.textContent=waive?'Cartão mantido sem miniatura.'+review:
           photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.'+review:
+          job.waived?'Link e fichas salvos. O cartão continua sem miniatura.':
+          photo==='unavailable'?'Link e fichas salvos. A capa está indisponível. '+(job.missing?'Você pode manter o cartão sem miniatura.':'A imagem anterior foi mantida.'):
           photo==='stale'?'Link e fichas salvos. Original alterado ou indisponível. '+(job.missing?'O cartão está sem miniatura.':'A imagem anterior foi mantida.'):
           photo?'Arquivo atualizado. Nenhum envio ao Instagram.':'Link e fichas salvos. Confira a capa e toque em Atualizar miniatura.';
       }

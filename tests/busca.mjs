@@ -145,7 +145,11 @@ function element(tag){
       this.children=[];this.append(...parts);
       marked.push(...parts.filter(p=>p.tag==='mark').map(p=>p.textContent));
     },
-    focus(){document.activeElement=this}
+    focus(){document.activeElement=this},
+    scrollIntoView({block}){
+      assert.equal(document.activeElement,this);
+      this.revealed={block,top:out.scrollTop};
+    }
   };
 }
 const field=element('input'),status={},out=element('div');
@@ -211,6 +215,7 @@ assert.ok(!group('Acervo').open&&group('Notícias').open);
 assert.equal(group('Notícias').children.length,14);
 assert.equal(document.activeElement,group('Notícias').children[11]);
 assert.equal(out.scrollTop,150);
+assert.deepEqual(document.activeElement.revealed,{block:'nearest',top:150});
 group('Acervo').children[0].focus();
 update();
 assert.equal(document.activeElement,group('Acervo').children[0]);
@@ -219,6 +224,25 @@ assert.match(status.textContent,/Ainda consultando os textos dos cartões/);
 assert.doesNotMatch(status.textContent,/Instagram/);
 doneCards();await new Promise(resolve=>setImmediate(resolve));
 assert.equal(document.activeElement,group('Acervo').children[0]);
+assert.deepEqual(document.activeElement.revealed,{block:'nearest',top:150});
+
+// A chegada do acervo pode empurrar o quinto resultado para fora da janela.
+let works=[];
+const reload=setupSearch(()=>({...data,works,games:[],feed}),null,()=>false,{},()=>null);
+await open.onclick();
+field.value='lua';field.oninput();
+group('Notícias').open=true;
+group('Notícias').children[5].focus();
+works=Array.from({length:6},(_,i)=>({...data.works[0],id:'lua-'+i}));
+reload();
+assert.equal(document.activeElement,group('Notícias').children[5]);
+assert.deepEqual(document.activeElement.revealed,{block:'nearest',top:0});
+field.focus();
+out.scrollTop=75;
+reload();
+assert.equal(document.activeElement,field);
+assert.equal(field.revealed,undefined);
+assert.equal(out.scrollTop,75);
 
 // Mesmo sem uma lista válida, repintar o acervo não desmonta o controle em uso.
 field.focus();

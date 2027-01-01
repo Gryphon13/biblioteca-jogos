@@ -14,6 +14,7 @@ Quer descobrir um disco ou achar um jogo? Comece pela lupa. Quer cuidar da cole�
 - [Escrever um Extra ou um ensaio](#escrever-um-extra-ou-um-ensaio)
 - [Preparar um Story do acervo](#preparar-um-story-do-acervo)
 - [Preparar o Instagram e o WhatsApp](#preparar-o-instagram-e-o-whatsapp)
+- [Conferir um envio ou corrigir um post no arquivo](#consultar-os-posts-do-instagram)
 - [Resolver um conflito entre abas](#conflito-entre-abas)
 - [Mac perdido ou roubado](RECUPERACAO.md#se-o-mac-for-perdido-ou-roubado)
 - [Arquivar, recuperar ou marcar um lembrete](#arquivar-ou-marcar-um-lembrete)
@@ -226,7 +227,7 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 
 2. Se a pauta estiver ligada a um Grifo, confira **Conteúdo** e **Site**. **Opções de publicação** leva aos controles do original. Você ainda escolhe o que fazer. **Editar original** muda o trabalho de origem. Revise novamente a divulgação se o original mudar.
 3. Em **Feed**, confira a capa, a ordem e a **Legenda do post**. No celular, alterne entre editar e ver a prévia. Confira se o link da matéria já publicada aponta para a edição certa. Salve.
-4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Um ranking já salvo, com arte pronta, sem pendências ou alterações, também permite baixar a arte antes da aprovação. Até aqui nada foi postado no Instagram.
+4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Se aparecer **Uma ficha deixou de ser pública**, volte a **No Instagram · fichas relacionadas** e confira a seleção antes de aprovar. Um ranking já salvo, com arte pronta, sem pendências ou alterações, também permite baixar a arte antes da aprovação. Até aqui nada foi postado no Instagram.
 5. Para publicar pelo celular, toque em **Receber no iPhone**. Marque **Feed**, **Story** ou ambos. Toque em **Confirmar envio**. Você recebe um e-mail por formato, só na sua caixa editorial. Confira as artes e a legenda. No Instagram, escolha os arquivos na ordem, acrescente a música se quiser e publique quando decidir.
 6. Copie o endereço da publicação no Instagram. Volte à mesma pauta, toque em **Já publiquei** ou abra **Feed → ••• → Registrar publicação**. **Cole o endereço em Link do post para o arquivo público e o Story antes de confirmar.** Se o post mencionar outras obras, abra **No Instagram · fichas relacionadas** e confira as sugestões. Confira a colaboração e toque em **Já publiquei no Instagram**. Isso registra o que você fez.
 7. Em **Story**, confira o formato vertical, a legenda curta e o adesivo. Se editar a legenda, toque em **Salvar legenda** e aguarde a confirmação. Salvar o Feed não guarda a legenda do Story. Se a leitura falhar, tente novamente antes de editar ou pedir o material. **Receber Story** envia o material por e-mail após confirmação. Na aba **WhatsApp**, quando disponível, confira o texto antes de copiar.
@@ -243,20 +244,33 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 2. Confira no perfil se a publicação apareceu. Se tiver dúvida, deixe a pauta como está. Não publique outra cópia.
 3. Volte ao **Feed** e responda **O post apareceu no Instagram?**
 
-- Se apareceu, toque em **Sim, foi publicado**, cole o link do post ou Reel, toque em **Confirmar registro** e confirme. Ficam a data da tentativa, a colaboração e as fichas e imagem já gravadas. Se o link estiver repetido, confira a outra pauta.
+- Se apareceu, toque em **Sim, foi publicado**, cole o link do post ou Reel, toque em **Confirmar registro** e confirme. Faça isso mesmo se tiver editado o Grifo nosso durante o envio. O registro conserva a data da tentativa, a colaboração, as fichas e a imagem já gravadas. A edição mais recente continua precisando de revisão. Se o link estiver repetido, confira a outra pauta.
 - Se o post não apareceu, aguarde dez minutos desde a última mudança do envio. Confira o perfil de novo. Toque em **Não foi publicado** e confirme. A tentativa será cancelada. Você poderá editar, registrar à mão ou tentar novamente. Se o original do Extra mudou, revise o rascunho antes de prosseguir.
 
-As respostas não enviam e-mail nem publicam nada. Se a conexão cair ou outra aba responder primeiro, volte à lista e reabra a pauta para conferir o resultado. Se houver aviso sobre limpeza das artes, confira o histórico antes de responder de novo.
+As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manutenção para conferir as artes temporárias desta tentativa**, pare e [peça ajuda](#se-algo-der-errado).
 
-**Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, procure **No Instagram · pendências** perto da lista. Quando houver um aviso, abra-o e toque no título. Os avisos amarelos indicam o motivo. Em **conferir fichas**, revise a seleção e toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Atualizar só a imagem mantém esse aviso. Ao preparar um rascunho, salve a pauta para guardar as fichas marcadas.
+**O histórico ficou indisponível?** Mantenha a Central aberta. Ela tenta consultar o histórico de novo sozinha, sem repetir a sua resposta nem o envio. Enquanto isso, os campos das pautas aprovadas ficam bloqueados. Se já viu a confirmação, não responda de novo. Se continuar em dúvida ou outra aba responder primeiro, reabra a pauta e confira o **Histórico de envios** e o perfil.
 
-**A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**. Confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Isso refaz só a imagem do arquivo. Se também editou o link ou as fichas, toque em **Salvar no arquivo**. O Grifo nosso usa a arte da versão aprovada. Se o Extra mudou ou o ensaio saiu do ar, reabra a pauta e confira o original. Se não houver imagem e você quiser deixar o cartão assim, toque em **Manter sem miniatura** e confirme. Isso encerra só o aviso da imagem. Você ainda pode acrescentá-la depois.
+**Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, abra **No Instagram · pendências** perto da lista. Os avisos amarelos indicam o motivo. Toque no título da pauta.
+
+**Apareceu “conferir fichas”?**
+
+1. Se o post foi registrado, não repita o envio. Se aparecer **Não foi possível guardar a seleção neste aparelho**, anote os nomes das obras antes de sair.
+2. Se aparecer **Seleção guardada neste aparelho**, reabra a mesma pauta na mesma conta e no mesmo navegador. A seleção vale só para aquela tentativa. Não limpe os dados do navegador.
+3. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira as obras. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo.
+4. Toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Aguarde a confirmação. Mudar só a imagem mantém o aviso das fichas.
+
+**A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**.
+
+- Para refazer só a imagem do arquivo, confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Se também editou o link ou as fichas, toque em **Salvar no arquivo**.
+- Se a capa estiver indisponível, confira o original antes de tentar outra vez. O Grifo nosso usa a arte da versão aprovada. Um Extra alterado ou um ensaio retirado que fazia parte da capa pode impedir a troca da imagem. Ainda dá para corrigir o link e as fichas.
+- Se o cartão estiver sem imagem e você quiser deixá-lo assim, toque em **Manter sem miniatura** e confirme. Isso encerra só o aviso da imagem. **Salvar no arquivo** respeita a escolha mesmo depois que a capa carregar. Para acrescentar a imagem mais tarde, use **Atualizar miniatura**.
 
 **Faltou o link ou uma ficha?** Abra **Curadoria → Central editorial → Publicados**, escolha a pauta e entre em **Feed → ••• → No Instagram · fichas relacionadas**. Cole o endereço do post ou Reel. Busque as obras e toque em **＋** ao lado de cada uma. Para desfazer um vínculo, toque em **Remover**. Termine em **Salvar no arquivo**. Isso atualiza a referência sem enviar nada à rede social.
 
-Se o link já estiver registrado, confira o post na outra pauta antes de corrigir. Se aparecer **Ficha indisponível**, deixe a ficha marcada para o vínculo voltar quando ela for publicada de novo. Se outra aba salvou primeiro ou a conexão caiu, copie suas alterações, volte à lista e reabra a pauta para conferir o que ficou salvo. Não repita a publicação.
+Se o link já estiver registrado, confira o post na outra pauta antes de corrigir. Se aparecer **Ficha indisponível** em uma obra que já estava vinculada, deixe a ficha marcada para o vínculo voltar quando ela for publicada de novo. Se outra aba salvou primeiro ou a conexão caiu, copie suas alterações, volte à lista e reabra a pauta para conferir o que ficou salvo. Não repita a publicação.
 
-A obra escolhida ao criar a pauta já vem marcada. Confira os outros nomes sugeridos, especialmente nos rankings e no Garimpo. O arquivo público exige o link de uma publicação confirmada. O envio do material por e-mail e os Stories avulsos ficam de fora.
+A obra escolhida ao criar a pauta já vem marcada. Cada post aceita até 60 fichas. Confira os outros nomes sugeridos, especialmente nos rankings e no Garimpo. Ao voltar a rascunho, salve a pauta para guardar as marcações junto com a legenda. O arquivo público exige o link de uma publicação confirmada. O envio do material por e-mail e os Stories avulsos ficam de fora.
 
 **Para publicar diretamente**, abra **Música e colaboração** e escolha **Pelo site · confirmar na hora** quando disponível. Confira a revisão e use **Publicar agora** somente se quiser enviar de verdade.
 
@@ -377,6 +391,7 @@ Uma redução gradual pode passar sem aviso. Se o ZIP de uma única noite sumir 
 - **O texto não salva.** Mantenha a tela aberta, copie o texto para uma nota privada e confira a cópia. Se houver duas versões, compare antes de reabrir.
 - **O jogo parece ter sumido.** Confira filtros, a conta usada e o aviso de sincronização. Se a exclusão acabou de acontecer, use **Desfazer**. Depois, [abra a Lixeira de jogos](#cuidar-do-acervo).
 - **Não sei se um envio terminou.** Consulte o histórico e o destino antes de repetir. Uma falha na tela pode ocorrer depois de o serviço ter aceitado o pedido.
+- **Peça à manutenção para conferir as artes temporárias desta tentativa.** Deixe a pauta como está. Confira o perfil e informe à manutenção o horário da tentativa, a mensagem e se o post apareceu. Use o modelo abaixo. Não apague arquivos nem tente publicar outra vez.
 - **A cópia parece incompleta.** Guarde também a última versão boa. Não tente reinstalar a rotina para eliminar um aviso.
 
 - **Sumiu uma pauta?** O número junto a **Filtros** indica quantos critérios continuam ativos mesmo com o painel fechado. Toque em **Limpar filtros** para retirar plataforma e datas. Se precisar, volte a **Todas**, apague a busca e escolha **Todos os quadros**.

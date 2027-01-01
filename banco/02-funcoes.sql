@@ -2730,6 +2730,7 @@ create or replace function public.ug_index_instagram(item text, rev integer, pre
   permalink text, ids text[], photo text default null, attempt timestamptz default null)
 returns integer language plpgsql security definer set search_path='' as $fn$
 declare job public.ug_envios%rowtype; next_version integer;
+  c jsonb; scenes text[]; entries integer;
   cover_only boolean:=ids is null; without_photo boolean:=coalesce(photo='',false);
 begin
  if not coalesce(private.is_library_owner(auth.uid()),false) then raise exception 'Acesso restrito'; end if;
@@ -2757,6 +2758,9 @@ begin
  if without_photo then
    if not cover_only or job.archive->>'thumb' is not null then raise exception 'A publicação já tem miniatura.'; end if;
    photo:=null;
+ elsif not cover_only and job.archive->>'noThumb'='true' then
+   -- Uma aba antiga pode reenviar a capa ao salvar as fichas. Só Atualizar miniatura revoga a dispensa.
+   photo:=null;
  end if;
  if cardinality(ids)>60 or coalesce(array_ndims(ids),1)<>1
     or cardinality(ids)<>(select count(distinct id) from unnest(ids) t(id))
@@ -2766,19 +2770,37 @@ begin
          and (previous=0 or job.archive->'works' is null or job.archive->>'reviewWorks'='true')))
     then raise exception 'Há uma ficha indisponível entre as novas escolhas. Reabra a pauta e confira os vínculos.'; end if;
  -- Corrigir referências continua permitido se a foto de origem já não for pública.
- if photo is not null and exists(
-   select from public.ug_divulgacao d where d.id=item and (
-     (d.content ? 'extraId' and not exists(
-       select from public.ug_extra x where x.id::text=d.content->>'extraId' and x.published_at is not null
-         and x.updated_at=(d.content->>'extraStamp')::timestamptz and d.content->>'extraStale' is distinct from 'true'
+ if photo is not null then
+   select content into c from public.ug_divulgacao where id=item;
+   -- Mesma precedência de paint. A foto própria também pode vir do Contraponto.
+   if nullif(c#>>'{albumCover,scene}','') is not null then
+     scenes:=array[c#>>'{albumCover,scene}'];
+   elsif c->>'montage'='true' then
+     select array_agg(card->>'scene') into scenes from jsonb_array_elements(c->'items') card;
+   elsif c->'rankingVersion' not in ('null','false','0','""') then
+     if c->>'layout'='custom' and nullif(c->>'coverPhoto','') is not null then
+       scenes:=array[c->>'coverPhoto'];
+     else
+       -- A abertura usa as primeiras N imagens, sem contar a pergunta final.
+       select array_agg(card->>'scene' order by n),count(*) filter(where card->>'question' is distinct from 'true')
+         into scenes,entries from jsonb_array_elements(c->'items') with ordinality p(card,n);
+       scenes:=scenes[1:entries];
+       if c->>'layout'='single' and coalesce(c->>'single','0') ~ '^[0-9]{1,2}$' then
+         scenes:=array[scenes[least(entries,1+coalesce((c->>'single')::int,0))]];
+       end if;
+     end if;
+   elsif not (c ? 'extraId') then
+     select array[card->>'scene'] into scenes from jsonb_array_elements(c->'items') with ordinality p(card,n)
+       where nullif(card->>'scene','') is not null order by n limit 1;
+   end if;
+   if (c ? 'extraId' and not exists(
+       select from public.ug_extra x where x.id::text=c->>'extraId' and x.published_at is not null
+         and x.updated_at=(c->>'extraStamp')::timestamptz and c->>'extraStale' is distinct from 'true'
      )) or exists(
-       select from jsonb_array_elements(d.content->'items') with ordinality p(card,n)
-       where (p.n=1 or d.content->>'montage'='true' or d.content ? 'rankingVersion')
-         and p.card->>'scene' like 'cp:%' and not exists(
-           select from public.cp_articles a where a.id=split_part(p.card->>'scene',':',2) and a.status='published')
-     )
-   )
- ) then raise exception 'A imagem original mudou ou saiu do ar. Mantenha a miniatura anterior.'; end if;
+       select from unnest(scenes) scene where scene like 'cp:%' and not exists(
+         select from public.cp_articles a where a.id=split_part(scene,':',2) and a.status='published')
+     ) then raise exception 'A imagem original mudou ou saiu do ar. Mantenha a miniatura anterior.'; end if;
+ end if;
  if photo is not null and (length(photo)>110000 or photo !~ '^/9j/[A-Za-z0-9+/]+=*$')
     then raise exception 'Confira a miniatura.'; end if;
  next_version:=previous+1;

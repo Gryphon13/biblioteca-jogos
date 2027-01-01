@@ -1,4 +1,4 @@
-import {indexEditor,thumbnail} from './instagram.js?v=ug176';
+import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug177';
 import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug175';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
@@ -14,7 +14,7 @@ import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicM
 import {studioLink} from './links.js?v=ug167';
 import {campaign,taggedLink} from './audiencia.js?v=ug174';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
-import {paint,checkRank} from './ranking-art.js?v=ug163';
+import {paint,checkRank,entries} from './ranking-art.js?v=ug163';
 import {money,shortDate,deadline} from './arte.js?v=ug163';
 const today=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);
 const week=()=>Math.floor((Date.parse(today())-4*86400000)/604800000);
@@ -236,7 +236,7 @@ export async function mountStudio(root,ctx){
     clearTimeout(autosave);dirty=false;storyEdits.clear();loading++;batch=null;current=null;
     editor.onclick=null;editor.replaceChildren();editor.hidden=true;
     $('#ce-library').hidden=false;$('#ce-back').hidden=true;$('#ig-history').hidden=false;
-    $('#ce-notice').textContent=message;
+    $('#ce-notice').textContent=message||(!historyReady?'Histórico indisponível. Tentando reconectar…':'');
     list();shelf.refresh();
     requestAnimationFrame(()=>{if(active()&&!current)window.scrollTo({top:message?0:listTop,behavior:'instant'})});
   }
@@ -375,8 +375,10 @@ export async function mountStudio(root,ctx){
       }
     }
   });
+  const links=pendingLinks(app.user()?.id);
   const jobFor=id=>jobs.find(j=>j.post===id);
-  const locked=id=>['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
+  const waitingHistory=id=>!historyReady&&current?.id===id&&current.status==='approved';
+  const locked=id=>waitingHistory(id)||['queued','running','sending','sent','uncertain'].includes(jobFor(id)?.state);
   const dateTime=d=>new Date(d).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const schedule=()=>{
     let next=Date.parse(today()+'T'+String(peak).padStart(2,'0')+':00:00-03:00');
@@ -411,11 +413,12 @@ export async function mountStudio(root,ctx){
     node.dataset.mode=sent?'sent':'new';
     const target=current;
     const review=sent&&(!j.index_version||j.index_review);
-    const job=sent?{link:j.link,ids:review?null:j.index_ids,review,missing:missingThumbs?.has(j.post)||!!j.index_waived,waived:j.index_waived}:null;
+    const recovered=sent?links.recover(j):null;
+    const job=sent?{link:j.link,ids:review?recovered:j.index_ids,recovered:!!recovered,review,missing:missingThumbs?.has(j.post)||!!j.index_waived,waived:j.index_waived}:null;
     let previous=j?.index_version||0;
     node.selected=indexEditor(node,ctx,c,job,async(ids,url,photoOnly,waive)=>{
       if(target!==current||!active()||busy||dirty)throw Error('Reabra a publicação salva.');
-      let photo=waive?'':coverForIndex();
+      let photo=waive?'':job.waived&&!photoOnly?null:coverForIndex();
       if(photoOnly){
         if(!waive){
           if(loadingPhotos)throw Error('Aguarde o carregamento da capa e tente novamente.');
@@ -436,7 +439,10 @@ export async function mountStudio(root,ctx){
         stale=true;photo=null;version=await write();
       }
       previous=version;
-      if(!photoOnly)job.review=false;
+      if(!photoOnly){
+        job.review=false;
+        links.clear(j);
+      }
       const live=jobFor(target.id);
       if(live&&live.revision===target.revision&&!(live.index_version>version)){
         Object.assign(live,{link:url||live.link,index_ids:ids??live.index_ids,index_version:version,index_review:job.review});
@@ -445,7 +451,7 @@ export async function mountStudio(root,ctx){
       }
       ctx.igArchive?.invalidate();
       if(active()){archiveNotices();if(target===current)controls()}
-      return photo?true:stale||changedCover(c)?'stale':false;
+      return photo?true:stale||changedCover(c)?'stale':coverError?'unavailable':false;
     },ids=>{
       if(target!==current||busy)return;
       if(['draft','idea'].includes(current.status)){
@@ -456,13 +462,17 @@ export async function mountStudio(root,ctx){
     editor.pendingPicks=null;
   }
   async function indexRegistered(item,rev,ids,photo,attempt=null){
+    const pending={post:item,revision:rev,due:attempt,manual:!attempt};
+    const stored=links.remember(pending,ids);
     try{
       if(!attempt){
         const [manual]=await request('ug_envios?select=due&manual=eq.true&post=eq.'+encodeURIComponent(item)+'&revision=eq.'+rev);
         if(!manual?.due)throw Error();
-        attempt=manual.due;
+        attempt=pending.due=manual.due;
+        links.remember(pending,ids);
       }
       const version=await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo,attempt});
+      links.clear(pending);
       const live=jobFor(item);
       if(live?.manual&&live.revision===rev){
         Object.assign(live,{index_ids:ids,index_version:version,due:attempt,hasPhoto:!!photo});
@@ -470,7 +480,9 @@ export async function mountStudio(root,ctx){
       }
       ctx.igArchive?.invalidate();
       return photo?'':' Confira a miniatura em No Instagram.';
-    }catch{return ' Confira os vínculos em No Instagram. Não repita o envio.'}
+    }catch{
+      return ' Confira as fichas em No Instagram. '+(stored?'Seleção guardada neste aparelho.':'Não foi possível guardar a seleção neste aparelho.')+' Não repita o envio.';
+    }
   }
   function renderCheck(j){
     const panel=$('#ig-check');
@@ -524,13 +536,21 @@ export async function mountStudio(root,ctx){
     const same=live?.due===j.due&&live?.revision===j.revision;
     const state=published?'sent':'canceled';
     const confirmed=result===state||(!error?.status&&same&&live.state===state&&(!published||live.link===permalink));
-    const feedback=confirmed?(published?'Publicação registrada. Nada foi reenviado.':'Envio cancelado. Você pode editar a pauta. Nada foi enviado.')+
-      (!live?' Reabra a Central para atualizar o histórico.':''):
+    // Uma resposta definitiva não depende de uma segunda leitura bem-sucedida.
+    if(result===state&&!live){
+      const local=jobFor(j.post);
+      if(local?.state==='uncertain'&&local.revision===j.revision&&local.due===j.due){
+        Object.assign(local,{state,link:permalink,updated:published?j.due:new Date().toISOString(),
+          result:published?'Publicação conferida por você no Instagram.':'Você conferiu que o post não foi publicado.'});
+        if(active()){drawHistory();archiveNotices();controls()}
+      }
+    }
+    const feedback=confirmed?(published?'Publicação registrada. Nada foi reenviado.':'Envio cancelado. Nada foi enviado.'):
       !same||live.state!=='uncertain'?'O histórico mudou ou não pôde ser consultado. Reabra a pauta antes de continuar.':
       error?.status?error.message:'Não consegui confirmar o registro. Reabra a pauta e confira o histórico.';
     finishBusy(feedback);
     if(!active()||current?.id!==j.post)return;
-    if(confirmed&&!published&&same&&live.state==='canceled'&&current.content.extraId&&!dirty){
+    if(confirmed&&!published&&jobFor(j.post)?.state==='canceled'&&current.content.extraId&&!dirty){
       const rows=await request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(j.post)).catch(()=>[]);
       if(!active()||current?.id!==j.post)return;
       if(rows[0]&&!dirty&&rows[0].revision!==current.revision){
@@ -547,7 +567,7 @@ export async function mountStudio(root,ctx){
     $('#ig-receipt').innerHTML=j?`<b>${states[j.state]} · ${dateTime(j.state==='queued'?j.due:j.updated)}</b> ${esc(j.result||'')} ${esc(collabInfo(j))}
       ${/^https:\/\/(www\.)?instagram\.com\//.test(j.link)?`<a class="ug-link" href="${esc(j.link)}" target="_blank" rel="noopener">Ver publicação ↗</a>`:''}`:'';
     if(block)$('#ig-swap').hidden=true;
-    $('#ig-cancel').hidden=busy||j?.state!=='queued';
+    $('#ig-cancel').hidden=!historyReady||busy||j?.state!=='queued';
     const c=current.content,music=musicMode(c),track=c.music||{};
     const savedPost=!dirty&&['draft','approved'].includes(current.status);
     const unavailable=block||story||!historyReady||!savedPost;
@@ -564,7 +584,7 @@ export async function mountStudio(root,ctx){
       $('#ig-outcome').value=j.collaboration;
       $('#ig-outcome').dataset.saved=j.collaboration;
     }
-    $('#ig-update').disabled=busy||!j||$('#ig-outcome').value===j.collaboration;
+    $('#ig-update').disabled=busy||!historyReady||!j||$('#ig-outcome').value===j.collaboration;
     $('#ig-music').hidden=!music;
     for(const input of box.querySelectorAll('[data-music]'))input.readOnly=$('#ig-delivery').disabled;
     $('#ig-track-copy').disabled=!track.title?.trim();
@@ -602,7 +622,7 @@ export async function mountStudio(root,ctx){
     $('#story-sticker').hidden=!showLink;
     $('#studio-files p').hidden=story||!showLink;
     const longStory=$('#story-text').value.length>90;
-    const ready=storyReady(current.id);
+    const ready=storyReady(current.id)&&!waitingHistory(current.id);
     $('#story-copy').disabled=!oneLine($('#story-text').value);
     $('#story-save').disabled=busy||!ready||current.status==='idea'||longStory||!oneLine($('#story-text').value)||!storyEdits.has(current.id);
     $('#story-text').readOnly=busy||!ready;
@@ -631,7 +651,8 @@ export async function mountStudio(root,ctx){
     }
     for(const input of box.querySelectorAll('#studio-head,#studio-text,#studio-comment,#studio-wa,#studio-line,#studio-slide,#studio-tag'))input.readOnly=block||busy||current.status==='archived';
     for(const input of box.querySelectorAll('#studio-photo,#studio-theme,#studio-restore,#studio-type'))input.disabled=block||busy||current.status==='archived';
-    if($('#ranking-panel'))$('#ranking-panel').disabled=block||busy||current.status==='archived';
+    const ranking=$('#ranking-panel');
+    if(ranking)ranking.inert=ranking.disabled=block||busy||current.status==='archived';
     for(const v of box.querySelectorAll('#rank-score,#rank-award'))v.disabled=block||busy||current.status==='archived';
     $('#ig-reminder').hidden=block||story||current.status==='archived';
     $('#ig-slot').textContent=c.reminderAt?'Lembrete para '+dateTime(c.reminderAt)+' (Brasília). Não publica sozinho.':'Só aparece na Central. Salve a pauta para guardar o lembrete.';
@@ -676,13 +697,27 @@ export async function mountStudio(root,ctx){
     node.replaceChildren(summary,...buttons);
     if(!missingThumbs)node.append('Não foi possível conferir as miniaturas.');
   }
+  function drawHistory(){
+    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
+    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!unsaved()||confirm(discard))&&saved.some(s=>s.id===b.dataset.history))openEntry(b.dataset.history)});
+  }
+  let failures=0;
+  function retryHistory(){
+    window.removeEventListener('online',retryHistory);
+    if(active())history().catch(()=>{});
+  }
   function history(){
+    clearTimeout(poll);
+    window.removeEventListener('online',retryHistory);
     const seq=++historyRequest;
     latestHistory=readHistory(seq).catch(error=>{
       if(seq!==historyRequest)return latestHistory;
       historyReady=false;
       if(active()){
-        $('#ce-notice').textContent='Histórico indisponível. Você pode abrir as pautas. Reabra a Central antes de enviar.';
+        $('#ce-notice').textContent='Histórico indisponível. Tentando reconectar… Você pode consultar as pautas.';
+        // Apenas leitura. Um envio ou uma resposta do dono jamais entra nesta rotina.
+        poll=setTimeout(retryHistory,Math.min(60000,5000*2**Math.min(failures++,4)));
+        window.addEventListener('online',retryHistory,{once:true});
         controls();
       }
       throw error;
@@ -690,8 +725,9 @@ export async function mountStudio(root,ctx){
     return latestHistory;
   }
   async function readHistory(seq){
-    const [rows,missing]=await Promise.all([ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration,index_ids:archive->works,index_version:archive->version,index_review:archive->reviewWorks,index_waived:archive->noThumb&order=updated.desc,post'),
-      ctx.getAll('ug_envios?select=post&state=eq.sent&archive->>thumb=is.null&order=post').catch(()=>null)]);
+    const deadline=()=>AbortSignal.timeout(15000);
+    const [rows,missing]=await Promise.all([ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration,index_ids:archive->works,index_version:archive->version,index_review:archive->reviewWorks,index_waived:archive->noThumb&order=updated.desc,post',deadline),
+      ctx.getAll('ug_envios?select=post&state=eq.sent&archive->>thumb=is.null&order=post',deadline).catch(()=>null)]);
     if(seq!==historyRequest)return latestHistory;
     missingThumbs=missing&&new Set(missing.map(j=>j.post));
     // Uma leitura iniciada antes de Salvar não pode devolver o link antigo ao Story.
@@ -705,13 +741,14 @@ export async function mountStudio(root,ctx){
     jobs=rows;
     clearTimeout(poll);
     if(!active())return;
+    if(missing)failures=0;
     historyReady=true;
     if($('#ce-notice').textContent.startsWith('Histórico indisponível'))$('#ce-notice').textContent='';
-    $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
-    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!unsaved()||confirm(discard))&&saved.some(s=>s.id===b.dataset.history))openEntry(b.dataset.history)});
+    drawHistory();
     list();
     controls();
-    if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))poll=setTimeout(()=>{if(active())history().catch(()=>{})},12000);
+    if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))poll=setTimeout(retryHistory,12000);
+    else if(!missing)poll=setTimeout(retryHistory,Math.min(60000,5000*2**Math.min(failures++,4)));
   }
   function feedImages(content){
     const images=[],canvas=document.createElement('canvas');
@@ -736,6 +773,11 @@ export async function mountStudio(root,ctx){
     }catch(e){msg.textContent=e.message||'Não foi possível atualizar o histórico.'}
     finally{finishBusy();controls()}
   }
+  function tooManyWorks(ids){
+    if(!(ids?.length>maxArchiveWorks))return false;
+    app.toast('Mantenha até '+maxArchiveWorks+' fichas em No Instagram.');
+    return true;
+  }
   async function phone(action){
     const {id,content,revision}=current;
     if(!active()||busy||dirty||locked(id)||$('#ig-'+action).disabled)return;
@@ -747,6 +789,7 @@ export async function mountStudio(root,ctx){
     }
     const collaboration=$('#ig-actual').value;
     const ids=$('#ia-editor').selected?.()||[],photo=coverForIndex();
+    if(tooManyWorks(ids))return;
     if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'+(link&&(!content.grifoId||current.status==='approved')?' O post aparecerá no arquivo público No Instagram.':'')))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
@@ -768,7 +811,7 @@ export async function mountStudio(root,ctx){
     }
   }
   async function enqueue(cancel=false){
-    if(!active()||busy||dirty)return;
+    if(!active()||busy||dirty||!historyReady)return;
     const {id,content}=current;
     const revision=current.revision;
     if(!cancel){
@@ -776,6 +819,7 @@ export async function mountStudio(root,ctx){
       if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=Date.now()))return app.toast('A promoção termina antes deste horário.');
     }
     if(!cancel&&(content.delivery!=='automatic'||current.status!=='approved'))return;
+    if(!cancel&&tooManyWorks($('#ia-editor').selected?.()))return;
     if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon agora${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
@@ -884,7 +928,7 @@ export async function mountStudio(root,ctx){
   function loadPictures(){
     pictureError=coverError=false;coverPictures=[];photoIssue='';
     const slides=current.content.rankingVersion?[...current.content.items]:current.content.items.filter(i=>i.scene);
-    const custom=current.content.albumCover?.scene||(current.content.rankingVersion&&current.content.layout==='custom'&&current.content.coverPhoto);
+    const custom=current.content.albumCover?.scene||(!current.content.montage&&current.content.rankingVersion&&current.content.layout==='custom'&&current.content.coverPhoto);
     if(custom)slides.push({scene:custom});
     customImage=null;
     const target=current,seq=++loading;
@@ -963,7 +1007,9 @@ export async function mountStudio(root,ctx){
       if(custom)customImage=images.pop().value||null;
       coverPictures=images.map(v=>v.value||null);
       if(c.extraId)coverPictures.extraCover=sourceImage.value?.img;
-      coverError=custom?!customImage:c.extraId?!coverPictures.extraCover:c.montage||c.rankingVersion?!!failed.length:images[0]?.status==='rejected';
+      coverError=custom?!customImage:c.extraId?!coverPictures.extraCover:
+        !c.montage&&c.rankingVersion&&c.layout==='single'?!coverPictures[Math.min(entries(c).length-1,c.single||0)]:
+        c.montage||c.rankingVersion?!!failed.length:images[0]?.status==='rejected';
       pictures=failed.length&&!target.content.editorial?[]:images.map(v=>v.value||null);
       if(c.extraId)pictures.extraCover=sourceImage.value?.img;
       rankingTools?.framing();preview();controls();
@@ -1010,7 +1056,8 @@ export async function mountStudio(root,ctx){
     const archived=current.status==='archived';
     $('#studio-state').textContent=published?'Publicado no Instagram':dirty?'Alterações não salvas':statusNames[current.status];
     const overflow=excess(c);
-    $('#studio-alert').textContent=!historyReady?'Histórico indisponível. Reabra a pauta antes de enviar.':feedConflict?'Confira as duas versões da pauta.':sourceError||overflow||note||(dirty&&current.status==='approved'&&!onlyDate?'Salvar esta alteração devolve o post à revisão.':'');
+    const issue=feedConflict?'Confira as duas versões da pauta.':sourceError||overflow||note||(dirty&&current.status==='approved'&&!onlyDate?'Salvar esta alteração devolve o post à revisão.':'');
+    $('#studio-alert').textContent=[!historyReady&&'Histórico indisponível. Tentando reconectar…',issue].filter(Boolean).join(' ');
     const tags=hashtagCount(c.caption);
     $('#studio-hashtags').textContent=tags+' / 5 hashtags';
     $('#ig-tags').textContent=tags>5&&!locked(current.id)&&!archived?'Use até 5 hashtags antes de enviar ou publicar a legenda do feed.':'';
@@ -1441,6 +1488,7 @@ export async function mountStudio(root,ctx){
         catch{app.toast('Não consegui abrir o original. Reabra a pauta.')}
       },!src);
     }
+    if(waitingHistory(id))return show('Tentando reconectar…',null,true);
     if(story&&storyEdits.has(id)&&!archived&&status!=='idea')return via('Salvar legenda',$('#story-save'));
     if(dirty||status==='idea')return via(onlyDate?'Salvar lembrete':'Salvar rascunho',$('#studio-save'));
     if(wa)return via('Copiar texto',$('#studio-copy-wa'));
@@ -1807,7 +1855,8 @@ export async function mountStudio(root,ctx){
         const anchor=panel.querySelector('.rank-sequence').getBoundingClientRect().top;
         const opened=[...panel.querySelectorAll('details')].map(d=>d.open);
         const show=panel.parentElement.open;
-        edit(id,c,start);
+        const picks=$('#ia-editor');
+        edit(id,c,start,false,picks?.hasEdits?.()?picks.selected():null);
         const next=$('#ranking-panel');
         next.parentElement.open=show;
         next.querySelectorAll('details').forEach((d,i)=>d.open=opened[i]);
@@ -2121,19 +2170,31 @@ export async function mountStudio(root,ctx){
   }
   async function persist(status){
     if(!active()||busy||feedConflict||excess(current.content)||status==='approved'&&(dirty||needsTrack(current.content)||warning(current.content,prices)))return;
+    if(waitingHistory(current.id))return;
     const reminder=status==='draft'&&onlyDate&&reminderOnly(current,source());
+    const chosen=$('#ia-editor');
+    if(!reminder&&chosen?.dataset.mode==='new'&&chosen.hasEdits?.()){
+      current.content.archiveWorks=chosen.selected();
+      dirty=true;
+    }
     beginSave();
     let failed=true;
     try{
       if(!await app.ensureSession()||!active())throw Error();
       clearTimeout(autosave);
-      const workId=current.content.workId;
-      if(status==='approved'&&workId){
-        const visible=await request('ug_linkable?select=id&id=eq.'+encodeURIComponent(workId)+'&limit=1').catch(()=>null);
-        if(!active())return;
-        if(!visible?.some(w=>w.id===workId)){
-          app.toast(visible?'A ficha deixou de ser pública. Confira a obra antes de aprovar.':'Não consegui conferir a ficha. Tente aprovar novamente.');
-          return;
+      if(status==='approved'){
+        if(tooManyWorks(current.content.archiveWorks))return;
+        const ids=[...new Set([current.content.workId,...(current.content.archiveWorks||[])].filter(Boolean))];
+        for(let i=0;i<ids.length;i+=15){
+          const batch=ids.slice(i,i+15);
+          const filter=batch.length===1?'eq.'+encodeURIComponent(batch[0]) :
+            'in.'+encodeURIComponent('('+batch.map(id=>JSON.stringify(id)).join(',')+')');
+          const visible=await request('ug_linkable?select=id&id='+filter+'&limit='+batch.length).catch(()=>null);
+          if(!active())return;
+          if(!batch.every(id=>visible?.some(w=>w.id===id))){
+            app.toast(visible?'Uma ficha deixou de ser pública. Confira as fichas relacionadas antes de aprovar.':'Não consegui conferir as fichas. Tente aprovar novamente.');
+            return;
+          }
         }
       }
       async function write(row,next){

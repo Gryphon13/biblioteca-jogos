@@ -1,4 +1,4 @@
-import {terms,deal} from './instagram.js?v=ug176';
+import {terms,deal} from './instagram.js?v=ug177';
 import {trackDialog} from './edicao.js?v=ug170';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -121,7 +121,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, Instagram, notícias e vídeos.'+notice;return}
     const words=key.split(' ').filter((word,_,all)=>all.length===1||!/^\p{L}$/u.test(word));
     const results=matches(index,query);
-    let total=0;
+    let total=0,restore;
     results.forEach(({name,items},i)=>{
       if(!items.length)return;
       total+=items.length;
@@ -166,11 +166,15 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
       const target=focused?items.findIndex(item=>resultKey(item)===focused):-1;
       page(Math.max(Number(old?.dataset.shown)||6,6*Math.ceil((target+1)/6)));
       out.append(group);
-      if(focused)([...group.children].find(e=>e.dataset.key===focused)||summary).focus({preventScroll:true});
+      if(focused)restore=[...group.children].find(e=>e.dataset.key===focused)||summary;
     });
     const count=total?total+(total===1?' resultado.':' resultados.'):reading?'':'Nenhum resultado. Tente outro termo.';
     status.textContent=(count+notice).trim();
     out.scrollTop=top;
+    if(restore){
+      restore.focus({preventScroll:true});
+      restore.scrollIntoView({block:'nearest'});
+    }
   }
   function refresh(){
     if(!dialog.open)return;
