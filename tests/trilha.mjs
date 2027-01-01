@@ -27,3 +27,5 @@ assert.equal(postLink('https://www.instagram.com/p/abcd/?igsh=xyz'),'https://www
 assert.equal(postLink('https://www.instagram.com.invalid/p/abcd/'),false);
 assert.equal(postLink(''),null);
 console.log('Trilha, anexos, legenda e registro pelo celular OK');
+assert.equal(postLink('https://instagram.com/reels/Test_1/?igsh=xyz'),'https://www.instagram.com/reel/Test_1/');
+assert.equal(postLink('https://instagram.com/reels/'),false);

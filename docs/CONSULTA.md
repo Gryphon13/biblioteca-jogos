@@ -110,6 +110,8 @@ Na **Central editorial**, cada pauta de feed começa com **Só @universo.gryphon
 
 Para usar música, escolha **Com trilha sonora · iPhone**. No Instagram, adicione a faixa e, se quiser, convide o colaborador antes de compartilhar. Depois, na mesma pauta, indique como publicou e cole o link do post antes de tocar em **Já publiquei no Instagram**. Isso registra o post e bloqueia um novo envio. Se o convite ainda estiver em aberto, marque **Convite pendente**.
 
+O arquivo público fica em **Mais → No Instagram**. Na Central, abra o aviso de pendências para corrigir um link ou uma imagem. **Atualizar miniatura** mantém os vínculos salvos. **Salvar no arquivo** aplica também o link e as fichas. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
+
 Quando os dois nomes aparecerem no Instagram, abra a pauta em **Publicados**, selecione **Colaboração confirmada** e toque em **Atualizar colaboração no histórico**. Esse ajuste só altera o registro interno. Em **Acessos ao site → Publicações no Instagram**, cada post entra uma vez, na data do envio direto ou do registro manual em Brasília. Os totais separam publicações manuais e pelo site. O aceite não é verificado automaticamente.
 
 ## Indicações na capa e links avulsos

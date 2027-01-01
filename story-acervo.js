@@ -1,6 +1,6 @@
 import {readingCovers,usableImage} from './capas.js?v=ios120';
 import {collectionShows} from './pauta.js?v=ug171';
-import {checkPost} from './central.js?v=ug160';
+import {checkPost} from './central.js?v=ug175';
 import {drawStory} from './story-arte.js?v=ug170';
 
 const now=()=>new Date(Date.now()-10800000).toISOString().slice(0,10);

@@ -50,7 +50,7 @@ globalThis.fetch=async(url,options={})=>{
   }
   if(pathname==='/rest/v1/ug_envios'){
     if(options.method==='GET')return json(job?.state==='queued'?[job]:[]);
-    if(q.get('state')!=='eq.'+job.state||q.get('revision')!=='eq.'+job.revision||q.get('post')!=='eq.teste')return json([]);
+    if(q.get('due')!=='eq.'+job.due||q.get('state')!=='eq.'+job.state||q.get('revision')!=='eq.'+job.revision||q.get('post')!=='eq.teste')return json([]);
     return json([Object.assign(job,body)]);
   }
   if(pathname.startsWith('/auth/v1/admin/users/'))return json({email:'teste@example.invalid'});
@@ -111,6 +111,10 @@ try{
     assert.match(job.result,/não está aprovada/);
     assert.deepEqual(unexpected,[]);
   }
+  job={post:'teste',state:'queued',revision:v,due:new Date().toISOString(),files:['teste.jpg']};
+  assert.equal((await send(v,'dono',{action:'cancel'})).status,400);
+  assert.equal((await send(v,'dono',{action:'cancel',attempt:'2020-01-01T00:00:00Z'})).status,400);
+  assert.equal(job.state,'queued');
   await stale(draft.revision);
   await approve();
   await stale(v);

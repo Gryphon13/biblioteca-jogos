@@ -1,8 +1,8 @@
 export function postLink(input){
   const raw=String(input||'').trim();
   if(!raw)return null;
-  const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reel)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
-  return path?'https://www.instagram.com/'+path[1]+'/':false;
+  const path=raw.match(/^https:\/\/(?:www\.)?instagram\.com\/(?:universo\.gryphon\/)?((?:p|reels?)\/[a-zA-Z0-9_-]{4,80})\/?(?:[?#].*)?$/i);
+  return path?'https://www.instagram.com/'+path[1].replace(/^reels?\//i,'reel/').replace(/^P\//,'p/')+'/':false;
 }
 
 // O endereço do carrossel só é conhecido depois de publicado no Instagram.

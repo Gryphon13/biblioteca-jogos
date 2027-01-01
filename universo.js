@@ -3,9 +3,9 @@ import {setupGrifo} from './grifo.js?v=ug174';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
 import {setupExtra} from './extra.js?v=ug174';
-import {instagramArchive,relatedPosts} from './instagram.js?v=ug174';
+import {instagramArchive,relatedPosts} from './instagram.js?v=ug175';
 let igArchive;
-import {setupSearch} from './busca.js?v=ug174';
+import {setupSearch} from './busca.js?v=ug175';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug170';
 import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -26,7 +26,7 @@ import {channel,channelCall} from './grifo-em-jogo.js?v=ug173';
 import {noDawn} from './nodawn.js?v=ug173';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug171';
-import {mountStudio} from './divulgacao.js?v=ug174';
+import {mountStudio} from './divulgacao.js?v=ug175';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug174';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug174';
@@ -654,8 +654,9 @@ export function finishGameLoad(success){
   openLinkedWork();
 }
 export function openLinkedWork(){
-  if(!requestedWork||!location.hash.startsWith('#obra/'))return;
-  if(!findWork(requestedWork)){
+  const archive=screen==='instagram'&&location.hash==='#instagram';
+  if(!requestedWork||!archive&&!location.hash.startsWith('#obra/'))return;
+  if(!archive&&!findWork(requestedWork)){
     const original=legacyItem(requestedWork,[...works.filter(w=>w.published),...allGames()],w=>workInvite(w.id,w.title));
     if(original){
       requestedWork=original.id;
@@ -674,6 +675,7 @@ export function openLinkedWork(){
     return;
   }
   requestedWork='';
+  if(archive)return openWork(w.id);
   const background=w.kind==='Game'?'games-biblioteca':w.kind==='Indie'?'games':
     w.kind==='Board game'?'mesa':reading.includes(w.kind)?'livros':w.kind==='LP'?'colecoes':'indica';
   if(screen!==background){
@@ -1115,7 +1117,7 @@ function paint(){
     if(!root.querySelector('#ug-studio'))mountStudio(root,{igArchive,indexWorks:()=>connectionWorks().filter(w=>w.published),grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),storyWorks:()=>isAdmin()?works:[],games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
-  if(screen==='instagram')return igArchive.render(root);
+  if(screen==='instagram')return igArchive.render(root,id=>{requestedWork=id;openLinkedWork()});
   if(screen==='extras')return extra.archive();
   if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}

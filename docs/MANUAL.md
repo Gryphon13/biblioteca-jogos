@@ -237,7 +237,13 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 2. Toque na arte para abrir a publicação no Instagram. Ele pode pedir login. Toque no nome de uma obra abaixo da arte para abrir a ficha no site.
 3. Na ficha, procure **Explore também**. Os posts aparecem antes das outras referências. Os preços do Garimpo são os da época da publicação.
 
+**Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, procure **No Instagram · pendências** perto da lista. Quando houver um aviso, abra-o e toque no título. Ele indica se falta uma miniatura ou se o link precisa de atenção. Uma publicação sem obra associada é válida.
+
+**A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**. Confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Isso refaz só a imagem do arquivo. Se também editou o link ou as fichas, toque em **Salvar no arquivo**. Se o original mudou ou saiu do ar, mantenha a imagem anterior.
+
 **Faltou o link ou uma ficha?** Abra **Curadoria → Central editorial → Publicados**, escolha a pauta e entre em **Feed → ••• → No Instagram · fichas relacionadas**. Cole o endereço do post ou Reel. Busque as obras e toque em **＋** ao lado de cada uma. Para desfazer um vínculo, toque em **Remover**. Termine em **Salvar no arquivo**. Isso atualiza a referência sem enviar nada à rede social.
+
+Se o link já estiver registrado, confira o post na outra pauta antes de corrigir. Se aparecer **Ficha indisponível**, deixe a ficha marcada para o vínculo voltar quando ela for publicada de novo. Se outra aba salvou primeiro ou a conexão caiu, copie suas alterações, volte à lista e reabra a pauta para conferir o que ficou salvo. Não repita a publicação.
 
 A obra escolhida ao criar a pauta já vem marcada. Confira os outros nomes sugeridos, especialmente nos rankings e no Garimpo. O arquivo público exige o link de uma publicação confirmada. O envio do material por e-mail e os Stories avulsos ficam de fora.
 

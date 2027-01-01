@@ -54,13 +54,14 @@ const day=value=>!value?'':/^\d{4}-\d{2}-\d{2}$/.test(value)?value:
   Number.isFinite(Date.parse(value))?new Date(value).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'}):'';
 // PostgREST devolve apenas os nomes dos cartões para evitar repetir sugestões recentes.
 export async function summaries(getAll){
-  const labels=['headline','date','kind','reminderAt','section','workId','grifoId','extraId'];
+  const labels=['headline','date','kind','reminderAt','section','workId','grifoId','extraId','storyOnly'];
   const titles=Array.from({length:19},(_,i)=>'t'+i+':content->items->'+i+'->>title');
   const select=['id','revision','status','updated_at',...labels.map(k=>k+':content->>'+k),...titles].join(',');
   const data=await getAll('ug_divulgacao?select='+select+'&order=updated_at.desc,id');
   return data.map(row=>{
     if(row.content)return row;
     const content=Object.fromEntries(labels.map(k=>[k,row[k]]));
+    if(content.storyOnly==='true')content.storyOnly=true;else delete content.storyOnly;
     content.items=titles.map((_,i)=>row['t'+i]).filter(Boolean).map(title=>({title}));
     return {id:row.id,revision:row.revision,status:row.status,updated_at:row.updated_at,content,partial:true};
   });

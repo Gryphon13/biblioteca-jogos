@@ -1,11 +1,12 @@
-import {postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
+import {postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug175';
 import {paint} from './ranking-art.js?v=ug163';
 
 const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const day=s=>s.split('-').reverse().join('/');
-const deal=p=>p.series.startsWith('Garimpo')?' · Oferta da época':'';
+export const deal=p=>p.series.startsWith('Garimpo')?' · Oferta da época':'';
 const external='target="_blank" rel="noopener noreferrer"';
-export const terms=p=>[p.subtitle,...p.related.flatMap(w=>[w.title,w.creator])];
+const creator=w=>w.creator==='Biblioteca de jogos'?'':w.creator;
+export const terms=p=>[p.subtitle,...p.related.flatMap(w=>[w.title,creator(w)])];
 export const findPosts=(posts,q,series)=>posts.filter(p=>{
   if(series&&p.series!==series)return false;
   const text=fold([p.title,p.series,...terms(p)].join(' '));
@@ -29,8 +30,8 @@ export function instagramArchive(app,esc){
     }).finally(()=>{if(seq===epoch)pending=null});
   }
   function invalidate(){epoch++;loaded=0;pending=null;posts=[]}
-  function render(root){
-    if(root.querySelector('#ia-page'))return;
+  function render(root,open){
+    if(root.querySelector('#ia-page')&&(pending||Date.now()-loaded<60000))return;
     root.innerHTML=`<section id="ia-page"><div class="ia-heading"><h1>No Instagram</h1>
       <a class="ug-link" href="https://www.instagram.com/universo.gryphon/" ${external}>@universo.gryphon ↗</a></div>
       <div class="ia-controls"><input type="search" aria-label="Buscar publicações por título, autor ou obra" placeholder="Buscar título, autor ou obra">
@@ -38,10 +39,21 @@ export function instagramArchive(app,esc){
       <p role="status">Carregando publicações…</p><div class="ia-grid"></div><button class="tool" hidden>Mostrar mais</button></section>`;
     const page=root.firstElementChild,field=page.querySelector('input'),select=page.querySelector('select'),
       count=page.querySelector('p'),grid=page.querySelector('.ia-grid'),more=page.querySelector('button');
-    const cache=new Map();
-    let sequence=0;
+    const cache=new Map(),loading=new Set();
+    let ready=false,show=()=>{};
+    field.value=lastQuery;
+    select.disabled=true;
+    field.oninput=select.onchange=()=>{
+      lastQuery=field.value;limit=12;
+      if(ready){lastSeries=select.value;draw()}
+    };
+    grid.onclick=e=>{
+      const link=e.target.closest('.ia-works a[href^="#obra/"]');
+      if(!open||!link||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();open(decodeURIComponent(link.hash.slice(6)));
+    };
     function draw(){
-      const matches=findPosts(posts,field.value,select.value),batch=matches.slice(0,limit),seq=++sequence;
+      const matches=findPosts(posts,field.value,select.value),batch=matches.slice(0,limit);
       count.textContent=matches.length===1?'1 publicação':matches.length?matches.length+' publicações':'Nenhuma publicação encontrada.';
       more.hidden=limit>=matches.length;
       grid.innerHTML=batch.map(p=>`<article>
@@ -52,28 +64,35 @@ export function instagramArchive(app,esc){
         </a>
         ${p.related.length?`<div class="ia-works">${p.related.map(w=>`<a href="${w.id.startsWith('cp:')?'#contraponto/ler/'+encodeURIComponent(w.id.slice(3)):'#obra/'+encodeURIComponent(w.id)}">${esc(w.title)}</a>`).join('')}</div>`:''}
         </article>`).join('');
-      const show=()=>batch.forEach((p,i)=>{
+      show=()=>batch.forEach((p,i)=>{
         const src=cache.get(p.url);
-        if(!src||seq!==sequence||!page.isConnected)return;
+        if(!src||!page.isConnected)return;
         const box=grid.children[i].querySelector('.ia-cover');
         if(box.querySelector('img'))return;
         const img=new Image();img.alt='';img.loading='lazy';img.src=src;box.replaceChildren(img);
       });
       show();
-      const missing=batch.map(p=>p.url).filter(key=>!cache.has(key));
-      for(let i=0;i<missing.length;i+=12)api(missing.slice(i,i+12)).then(data=>{
-        for(const p of data)if(p.thumb)cache.set(p.url,'data:image/jpeg;base64,'+p.thumb);
-        show();
-      }).catch(()=>{}); // Manter o título e o link quando a imagem falhar.
+      const missing=batch.map(p=>p.url).filter(key=>!cache.has(key)&&!loading.has(key));
+      for(let i=0;i<missing.length;i+=12){
+        const keys=missing.slice(i,i+12);
+        keys.forEach(k=>loading.add(k));
+        api(keys).then(data=>{
+          for(const p of data)cache.set(p.url,p.thumb?'data:image/jpeg;base64,'+p.thumb:null);
+          show();
+        }).catch(()=>{}).finally(()=>keys.forEach(k=>loading.delete(k)));
+      } // Manter o título e o link quando a imagem falhar.
     }
     function start(){
       load().then(()=>{
         if(!page.isConnected)return;
         for(const name of [...new Set(posts.map(p=>p.series))].sort((a,b)=>a.localeCompare(b,'pt-BR')))select.add(new Option(name,name));
-        field.value=lastQuery;
+        ready=true;select.disabled=false;
         if([...select.options].some(o=>o.value===lastSeries))select.value=lastSeries;
-        field.oninput=select.onchange=()=>{lastQuery=field.value;lastSeries=select.value;limit=12;draw()};
-        more.onclick=()=>{limit+=12;draw()};draw();
+        more.onclick=()=>{
+          const first=limit;limit+=12;draw();
+          grid.children[first]?.querySelector('.ia-post')?.focus();
+        };
+        draw();
       }).catch(()=>{
         count.textContent='Não foi possível carregar as publicações. ';
         const retry=document.createElement('button');retry.className='tool';retry.textContent='Tentar novamente';
@@ -105,9 +124,9 @@ export function indexEditor(node,ctx,content,job,save){
     ${job?`<label>Link do post<input type="url" value="${ctx.esc(job.link||'')}" placeholder="https://www.instagram.com/p/…"></label>`:''}
     <div data-picked></div><label>Buscar uma ficha<input type="search" placeholder="Título ou autor"></label>
     <small></small><div data-found></div>
-    ${job?'<button type="button" class="tool">Salvar no arquivo</button><small role="status"></small>':''}`;
+    ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><small role="status"></small>':''}`;
   const search=node.querySelector('[type=search]'),picked=node.querySelector('[data-picked]'),found=node.querySelector('[data-found]');
-  const labels=new Map(works.map(w=>[w.id,w.title+' · '+w.kind]));
+  const labels=new Map(works.map(w=>[w.id,[w.title,w.kind,creator(w)].filter(Boolean).join(' · ')]));
   function button(id,remove){
     const b=document.createElement('button');b.className='tool';b.type='button';
     b.textContent=(remove?'Remover · ':'＋ ')+(labels.get(id)||'Ficha indisponível');
@@ -115,7 +134,7 @@ export function indexEditor(node,ctx,content,job,save){
   }
   function draw(){
     const key=fold(search.value);
-    const items=(key?works.filter(w=>fold(w.title+' '+(w.creator||'')).includes(key)):choices).filter(w=>!selected.has(w.id));
+    const items=(key?works.filter(w=>fold(w.title+' '+(creator(w)||'')).includes(key)):choices).filter(w=>!selected.has(w.id));
     picked.replaceChildren(...[...selected].map(id=>button(id,true)));
     node.querySelector('small').textContent=key?(items.length?'Resultados':'Nenhuma outra ficha encontrada.'):
       choices.some(w=>!selected.has(w.id))?'Sugestões para conferir':'Você pode associar várias obras ao mesmo post.';
@@ -124,13 +143,27 @@ export function indexEditor(node,ctx,content,job,save){
   search.oninput=draw;draw();
   if(job){
     const submit=node.querySelector(':scope > button'),note=node.querySelector('[role=status]');
-    submit.onclick=async()=>{
+    const refresh=node.querySelector('[data-thumbnail]');
+    const input=node.querySelector('[type=url]');
+    const snapshot=()=>JSON.stringify([input.value,...selected]);
+    let baseline=snapshot();
+    node.hasEdits=()=>snapshot()!==baseline;
+    submit.onclick=refresh.onclick=async e=>{
+      const photoOnly=e.currentTarget===refresh;
       const url=postLink(node.querySelector('[type=url]').value);
-      if(!url){note.textContent='Cole o link do post ou Reel.';return}
-      submit.disabled=true;note.textContent='Salvando…';
-      try{await save([...selected],url);note.textContent='Arquivo atualizado. Nenhum envio ao Instagram.'}
+      if(!photoOnly&&!url){note.textContent='Cole o link do post ou Reel.';return}
+      const fields=node.querySelectorAll('input,button');
+      fields.forEach(el=>el.disabled=true);
+      note.textContent='Salvando…';
+      try{
+        const photo=await save([...selected],url,photoOnly);
+        if(!photoOnly){input.value=url;baseline=snapshot()}
+        note.textContent=photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.':
+          photo==='stale'?'Link e fichas salvos. Original alterado ou indisponível. Mantive a miniatura anterior.':
+          photo?'Arquivo atualizado. Nenhum envio ao Instagram.':'Link e fichas salvos. Confira as imagens e toque em Atualizar miniatura.';
+      }
       catch(e){note.textContent=e.message||'Não foi possível salvar. Confira o arquivo.'}
-      finally{submit.disabled=false}
+      finally{fields.forEach(el=>el.disabled=false)}
     };
   }
   return ()=>[...selected];

@@ -1,9 +1,9 @@
-import {indexEditor,thumbnail} from './instagram.js?v=ug174';
-import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug171';
+import {indexEditor,thumbnail} from './instagram.js?v=ug175';
+import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug175';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
-import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
-import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
+import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug175';
+import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug175';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
 import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug174';
 import {publicEdition} from './edicoes.js?v=ios135';
@@ -142,6 +142,7 @@ export async function mountStudio(root,ctx){
       ${secondary('#divulgacao')}
       <div class="ce-row"><h2>Central editorial</h2><button class="tool ce-main" id="ce-create">＋ Criar</button></div>
       <p id="ce-notice" role="status"></p>
+      <details id="ia-pending" hidden></details>
       <div id="ce-index"></div>
       <p id="studio-reminders" hidden></p><small id="studio-info" role="status">Conferindo as pautas…</small>
       <details id="ce-agenda"><summary>Agenda e sugestões</summary>
@@ -172,6 +173,7 @@ export async function mountStudio(root,ctx){
   const storyUnavailable='Não consegui conferir a legenda do Story. Tente novamente antes de editar ou enviar.';
   let saving=null;
   function unsaved(destination){
+    if($('#ia-editor')?.hasEdits?.())return true;
     // Apenas o retorno à lista aguarda a gravação. Fechar a aba ainda pede confirmação.
     if(saving&&destination==='#divulgacao')return saving.story?dirty:storyEdits.size>0;
     return dirty||storyEdits.size>0;
@@ -200,7 +202,7 @@ export async function mountStudio(root,ctx){
       try{
         const [[row],caption]=await Promise.all([
           request('ug_divulgacao?select=*&id=eq.'+encodeURIComponent(id)),
-          readStory(request,id).catch(()=>undefined)
+          readStory(request,id).catch(()=>undefined),history()
         ]);
         if(!active()||seq!==opening)return;
         if(!row&&!current)return missingEntry();
@@ -390,7 +392,13 @@ export async function mountStudio(root,ctx){
   const collabOptions=Object.entries(collabLabels).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
   const collabInfo=j=>j.state==='sent'?collabLabels[j.collaboration]||'Sem registro':
     j.collaboration==='pending'&&['queued','running','sending'].includes(j.state)?'Com convite a @fabiosouza.psi':'';
+  function changedCover(c){
+    return c.extraId&&(sourceError||extraWarning(c,extraSource))||
+      c.grifoId&&(sourceError||grifoSource?.revision!==c.grifoRevision);
+  }
   function coverForIndex(){
+    const c=current.content;
+    if(changedCover(c)||c.extraId&&!pictures.extraCover)return null;
     try{return !dirty&&!loadingPhotos&&!pictureError?thumbnail(current.content,pictures,customImage):null}
     catch{return null}
   }
@@ -403,19 +411,37 @@ export async function mountStudio(root,ctx){
     node.dataset.mode=sent?'sent':'new';
     const target=current;
     const job=sent?{link:j.link,ids:j.index_ids}:null;
-    node.selected=indexEditor(node,ctx,c,job,async(ids,url)=>{
+    let previous=j?.index_version||0,stored=job?.ids??[c.workId].filter(Boolean);
+    node.selected=indexEditor(node,ctx,c,job,async(ids,url,photoOnly)=>{
       if(target!==current||!active()||busy||dirty)throw Error('Reabra a publicação salva.');
-      const live=jobFor(target.id);
+      const photo=coverForIndex();
+      if(photoOnly){
+        if(!loadingPhotos&&changedCover(c))throw Error('Original alterado ou indisponível. Mantenha a miniatura anterior.');
+        if(!photo)throw Error('Aguarde as imagens da capa ou corrija a imagem em falha.');
+        ids=stored;url=null;
+      }
+      // A versão pertence ao formulário que foi visto, mesmo se o histórico mudar.
       const version=await request('rpc/ug_index_instagram','POST',{item:target.id,rev:target.revision,
-        previous:live.index_version||0,permalink:url,ids,photo:live.index_version?null:coverForIndex()});
-      Object.assign(live,{link:url,index_ids:ids,index_version:version});
+        previous,permalink:url,ids,photo,attempt:j.due});
+      previous=version;stored=ids;
+      const live=jobFor(target.id);
+      if(live&&live.revision===target.revision&&!(live.index_version>version)){
+        Object.assign(live,{link:url||live.link,index_ids:ids,index_version:version});
+        if(photo){live.hasPhoto=true;missingThumbs?.delete(target.id)}
+      }
       ctx.igArchive?.invalidate();
-      if(target===current&&active())controls();
+      if(active()){archiveNotices();if(target===current)controls()}
+      return photo?true:changedCover(c)?'stale':false;
     });
   }
-  async function indexRegistered(item,rev,ids,photo){
+  async function indexRegistered(item,rev,ids,photo,attempt=null){
     try{
-      await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo});
+      if(!attempt){
+        const [manual]=await request('ug_envios?select=due&manual=eq.true&post=eq.'+encodeURIComponent(item)+'&revision=eq.'+rev);
+        if(!manual?.due)throw Error();
+        attempt=manual.due;
+      }
+      await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo,attempt});
       ctx.igArchive?.invalidate();
       return photo?'':' Confira a miniatura em No Instagram.';
     }catch{return ' Confira os vínculos em No Instagram. Não repita o envio.'}
@@ -500,7 +526,7 @@ export async function mountStudio(root,ctx){
     $('#ig-manual').disabled=!savedPost||!historyReady||busy||block||!!(c.extraId||c.grifoId)&&problem&&!changedGrifo;
     $('#ig-record-hint').textContent=dirty?'Salve as alterações para registrar o post.':changedGrifo?
       'O Grifo nosso mudou. Registre apenas se esta versão já foi publicada no Instagram. Nada será enviado.':
-      'Só atualiza o histórico do feed. A postagem não será repetida.';
+      'O registro com link inclui a publicação aprovada em No Instagram. A postagem não será repetida.';
     const sent=kits.find(k=>k.post===current.id&&k.revision===current.revision)?.accepted;
     $('#ig-hint').textContent=!savedPost?'Salve o rascunho para enviar a versão atual ao seu e-mail.':
       music&&!track.title?.trim()?'Informe a faixa antes de enviar por e-mail.':
@@ -517,15 +543,62 @@ export async function mountStudio(root,ctx){
     $('#ig-clear-date').hidden=!c.reminderAt;
     $('#ig-send').textContent='Publicar agora';
   }
+  let historyRequest=0,poll,missingThumbs;
+  function archiveNotices(){
+    const node=$('#ia-pending'),buttons=[];
+    const codes=new Set();
+    for(const j of jobs){
+      const row=saved.find(p=>p.id===j.post);
+      if(j.state!=='sent'||row?.status!=='approved'||j.revision!==row.revision||row.content.storyOnly)continue;
+      const gaps=[],code=postLink(j.link)?.split?.('/')[4];
+      if(!code)gaps.push('sem link');
+      else if(j.link!==postLink(j.link))gaps.push('conferir link');
+      else if(codes.has(code))gaps.push('link repetido');
+      else codes.add(code);
+      if(missingThumbs?.has(j.post))gaps.push('sem miniatura');
+      if(!gaps.length)continue;
+      const button=document.createElement('button');
+      button.type='button';button.className='ug-link';
+      button.textContent=row.content.headline+' · '+gaps.join(' e ');
+      button.onclick=async()=>{
+        await openEntry(j.post);
+        if(!active()||current?.id!==j.post||current.content.storyOnly)return;
+        format('feed');
+        const section=$('#ia-editor');
+        if(!section||section.hidden)return;
+        $('#ce-options').hidden=false;section.open=true;refreshEditor();section.querySelector('summary').focus();
+      };
+      buttons.push(button);
+    }
+    node.hidden=!buttons.length&&!!missingThumbs;
+    const summary=document.createElement('summary');
+    summary.textContent='No Instagram · '+buttons.length+(buttons.length===1?' pendência':' pendências');
+    node.replaceChildren(summary,...buttons);
+    if(!missingThumbs)node.append('Não foi possível conferir as miniaturas.');
+  }
   async function history(){
-    jobs=await ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration,index_ids:archive->works,index_version:archive->version&order=updated.desc');
+    const seq=++historyRequest;
+    const [rows,missing]=await Promise.all([ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration,index_ids:archive->works,index_version:archive->version&order=updated.desc,post'),
+      ctx.getAll('ug_envios?select=post&state=eq.sent&archive->>thumb=is.null&order=post').catch(()=>null)]);
+    if(seq!==historyRequest)return;
+    missingThumbs=missing&&new Set(missing.map(j=>j.post));
+    // Uma leitura iniciada antes de Salvar não pode devolver o link antigo ao Story.
+    for(const row of rows){
+      const live=jobFor(row.post);
+      if(live?.due===row.due&&live?.revision===row.revision&&live.index_version>(row.index_version||0)){
+        Object.assign(row,{index_version:live.index_version,index_ids:live.index_ids,link:live.link});
+        if(live.hasPhoto)missingThumbs?.delete(row.post);
+      }
+    }
+    jobs=rows;
+    clearTimeout(poll);
     if(!active())return;
     historyReady=true;
     $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
-    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!dirty||confirm(discard))&&saved.some(s=>s.id===b.dataset.history))openEntry(b.dataset.history)});
+    box.querySelectorAll('[data-history]').forEach(b=>b.onclick=()=>{if(!busy&&(!unsaved()||confirm(discard))&&saved.some(s=>s.id===b.dataset.history))openEntry(b.dataset.history)});
     list();
     controls();
-    if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))setTimeout(()=>{if(active())history().catch(()=>{})},12000);
+    if(jobs.some(j=>['running','sending'].includes(j.state)||j.state==='queued'&&Date.parse(j.due)<Date.now()))poll=setTimeout(()=>{if(active())history().catch(()=>{})},12000);
   }
   function feedImages(content){
     const images=[],canvas=document.createElement('canvas');
@@ -555,9 +628,13 @@ export async function mountStudio(root,ctx){
     if(!active()||busy||dirty||locked(id)||$('#ig-'+action).disabled)return;
     if(action!=='manual'||$('#ig-record').hidden)return;
     const link=$('#ig-permalink').value.trim();
+    const code=postLink(link)?.split?.('/')[4];
+    if(code&&jobs.some(j=>j.state==='sent'&&j.post!==id&&postLink(j.link)?.split?.('/')[4]===code)){
+      $('#ig-message').textContent='Este link já está no histórico de outra pauta. Confira o post.';return;
+    }
     const collaboration=$('#ig-actual').value;
     const ids=$('#ia-editor').selected?.()||[],photo=coverForIndex();
-    if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'))return;
+    if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'+(link&&(!content.grifoId||current.status==='approved')?' O post aparecerá no arquivo público No Instagram.':'')))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
     msg.textContent='Registrando no histórico…';
@@ -567,7 +644,8 @@ export async function mountStudio(root,ctx){
       current.revision=result.revision;
       saved=saved.map(row=>row.id===id?structuredClone(current):row);
       jobs.unshift({post:id,revision:result.revision,link:postLink(link),manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
-      const notice=await indexRegistered(id,result.revision,ids,photo);
+      const notice=content.grifoId&&current.status!=='approved'?
+        ' Esta versão do Grifo nosso não foi aprovada e fica fora do arquivo público.':await indexRegistered(id,result.revision,ids,photo);
       msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.'+notice;
       await history().catch(()=>{});
     }catch(e){msg.textContent=e.message||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.'}
@@ -591,12 +669,12 @@ export async function mountStudio(root,ctx){
     const ids=$('#ia-editor').selected?.()||[],photo=cancel?null:coverForIndex();
     let notice='';
     try{
-      if(cancel)await instagram({action:'cancel',id,revision});
+      if(cancel)await instagram({action:'cancel',id,revision,attempt:jobFor(id)?.due});
       else{
         await instagram({action:'status'});
         const images=feedImages(content);
-        await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images});
-        notice=await indexRegistered(id,revision,ids,photo);
+        const reservation=await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images});
+        notice=await indexRegistered(id,revision,ids,photo,reservation.attempt);
       }
       msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.'+notice;
     }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
@@ -613,6 +691,7 @@ export async function mountStudio(root,ctx){
     const note=$('#studio-reminders');
     note.textContent=reminders.length?'Lembretes em Brasília · '+reminders.map(r=>dateTime(r.content.reminderAt)+' · '+r.content.headline).join(' / '):'';
     shelf.update(rows,jobs);
+    if(historyReady)archiveNotices();
     const groupOf=row=>jobFor(row.id)?.state==='sent'?'sent':row.status;
     select.innerHTML=['draft','idea','approved','sent','archived'].map((state,i)=>{
       const group=rows.filter(r=>groupOf(r)===state);
@@ -711,7 +790,7 @@ export async function mountStudio(root,ctx){
       if(!item.scene||item.scene.startsWith('tipo:'))return null;
       const photo=item.scene.match(/^cp:([\w-]+)(?::(\d+))?$/);
       if(photo){
-        const [data]=await request('cp_images?select=jpeg&position=eq.'+(photo[2]||0)+'&article=eq.'+photo[1]);
+        const [data]=await app.api('/rest/v1/cp_images?select=jpeg&position=eq.'+(photo[2]||0)+'&article=eq.'+photo[1],{access:false});
         const img=new Image();img.src='data:image/jpeg;base64,'+data.jpeg;await img.decode();return img;
       }
       if(item.scene.startsWith('data:image/jpeg;base64,')){
@@ -2000,7 +2079,7 @@ export async function mountStudio(root,ctx){
   }
   $('#new-rank').onclick=()=>newRanking(freshRanking(today()));
   select.onchange=()=>{
-    if(dirty&&!confirm(discard))select.value=current.id;
+    if(unsaved()&&!confirm(discard))select.value=current.id;
     else openEntry(select.value);
   };
   try{
@@ -2056,7 +2135,7 @@ export async function mountStudio(root,ctx){
   }catch{
     if(!active())return;
     $('#studio-info').innerHTML='Não foi possível carregar toda a pauta. <button class="ug-link">Tentar de novo</button>';
-    $('#studio-info button').onclick=()=>{if(!dirty||confirm(discard))mountStudio(root,ctx)};
+    $('#studio-info button').onclick=()=>{if(!unsaved()||confirm(discard))mountStudio(root,ctx)};
   }
 }
 

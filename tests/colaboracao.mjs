@@ -17,7 +17,7 @@ globalThis.fetch=async (url,options={})=>{
     }
     if(path.endsWith('/123/media_publish')){posts++;return json({id:'new'})}
     if(url.endsWith('fields=status_code'))return json({status_code:'FINISHED'});
-    if(url.endsWith('fields=permalink'))return json({permalink:'https://www.instagram.com/p/test/'});
+    if(url.endsWith('fields=permalink'))return json({permalink:'https://www.instagram.com/reels/test/?igsh=teste'});
   }
   if(url.endsWith('/auth/v1/user'))return json({id:options.headers.Authorization==='Bearer owner'?owner:'visitor'});
   if(url.includes('/ug_ig_access?'))return json([]);
@@ -54,12 +54,15 @@ for(const inviteProfessional of [false,true]){
     assert.equal((await send('queue',{pages,due,inviteProfessional})).status,400);
     assert.equal(job,null);
     content.reminderAt=due;
-    assert.equal((await send('queue',{pages,inviteProfessional})).status,200);
+    const reservation=await send('queue',{pages,inviteProfessional});
+    assert.equal(reservation.status,200);
+    assert.equal((await reservation.json()).attempt,job.due);
     await publishing;
     assert.ok(Date.parse(job.due)<Date.parse(due));
     assert.equal(job.collaboration,inviteProfessional?'pending':'solo');
 
     assert.equal(job.state,'sent');
+    assert.equal(job.link,'https://www.instagram.com/reel/test/');
     assert.equal(posts,1);
     assert.equal(media.length,count===1?1:count+1);
     assert.equal(media.at(-1).collaborators,inviteProfessional?'["fabiosouza.psi"]':undefined);

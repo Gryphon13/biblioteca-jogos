@@ -27,6 +27,8 @@ const raw='https://raw.githubusercontent.com/Gryphon13/biblioteca-jogos/edicoes/
 const enc=encodeURIComponent;
 async function api(path,method='GET',body,auth='Bearer '+service){
   const r=await fetch(base+path,{headers:{Authorization:auth,apikey:service,'Content-Type':'application/json',Prefer:'return=representation'},method,body:body&&JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  if(!r.ok&&path==='/rest/v1/rpc/ug_feed_manual'&&r.status===409&&(await r.json().catch(()=>null))?.code==='23505')
+    throw new Issue('Este link já foi registrado em outra pauta. Confira a publicação.');
   if(!r.ok)throw new Error('Banco indisponível');
   return r.json();
 }
@@ -197,7 +199,7 @@ async function run(){
   const now=new Date().toISOString();
   const pending=await db('ug_envios?state=eq.queued&due=lte.'+enc(now)+'&order=due&limit=1');
   if(!pending.length)return;
-  const job=pending[0],where='ug_envios?post=eq.'+job.post+'&revision=eq.'+job.revision;
+  const job=pending[0],where='ug_envios?post=eq.'+job.post+'&revision=eq.'+job.revision+'&due=eq.'+enc(job.due);
   async function change(from,state,extra={}){
     const rows=await db(where+'&state=eq.'+from,'PATCH',{updated:new Date().toISOString(),state,...extra});
     return rows.length===1;
@@ -233,7 +235,7 @@ async function run(){
     sending=true;
     const {id}=await graph(token,ig+'/media_publish',{creation_id:container});
     check(id,'Sem confirmação de publicação.');
-    const link=await graph(token,id+'?fields=permalink').then(o=>o.permalink).catch(()=>null);
+    const link=await graph(token,id+'?fields=permalink').then(o=>postLink(o.permalink)||null).catch(()=>null);
     await change('sending','sent',{link,media_id:id,files:[],result:'Publicado em @universo.gryphon'});
   }catch(e){
     const result=sending?'Confira o Instagram. O envio não será repetido sem confirmação.':e instanceof Issue?e.message:'Falha ao preparar o envio. Nada foi publicado.';
@@ -288,7 +290,8 @@ async function action(req){
   const filter='?post=eq.'+data.id+'&revision=eq.'+data.revision;
   if(data.action==='storyPack'||data.action==='storyLinks')return independentStory(data,filter);
   if(data.action==='cancel'){
-    const [job]=await db('ug_envios'+filter+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
+    check(typeof data.attempt==='string'&&Number.isFinite(Date.parse(data.attempt)),'Reabra a Central antes de cancelar.');
+    const [job]=await db('ug_envios'+filter+'&due=eq.'+enc(data.attempt)+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
     check(job,'Agendamento indisponível ou envio já iniciado.');
     await cleanup(job.files);return reply({ok:true});
   }
@@ -396,7 +399,7 @@ async function action(req){
     check(ok,'Esta edição já está agendada, publicada ou mudou.');
   }catch(e){await cleanup(files);throw e}
   if(at<=Date.now())EdgeRuntime.waitUntil(run());
-  return reply({ok:true});
+  return reply({ok:true,attempt:new Date(at).toISOString()});
 }
 const origins=new Set(["https://gryphon13.github.io","https://www.universogryphon.com.br","https://universogryphon.com.br"]);
 Deno.serve(async req=>{

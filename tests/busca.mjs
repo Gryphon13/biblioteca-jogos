@@ -127,7 +127,7 @@ assert.equal(output.textContent,'10 de 10');
 
 // O aviso de consulta parcial permanece ao digitar e desaparece depois de uma leitura válida.
 const marked=[];
-const field={value:''},status={},out={replaceChildren(){marked.length=0},append(){}};
+const field={value:''},status={},out={contains(){return false},replaceChildren(){marked.length=0},append(){}};
 const dialog=Object.assign(new EventTarget(),{showModal(){this.open=true},querySelector:q=>q==='input'?field:q==='[role=status]'?status:out});
 field.focus=()=>{};
 const open={};
@@ -155,3 +155,14 @@ field.value='xyz';field.oninput();
 release();await new Promise(resolve=>setImmediate(resolve));
 assert.equal(status.textContent,'Nenhum resultado. Tente outro termo.');
 assert.doesNotMatch(status.textContent,/não puderam ser consultados/);
+
+// A consulta de cartões pode falhar enquanto o arquivo ainda carrega.
+let posts=[],finishArchive;
+setupSearch(()=>({...data,instagram:posts}),null,()=>false,{},()=>Promise.reject(Error()),null,
+  ()=>new Promise(resolve=>finishArchive=resolve));
+await open.onclick();
+field.value='inconfundivel';field.oninput();
+await new Promise(resolve=>setImmediate(resolve));
+posts=[{title:'Inconfundível',url:'https://www.instagram.com/p/Teste/',series:'Quadro',published:'2027-01-01',related:[]}];
+finishArchive();await new Promise(resolve=>setImmediate(resolve));
+assert.match(status.textContent,/1 resultado.*não puderam ser consultados/);

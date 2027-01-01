@@ -810,6 +810,10 @@ time.ug-age-old{color:#ff999f}
 .ia-heading{justify-content:space-between;margin:22px 0}
 .ia-heading h1{margin:0;letter-spacing:-.045em;font-size:clamp(32px,5vw,48px)}
 .ia-controls,.ia-grid{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.ia-controls input::placeholder{color:var(--muted);opacity:1}
+#ia-pending{margin:10px 0}
+#ia-pending button{display:block;text-align:left;min-height:44px;overflow-wrap:anywhere}
+#ia-editor>button{margin:8px 8px 0 0}
 .ia-controls>*{width:100%;min-width:0;min-height:46px;font:inherit;background:var(--control-bg);color:var(--text);border:1px solid var(--rim);border-radius:16px;padding:10px 14px}
 #ia-page p{color:var(--muted);font-size:14px}
 .ia-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:36px 24px}

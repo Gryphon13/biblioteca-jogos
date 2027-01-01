@@ -330,15 +330,27 @@ window.fetch=async (input,opts)=>{
   if(url.includes('/ug_grifo_desk?id=eq.grifo-simulado'))return Response.json([{revision:3,content:{items:[]}}]);
   if(url.endsWith('/rest/v1/ug_divulgacao')&&opts?.method==='POST')
     return Response.json([{...JSON.parse(opts.body),revision:1,status:'draft'}]);
-  if(url.endsWith('/rpc/ug_instagram_archive'))return Response.json([
+  if(url.endsWith('/rpc/ug_instagram_archive')){
+    if(location.search.includes('arquivo=1')&&!window.archiveRequested){
+      window.archiveRequested=true;await new Promise(resolve=>window.releaseList=resolve);
+    }
+    return Response.json([
     {url:'https://www.instagram.com/p/Exemplo1/',series:'Na vitrola',title:'Disco fictício',published:'2026-12-21',related:[{id:'test',title:'Teste de leitura',creator:'Márcia'}]},
-    {url:'https://www.instagram.com/p/Exemplo2/',series:'Garimpo do Gryphon',title:'Oferta antiga',published:'2026-12-22',related:[]}]);
+    {url:'https://www.instagram.com/p/Exemplo2/',series:'Garimpo do Gryphon',title:'Oferta antiga',published:'2026-12-22',related:[]},
+    ...Array.from({length:11},(_,i)=>({url:'https://www.instagram.com/p/Test'+i+'/',series:'Jogos',title:'Exemplo '+i,published:'2026-12-22',related:[]}))]);
+  }
   if(url.endsWith('/rpc/ug_index_instagram')){
     const change=JSON.parse(opts.body);window.indexChange=change;
+    if(window.sent&&change.previous!==(window.sent.index_version||0))return Response.json({message:'Registro alterado. Reabra a pauta.'},{status:409});
+    if(change.photo)window.hasThumb=true;
     if(window.sent)Object.assign(window.sent,{index_ids:change.ids,index_version:change.previous+1,link:change.permalink||window.sent.link});
     return Response.json(change.previous+1);
   }
-  if(url.includes('/rest/v1/ug_envios?'))return Response.json(window.sent?[window.sent]:[]);
+  if(url.includes('/rest/v1/ug_envios?')){
+    if(location.search.includes('pending=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',index_version:1};
+    if(url.includes('thumb=is.null')&&window.hasThumb)return Response.json([]);
+    return Response.json(window.sent?[window.sent]:[]);
+  }
   if(url.endsWith('/functions/v1/ug-instagram')){
     const data=JSON.parse(opts.body);
     if(data.id?.startsWith('cp-manual-')){
@@ -382,14 +394,39 @@ window.fetch=async (input,opts)=>{
 };
 `});
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&arquivo=1#instagram'});
-await until("document.querySelectorAll('.ia-post').length===2");
+await until("!!window.releaseList && !!document.querySelector('.ia-controls input')");
+await inspect("const iq=document.querySelector('.ia-controls input');iq.value='marcia';iq.dispatchEvent(new Event('input'));window.releaseList()");
+await until("document.querySelectorAll('.ia-post').length===1");
+assert.equal(await inspect("iq.value"),'marcia');
+await inspect("iq.value='';iq.dispatchEvent(new Event('input'))");
+await click('#ia-page > button');
+await until("document.querySelectorAll('.ia-post').length===13 && document.activeElement===document.querySelectorAll('.ia-post')[12]");
 assert.ok(await inspect(`document.documentElement.scrollWidth<=innerWidth && !!document.querySelector('#cp-menu a[href="#instagram"]')`));
-await inspect("const iq=document.querySelector('.ia-controls input');iq.value='marcia';iq.dispatchEvent(new Event('input'))");
+await inspect("iq.value='marcia';iq.dispatchEvent(new Event('input'))");
 assert.equal(await inspect("document.querySelectorAll('.ia-post').length"),1);
 await click('.ia-works a');
 await until("!!document.querySelector('dialog[open] .ia-related')");
 assert.equal(await inspect("document.querySelector('dialog[open] .ia-related').href"),'https://www.instagram.com/p/Exemplo1/');
+await inspect('history.back()');
+await until("location.hash==='#instagram'&&!document.querySelector('dialog[open]')&&document.querySelectorAll('.ia-post').length===1");
 console.log('Arquivo do Instagram, busca e volta à ficha OK');
+await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&pending=1#divulgacao'});
+await until("document.querySelector('#ia-pending button')?.textContent.includes('sem link e sem miniatura')");
+await click('#ia-pending summary');await click('#ia-pending button');
+await until("document.querySelector('#ia-editor')?.open");
+await inspect("document.querySelector('#ia-editor input[type=url]').value='https://instagram.com/reels/Novo1/';window.sent.index_version=2");
+await click('#ia-editor > button');
+await until("document.querySelector('#ia-editor [role=status]')?.textContent.includes('Reabra')");
+await inspect("window.confirm=()=>true");
+await click('#ce-back');
+await until("!document.querySelector('#ce-library').hidden");
+await click('#ia-pending button');
+await until("document.querySelector('#ia-editor')?.open");
+await inspect("document.querySelector('#ia-editor input[type=url]').value='https://instagram.com/reels/Novo1/'");
+await click('#ia-editor > button');
+await until("window.sent.index_version===3&&document.querySelector('#ia-pending').hidden");
+assert.ok(await inspect("window.sent.link==='https://www.instagram.com/reel/Novo1/'&&window.hasThumb&&!window.igActions?.length"));
+console.log('Pendências, conflito entre abas, reabertura e miniatura sem envio OK');
 // Isolar a leitura da Carta feita pela lista da Central do teste de confirmação da Carta.
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&story=1#painel/catalogar'});
 await until("location.search.includes('story=1')&&!!document.querySelector('[data-queue=every]')");
@@ -1187,8 +1224,12 @@ await inspect("document.querySelector('#ig-outcome').value='confirmed';document.
 assert.ok(await inspect("window.indexChange?.photo?.startsWith('/9j/')"));
 await click('#ia-editor summary');
 await fillText('#ia-editor input[type=url]','https://www.instagram.com/p/Segundo1/?igsh=teste');
+await click('#ia-editor [data-thumbnail]');
+await until("window.indexChange.previous===1 && window.indexChange.permalink===null && !document.querySelector('#ia-editor > button').disabled");
+assert.ok(await inspect("window.indexChange.photo?.startsWith('/9j/') && document.querySelector('#ia-editor input[type=url]').value.includes('Segundo1')"));
 await click('#ia-editor > button');
 await until("window.indexChange.permalink==='https://www.instagram.com/p/Segundo1/'");
+assert.ok(await inspect("window.indexChange.previous===2 && window.indexChange.photo?.startsWith('/9j/')"));
 await click('#ig-update');
 await until("document.querySelector('#ig-history').textContent.includes('Colaboração confirmada')");
 assert.deepEqual(await inspect('window.igActions'),['manual','collaboration']);

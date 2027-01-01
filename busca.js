@@ -1,3 +1,4 @@
+import {terms,deal} from './instagram.js?v=ug175';
 import {trackDialog} from './edicao.js?v=ug170';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -65,8 +66,7 @@ export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],ins
   }
   if(instagram.length){
     groups.splice(4,0,{name:'No Instagram',items:[]});
-    for(const p of instagram)add(4,p.title,join([p.series,p.published.split('-').reverse().join('/')]),{url:p.url},
-      [p.subtitle,...p.related.flatMap(w=>[w.title,w.creator])]);
+    for(const p of instagram)add(4,p.title,join([p.series,p.published.split('-').reverse().join('/')])+deal(p),{url:p.url},terms(p));
   }
   return groups;
 }
@@ -157,19 +157,18 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     index=buildSearch(source());
     const before=index;
     const cards=searchCards(),archive=searchInstagram?.();
-    const pending=archive?Promise.all([cards,archive.catch(()=>{if(index===before)warning=' O arquivo do Instagram está indisponível.'})]):cards;
-    reading=!!pending;warning='';
+    reading=!!(cards||archive);warning='';
     draw();
-    pending?.then(()=>{
-      if(dialog.open&&before===index&&owner===isOwner()){
-        reading=false;index=buildSearch(source());draw();
-      }
-    }).catch(()=>{
-      if(dialog.open&&before===index&&owner===isOwner()){
-        reading=false;
-        warning=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
-        index=buildSearch(source());draw();
-      }
+    if(!reading)return;
+    Promise.allSettled([cards,archive]).then(([texts,posts])=>{
+      if(!dialog.open||before!==index||owner!==isOwner())return;
+      reading=false;
+      if(texts.status==='rejected')warning+=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
+      if(posts.status==='rejected')warning+=' O arquivo do Instagram está indisponível.';
+      const top=out.scrollTop,focus=out.contains(document.activeElement)&&document.activeElement.textContent;
+      index=buildSearch(source());draw();
+      if(focus)[...out.querySelectorAll('button,a')].find(el=>el.textContent===focus)?.focus({preventScroll:true});
+      out.scrollTop=top;
     });
   }
   document.querySelector('#ug-search-open').onclick=async()=>{

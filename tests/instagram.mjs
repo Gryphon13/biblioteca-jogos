@@ -14,3 +14,10 @@ assert.match(relatedPosts([sale],album.id,String),/01.12.2026 · Oferta da époc
 const index=buildSearch({instagram:[post],games:[],works:[],articles:[],drafts:[],connections:[],feed:[],choices:new Map()});
 assert.equal(matches(index,'Jose').find(g=>g.name==='No Instagram').items[0].url,post.url);
 console.log('Instagram · filtro, busca e vínculo de fichas OK');
+const game={...sale,related:[{id:'game:teste',title:'Teste',creator:'Biblioteca de jogos'}]};
+const gameIndex=buildSearch({instagram:[game],games:[],works:[],articles:[],drafts:[],connections:[],feed:[],choices:new Map()});
+for(const word of ['biblioteca','jogos']){
+  assert.deepEqual(findPosts([game],word,''),[]);
+  assert.ok(!matches(gameIndex,word).some(g=>g.name==='No Instagram'&&g.items.length));
+}
+assert.match(matches(gameIndex,'teste').find(g=>g.name==='No Instagram').items[0].detail,/Oferta da época/);
