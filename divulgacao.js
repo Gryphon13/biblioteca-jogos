@@ -1,17 +1,18 @@
+import {indexEditor,thumbnail} from './instagram.js?v=ug174';
 import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug171';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
 import {library,summaries,reminderOnly,readStory,writeStory,checkPost,feedDifferences} from './central.js?v=ug160';
 import {needsPostLink,publishedLink,postLink} from './supabase/functions/ug-instagram/story-link.js?v=ug169';
 import {takePost,extraWarning,restoredContent} from './extra-post.js?v=ug155';
-import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug167';
+import {editionText,saveEditionLink,editionMessage,essayCaption,essayWhatsApp,editionIssue,clearEditionIssue,dateGuard,conflict,touchesEditionLink,hasSingleEditionLink} from './edicao-link.js?v=ug174';
 import {publicEdition} from './edicoes.js?v=ios135';
 import {protect,discard} from './edicao.js?v=ug170';
 import {libraryTools} from './cartoes.js?v=ug167';
-import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug167';
+import {pageURL,preferredLink,essayPreview} from './compartilhar.js?v=ug174';
 import {themeDraft,pauta,chosenDraft,collectionShows,replaceMissingPhotos,musicMode,musicQuery,musicURL,hashtagCount,suggestedCaption,storyCaption,oneLine,fullSentence} from './pauta.js?v=ug171';
 import {studioLink} from './links.js?v=ug167';
-import {campaign,taggedLink} from './audiencia.js?v=ug167';
+import {campaign,taggedLink} from './audiencia.js?v=ug174';
 import {rankEditor,freshRanking,rankingMessage,withoutRankShortcut,registeredRankShortcut} from './ranking.js?v=ug163';
 import {paint,checkRank} from './ranking-art.js?v=ug163';
 import {money,shortDate,deadline} from './arte.js?v=ug163';
@@ -389,6 +390,36 @@ export async function mountStudio(root,ctx){
   const collabOptions=Object.entries(collabLabels).map(([v,label])=>`<option value="${v}">${label}</option>`).join('');
   const collabInfo=j=>j.state==='sent'?collabLabels[j.collaboration]||'Sem registro':
     j.collaboration==='pending'&&['queued','running','sending'].includes(j.state)?'Com convite a @fabiosouza.psi':'';
+  function coverForIndex(){
+    try{return !dirty&&!loadingPhotos&&!pictureError?thumbnail(current.content,pictures,customImage):null}
+    catch{return null}
+  }
+  function prepareIndex(j){
+    const node=$('#ia-editor');
+    if(!node)return;
+    const sent=j?.state==='sent',c=current.content;
+    node.hidden=story||!historyReady||(sent?(j.revision!==current.revision||current.status!=='approved'):locked(current.id));
+    if(node.hidden||node.dataset.mode===(sent?'sent':'new'))return;
+    node.dataset.mode=sent?'sent':'new';
+    const target=current;
+    const job=sent?{link:j.link,ids:j.index_ids}:null;
+    node.selected=indexEditor(node,ctx,c,job,async(ids,url)=>{
+      if(target!==current||!active()||busy||dirty)throw Error('Reabra a publicação salva.');
+      const live=jobFor(target.id);
+      const version=await request('rpc/ug_index_instagram','POST',{item:target.id,rev:target.revision,
+        previous:live.index_version||0,permalink:url,ids,photo:live.index_version?null:coverForIndex()});
+      Object.assign(live,{link:url,index_ids:ids,index_version:version});
+      ctx.igArchive?.invalidate();
+      if(target===current&&active())controls();
+    });
+  }
+  async function indexRegistered(item,rev,ids,photo){
+    try{
+      await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo});
+      ctx.igArchive?.invalidate();
+      return photo?'':' Confira a miniatura em No Instagram.';
+    }catch{return ' Confira os vínculos em No Instagram. Não repita o envio.'}
+  }
   function refreshPublish(){
     const j=jobFor(current.id),block=locked(current.id);
     const states={queued:'Agendado para',running:'Preparando na Meta',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'};
@@ -406,6 +437,7 @@ export async function mountStudio(root,ctx){
     $('#ig-invite-hint').textContent=c.inviteProfessional===true?
       (music||c.delivery!=='automatic'?'No iPhone, convide @fabiosouza.psi ao publicar.':'Ao publicar, a Central enviará o convite a @fabiosouza.psi.')+' Aceite pelo perfil profissional e confirme no histórico.':
       'A publicação fica apenas em @universo.gryphon.';
+    prepareIndex(j);
     $('#ig-collab-record').hidden=story||j?.state!=='sent';
     if(j?.state==='sent'&&$('#ig-outcome').dataset.saved!==j.collaboration){
       $('#ig-outcome').value=j.collaboration;
@@ -486,7 +518,7 @@ export async function mountStudio(root,ctx){
     $('#ig-send').textContent='Publicar agora';
   }
   async function history(){
-    jobs=await ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration&order=updated.desc');
+    jobs=await ctx.getAll('ug_envios?select=post,revision,state,due,updated,result,link,manual,collaboration,index_ids:archive->works,index_version:archive->version&order=updated.desc');
     if(!active())return;
     historyReady=true;
     $('#ig-history').innerHTML=jobs.length?`<summary>Histórico de envios · ${jobs.length}</summary>`+jobs.map(j=>`<p><button class="ug-link" data-history="${esc(j.post)}">${esc(saved.find(s=>s.id===j.post)?.content.headline||j.post)}</button> · ${dateTime(j.due)} · ${{queued:'Agendado',running:'Preparando',sending:'Enviando',sent:j?.manual?'Publicado pelo celular':'Publicado',uncertain:'A conferir',failed:'Falha',canceled:'Cancelado'}[j.state]} ${esc(collabInfo(j))}</p>`).join(''):'';
@@ -524,6 +556,7 @@ export async function mountStudio(root,ctx){
     if(action!=='manual'||$('#ig-record').hidden)return;
     const link=$('#ig-permalink').value.trim();
     const collaboration=$('#ig-actual').value;
+    const ids=$('#ia-editor').selected?.()||[],photo=coverForIndex();
     if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
@@ -534,7 +567,8 @@ export async function mountStudio(root,ctx){
       current.revision=result.revision;
       saved=saved.map(row=>row.id===id?structuredClone(current):row);
       jobs.unshift({post:id,revision:result.revision,link:postLink(link),manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
-      msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.';
+      const notice=await indexRegistered(id,result.revision,ids,photo);
+      msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.'+notice;
       await history().catch(()=>{});
     }catch(e){msg.textContent=e.message||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.'}
     finally{
@@ -554,14 +588,17 @@ export async function mountStudio(root,ctx){
     if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon agora${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
+    const ids=$('#ia-editor').selected?.()||[],photo=cancel?null:coverForIndex();
+    let notice='';
     try{
       if(cancel)await instagram({action:'cancel',id,revision});
       else{
         await instagram({action:'status'});
         const images=feedImages(content);
         await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images});
+        notice=await indexRegistered(id,revision,ids,photo);
       }
-      msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.';
+      msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.'+notice;
     }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
     finally{
       finishBusy();
@@ -961,7 +998,8 @@ export async function mountStudio(root,ctx){
     const sources=$('#ce-music + details');
     const more=document.createElement('div');more.id='ce-feed-more';
     options.append(more,$('#studio-files'));
-    more.append($('#ig-reminder'),record,$('#ig-phone'),$('#studio-save').parentElement,$('#ng-story'));
+    const archive=document.createElement('details');archive.id='ia-editor';archive.hidden=true;
+    more.append($('#ig-reminder'),record,archive,$('#ig-phone'),$('#studio-save').parentElement,$('#ng-story'));
     if(sources)more.append(sources);
     if($('#gn-convert'))more.append($('#gn-convert'));
     if($('#gn-review'))$('.gn-actions a').remove();
@@ -1455,7 +1493,7 @@ export async function mountStudio(root,ctx){
       <div id="ig-record" hidden>
         <label>Como publicou no Instagram?<select id="ig-actual">${collabOptions}</select></label>
         <small>Confirme só quando @universo.gryphon e @fabiosouza.psi aparecerem juntos no post.</small>
-        <label>Link do post para o Story (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
+        <label>Link do post para o arquivo público e o Story (opcional)<input type="url" id="ig-permalink" placeholder="https://www.instagram.com/p/…"></label>
         <button type="button" class="tool" id="ig-manual" aria-describedby="ig-record-hint">Já publiquei no Instagram</button>
         <small id="ig-record-hint"></small>
       </div>

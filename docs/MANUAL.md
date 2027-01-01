@@ -183,7 +183,7 @@ Abra **Curadoria → Central editorial → Contraponto** e escolha o caminho con
 3. A legenda pode ter até 2.200 caracteres e cinco hashtags. Havendo continuação, confira a última linha, por exemplo, **(continua no primeiro comentário) #cinema #música**. Deixe o bloco de hashtags em uma linha própria no original para que a Central o reconheça. Uma hashtag que faz parte de uma frase permanece nela, inclusive depois de um parêntese. Se houver uma hashtag com hífen, como `#sci-fi`, confira se o bloco ficou no comentário e ajuste a legenda antes da revisão.
 4. Para um ensaio publicado, escolha **Só carrossel**, **Só Story** ou os dois formatos. Toque em **Enviar por e-mail** e confirme. Se o ensaio ainda for inédito, releia o aviso acima antes de confirmar a publicação no site. Confira o histórico e a caixa de entrada antes de repetir qualquer pedido.
 5. No Instagram, selecione as imagens numeradas em ordem, cole a legenda e publique quando quiser. Se houver continuação, cole a segunda parte como primeiro comentário e fixe-o. Publique os blocos adicionais na ordem indicada no e-mail.
-6. Copie o link da publicação no Instagram. Na mesma pauta da **Central editorial**, abra **Feed → ••• → Registrar publicação**. Cole o endereço em **Link do post para o Story**, confira a colaboração e só então toque em **Já publiquei no Instagram**.
+6. Copie o link da publicação no Instagram. Na mesma pauta da **Central editorial**, abra **Feed → ••• → Registrar publicação**. Cole o endereço em **Link do post para o arquivo público e o Story**, confira a colaboração e só então toque em **Já publiquei no Instagram**.
 
 ### Compartilhar um ensaio no WhatsApp
 
@@ -228,8 +228,18 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 3. Em **Feed**, confira a capa, a ordem e a **Legenda do post**. No celular, alterne entre editar e ver a prévia. Confira se o link da matéria já publicada aponta para a edição certa. Salve.
 4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Um ranking já salvo, com arte pronta, sem pendências ou alterações, também permite baixar a arte antes da aprovação. Até aqui nada foi postado no Instagram.
 5. Para publicar pelo celular, toque em **Receber no iPhone**. Marque **Feed**, **Story** ou ambos. Toque em **Confirmar envio**. Você recebe um e-mail por formato, só na sua caixa editorial. Confira as artes e a legenda. No Instagram, escolha os arquivos na ordem, acrescente a música se quiser e publique quando decidir.
-6. Copie o endereço da publicação no Instagram. Volte à mesma pauta, toque em **Já publiquei** ou abra **Feed → ••• → Registrar publicação**. **Cole o endereço em Link do post para o Story antes de confirmar.** O campo desaparece depois do registro. Confira a colaboração e toque em **Já publiquei no Instagram**. Isso registra o que você fez.
+6. Copie o endereço da publicação no Instagram. Volte à mesma pauta, toque em **Já publiquei** ou abra **Feed → ••• → Registrar publicação**. **Cole o endereço em Link do post para o arquivo público e o Story antes de confirmar.** Se o post mencionar outras obras, abra **No Instagram · fichas relacionadas** e confira as sugestões. Confira a colaboração e toque em **Já publiquei no Instagram**. Isso registra o que você fez.
 7. Em **Story**, confira o formato vertical, a legenda curta e o adesivo. Se editar a legenda, toque em **Salvar legenda** e aguarde a confirmação. Salvar o Feed não guarda a legenda do Story. Se a leitura falhar, tente novamente antes de editar ou pedir o material. **Receber Story** envia o material por e-mail após confirmação. Na aba **WhatsApp**, quando disponível, confira o texto antes de copiar.
+
+### Consultar os posts do Instagram
+
+1. No celular ou no computador, abra **Mais → No Instagram**. Escolha um quadro ou busque pelo título, pelo autor ou por uma obra vinculada.
+2. Toque na arte para abrir a publicação no Instagram. Ele pode pedir login. Toque no nome de uma obra abaixo da arte para abrir a ficha no site.
+3. Na ficha, procure **Explore também**. Os posts aparecem antes das outras referências. Os preços do Garimpo são os da época da publicação.
+
+**Faltou o link ou uma ficha?** Abra **Curadoria → Central editorial → Publicados**, escolha a pauta e entre em **Feed → ••• → No Instagram · fichas relacionadas**. Cole o endereço do post ou Reel. Busque as obras e toque em **＋** ao lado de cada uma. Para desfazer um vínculo, toque em **Remover**. Termine em **Salvar no arquivo**. Isso atualiza a referência sem enviar nada à rede social.
+
+A obra escolhida ao criar a pauta já vem marcada. Confira os outros nomes sugeridos, especialmente nos rankings e no Garimpo. O arquivo público exige o link de uma publicação confirmada. O envio do material por e-mail e os Stories avulsos ficam de fora.
 
 **Para publicar diretamente**, abra **Música e colaboração** e escolha **Pelo site · confirmar na hora** quando disponível. Confira a revisão e use **Publicar agora** somente se quiser enviar de verdade.
 

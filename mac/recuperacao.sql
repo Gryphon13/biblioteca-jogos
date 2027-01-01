@@ -7,7 +7,7 @@ create table public.cp_images ("article" text, "position" smallint, "jpeg" text,
 create table private.ug_letter_issues ("week" date, "version" uuid, "subject" text, "body" text, "layout" jsonb, "approved" timestamp with time zone, "sent_count" integer, primary key ("week"));
 create table private.ug_letter_history ("week" date, "version" uuid, "saved" timestamp with time zone, "subject" text, "body" text, "layout" jsonb, primary key ("version"));
 create table public.ug_rank_versions ("post" text, "revision" integer, "content" jsonb, "saved_at" timestamp with time zone, primary key ("post","revision"));
-create table public.ug_envios ("post" text, "revision" integer, "state" text, "due" timestamp with time zone, "updated" timestamp with time zone, "link" text, "collaboration" text, "manual" boolean, primary key ("post"));
+create table public.ug_envios ("post" text, "revision" integer, "state" text, "due" timestamp with time zone, "updated" timestamp with time zone, "link" text, "collaboration" text, "manual" boolean, "archive" jsonb, primary key ("post"));
 create table private.ug_wa_groups ("code" text, "name" text, "active" boolean, primary key ("code"));
 create table public.cp_replies ("id" uuid, "article" text, "reply" text, primary key ("id"));
 create table public.own_contributions ("id" uuid, "entry" text, "target" text, "title" text, "kind" text, "alias" text, "message" text, "score" smallint, "link" text, "cover" text, "created_at" timestamp with time zone, "approved_at" timestamp with time zone, primary key ("id"));

@@ -26,7 +26,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_tables where schemaname in '+app,62);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,118);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,120);
   await count('pg_policies',71);
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',34);
   await count('cron.job where not active',15);
@@ -54,6 +54,36 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual((await one('select data from game_cards')).data,{title:'Teste',id:'00000000-0000-0000-0000-000000000002'});
   await count('public.ug_linkable',1);
   await db.exec('reset role');
+  await run(sql('ug174-retorno'),'retorno ug174');
+  for(let n=0;n<2;n++)await run(sql('ug174-instagram'),'reaplicação ug174');
+  await db.exec(`begin;
+    insert into ug_divulgacao(id,content,status,approved_at)
+    select id,jsonb_build_object('headline',id,'kind','Quadro','storyOnly',id='story','caption','privada'),
+      case when id='draft' then 'draft' else 'approved' end,now()
+    from unnest(array['post','story','draft','oldrev','nolink','queue','reel']) id;
+    insert into ug_envios(post,revision,state,due,link)
+    select id,case when id='oldrev' then 9 else revision end,case when id='queue' then 'queued' else 'sent' end,now(),
+      case when id='nolink' then null when id='reel' then 'https://www.instagram.com/reel/Test123/' else 'https://www.instagram.com/p/Test_'||id||'/' end
+    from ug_divulgacao;
+    set role authenticated;`);
+  const indexPost="select public.ug_index_instagram('post',1,0,null,array['game:teste'],'/9j/abcd') as version";
+  await db.exec('savepoint denied');
+  await assert.rejects(()=>db.query(indexPost),/restrito/);
+  await db.exec("rollback to denied; set test.uid='00000000-0000-0000-0000-000000000001'");
+  assert.equal((await one(indexPost)).version,1);
+  await db.exec('savepoint old');
+  await assert.rejects(()=>db.query(indexPost),/alterado/);
+  await db.exec('rollback to old;set role anon');
+  await count('ug_instagram_archive()',2);
+  const result=await one("select * from ug_instagram_archive() where title='post'");
+  assert.equal(result.thumb,null);
+  assert.equal(result.related[0].id,'game:teste');
+  assert.doesNotMatch(JSON.stringify(result),/privad/);
+  assert.equal((await one("select thumb from ug_instagram_archive(array['https://www.instagram.com/p/Test_post/'])")).thumb,'/9j/abcd');
+  await db.exec("reset role;delete from games;set role anon");
+  await count("ug_instagram_archive() where related<>'[]'::jsonb",0);
+  await db.exec('rollback');
+  console.log('Instagram · apenas Feed aprovado, com envio, link e revisão atual. Sigilo, conflito, retirada e retorno OK');
   await run(sql('ug171-retorno'),'retorno ug171');
   await count("cron.job where jobname='ug-monitor' and schedule='36 * * * *' and not active",1);
   for(let n=0;n<2;n++)await run(sql('ug171-capa'),'reaplicação ug171');
@@ -325,6 +355,6 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual(await triggers(),installedTriggers);
   await ug170();
   console.log('Story, separação do Feed, retirada da obra e geração preventiva de cartões OK');
-  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 118 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 120 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

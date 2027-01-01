@@ -241,6 +241,12 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug173 para a ug174
+
+1. Teste [a migração](../banco/ug174-instagram.sql) e [o retorno](../banco/ug174-retorno.sql) em banco isolado. Atualize o validador instalado com [acervo.py](../mac/acervo.py) antes de trocar o exportador. Ele também aceita ZIPs antigos sem o campo de arquivo.
+2. Aplique a migração, implante a função ug-backup com o novo exportador e publique o site. O ZIP inclui a miniatura e os vínculos em ug_envios.archive. Não há ação de envio para o Instagram.
+3. Confira como visitante o arquivo, a busca e as fichas. Para recuar, restaure a interface anterior e execute o retorno. Mantenha a coluna e o exportador compatíveis para preservar as associações.
+
 ### Atualizar da ug170 para a ug171
 
 1. Teste [a migração](../banco/ug171-capa.sql) e [o retorno](../banco/ug171-retorno.sql) em banco separado. A migração mantém o estado ativo ou inativo de cada tarefa. As três agendas afetadas são monitor, Garimpo e resumo do Contraponto.

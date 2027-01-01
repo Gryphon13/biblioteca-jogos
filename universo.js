@@ -1,9 +1,11 @@
 import {ageTag,refreshAges} from './tempo-capa.js?v=ug171';
-import {setupGrifo} from './grifo.js?v=ug170';
+import {setupGrifo} from './grifo.js?v=ug174';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
-import {setupExtra} from './extra.js?v=ug170';
-import {setupSearch} from './busca.js?v=ug170';
+import {setupExtra} from './extra.js?v=ug174';
+import {instagramArchive,relatedPosts} from './instagram.js?v=ug174';
+let igArchive;
+import {setupSearch} from './busca.js?v=ug174';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug170';
 import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -11,8 +13,8 @@ import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields
 import {areas} from './editorial.js?v=ios67';
 import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug171';
 import {setupGroups} from './grupos.js?v=ios137';
-import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug167';
-import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug170';
+import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug174';
+import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug174';
 import {readingCovers,usableImage,coverEditor,uploadFields,coverItems,coverIssue,coverReview,rememberImage} from './capas.js?v=ios120';
 import {destination as streamingTarget} from './assistir.js?v=ios61';
 import {shelves,ranges,rearrange,toggleVolumes} from './leituras.js?v=ios115';
@@ -24,10 +26,10 @@ import {channel,channelCall} from './grifo-em-jogo.js?v=ug173';
 import {noDawn} from './nodawn.js?v=ug173';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug171';
-import {mountStudio} from './divulgacao.js?v=ug171';
+import {mountStudio} from './divulgacao.js?v=ug174';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
-import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug171';
-import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug167';
+import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug174';
+import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug174';
 import {gallery} from './midia.js?v=ug159';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -702,7 +704,7 @@ export function routeUniverse(hash,selection,previous){
     queueMicrotask(openLinkedWork);
   }
   const portal=['inicio','noticias','analises','favoritos','lancamentos','ofertas'];
-  const pages=['extras','games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
+  const pages=['instagram','extras','games','games-biblioteca','biblioteca','colecoes','livros','mesa','sobre','contato','escolhas','indica','comunidade','painel','divulgacao'];
   leaveColumn();
   if(hash.startsWith('divulgacao/'))hash='divulgacao';
   // Entre a lista e a pauta, mantenha a busca e os filtros só na Central aberta.
@@ -1110,9 +1112,10 @@ function paint(){
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/carta')&&root.querySelector('#cr-carta form'))return;
   if(screen==='painel'&&isAdmin()&&location.hash.startsWith('#painel/links')&&root.querySelector('#ng-form'))return;
   if(screen==='divulgacao'&&isAdmin()){
-    if(!root.querySelector('#ug-studio'))mountStudio(root,{grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),storyWorks:()=>isAdmin()?works:[],games:allGames,reference:w=>referenceScore(w,false,true)});
+    if(!root.querySelector('#ug-studio'))mountStudio(root,{igArchive,indexWorks:()=>connectionWorks().filter(w=>w.published),grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),storyWorks:()=>isAdmin()?works:[],games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
+  if(screen==='instagram')return igArchive.render(root);
   if(screen==='extras')return extra.archive();
   if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}
@@ -1393,7 +1396,7 @@ function explore(id,title){
   const world=worlds.find(([pattern])=>pattern.test(norm(title)));
   const phrase=norm(title);
   const match=name=>world?world[0].test(norm(name)):phrase.length>=4&&(' '+norm(name)+' ').includes(' '+phrase+' ');
-  const linked=linkedRows(id);
+  const linked=relatedPosts(igArchive?.posts()||[],id,esc)+linkedRows(id);
   const media=feed.filter(x=>!x.video&&match(x.title)).slice(0,3);
   const deals=offers.filter(x=>match(x.title)&&(!x.until||Date.parse(x.until)>Date.now())).slice(0,3);
   if(!linked&&!world&&!media.length&&!deals.length)return '';
@@ -1537,6 +1540,7 @@ export function discussion(parent,id,title,kind,story){
   extra.refresh=()=>extra.innerHTML=explore(id,title);
   extra.refresh();
   section.prepend(extra);
+  igArchive?.load().then(()=>{if(extra.isConnected)extra.refresh()}).catch(()=>{});
   const shareable=findWork(id)?.published||kind==='Game'&&allGames().some(g=>g.id===id);
   const prepare=story&&isAdmin()&&!document.body.classList.contains('ug-public-look');
   parent.querySelector(':scope > .ug-share')?.remove();
@@ -1850,13 +1854,14 @@ export function setupUniverse(context){
     return {id:work.id,title:work.title,phrase,mark,image:image?new URL(image,location.href).href:''};
   })});
   app=context;
+  igArchive=instagramArchive(app,esc);
   grifo=setupGrifo({app,request,getAll,retry:()=>{if(screen==='escolhas')paint();refreshSearch?.()},isAdmin,esc,modal,close,works:()=>[...works.filter(w=>w.published),...allGames().filter(g=>!g.game.private)],refresh:()=>{refreshSearch?.();homeChoice()}});
   extra=setupExtra({app,isAdmin,esc,modal,close,refresh:()=>refreshSearch?.()});
   refreshSearch=setupSearch(()=>({
-    owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,legacy:true,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
+    instagram:igArchive.posts(),owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,legacy:true,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[{title:channel.name,source:'YouTube',area:channel.handle,url:channel.url,video:true},...links,...pins,...feed]
-  }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult);
+  }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult,igArchive.load);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);

@@ -44,7 +44,7 @@ with zipfile.ZipFile(sys.argv[1]) as z:
     await tx.exec(readFileSync(new URL('recuperacao.sql',import.meta.url),'utf8'));
     for(const name of new Set(['works','cp_articles','ug_divulgacao','ug_letter_issues',...Object.keys(columns)])){
       const t=(['ug_letter_issues','ug_letter_history','ug_wa_groups'].includes(name)?'private.':'public.')+name;
-      const rows=data[name];
+      const rows=name==='ug_envios'?data[name].map(row=>({archive:null,...row})):data[name];
       for(let i=0;i<rows.length;i+=50)
         await tx.query('insert into '+t+' select * from jsonb_populate_recordset(null::'+t+', $1::jsonb)',[JSON.stringify(rows.slice(i,i+50))]);
       recovered[name]=(await tx.query('select count(*)::int n from '+t)).rows[0].n;

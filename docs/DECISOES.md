@@ -178,6 +178,12 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 |---|---|---|
 | UG-054 | Grifo em Jogo é o canal do Universo Gryphon no YouTube. Em 30/12/2026, Fábio comunicou a mudança de nome de Clã Souza Games para [Grifo em Jogo](https://www.youtube.com/@GrifoEmJogo). | Manter o ID `UCkSz5VTIJ0uRkW4ILs3hYeg`, a foto da família, os vídeos e as referências históricas. Conferir o menu Mais, o rodapé, a capa, Games, No Dawn, Sobre e a busca por `@GrifoEmJogo`. |
 
+## Arquivo do Instagram na ug174
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-055 | Em 01/01/2027, Fábio escolheu reunir os posts do Feed em **Mais → No Instagram**, na busca e em **Explore também**, com vínculos entre várias publicações e obras. Complementa UG-015 e UG-021. | Exibir somente a revisão aprovada com publicação confirmada e link do Instagram. Ocultar vínculos retirados e Stories avulsos. Usar miniaturas próprias para consultar o arquivo sem carregar o Instagram. Testar a volta à ficha e a correção de links sem reenviar. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

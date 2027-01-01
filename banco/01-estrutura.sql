@@ -362,6 +362,7 @@ create table public.ug_editorial_links (
 );
 
 create table public.ug_envios (
+  archive jsonb,
   post text not null,
   revision integer not null,
   state text not null,
@@ -1103,6 +1104,7 @@ grant update(archive_video) on table public.ug_editorial_links to authenticated;
 grant update(area) on table public.ug_editorial_links to authenticated;
 grant update(featured_at) on table public.ug_editorial_links to authenticated;
 grant update(slot) on table public.ug_editorial_links to authenticated;
+grant select(archive) on table public.ug_envios to authenticated;
 grant select(collaboration) on table public.ug_envios to authenticated;
 grant select(due) on table public.ug_envios to authenticated;
 grant select(link) on table public.ug_envios to authenticated;

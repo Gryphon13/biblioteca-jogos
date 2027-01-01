@@ -11,7 +11,7 @@ export const columns={
   "ug_letter_issues":"week,version,subject,body,layout,approved,sent_count",
   "ug_letter_history":"week,version,saved,subject,body,layout",
   "ug_rank_versions":"post,revision,content,saved_at",
-  "ug_envios":"post,revision,state,due,updated,link,collaboration,manual",
+  "ug_envios":"post,revision,state,due,updated,link,collaboration,manual,archive",
   "ug_wa_groups":"code,name,active",
   "cp_replies":"id,article,reply",
   "own_contributions":"id,entry,target,title,kind,alias,message,score,link,cover,created_at,approved_at",

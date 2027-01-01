@@ -51,7 +51,8 @@ export async function integral(db,data,counts){
         const identity=({games:'owner_id',own_contributions:'author'})[name];
         if(name!=='games')await tx.exec('alter table '+target+' disable trigger user');
         else await tx.exec('alter table public.game_cards disable trigger ng_game_copy');
-        const rows=data[name];
+        // ZIPs anteriores à ug174 não têm miniaturas nem vínculos.
+        const rows=name==='ug_envios'?data[name].map(row=>({archive:null,...row})):data[name];
         const expected=columns[name].split(',').sort().join(',');
         if(rows.some(row=>Object.keys(row).sort().join(',')!==expected))throw Error();
         for(let i=0;i<rows.length;i+=25){

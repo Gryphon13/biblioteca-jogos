@@ -68,7 +68,7 @@ if(process.argv[2]){
     }
     data.games.push({id,data:{id,title:'Teste',notes:'Reservado'},updated_at:date});
     data.ug_divulgacao.push({id:'teste',status:'draft',revision:2,content:{headline:'Teste'},updated_at:date,approved_at:null});
-    data.ug_envios.push({post:'teste',revision:1,state:'failed',due:date,updated:date,link:null,collaboration:'solo',manual:false});
+    data.ug_envios.push({post:'teste',revision:1,state:'failed',due:date,updated:date,link:null,collaboration:'solo',manual:false,archive:null});
     data.ug_rank_versions.push({post:'teste',revision:1,content:{headline:'Anterior'},saved_at:date});
     data.ug_extra.push({id,title:'Teste',body:'Reservado',alt:'',jpeg:null,revision:1,updated_at:date,published_at:null,featured:false});
     data.ug_grifo_desk.push({id,revision:2,content:{headline:'Teste'},updated_at:date});

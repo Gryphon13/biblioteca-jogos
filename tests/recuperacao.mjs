@@ -35,6 +35,8 @@ if(process.argv[2]){
       personal_note:'',personal_mark:null,external_score:null,score_url:null,score_date:null,services:[],watch_url:null,services_date:null});
     data.ug_divulgacao.push({id:'teste',status:'draft',revision:1,updated_at:date,approved_at:null,
       content:{storyOnly:true,headline:'Sequência de teste',items:Array.from({length:5},(_,i)=>({title:'Imagem '+i,photo:'x'.repeat(320000)}))}});
+    data.ug_envios.push({post:'teste',revision:1,state:'sent',due:date,updated:date,link:null,collaboration:'solo',manual:true,
+      archive:{version:1,works:['livro'],thumb:'/9j/abcd'}});
     const pack=()=>{
       const fixture=spawnSync('python3',['-B','-c',`
 import json,sys,zipfile
@@ -44,6 +46,9 @@ with zipfile.ZipFile(sys.argv[1],'w') as z:
 `,file],{input:JSON.stringify(contents(data,date))});
       assert.equal(fixture.status,0);
     };
+    pack();
+    check();
+    delete data.ug_envios[0].archive;
     pack();
     check();
     delete data.works[0].title;

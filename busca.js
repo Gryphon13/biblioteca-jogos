@@ -5,7 +5,7 @@ const names=['Acervo','Indicações','Ensaios','Conexões','Notícias','Vídeos'
 const join=parts=>parts.filter(Boolean).join(' · ');
 
 // O índice vive somente enquanto a janela está aberta. Não envia consultas nem grava resultados.
-export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],connections,feed,choices,owner}){
+export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],instagram=[],connections,feed,choices,owner}){
   const groups=names.map(name=>({name,items:[]}));
   function add(group,title,detail,target,more=[]){
     if(!title)return;
@@ -63,6 +63,11 @@ export function buildSearch({works,games,articles,drafts,extras=[],grifos=[],con
     seen.add(item.url);
     add(item.video?5:4,item.title,join([item.source,item.area]),{url:item.url},[item.summary]);
   }
+  if(instagram.length){
+    groups.splice(4,0,{name:'No Instagram',items:[]});
+    for(const p of instagram)add(4,p.title,join([p.series,p.published.split('-').reverse().join('/')]),{url:p.url},
+      [p.subtitle,...p.related.flatMap(w=>[w.title,w.creator])]);
+  }
   return groups;
 }
 function cardResult(item,words){
@@ -90,7 +95,7 @@ export function matches(groups,query){
   return groups.map(({name,items})=>({name,items:key?items.filter(item=>words.every(word=>item.text.includes(word)))
     .sort((a,b)=>rank(a)-rank(b)||a.title.localeCompare(b.title,'pt-BR')).map(item=>cardResult(item,words)):[]}));
 }
-export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
+export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,searchInstagram){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
   let index,owner,expiry,reading=false,warning='';
@@ -105,7 +110,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
     const query=field.value.trim(),key=fold(query);
     const notice=reading?' Ainda consultando os textos dos cartões.':warning;
     out.replaceChildren();out.scrollTop=0;
-    if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, notícias e vídeos.'+notice;return}
+    if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, Instagram, notícias e vídeos.'+notice;return}
     const words=key.split(' ').filter((word,_,all)=>all.length===1||!/^\p{L}$/u.test(word));
     const results=matches(index,query);
     let total=0;
@@ -113,7 +118,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
       if(!items.length)return;
       total+=items.length;
       const group=el('details');
-      group.open=i<4;
+      group.open=i<4||name==='No Instagram';
       group.append(el('summary',name+' · '+items.length));
       const more=el('button','Mostrar mais');
       let pos=0;
@@ -151,7 +156,8 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo){
     if(!dialog.open)return;
     index=buildSearch(source());
     const before=index;
-    const pending=searchCards();
+    const cards=searchCards(),archive=searchInstagram?.();
+    const pending=archive?Promise.all([cards,archive.catch(()=>{if(index===before)warning=' O arquivo do Instagram está indisponível.'})]):cards;
     reading=!!pending;warning='';
     draw();
     pending?.then(()=>{

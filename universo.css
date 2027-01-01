@@ -804,3 +804,33 @@ time.ug-age-old{color:#ff999f}
 .ug-public-look time.ug-age{display:none}
 .ug-pinned .news-row time.ug-age{grid-column:1}
 #cr-mira [data-age]:empty{display:none}
+
+/* Arquivo do Feed. Os recortes ficam inteiros, inclusive em telas estreitas. */
+.ia-heading,.ia-works{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ia-heading{justify-content:space-between;margin:22px 0}
+.ia-heading h1{margin:0;letter-spacing:-.045em;font-size:clamp(32px,5vw,48px)}
+.ia-controls,.ia-grid{display:grid;gap:16px;grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.ia-controls>*{width:100%;min-width:0;min-height:46px;font:inherit;background:var(--control-bg);color:var(--text);border:1px solid var(--rim);border-radius:16px;padding:10px 14px}
+#ia-page p{color:var(--muted);font-size:14px}
+.ia-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:36px 24px}
+.ia-grid article{min-width:0}
+.ia-post{display:block;color:var(--text);text-decoration:none}
+.ia-post small{display:block;margin-top:12px;line-height:1.45}
+.ia-post h2{font-size:1.18rem;line-height:1.24;letter-spacing:-.025em;margin:6px 0 10px}
+.ia-cover{display:grid;place-items:center;background:linear-gradient(145deg,#102d4f,#261c3a);border-radius:18px;overflow:hidden;color:white;aspect-ratio:4/5;outline:1px solid var(--ug-rule)}
+.ia-cover span{font-weight:750;padding:1em;font-size:1.5rem}
+.ia-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.ia-post:hover .ia-cover{outline:2px solid var(--accent)}
+.ia-works{border-top:1px solid var(--ug-rule);margin-top:12px;padding-top:8px;gap:6px 12px}
+.ia-works a{font-size:.9rem;padding:6px 0;color:var(--text);text-underline-offset:4px;text-decoration-color:var(--muted)}
+.ia-works a:hover{color:var(--accent)}
+#ia-page>button{margin:30px auto}
+#ia-editor [data-picked],#ia-editor [data-found]{display:grid;gap:6px;margin:8px 0}
+#ia-editor .tool{min-height:44px;white-space:normal;text-align:left}
+#ia-editor label{display:grid;gap:5px;margin-top:8px}
+#ia-editor input{min-width:0;width:100%}
+#ia-editor small{display:block;margin-top:8px}
+@media(max-width:600px){
+ .ia-controls{grid-template-columns:minmax(0,1fr);gap:8px}
+ .ia-grid{gap:28px 16px}
+}

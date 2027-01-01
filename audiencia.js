@@ -6,7 +6,7 @@ const pages={
   contato:'Contato',inicio:'Início',noticias:'Notícias',extras:'Grifo Extra',carta:'Carta do Grifo',fontes:'Fontes e créditos',
   analises:'Vídeos', 'acervo-videos':'Acervo de vídeos',radar:'No radar',favoritos:'Favoritos',lancamentos:'Agenda',ofertas:'Ofertas',
   games:'Jogos independentes',biblioteca:'Biblioteca de jogos',colecoes:'LPs',livros:'Leituras',mesa:'Jogos de mesa',
-  sobre:'Sobre',escolhas:'Grifo nosso',indica:'Na mira do Grifo',comunidade:'Comunidade',contraponto:'Contraponto'
+  instagram:'No Instagram',sobre:'Sobre',escolhas:'Grifo nosso',indica:'Na mira do Grifo',comunidade:'Comunidade',contraponto:'Contraponto'
 };
 const sources={instagram:'Instagram',whatsapp:'WhatsApp',facebook:'Facebook',youtube:'YouTube',
   substack:'Substack',google:'Google',busca:'Outras buscas','no-dawn':'Divulgação de No Dawn',

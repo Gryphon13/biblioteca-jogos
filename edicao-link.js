@@ -1,5 +1,5 @@
 // Só o link inserido pela Central pode ser retirado automaticamente.
-import {taggedLink} from './audiencia.js?v=ug167';
+import {taggedLink} from './audiencia.js?v=ug174';
 
 const site='https://www.universogryphon.com.br/';
 // O aviso acompanha a pauta durante a sessão, sem armazenar legendas ou erros de rede.

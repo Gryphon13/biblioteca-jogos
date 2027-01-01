@@ -36,7 +36,7 @@ COLUMNS = {
     'ug_letter_issues': set('week version subject body layout approved sent_count'.split()),
     'ug_letter_history': set('week version saved subject body layout'.split()),
     'ug_rank_versions': set('post revision content saved_at'.split()),
-    'ug_envios': set('post revision state due updated link collaboration manual'.split()),
+    'ug_envios': set('post revision state due updated link collaboration manual archive'.split()),
     'ug_wa_groups': set('code name active'.split()),
     'cp_replies': set('id article reply'.split()),
     'own_contributions': set('id entry target title kind alias message score link cover created_at approved_at'.split()),
@@ -99,7 +99,8 @@ def validate(path, *, previous=False):
             raise ValueError('Formato de tabela inválido')
         for table, rows in data.items():
             if any(not isinstance(row,dict) or row.keys()-COLUMNS[table] or
-                   (not previous and row.keys()!=COLUMNS[table]) for row in rows):
+                   (not previous and row.keys()!=COLUMNS[table] and not
+                    (table=="ug_envios" and row.keys()==COLUMNS[table]-{"archive"})) for row in rows):
                 raise ValueError('Colunas inesperadas em '+table)
         counts = {k:len(rows) for k,rows in data.items()}
         if (doc['format']!='universo-gryphon-2' or counts!=doc['counts']

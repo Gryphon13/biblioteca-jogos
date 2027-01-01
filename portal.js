@@ -1,19 +1,19 @@
 import {publicEdition} from './edicoes.js?v=ios135';
 import {pageHistory} from './historico.js?v=ug168';
-import {columnSnapshot,restoreColumn} from './contraponto.js?v=ug171';
+import {columnSnapshot,restoreColumn} from './contraponto.js?v=ug174';
 import {fromMedia} from './cartoes.js?v=ug167';
 import {prepareDrag} from './ordem.js?v=ios112';
 import {mergeLinks,frameStyle,homepageItem} from './indicacoes.js?v=ios128';
 import {groupOffers,versionName,unpack,details as loadDetails} from './catalogos.js?v=ios107';
-import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ug167';
+import {feedURL,feedRoute,shareButton,repairRoute} from './compartilhar.js?v=ug174';
 import {rearrange} from './leituras.js?v=ios115';
-import {choices,selectionRoute} from './selecao.js?v=ug170';
+import {choices,selectionRoute} from './selecao.js?v=ug174';
 import {current as freshOffer} from './mercado.js?v=ios60';
 import {activePrices,onShelf,marketAgenda,watchList,countHits,favoriteWorks} from './acervo.js?v=ug171';
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ug156';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug173';
+import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug174';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelCall} from './grifo-em-jogo.js?v=ug173';
 import {channelReport} from './canais.js?v=ios70';
@@ -910,7 +910,7 @@ export function startPortal(refresh,libraryRoute,librarySnapshot){
     if(tab==='lancamentos'&&filter==='No radar')results();
   }
   const titles={...sections,inicio:'Início',noticias:'Últimas notícias',games:'Indies',biblioteca:'Biblioteca de jogos',colecoes:'LPs',
-    livros:'Leituras',mesa:'Board games',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',extras:'Grifo Extra',
+    livros:'Leituras',mesa:'Board games',instagram:'No Instagram',sobre:'Sobre',contato:'Contato',escolhas:'Grifo nosso',extras:'Grifo Extra',
     indica:'Na mira do Grifo',comunidade:'Comunidade',painel:'Curadoria',divulgacao:'Central editorial',contraponto:'Contraponto'};
   function updateTitle(){
     const title=$('#info[open] #info-title')?.textContent ||
