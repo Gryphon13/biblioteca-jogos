@@ -1,190 +1,5 @@
 [
  {
-  "title": "Bokura",
-  "date": "2026-12-16",
-  "platform": "PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Quebra-cabeça, Action-adventure · Tokoronyori",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1801110/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1801110/ss_bae8dc3506f31979e34cfe456b6cc4b0d83cfa4e.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/1801110/",
-  "artChecked": "2026-12-18",
-  "summary": "BOKURA is a two-player puzzle adventure game.",
-  "studio": "tokoronyori",
-  "psChecked": "2026-12-25",
-  "stores": {
-   "PS4": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709",
-   "PS5": "https://store.playstation.com/pt-br/product/HP7235-PPSA23737_00-0659052435514709"
-  }
- },
- {
-  "title": "The First Zombie",
-  "date": "2026-12-16",
-  "platform": "PC, Switch",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Ação, Simulação · Phoenixx",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099420/4776521c87ef3eda8cd0e6e7c6a0cc2a6b79a513/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5099420/7e8ff043c2011ae2ddc4e5f04b544fa0129a59db/ss_7e8ff043c2011ae2ddc4e5f04b544fa0129a59db.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/5099420/",
-  "artChecked": "2026-12-18",
-  "summary": "Why survive the zombie apocalypse when you can start one?",
-  "studio": "THE FIRST ZOMBIE 製作委員会",
-  "steamBR": "2026-12-16",
-  "earlyAccess": false,
-  "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/the-first-zombie-switch/"
-  },
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Ame no Chi Hare Onna (JP)",
-  "date": "2026-12-17",
-  "platform": "iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Casual · Chronogate, Game Freak",
-  "artChecked": "2026-12-26"
- },
- {
-  "title": "Ao Oni : The Horror of Blueberry Onsen Plus",
-  "date": "2026-12-17",
-  "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/Ao_Oni",
-  "artChecked": "2026-12-27",
-  "summary": "Ao Oni (青鬼; lit. 'Blue Demon'), occasionally spelt as Aooni is a Japanese freeware horror game developed by noprops. It was first…",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "Dice Gambit",
-  "date": "2026-12-17",
-  "platform": "Switch, PS4, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Tactical RPG · Chromatic Ink",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1812860/402c8e0fb372c53d694589d346e0f7bdc94ff9bc/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1812860/ss_58597c0171be471f37842d744f1b7c5fddf880c9.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/1812860/",
-  "artChecked": "2026-12-18",
-  "summary": "Molde e lidere sua família completamente personalizável (e atolada em dívidas) de Inquisidores, com a tarefa de caçar monstros cromáticos que infestam a cidade.",
-  "studio": "Chromatic Ink",
-  "stores": {
-   "Switch": "https://www.nintendo.com/pt-br/store/products/dice-gambit-switch/",
-   "PS4": "https://store.playstation.com/pt-br/product/EP6985-CUSA58932_00-0883254135170063",
-   "PS5": "https://store.playstation.com/pt-br/product/EP6985-PPSA36956_00-0847764337777072"
-  },
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "Sunsoft is Back! Retro Game Selection 2 [ s ]",
-  "date": "2026-12-17",
-  "platform": "PC, Switch, PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Sunsoft",
-  "artChecked": "2026-12-26",
-  "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-25"
- },
- {
-  "title": "Uta no Prince-sama : Shining Live (JP)",
-  "date": "2026-12-17",
-  "platform": "Switch",
-  "url": "https://en.wikipedia.org/wiki/Uta_no_Prince-sama",
-  "context": "Rhythm · Broccoli",
-  "artChecked": "2026-12-27",
-  "summary": "Uta no Prince-sama (Japanese: うたの☆プリンスさまっ♪, Hepburn: Uta no☆Purinsu-sama♪; lit. \"Princes of Song\") is a Japanese multimedia franchise by Broccoli. The original game…",
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Iron Saga VS",
-  "date": "2026-12-18",
-  "platform": "PS5",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Luta · Gameduchy",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2463800/7774331213eaa683d223a3cb36297d0c23297973/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2463800/d35b7a7f906780a4f44ddc53408dc16e34736aa3/ss_d35b7a7f906780a4f44ddc53408dc16e34736aa3.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/2463800/",
-  "artChecked": "2026-12-19",
-  "summary": "Take control of an assortment of superb mechs and engage in thrilling combat with other enthusiasts on the same battlefield!",
-  "studio": "Gameduchy",
-  "psChecked": "2026-12-25",
-  "stores": {
-   "PS5": "https://store.playstation.com/pt-br/product/EB2054-PPSA34984_00-0017866497467923"
-  }
- },
- {
-  "title": "Ravenswatch - Nintendo Switch 2 Edition (NA)",
-  "date": "2026-12-18",
-  "platform": "Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Ação, Roguelike · Passtech Games",
-  "artChecked": "2026-12-26",
-  "stores": {
-   "Switch 2": "https://www.nintendo.com/pt-br/store/products/ravenswatch-nintendo-switch-2-edition-switch-2/"
-  },
-  "linksChecked": "2026-12-29"
- },
- {
-  "title": "Vampire Party",
-  "date": "2026-12-18",
-  "platform": "PC",
-  "url": "https://en.wikipedia.org/wiki/Vampire_Party",
-  "context": "Jogo de festa · poncle",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/621a051d00730c1833ef5745e105aeb2fa2803b2/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/5711280/ec9bc14da12260c1c1d17312efbf55a6c2154c03/ss_ec9bc14da12260c1c1d17312efbf55a6c2154c03.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/5711280/",
-  "artChecked": "2026-12-19",
-  "summary": "In Vampire Party, accidents happen while up to 4 players throw rocks at each other.",
-  "studio": "poncle",
-  "steamBR": "2026-12-18",
-  "earlyAccess": false
- },
- {
-  "title": "ReStory",
-  "date": "2026-12-21",
-  "platform": "iOS, Android",
-  "url": "https://en.wikipedia.org/wiki/ReStory",
-  "context": "Simulação · Mandragora",
-  "image": "https://upload.wikimedia.org/wikipedia/en/e/e2/ReStory-_Chill_Electronics_Repairs_steam_art.jpg",
-  "imageSource": "Wikipédia",
-  "imagePage": "https://en.wikipedia.org/wiki/ReStory",
-  "artChecked": "2026-12-21",
-  "summary": "ReStory: Chill Electronics Repairs is a job simulation game developed by Mandragora and published by tinyBuild."
- },
- {
-  "title": "Dungeon Artifact (JP)",
-  "date": "2026-12-24",
-  "platform": "Switch, PS4",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "context": "Deck building, Roguelike · itokon",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2144220/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2144220/ss_79589ac6caf56641de6d2b2b380f64f9218f6238.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/2144220/",
-  "artChecked": "2026-12-18",
-  "summary": "DUNGEON ARTIFACT is a title that fuses authentic card game mechanics with the deep complexity of roguelike deck-building.",
-  "studio": "いとこん",
-  "linksChecked": "2026-12-28",
-  "psChecked": "2026-12-28"
- },
- {
-  "title": "Vivid World (JP)",
-  "date": "2026-12-24",
-  "platform": "Switch, Switch 2",
-  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2026",
-  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2468550/2e2bcd9f82ef39adbec6ac68be195b13b8356f7b/header.jpg",
-  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2468550/ss_6b49f4e46be9eed63ebf271afa82981cbc5a3886.1920x1080.jpg",
-  "imageSource": "Steam",
-  "imagePage": "https://store.steampowered.com/app/2468550/",
-  "artChecked": "2026-12-19",
-  "summary": "O \"Vivid World\" é o um título completamente novo, sequência do aclamado \"Vivid Night\", um roguelike com formação de party.",
-  "studio": "Asobism.Co.,Ltd",
-  "linksChecked": "2026-12-28"
- },
- {
   "title": "Armatus",
   "date": "2027-01-07",
   "platform": "PC, Switch 2, PS5, Xbox Series",
@@ -2116,8 +1931,8 @@
   "studio": "RICOL, INC., ENTERGRAM, INC.",
   "steamBR": "2027-02-24",
   "earlyAccess": false,
-  "linksChecked": "2026-12-25",
-  "psChecked": "2026-12-25"
+  "linksChecked": "2027-01-01",
+  "psChecked": "2027-01-01"
  },
  {
   "title": "Atelier Karia: The Night Kingdom & the Guide of Memories",
@@ -2989,7 +2804,7 @@
   "studio": " AQUAPLUS",
   "steamBR": "2027-03-24",
   "earlyAccess": false,
-  "linksChecked": "2026-12-25"
+  "linksChecked": "2027-01-01"
  },
  {
   "title": "Toxic Crusaders",
@@ -3321,7 +3136,7 @@
   "artChecked": "2026-12-25",
   "summary": "That love tastes like a sweet lie.",
   "studio": " KOGADO STUDIO",
-  "linksChecked": "2026-12-25"
+  "linksChecked": "2027-01-01"
  },
  {
   "title": "Lords of the Fallen II",
@@ -3425,7 +3240,7 @@
    "Xbox Series": "https://www.xbox.com/pt-BR/games/store/back-4-blood-2/9NFW3719R8R8"
   },
   "linksChecked": "2026-12-29",
-  "psChecked": "2026-12-24"
+  "psChecked": "2027-01-01"
  },
  {
   "title": "Sword & Fairy: The Twin Blades",
@@ -3441,7 +3256,7 @@
   "studio": "UP SOFTWARE",
   "steamBR": "2027-05-28",
   "earlyAccess": false,
-  "psChecked": "2026-12-25"
+  "psChecked": "2027-01-01"
  },
  {
   "title": "Farmbotic",
@@ -3457,6 +3272,42 @@
   "summary": "Ready for a unique blend of farming sim and factory automation?",
   "studio": "Frozen Way",
   "steamBR": "2027-06-02",
+  "earlyAccess": false
+ },
+ {
+  "title": "Rustown",
+  "date": "2027-06-30",
+  "platform": "PC, Xbox Series",
+  "url": "https://en.wikipedia.org/wiki/List_of_video_games_released_in_2027",
+  "context": "Stealth, Aventura · Plotrick",
+  "summary": "Cinco anos após a pandemia do “vírus da idiotice”, chega uma carta do pai que você julgava morto.",
+  "studio": "Plotrick",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4209850/ef788749d46584fffd1470802f9d3ee642106dd7/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4209850/5522cb4d73403640213c5debd6012103c9094921/ss_5522cb4d73403640213c5debd6012103c9094921.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4209850/",
+  "artChecked": "2027-01-01",
+  "steamBR": "2027-06-30",
+  "earlyAccess": false,
+  "stores": {
+   "Xbox Series": "https://www.xbox.com/pt-BR/games/store/rustown/9P835B7GFGHK"
+  },
+  "linksChecked": "2027-01-01"
+ },
+ {
+  "title": "Squadron 42",
+  "date": "2027-06-30",
+  "platform": "PC",
+  "url": "https://en.wikipedia.org/wiki/Squadron_42",
+  "context": "Vehicular combat (spaceship), Action-adventure · Cloud Imperium Games",
+  "summary": "Aliste-se na Marinha do UEE em uma aventura espacial cinematográfica para um jogador.",
+  "studio": "Cloud Imperium Games Ltd, Cloud Imperium Games Texas LLC",
+  "image": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4045720/bb659b93138f2881c155b84c8896463acc041e9f/header.jpg",
+  "heroImage": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/4045720/2f838a5350a7271a5530a2eb7cd076a70d4ef2d5/ss_2f838a5350a7271a5530a2eb7cd076a70d4ef2d5.1920x1080.jpg",
+  "imageSource": "Steam",
+  "imagePage": "https://store.steampowered.com/app/4045720/",
+  "artChecked": "2027-01-01",
+  "steamBR": "2027-06-30",
   "earlyAccess": false
  }
 ]
