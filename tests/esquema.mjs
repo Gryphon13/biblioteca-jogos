@@ -26,7 +26,7 @@ if(process.argv[2]?.endsWith('index.js')){
   await count('pg_tables where schemaname in '+app,62);
   await count('pg_tables where schemaname in '+app+' and not rowsecurity',0);
   await count('pg_views where schemaname in '+app,1);
-  await count('pg_proc where pronamespace::regnamespace::text in '+app,120);
+  await count('pg_proc where pronamespace::regnamespace::text in '+app,121);
   await count('pg_policies',71);
   await count('pg_trigger where not tgisinternal and tgfoid in (select oid from pg_proc where pronamespace::regnamespace::text in '+app+')',34);
   await count('cron.job where not active',15);
@@ -54,8 +54,11 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual((await one('select data from game_cards')).data,{title:'Teste',id:'00000000-0000-0000-0000-000000000002'});
   await count('public.ug_linkable',1);
   await db.exec('reset role');
-  const definitions=async()=>JSON.stringify((await db.query(`select p.oid::regprocedure::text as signature,p.prosrc from pg_proc p where proname in ('ng_prepare','ng_auto','watch_cards','ug_feed_report','ng_public_cards','ng_choice_valid','ug_agendar','ug_instagram_archive','ug_index_instagram','ug_publicado_no_app','ug_signals','ug_grifo_edit','ug_grifo_review','ug_update_work','ug_discard_work') order by 1,p.prosrc`)).rows);
+  const definitions=async()=>JSON.stringify((await db.query(`select p.oid::regprocedure::text as signature,p.prosrc from pg_proc p where proname in ('ng_prepare','ng_auto','watch_cards','ug_feed_report','ng_public_cards','ng_choice_valid','ug_agendar','ug_instagram_archive','ug_index_instagram','ug_publicado_no_app','ug_signals','ug_grifo_edit','ug_grifo_review','ug_update_work','ug_discard_work','ug_resolver_envio','ug_extra_check_material') order by 1,p.prosrc`)).rows);
+  const installed176=await definitions();
+  for(let n=0;n<2;n++)await run(sql('ug176-retorno'),'retorno ug176');
   const finalFunctions=await definitions();
+  await count("pg_proc where proname='ug_resolver_envio'",0);
   await run(sql('ug175-retorno'),'retorno ug175');
   const priorFunctions=await definitions();
   assert.notEqual(priorFunctions,finalFunctions);
@@ -64,6 +67,89 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.equal(await definitions(),priorFunctions);
   for(let n=0;n<2;n++)await run(sql('ug175-instagram'),'reaplicação ug175');
   assert.equal(await definitions(),finalFunctions);
+  for(let n=0;n<2;n++)await run(sql('ug176-instagram'),'reaplicação ug176');
+  assert.equal(await definitions(),installed176);
+  const ownerId='00000000-0000-0000-0000-000000000001';
+  await db.exec(`begin;set test.uid='${ownerId}';
+    insert into ug_divulgacao(id,content,status,approved_at)
+    select id,jsonb_build_object('headline','Fictícia','workId','game:teste'),'approved',now() from unnest(array['first','second','other']) id;
+    insert into ug_envios(post,revision,state,due,updated,archive,collaboration)
+    select id,revision,'uncertain','2024-12-31 23:56-03',now(),
+      '{"version":3,"works":["game:teste","fora"],"thumb":"/9j/AAAA"}','pending' from ug_divulgacao;
+    update ug_envios set state='sent',link='https://www.instagram.com/p/Teste123/' where post='other';
+    set role anon`);
+  const reject=async(sql,pattern)=>{
+    await db.exec('savepoint refusal');
+    await assert.rejects(()=>db.exec(sql),pattern);
+    await db.exec('rollback to refusal;release refusal');
+  };
+  const decide=(id,answer,link='null',time="'2024-12-31 23:56-03'",rev=1)=>
+    `select ug_resolver_envio('${id}',${rev},${time},${answer},${link}) as decision`;
+  const url1="'https://www.instagram.com/reel/Outro123/'",yes=decide('first',true,url1),no=decide('second',false);
+  await reject(yes,/permission denied/);
+  await db.exec("set role authenticated;set test.uid='00000000-0000-0000-0000-000000000009'");
+  await reject(yes,/restrito/);
+  await db.exec(`set test.uid='${ownerId}'`);
+  for(const bad of [decide('first',true,url1,'now()'),decide('first',true,url1,'null'),decide('first',true,url1,undefined,2),decide('other',false),decide('first','null')])await reject(bad,/Registro alterado/);
+  for(const link of ['null',"'https://example.org/p/Outro123/'"])await reject(decide('first',true,link),/link do post/);
+  await reject(decide('first',true,"'https://www.instagram.com/reel/Teste123/'"),/histórico/);
+  await reject(no,/dez minutos/);
+  await db.exec("reset role;update ug_envios set files=array['foto'] where post='first'");
+  await reject(yes,/limpeza/);
+  await db.exec("update ug_envios set files='{}',updated=now()-interval '10 minutes';set role authenticated");
+  assert.equal((await one(yes)).decision,'sent');
+  await reject(yes,/Registro alterado/);
+  await reject(decide('first',false),/Registro alterado/);
+  await db.exec('reset role');
+  assert.deepEqual(await one("select archive,collaboration,manual,due=updated as same from ug_envios where post='first'"),
+    {archive:{version:3,works:['game:teste','fora'],thumb:'/9j/AAAA'},collaboration:'pending',manual:false,same:true});
+  assert.equal((await one("select published::text from ug_instagram_archive() where url like '%Outro123/'")).published,'2024-12-31');
+  await reject("select ug_index_instagram('first',1,3,'https://www.instagram.com/reel/Teste123/','{}',null,'2024-12-31 23:56-03')",/histórico/);
+  assert.equal((await one(no)).decision,'canceled');
+  await reject(no,/Registro alterado/);
+  await db.exec(`update ug_divulgacao set content='{"headline":"Mudou"}' where id='second';
+    update ug_divulgacao set status='approved' where id='second';
+    select ug_agendar('second',revision,now(),array['nova']) from ug_divulgacao where id='second';`);
+  await count("ug_envios where post='second' and state='queued' and archive='{\"works\":[]}'::jsonb",1);
+  await db.exec("update ug_envios set state='uncertain' where post='second'");
+  await reject(decide('second',true,url1,undefined,3),/Registro alterado/);
+  await db.exec('rollback');
+  await db.exec(`begin;set test.uid='${ownerId}';
+    insert into ug_divulgacao(id,content,status,approved_at)
+    values('teste','{"headline":"Teste","workId":"game:teste","montage":true,"items":[{},{"scene":"cp:retirado:2"}]}','approved',now());
+    select ug_feed_manual('teste',1,'https://www.instagram.com/p/Test123/','solo');
+    insert into cp_articles(id,status,content) values('retirado','published','{"title":"Teste","original":"Exemplo"}');
+    update cp_articles set status='archived' where id='retirado';`);
+  await reject("select ug_index_instagram('teste',1,0,null,null,'/9j/AAAA',now())",/original mudou/);
+  await db.exec("select ug_index_instagram('teste',1,0,null,null,'',now())");
+  await count("ug_envios where archive->>'reviewWorks'='true' and archive->>'noThumb'='true'",1);
+  await db.exec("select ug_index_instagram('teste',1,1,null,array['game:teste'],null,now())");
+  await count("ug_envios where not archive ? 'reviewWorks' and archive->>'noThumb'='true'",1);
+  await count("ug_instagram_archive() where related->0->>'id'='game:teste'",1);
+  await db.exec("rollback");
+  await db.exec(`begin;set test.uid='${ownerId}';
+    insert into ug_extra(title,body,jpeg,published_at,updated_at) values('Teste','Texto','/9j/',now(),now()-interval '1 day');
+    insert into ug_divulgacao(id,content,status,approved_at)
+    select 'foto',jsonb_build_object('headline','Teste','extraId',id,'extraStamp',updated_at),'approved',now() from ug_extra;
+    select ug_agendar('foto',1,now(),array['teste.jpg']);
+    update ug_envios set state='uncertain',files='{}' where post='foto';
+    update ug_extra set jpeg='/9j/CCCC',updated_at=now();
+    select ug_resolver_envio('foto',1,now(),true,'https://www.instagram.com/p/Test123/');`);
+  await reject("select ug_index_instagram('foto',1,0,null,null,'/9j/AAAA',now())",/original mudou/);
+  await db.exec('rollback');
+  await db.exec(`begin;set test.uid='${ownerId}';
+    insert into ug_extra(title,body,jpeg,published_at,updated_at) values('Teste','Texto','/9j/',now(),now()-interval '1 day');
+    insert into ug_divulgacao(id,content,status,approved_at)
+    select 'foto',jsonb_build_object('headline','Teste','extraId',id,'extraStamp',updated_at),'approved',now() from ug_extra;
+    select ug_agendar('foto',1,now(),array['teste.jpg']);
+    update ug_envios set state='uncertain',files='{}' where post='foto';
+    update ug_envios set updated=now()-interval '1 day' where post='foto';
+    update ug_extra set published_at=null;
+    select ug_resolver_envio('foto',1,now(),false);`);
+  await count("ug_divulgacao where id='foto' and status='draft' and content->>'extraStale'='true'",1);
+  await db.exec("update ug_divulgacao set content=content||jsonb_build_object('headline','Outro') where id='foto'; rollback");
+  console.log('UG-057 · tentativas, confirmação, cancelamento, ficha, montagem e Extra alterado OK');
+
   await db.exec(`begin;set test.uid='00000000-0000-0000-0000-000000000001';
     insert into ug_divulgacao(id,content,status,approved_at) values('teste','{"headline":"Teste","workId":"privada"}','approved',now());
     select ug_agendar('teste',1,now(),array['foto']);
@@ -378,6 +464,7 @@ if(process.argv[2]?.endsWith('index.js')){
   const ug170=()=>run(readFileSync(new URL('./ug170.sql',import.meta.url),'utf8'),'Story, cartões e monitor');
   const triggers=async()=>(await db.query(`select pg_get_triggerdef(oid) as def from pg_trigger where tgname in ('ng_game_title','ng_game_copy','ng_watch','ng_status','ng_delete','ng_work_visibility','ng_work_delete') order by tgname`)).rows;
   const complete=await definitions();
+  await run(sql('ug176-retorno'),'referência anterior à ug176');
   await run(sql('ug175-retorno'),'referência anterior à ug175');
   const installed=await definitions(),installedTriggers=await triggers();
   const archiveFns=source=>JSON.parse(source).filter(r=>/^ug_(agendar|publicado_no_app|index_instagram|instagram_archive)\(/.test(r.signature));
@@ -425,8 +512,9 @@ if(process.argv[2]?.endsWith('index.js')){
   assert.deepEqual(await triggers(),installedTriggers);
   await ug170();
   await run(sql('ug175-instagram'),'atualização final');
+  await run(sql('ug176-instagram'),'atualização final ug176');
   assert.equal(await definitions(),complete);
   console.log('Story, separação do Feed, retirada da obra e geração preventiva de cartões OK');
-  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 120 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
+  console.log('PostgreSQL vazio OK · 62 tabelas, 1 view, 121 funções, 71 políticas, 34 gatilhos e 15 tarefas inativas');
  }finally{await db.close()}
 }

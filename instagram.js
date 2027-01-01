@@ -20,8 +20,9 @@ export function instagramArchive(app,esc){
   const api=(covers=null)=>app.api('/rest/v1/rpc/ug_instagram_archive',{
     method:'POST',body:JSON.stringify({covers}),access:false,signal:AbortSignal.timeout(12000)
   });
+  const fresh=()=>loaded&&Date.now()-loaded<60000;
   function load(){
-    if(loaded&&Date.now()-loaded<60000)return Promise.resolve(posts);
+    if(fresh())return Promise.resolve(posts);
     const seq=epoch;
     return pending??=api().then(data=>{
       if(seq!==epoch)return load();
@@ -31,7 +32,8 @@ export function instagramArchive(app,esc){
   }
   function invalidate(){epoch++;loaded=0;pending=null;posts=[]}
   function render(root,open){
-    if(root.querySelector('#ia-page')&&(pending||Date.now()-loaded<60000))return;
+    const current=root.querySelector('#ia-page');
+    if(current&&(pending||fresh()||current.contains(document.activeElement)))return;
     root.innerHTML=`<section id="ia-page"><div class="ia-heading"><h1>No Instagram</h1>
       <a class="ug-link" href="https://www.instagram.com/universo.gryphon/" ${external}>@universo.gryphon ↗</a></div>
       <div class="ia-controls"><input type="search" aria-label="Buscar publicações por título, autor ou obra" placeholder="Buscar título, autor ou obra">
@@ -101,7 +103,7 @@ export function instagramArchive(app,esc){
     }
     start();
   }
-  return {render,load,invalidate,posts:()=>posts};
+  return {render,load,invalidate,posts:()=>posts,search:()=>fresh()?undefined:load()};
 }
 
 // Só a ficha já escolhida entra sozinha. Coincidências por nome exigem confirmação.
@@ -116,21 +118,22 @@ export function thumbnail(content,pictures,custom){
   const ctx=mini.getContext('2d');ctx.imageSmoothingQuality='high';ctx.drawImage(art,0,0,360,450);
   return mini.toDataURL('image/jpeg',.81).split(',')[1];
 }
-export function indexEditor(node,ctx,content,job,save){
+export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   const works=[...new Map(ctx.indexWorks().map(w=>[w.id,w])).values()];
-  const selected=new Set(job?.ids??[content.workId].filter(Boolean));
+  const original=job?.ids??content.archiveWorks??[content.workId].filter(Boolean);
+  const selected=new Set(pendingPicks??original);
   const choices=suggestedWorks(content,works);
   node.innerHTML=`<summary>No Instagram · fichas relacionadas</summary>
     ${job?`<label>Link do post<input type="url" value="${ctx.esc(job.link||'')}" placeholder="https://www.instagram.com/p/…"></label>`:''}
     <div data-picked></div><label>Buscar uma ficha<input type="search" placeholder="Título ou autor"></label>
     <small></small><div data-found></div>
-    ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><small role="status"></small>':''}`;
+    ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><button type="button" class="tool" data-skip-thumb hidden>Manter sem miniatura</button><small role="status"></small>':''}`;
   const search=node.querySelector('[type=search]'),picked=node.querySelector('[data-picked]'),found=node.querySelector('[data-found]');
   const labels=new Map(works.map(w=>[w.id,[w.title,w.kind,creator(w)].filter(Boolean).join(' · ')]));
   function button(id,remove){
     const b=document.createElement('button');b.className='tool';b.type='button';
     b.textContent=(remove?'Remover · ':'＋ ')+(labels.get(id)||'Ficha indisponível');
-    b.onclick=()=>{if(remove)selected.delete(id);else selected.add(id);draw()};return b;
+    b.onclick=()=>{if(remove)selected.delete(id);else selected.add(id);draw();if(!job)onPick?.([...selected])};return b;
   }
   function draw(){
     const key=fold(search.value);
@@ -145,26 +148,36 @@ export function indexEditor(node,ctx,content,job,save){
     const submit=node.querySelector(':scope > button'),note=node.querySelector('[role=status]');
     const refresh=node.querySelector('[data-thumbnail]');
     const input=node.querySelector('[type=url]');
+    const skip=node.querySelector('[data-skip-thumb]');
+    skip.hidden=!job.missing||job.waived;
     const snapshot=()=>JSON.stringify([input.value,...selected]);
     let baseline=snapshot();
     node.hasEdits=()=>snapshot()!==baseline;
-    submit.onclick=refresh.onclick=async e=>{
-      const photoOnly=e.currentTarget===refresh;
+    submit.onclick=refresh.onclick=skip.onclick=async e=>{
+      const waive=e.currentTarget===skip,photoOnly=e.currentTarget!==submit;
+      if(waive&&!confirm('Manter o cartão só com o título e encerrar o aviso da imagem? Você pode atualizar a miniatura depois.'))return;
       const url=postLink(node.querySelector('[type=url]').value);
       if(!photoOnly&&!url){note.textContent='Cole o link do post ou Reel.';return}
       const fields=node.querySelectorAll('input,button');
       fields.forEach(el=>el.disabled=true);
       note.textContent='Salvando…';
       try{
-        const photo=await save([...selected],url,photoOnly);
+        const photo=await save([...selected],url,photoOnly,waive);
+        if(photo===true||waive){skip.hidden=true;job.missing=!!waive}
+        const review=job.review?' Confira as fichas e toque em Salvar no arquivo.':'';
         if(!photoOnly){input.value=url;baseline=snapshot()}
-        note.textContent=photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.':
-          photo==='stale'?'Link e fichas salvos. Original alterado ou indisponível. Mantive a miniatura anterior.':
-          photo?'Arquivo atualizado. Nenhum envio ao Instagram.':'Link e fichas salvos. Confira as imagens e toque em Atualizar miniatura.';
+        note.textContent=waive?'Cartão mantido sem miniatura.'+review:
+          photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.'+review:
+          photo==='stale'?'Link e fichas salvos. Original alterado ou indisponível. '+(job.missing?'O cartão está sem miniatura.':'A imagem anterior foi mantida.'):
+          photo?'Arquivo atualizado. Nenhum envio ao Instagram.':'Link e fichas salvos. Confira a capa e toque em Atualizar miniatura.';
       }
       catch(e){note.textContent=e.message||'Não foi possível salvar. Confira o arquivo.'}
       finally{fields.forEach(el=>el.disabled=false)}
     };
+  }
+  if(!job){
+    const initial=JSON.stringify([...new Set(original)]);
+    node.hasEdits=()=>initial!==JSON.stringify([...selected]);
   }
   return ()=>[...selected];
 }

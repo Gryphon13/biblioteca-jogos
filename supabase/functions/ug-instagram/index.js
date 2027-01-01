@@ -1,7 +1,7 @@
 import {nextNotice} from '../avisos.js';
 import {publishedLink,needsPostLink} from './story-link.js';
 import {picture} from './pictures.js';
-import {withMusic,postLink,kit,validPages} from './kit.js';
+import {withMusic,postLink,kit,validPages,MAX_PAGES} from './kit.js';
 import {storyFrames,verticalPages,storyLinks,storyMail} from './story-pack.js';
 import {continuationWarning} from './continuacao.js';
 import {reminder,current,fingerprint,rotate,shouldRotate,inspect} from './access.js';
@@ -101,8 +101,30 @@ async function ready(token,id){
   }
   throw new Issue('A Meta demorou a processar o carrossel.');
 }
+// Uma reserva gera uma pasta UUID exclusiva e páginas numeradas a partir de zero.
+function validFiles(files){
+  if(!Array.isArray(files)||!files.length||files.length>MAX_PAGES||typeof files[0]!=='string')return false;
+  const folder=files[0].split('/')[0];
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(folder)&&
+    files.every((file,i)=>file===folder+'/'+i+'.jpg');
+}
 async function cleanup(files){
-  if(files?.length)await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>{});
+  if(!validFiles(files))return false;
+  const deleted=await api('/storage/v1/object/ug-posts','DELETE',{prefixes:files}).catch(()=>null);
+  if(!Array.isArray(deleted))return false;
+  if(files.every(file=>deleted.some(item=>item?.name===file)))return true;
+  // Uma exclusão anterior pode ter funcionado e a resposta se perdido.
+  const prefix=files[0].split('/')[0]+'/';
+  const left=await storage('list/ug-posts',{prefix,limit:1}).catch(()=>null);
+  return Array.isArray(left)&&left.length===0;
+}
+const fileArray=files=>enc('{'+files.join(',')+'}');
+async function releaseFiles(where,files){
+  if(!await cleanup(files))return false;
+  // O estado, a tentativa e a lista precisam continuar iguais após o Storage.
+  // Não tocar em updated: ele data a publicação ou inicia a espera de dez minutos.
+  const rows=await db(where+'&files=eq.'+fileArray(files)+'&select=post','PATCH',{files:[]});
+  return rows.length===1;
 }
 async function notice(subject,content,route='divulgacao',attachment,automatic=false){
   const {email}=await api('/auth/v1/admin/users/'+ownerId);
@@ -211,6 +233,7 @@ async function run(){
     check(row?.approved_at,'A versão não está aprovada.');
     checkMeta(row.content);
     check(!withMusic(row.content),'Finalize a publicação com música pelo aplicativo.');
+    check(validFiles(job.files),'Confira as imagens da tentativa.');
     check(Date.now()-Date.parse(job.due)<30*60000,'O horário agendado passou. Selecione um novo horário.');
     const token=await account();
     await validate(row.content);
@@ -236,12 +259,12 @@ async function run(){
     const {id}=await graph(token,ig+'/media_publish',{creation_id:container});
     check(id,'Sem confirmação de publicação.');
     const link=await graph(token,id+'?fields=permalink').then(o=>postLink(o.permalink)||null).catch(()=>null);
-    await change('sending','sent',{link,media_id:id,files:[],result:'Publicado em @universo.gryphon'});
+    await change('sending','sent',{link,media_id:id,result:'Publicado em @universo.gryphon'});
   }catch(e){
     const result=sending?'Confira o Instagram. O envio não será repetido sem confirmação.':e instanceof Issue?e.message:'Falha ao preparar o envio. Nada foi publicado.';
-    await change(sending?'sending':'running',sending?'uncertain':'failed',{result,files:[]});
+    await change(sending?'sending':'running',sending?'uncertain':'failed',{result});
     await notice('Confira o envio de '+job.post,result,'divulgacao',undefined,true).catch(()=>{});
-  }finally{await cleanup(job.files)}
+  }finally{await releaseFiles(where+'&state=in.(sent,uncertain,failed)',job.files).catch(()=>{})}
 }
 async function upload(path,file){
   const arr=new Uint8Array(await file.arrayBuffer());
@@ -286,14 +309,32 @@ async function action(req){
     return reply({src:'data:'+mime+';base64,'+str});
   }
   if(data.action==='status'){await account();return reply({ok:true})}
-  check(/^[a-z0-9-]{1,80}$/.test(data.id)&&Number.isInteger(data.revision),'Versão inválida.');
+  check(typeof data.id==='string'&&/^[a-z0-9-]{1,80}$/.test(data.id)&&Number.isInteger(data.revision),'Versão inválida.');
   const filter='?post=eq.'+data.id+'&revision=eq.'+data.revision;
   if(data.action==='storyPack'||data.action==='storyLinks')return independentStory(data,filter);
-  if(data.action==='cancel'){
-    check(typeof data.attempt==='string'&&Number.isFinite(Date.parse(data.attempt)),'Reabra a Central antes de cancelar.');
-    const [job]=await db('ug_envios'+filter+'&due=eq.'+enc(data.attempt)+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
+  if(data.action==='cancel'||data.action==='cleanupUncertain'){
+    check(typeof data.attempt==='string'&&Number.isFinite(Date.parse(data.attempt)),'Reabra a pauta antes de continuar.');
+    const where='ug_envios'+filter+'&due=eq.'+enc(data.attempt);
+    if(data.action==='cleanupUncertain'){
+      const uncertain=where+'&state=eq.uncertain&manual=eq.false';
+      // Confirmar o vínculo atual do dono pela política da própria fila.
+      // Só o serviço lê os nomes das artes.
+      const [visible]=await db(uncertain+'&select=post','GET',undefined,req.headers.get('authorization'));
+      check(visible,'Registro alterado. Reabra a pauta.');
+      const [job]=await db(uncertain+'&select=files');
+      check(job,'Registro alterado. Reabra a pauta.');
+      if(Array.isArray(job.files)&&!job.files.length)return reply({ok:true});
+      const unsafe='Peça à manutenção para conferir as artes temporárias desta tentativa.';
+      check(validFiles(job.files),unsafe);
+      const others=await db('ug_envios?post=neq.'+data.id+'&files=ov.'+fileArray(job.files)+'&select=post&limit=1');
+      check(Array.isArray(others)&&!others.length,unsafe);
+      check(await releaseFiles(uncertain,job.files),'Não consegui conferir a remoção das artes temporárias. Reabra a pauta antes de responder.');
+      return reply({ok:true});
+    }
+    const [job]=await db(where+'&state=eq.queued','PATCH',{state:'canceled',updated:new Date().toISOString()});
     check(job,'Agendamento indisponível ou envio já iniciado.');
-    await cleanup(job.files);return reply({ok:true});
+    await releaseFiles(where+'&state=eq.canceled',job.files).catch(()=>{});
+    return reply({ok:true});
   }
   const validCollab=value=>['solo','pending','confirmed'].includes(value);
   if(data.action==='manual'||data.action==='collaboration'){

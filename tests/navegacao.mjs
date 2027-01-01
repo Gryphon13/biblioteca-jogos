@@ -339,6 +339,15 @@ window.fetch=async (input,opts)=>{
     {url:'https://www.instagram.com/p/Exemplo2/',series:'Garimpo do Gryphon',title:'Oferta antiga',published:'2026-12-22',related:[]},
     ...Array.from({length:11},(_,i)=>({url:'https://www.instagram.com/p/Test'+i+'/',series:'Jogos',title:'Exemplo '+i,published:'2026-12-22',related:[]}))]);
   }
+  if(url.endsWith('/rpc/ug_resolver_envio')){
+    const q=JSON.parse(opts.body);
+    (window.resolutions??=[]).push(q);
+    if(!window.cleaned||window.sent.state!=='uncertain'||window.sent.due!==q.attempt||q.rev!==2)return Response.json({message:'Registro alterado'},{status:400});
+    window.sent.state=q.published?'sent':'canceled';
+    window.sent.link=q.permalink;
+    if(q.published)throw Error('Resposta perdida');
+    return Response.json('canceled');
+  }
   if(url.endsWith('/rpc/ug_index_instagram')){
     const change=JSON.parse(opts.body);window.indexChange=change;
     if(window.sent&&change.previous!==(window.sent.index_version||0))return Response.json({message:'Registro alterado. Reabra a pauta.'},{status:409});
@@ -347,6 +356,8 @@ window.fetch=async (input,opts)=>{
     return Response.json(change.previous+1);
   }
   if(url.includes('/rest/v1/ug_envios?')){
+    if(window.noHistory)return Response.json({},{status:503});
+    if(location.search.includes('uncertain='))window.sent??={post:'teste-publicar',revision:2,state:'uncertain',updated:'2026-12-21',due:'2026-12-21',index_ids:[]};
     if(location.search.includes('pending=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',index_version:1};
     if(url.includes('thumb=is.null')&&window.hasThumb)return Response.json([]);
     return Response.json(window.sent?[window.sent]:[]);
@@ -359,6 +370,9 @@ window.fetch=async (input,opts)=>{
       if(!kit||data.pages.length!==(data.action==='story'?1:kit.items.length+1))return Response.json({}, {status:400});
       if(data.action==='story'&&window.kitRequests.length===2)return Response.json({}, {status:503});
       return Response.json({accepted:'2026-12-21'});
+    }
+    if(data.action==='cleanupUncertain'){
+      window.cleaned=data.id===window.sent.post&&data.attempt===window.sent.due;return Response.json({ok:window.cleaned});
     }
     if(data.action==='scene')return Response.json({});
     (window.igActions??=[]).push(data.action);
@@ -427,6 +441,42 @@ await click('#ia-editor > button');
 await until("window.sent.index_version===3&&document.querySelector('#ia-pending').hidden");
 assert.ok(await inspect("window.sent.link==='https://www.instagram.com/reel/Novo1/'&&window.hasThumb&&!window.igActions?.length"));
 console.log('Pendências, conflito entre abas, reabertura e miniatura sem envio OK');
+assert.equal(await inspect("document.querySelectorAll('#ig-check button').length"),0);
+await inspect("window.noHistory=true");
+await click('#ce-back');await until("!document.querySelector('#ce-library').hidden");
+await inspect("[...document.querySelectorAll('#ce-index [data-entry]')].find(b=>b.textContent.includes('Teste de recarga')).click()");
+await until("document.querySelector('#studio-alert')?.textContent.includes('Histórico indisponível')");
+for(const published of [true,false]){
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&uncertain='+published+'#divulgacao'});
+  await until("location.search.includes('uncertain="+published+"')&&!!document.querySelector('#ia-pending .ia-urgent')");
+  await click('#ia-pending summary');await click('#ia-pending .ia-urgent');
+  await until("document.querySelector('#ig-check [data-no]')?.offsetWidth>0");
+  assert.ok(await inspect("document.documentElement.scrollWidth<=innerWidth"));
+  await inspect("window.confirm=()=>false");
+  await click('#ig-check [data-no]');
+  assert.ok(await inspect("!window.cleaned"));
+  await inspect("window.confirm=()=>true");
+  if(published){
+    await click('#ig-check [data-yes]');await click('#ig-check [data-confirm]');
+    assert.ok(await inspect("!window.cleaned"));
+    await inspect("document.querySelector('#ig-check input').value='https://instagram.com/reels/Test176/?utm_source=x'");
+    await click('[data-format=story]');
+    assert.ok(await inspect("document.querySelector('#ig-check').hidden"));
+    await click('[data-format=feed]');
+    assert.ok(await inspect("document.querySelector('#ig-check input').value.includes('Test176')"));
+    await click('#ig-check [data-confirm]');
+    await until("window.sent.link==='https://www.instagram.com/reel/Test176/'&&document.querySelector('#ig-message').textContent.includes('registrada')");
+    assert.ok(await inspect("document.querySelector('#ia-pending').textContent.includes('conferir fichas')"));
+    await click('#ce-more');await click('#ia-editor summary');await click('#ia-editor [data-skip-thumb]');
+    await until("window.indexChange?.photo==='' && window.indexChange.ids===null");
+    assert.ok(await inspect("document.querySelector('#ia-pending').textContent.includes('conferir fichas')&&!document.querySelector('#ia-pending').textContent.includes('sem miniatura')"));
+  }else{
+    await click('#ig-check [data-no]');
+    await until("window.sent.state==='canceled'&&document.querySelector('#ig-message').textContent.includes('cancelado')");
+  }
+  assert.ok(await inspect("window.resolutions.length===1 && !window.igActions?.length && !document.querySelector('#ig-check button')"));
+}
+console.log('Histórico indisponível, resolução em uma tentativa, resposta perdida e aviso sem foto OK');
 // Isolar a leitura da Carta feita pela lista da Central do teste de confirmação da Carta.
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&story=1#painel/catalogar'});
 await until("location.search.includes('story=1')&&!!document.querySelector('[data-queue=every]')");

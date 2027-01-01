@@ -68,7 +68,7 @@ if(process.argv[2]){
     }
     data.games.push({id,data:{id,title:'Teste',notes:'Reservado'},updated_at:date});
     data.ug_divulgacao.push({id:'teste',status:'draft',revision:2,content:{headline:'Teste'},updated_at:date,approved_at:null});
-    data.ug_envios.push({post:'teste',revision:1,state:'failed',due:date,updated:date,link:null,collaboration:'solo',manual:false,archive:{version:3,works:['exemplo'],thumb:'/9j/AAAA'}});
+    data.ug_envios.push({post:'teste',revision:1,state:'failed',due:date,updated:date,link:null,collaboration:'solo',manual:false,archive:{version:3,works:['exemplo'],thumb:'/9j/AAAA',reviewWorks:true}});
     data.ug_rank_versions.push({post:'teste',revision:1,content:{headline:'Anterior'},saved_at:date});
     data.ug_extra.push({id,title:'Teste',body:'Reservado',alt:'',jpeg:null,revision:1,updated_at:date,published_at:null,featured:false});
     data.ug_grifo_desk.push({id,revision:2,content:{headline:'Teste'},updated_at:date});
@@ -89,7 +89,7 @@ if(process.argv[2]){
     const counts=Object.fromEntries(Object.entries(data).map(([key,rows])=>[key,rows.length]));
     await integral(db,data,counts);
     assert.deepEqual((await db.query("select archive from ug_envios where post='teste'")).rows[0].archive,
-      {version:3,works:['exemplo'],thumb:'/9j/AAAA'});
+      {version:3,works:['exemplo'],thumb:'/9j/AAAA',reviewWorks:true});
     const {rows}=await db.query(`select table_schema||'.'||table_name as name,array_agg(column_name::text) as fields
       from information_schema.columns where table_schema in ('private','public','ug_dispatch')
       group by table_schema,table_name order by 1`);

@@ -178,12 +178,13 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 |---|---|---|
 | UG-054 | Grifo em Jogo é o canal do Universo Gryphon no YouTube. Em 30/12/2026, Fábio comunicou a mudança de nome de Clã Souza Games para [Grifo em Jogo](https://www.youtube.com/@GrifoEmJogo). | Manter o ID `UCkSz5VTIJ0uRkW4ILs3hYeg`, a foto da família, os vídeos e as referências históricas. Conferir o menu Mais, o rodapé, a capa, Games, No Dawn, Sobre e a busca por `@GrifoEmJogo`. |
 
-## Arquivo do Instagram nas versões ug174 e ug175
+## Arquivo do Instagram da ug174 à ug176
 
 | ID | Decisão vigente | Motivo e como conferir |
 |---|---|---|
 | UG-055 | Em 01/01/2027, Fábio escolheu reunir os posts do Feed em **Mais → No Instagram**, na busca e em **Explore também**, com vínculos entre várias publicações e obras. Complementa UG-015 e UG-021. | Exibir somente a revisão aprovada com publicação confirmada e link do Instagram. Ocultar vínculos retirados e Stories avulsos. Usar miniaturas próprias para consultar o arquivo sem carregar o Instagram. Testar a volta à ficha e a correção de links sem reenviar. |
 | UG-056 | Em 01/01/2027, Fábio aprovou corrigir o arquivo na Central, com aviso privado de pendências e atualização independente da miniatura. Complementa UG-055. | Cada nova tentativa começa sem arte ou vínculos anteriores. Não reaproveitar imagem de rascunho. Preservar vínculos de fichas retiradas, ocultos até a volta. Um post pode não ter obras. Testar cancelamento, conflito entre abas, correção do link e troca isolada da miniatura. Nenhuma correção republica o post. |
+| UG-057 | Em 01/01/2027, Fábio aprovou resolver **A conferir** pelo Feed para evitar duplicação quando a Meta não confirma a publicação. Complementa UG-055 e UG-056. | Só o dono responde, após conferir o perfil. **Sim, foi publicado** exige link único e preserva a tentativa, data, colaboração, obras e arte. **Não foi publicado** só é aceito dez minutos após a última mudança e cancela sem reenvio. Priorizar a dúvida em vermelho, indicar os demais motivos em amarelo e permitir manter um cartão sem miniatura por escolha expressa. Testar duas abas, resposta perdida e retirada do original. |
 
 ## Como acrescentar uma decisão
 

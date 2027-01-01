@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildSearch,matches,setupSearch} from '../busca.js';
 import {setupGrifo} from '../grifo.js';
+import {instagramArchive} from '../instagram.js';
 const data={
   works:[{id:'livro',kind:'Mangá',published:true,title:'LUA',creator:'Fábio',collected:true,recommended:true},
     {id:'secreto',title:'Lua Oculta',collected:true,published:false}],
@@ -127,17 +128,34 @@ assert.equal(output.textContent,'10 de 10');
 
 // O aviso de consulta parcial permanece ao digitar e desaparece depois de uma leitura válida.
 const marked=[];
-const field={value:''},status={},out={contains(){return false},replaceChildren(){marked.length=0},append(){}};
+function element(tag){
+  return {tag,dataset:{},children:[],
+    append(...parts){
+      for(const child of parts)if(typeof child!=='string'){
+        child.parentElement=this;this.children.push(child);
+      }
+    },
+    remove(){
+      const siblings=this.parentElement?.children;
+      if(siblings)siblings.splice(siblings.indexOf(this),1);
+      this.parentElement=null;
+    },
+    replaceChildren(...parts){
+      if(this===out)marked.length=0;
+      this.children=[];this.append(...parts);
+      marked.push(...parts.filter(p=>p.tag==='mark').map(p=>p.textContent));
+    },
+    focus(){document.activeElement=this}
+  };
+}
+const field=element('input'),status={},out=element('div');
+field.value='';
 const dialog=Object.assign(new EventTarget(),{showModal(){this.open=true},querySelector:q=>q==='input'?field:q==='[role=status]'?status:out});
-field.focus=()=>{};
 const open={};
 globalThis.scrollX=globalThis.scrollY=0;
 globalThis.history={pushState(){}};
 globalThis.window=new EventTarget();
-globalThis.document=Object.assign(new EventTarget(),{querySelector:q=>q==='#ug-search'?dialog:open,
-  createElement:tag=>({tag,append(){},remove(){},replaceChildren(...parts){
-    marked.push(...parts.filter(p=>p.tag==='mark').map(p=>p.textContent));
-  }})});
+globalThis.document=Object.assign(new EventTarget(),{querySelector:q=>q==='#ug-search'?dialog:open,createElement:element});
 let release;
 const refresh=setupSearch(()=>({...data,grifos:[{...edition,reader}]}),null,()=>false,{},()=>stuck?Promise.reject(Error()):new Promise(resolve=>release=resolve));
 stuck=true;await open.onclick();await new Promise(resolve=>setImmediate(resolve));
@@ -163,6 +181,50 @@ setupSearch(()=>({...data,instagram:posts}),null,()=>false,{},()=>Promise.reject
 await open.onclick();
 field.value='inconfundivel';field.oninput();
 await new Promise(resolve=>setImmediate(resolve));
+assert.match(status.textContent,/não puderam ser consultados.*Ainda consultando o arquivo do Instagram/);
 posts=[{title:'Inconfundível',url:'https://www.instagram.com/p/Teste/',series:'Quadro',published:'2027-01-01',related:[]}];
 finishArchive();await new Promise(resolve=>setImmediate(resolve));
 assert.match(status.textContent,/1 resultado.*não puderam ser consultados/);
+
+// Chegadas em etapas preservam grupos, página, foco, rolagem e avisos da outra fonte.
+const feed=Array.from({length:16},(_,i)=>({title:'Lua',url:'https://example.org/'+i}));
+let instagram=[],doneCards,donePosts;
+const update=setupSearch(()=>({...data,feed,instagram}),null,()=>false,{},
+  ()=>new Promise(resolve=>doneCards=resolve),null,()=>new Promise(resolve=>donePosts=resolve));
+await open.onclick();
+field.value='lua';field.oninput();
+const group=name=>out.children.find(g=>g.dataset.group===name);
+group('Acervo').open=false;
+group('Notícias').open=true;
+group('Notícias').children.at(-1).onclick();
+group('Notícias').children[11].focus();
+out.scrollTop=150;
+doneCards();await new Promise(resolve=>setImmediate(resolve));
+assert.match(status.textContent,/Ainda consultando o arquivo do Instagram/);
+assert.doesNotMatch(status.textContent,/cartões/);
+assert.equal(document.activeElement,group('Notícias').children[11]);
+instagram=[{...posts[0],title:'Lua'}];
+donePosts();await new Promise(resolve=>setImmediate(resolve));
+assert.doesNotMatch(status.textContent,/consultando/);
+assert.ok(group('No Instagram').open);
+assert.ok(!group('Acervo').open&&group('Notícias').open);
+assert.equal(group('Notícias').children.length,14);
+assert.equal(document.activeElement,group('Notícias').children[11]);
+assert.equal(out.scrollTop,150);
+group('Acervo').children[0].focus();
+update();
+assert.equal(document.activeElement,group('Acervo').children[0]);
+donePosts();await new Promise(resolve=>setImmediate(resolve));
+assert.match(status.textContent,/Ainda consultando os textos dos cartões/);
+assert.doesNotMatch(status.textContent,/Instagram/);
+doneCards();await new Promise(resolve=>setImmediate(resolve));
+assert.equal(document.activeElement,group('Acervo').children[0]);
+
+// Mesmo sem uma lista válida, repintar o acervo não desmonta o controle em uso.
+field.focus();
+const archive=instagramArchive({api:async()=>[]},String);
+archive.render({querySelector:()=>({contains:e=>e===field}),set innerHTML(_){assert.fail('Perdeu o foco no arquivo')}});
+await archive.search();
+assert.equal(archive.search(),undefined,'Não anunciar espera pelo arquivo se a lista ainda é atual');
+archive.invalidate();
+assert.deepEqual(await archive.search(),[]);

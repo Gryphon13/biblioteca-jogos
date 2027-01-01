@@ -237,9 +237,20 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 2. Toque na arte para abrir a publicação no Instagram. Ele pode pedir login. Toque no nome de uma obra abaixo da arte para abrir a ficha no site.
 3. Na ficha, procure **Explore também**. Os posts aparecem antes das outras referências. Os preços do Garimpo são os da época da publicação.
 
-**Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, procure **No Instagram · pendências** perto da lista. Quando houver um aviso, abra-o e toque no título. Ele indica se falta uma miniatura ou se o link precisa de atenção. Uma publicação sem obra associada é válida.
+**O envio ficou “A conferir”?**
 
-**A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**. Confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Isso refaz só a imagem do arquivo. Se também editou o link ou as fichas, toque em **Salvar no arquivo**. Se o original mudou ou saiu do ar, mantenha a imagem anterior.
+1. Em **Curadoria → Central editorial**, abra **No Instagram · pendências** e toque no aviso vermelho. Na aba **Feed**, toque em **Abrir @universo.gryphon**.
+2. Confira no perfil se a publicação apareceu. Se tiver dúvida, deixe a pauta como está. Não publique outra cópia.
+3. Volte ao **Feed** e responda **O post apareceu no Instagram?**
+
+- Se apareceu, toque em **Sim, foi publicado**, cole o link do post ou Reel, toque em **Confirmar registro** e confirme. Ficam a data da tentativa, a colaboração e as fichas e imagem já gravadas. Se o link estiver repetido, confira a outra pauta.
+- Se o post não apareceu, aguarde dez minutos desde a última mudança do envio. Confira o perfil de novo. Toque em **Não foi publicado** e confirme. A tentativa será cancelada. Você poderá editar, registrar à mão ou tentar novamente. Se o original do Extra mudou, revise o rascunho antes de prosseguir.
+
+As respostas não enviam e-mail nem publicam nada. Se a conexão cair ou outra aba responder primeiro, volte à lista e reabra a pauta para conferir o resultado. Se houver aviso sobre limpeza das artes, confira o histórico antes de responder de novo.
+
+**Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, procure **No Instagram · pendências** perto da lista. Quando houver um aviso, abra-o e toque no título. Os avisos amarelos indicam o motivo. Em **conferir fichas**, revise a seleção e toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Atualizar só a imagem mantém esse aviso. Ao preparar um rascunho, salve a pauta para guardar as fichas marcadas.
+
+**A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**. Confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Isso refaz só a imagem do arquivo. Se também editou o link ou as fichas, toque em **Salvar no arquivo**. O Grifo nosso usa a arte da versão aprovada. Se o Extra mudou ou o ensaio saiu do ar, reabra a pauta e confira o original. Se não houver imagem e você quiser deixar o cartão assim, toque em **Manter sem miniatura** e confirme. Isso encerra só o aviso da imagem. Você ainda pode acrescentá-la depois.
 
 **Faltou o link ou uma ficha?** Abra **Curadoria → Central editorial → Publicados**, escolha a pauta e entre em **Feed → ••• → No Instagram · fichas relacionadas**. Cole o endereço do post ou Reel. Busque as obras e toque em **＋** ao lado de cada uma. Para desfazer um vínculo, toque em **Remover**. Termine em **Salvar no arquivo**. Isso atualiza a referência sem enviar nada à rede social.
 

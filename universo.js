@@ -3,9 +3,9 @@ import {setupGrifo} from './grifo.js?v=ug174';
 import {workChange} from './fichas.js?v=ug167';
 let grifo;
 import {setupExtra} from './extra.js?v=ug174';
-import {instagramArchive,relatedPosts} from './instagram.js?v=ug175';
+import {instagramArchive,relatedPosts} from './instagram.js?v=ug176';
 let igArchive;
-import {setupSearch} from './busca.js?v=ug175';
+import {setupSearch} from './busca.js?v=ug176';
 import {trackDialog,protectForm,hasChanges,mayLeave} from './edicao.js?v=ug170';
 import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
@@ -26,7 +26,7 @@ import {channel,channelCall} from './grifo-em-jogo.js?v=ug173';
 import {noDawn} from './nodawn.js?v=ug173';
 import {attachVideos,videoById,channelArea} from './videoteca.js?v=ios116';
 import {accountSetup,refreshBadge,layout,bindPanel,updateCounts} from './curadoria.js?v=ug171';
-import {mountStudio} from './divulgacao.js?v=ug175';
+import {mountStudio} from './divulgacao.js?v=ug176';
 import {label,tintSelect,serviceLabel} from './classificacoes.js?v=ios67';
 import {searchArticles,invitationLink,setupColumn,loadColumn,renderColumn,columnCall,leaveColumn,returnToColumn} from './contraponto.js?v=ug174';
 import {audiencePanel,bindAudience,privacyControl,trackOpen} from './audiencia.js?v=ug174';
@@ -645,6 +645,22 @@ function tabs(items){
   return Object.entries(items).map(([k,v])=>`<a href="#${k}" ${screen===k?'aria-current="page"':''}>${v}</a>`).join('');
 }
 let requestedWork='',worksLoaded=false,gamesLoaded=false,gamesUnavailable=false;
+let archiveWait;
+function clearLinkedWork(){
+  requestedWork='';
+  archiveWait?.abort();archiveWait=null;
+}
+function openArchiveWork(id){
+  clearLinkedWork();
+  requestedWork=id;openLinkedWork();
+  if(!requestedWork)return;
+  app.toast('Carregando a ficha…');
+  // Só a escolha ainda atual pode abrir uma ficha quando o acervo chegar.
+  archiveWait=new AbortController();
+  const options={capture:true,signal:archiveWait.signal};
+  for(const event of ['focusin','click','input','change','pagehide'])window.addEventListener(event,clearLinkedWork,options);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')clearLinkedWork()},options);
+}
 export function finishGameLoad(success){
   gamesLoaded=true;refreshSearch?.();
   gamesUnavailable=!success;
@@ -655,7 +671,8 @@ export function finishGameLoad(success){
 }
 export function openLinkedWork(){
   const archive=screen==='instagram'&&location.hash==='#instagram';
-  if(!requestedWork||!archive&&!location.hash.startsWith('#obra/'))return;
+  if(!requestedWork)return;
+  if(!archive&&(archiveWait||!location.hash.startsWith('#obra/')))return;
   if(!archive&&!findWork(requestedWork)){
     const original=legacyItem(requestedWork,[...works.filter(w=>w.published),...allGames()],w=>workInvite(w.id,w.title));
     if(original){
@@ -667,14 +684,14 @@ export function openLinkedWork(){
   if(!w||w.published===false){
     const game=requestedWork.startsWith('game:');
     if(!worksLoaded||game&&!gamesLoaded)return;
-    requestedWork='';
+    clearLinkedWork();
     const failure=offline||(game&&gamesUnavailable);
     modal(failure?'Não foi possível consultar o acervo':'Esta ficha não está mais disponível',
       '<p>'+(failure?'Tente novamente quando a conexão voltar.':'Você pode buscar outra obra nas coleções.')+'</p><a class="ug-link" href="#colecoes">Ir para as coleções →</a>');
     $('#ug-body a').onclick=close;
     return;
   }
-  requestedWork='';
+  clearLinkedWork();
   if(archive)return openWork(w.id);
   const background=w.kind==='Game'?'games-biblioteca':w.kind==='Indie'?'games':
     w.kind==='Board game'?'mesa':reading.includes(w.kind)?'livros':w.kind==='LP'?'colecoes':'indica';
@@ -699,7 +716,7 @@ export function collectionSnapshot(){
   }
 }
 export function routeUniverse(hash,selection,previous){
-  requestedWork='';
+  clearLinkedWork();
   if(hash.startsWith('obra/')){
     try{requestedWork=decodeURIComponent(hash.slice(5))}catch{}
     hash=requestedWork.startsWith('game:')?'games-biblioteca':'colecoes';
@@ -1117,7 +1134,7 @@ function paint(){
     if(!root.querySelector('#ug-studio'))mountStudio(root,{igArchive,indexWorks:()=>connectionWorks().filter(w=>w.published),grifo,extra,getAll,modal,close,legacy:()=>picks.filter(p=>byId(p.work_id)?.published).map(p=>({id:p.id,title:byId(p.work_id).title,date:p.picked_at})),convertGrifo:grifo.convert,app,isAdmin,request,esc,related:id=>connectList(id,connections,connectionWorks()),works:()=>works.filter(w=>w.published),storyWorks:()=>isAdmin()?works:[],games:allGames,reference:w=>referenceScore(w,false,true)});
     return;
   }
-  if(screen==='instagram')return igArchive.render(root,id=>{requestedWork=id;openLinkedWork()});
+  if(screen==='instagram')return igArchive.render(root,openArchiveWork);
   if(screen==='extras')return extra.archive();
   if(screen==='contato')return renderContact(root);
   if(screen==='contraponto'){renderColumn();return}
@@ -1863,7 +1880,7 @@ export function setupUniverse(context){
     instagram:igArchive.posts(),owner:isAdmin(),works:works.concat(seriesWorks()),...searchArticles(),extras:extra.published(),grifos:[...grifo.searchable(),...picks.filter(p=>p.id&&byId(p.work_id)?.published).map(p=>({id:p.id,legacy:true,headline:byId(p.work_id).title,subtitle:p.quote}))],connections,
     games:app.games().map(g=>({id:gameKey(g.title),title:g.title,platforms:app.devicesOf(g),notes:isAdmin()?g.notes:'',private:g.private})),
     choices:new Map(curated.map(c=>[c.id,c.phrase])),feed:[{title:channel.name,source:'YouTube',area:channel.handle,url:channel.url,video:true},...links,...pins,...feed]
-  }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult,igArchive.load);
+  }),openWork,isAdmin,app,grifo.searchCards,grifo.openResult,igArchive.search);
   setupBack();
   setupOrder(openOrder,reorder);
   setupGroups(context);

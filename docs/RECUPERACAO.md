@@ -241,6 +241,12 @@ O modo normal percorre a preparação do Contraponto, inclusive o primeiro comen
 6. Compare o site publicado com a versão esperada. Confira uma janela privada e uma aba que já estava aberta. Verifique página inicial, busca, links, conta e acesso privado, sem publicar conteúdo para testar. Se houver funções de servidor, siga [a implantação específica](FUNCIONAMENTO.md#implantar-uma-função).
 7. **Para desfazer**, preserve a versão com problema e identifique exatamente as alterações que causaram a falha. Em cópia separada, use `git revert --no-commit CODIGO_DO_COMMIT` para preparar a reversão de um commit simples. Revise conflitos e mudanças posteriores. Atualize o identificador do cache para uma versão nova, teste e publique a correção autorizada em outro commit. Não reescreva o histórico. Reverter o site não reverte o banco, as funções, o que saiu por e-mail ou uma publicação externa. Se houver incompatibilidade, suspenda as gravações até validar o retorno separado.
 
+### Atualizar da ug175 para a ug176
+
+1. Em banco descartável, teste [a atualização](../banco/ug176-instagram.sql), [o retorno](../banco/ug176-retorno.sql) e a reinstalação. Confira as duas respostas de **A conferir**, a recusa de tentativa antiga e a recuperação dos vínculos no ZIP. O campo `archive` já inclui as novas indicações. Não é preciso trocar o programa do Mac.
+2. Salve as edições abertas. Sem envios em curso, aplique o SQL de atualização, implante **ug-instagram** e publique a interface, nessa ordem. Recarregue as abas da Central. Compare os totais de posts, links, vínculos e miniaturas. Nunca use um envio real para testar. Se restarem artes temporárias, preserve as referências até confirmar a remoção pelo serviço de armazenamento.
+3. Para recuar, interrompa as operações na Central, restaure o site e a função da ug175 e aplique o SQL de retorno. Confira os totais de novo. O retorno não desfaz respostas já registradas. Não repita publicações nem abra o ZIP pessoal em produção.
+
 ### Atualizar da ug174 para a ug175
 
 1. Teste [a atualização](../banco/ug175-instagram.sql) e [o retorno](../banco/ug175-retorno.sql) em PostgreSQL isolado. Confira os testes de nova tentativa, miniatura privada, vínculos e restauração. A ug175 mantém a coluna e o formato do ZIP da ug174.

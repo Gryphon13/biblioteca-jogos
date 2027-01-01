@@ -1,4 +1,4 @@
-import {terms,deal} from './instagram.js?v=ug175';
+import {terms,deal} from './instagram.js?v=ug176';
 import {trackDialog} from './edicao.js?v=ug170';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -98,17 +98,25 @@ export function matches(groups,query){
 export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,searchInstagram){
   const dialog=document.querySelector('#ug-search'),field=dialog.querySelector('input');
   const out=dialog.querySelector('.ug-results'),status=dialog.querySelector('[role=status]');
-  let index,owner,expiry,reading=false,warning='';
+  let index,owner,expiry,lookup;
   const el=(tag,value='')=>{const e=document.createElement(tag);e.textContent=value;return e};
   function clear(){
-    clearTimeout(expiry);index=null;reading=false;warning='';field.value='';out.replaceChildren();status.textContent='';
+    clearTimeout(expiry);index=lookup=null;field.value='';out.replaceChildren();status.textContent='';
   }
   function close(){clear();dialog.close()}
-  function draw(){
+  function draw(keep=false){
     if(!dialog.open)return;
     if(owner!==isOwner()){close();return}
     const query=field.value.trim(),key=fold(query);
-    const notice=reading?' Ainda consultando os textos dos cartões.':warning;
+    const {cards,archive}=lookup;
+    const reading=cards==='pending'||archive==='pending';
+    let notice='';
+    if(cards==='pending')notice+=' Ainda consultando os textos dos cartões.';
+    if(cards==='failed')notice+=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
+    if(archive==='pending')notice+=' Ainda consultando o arquivo do Instagram.';
+    if(archive==='failed')notice+=' O arquivo do Instagram está indisponível.';
+    const top=keep?out.scrollTop:0,active=document.activeElement;
+    const previous=new Map(keep?[...out.children].map(g=>[g.dataset.group,g]):[]);
     out.replaceChildren();out.scrollTop=0;
     if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, Instagram, notícias e vídeos.'+notice;return}
     const words=key.split(' ').filter((word,_,all)=>all.length===1||!/^\p{L}$/u.test(word));
@@ -117,15 +125,21 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     results.forEach(({name,items},i)=>{
       if(!items.length)return;
       total+=items.length;
-      const group=el('details');
-      group.open=i<4||name==='No Instagram';
-      group.append(el('summary',name+' · '+items.length));
+      const group=el('details'),old=previous.get(name);
+      const focused=old&&active?.parentElement===old?active.dataset.key:null;
+      const resultKey=item=>JSON.stringify([item.id,item.grifo,item.draft,item.extra,item.url,item.title]);
+      group.dataset.group=name;
+      group.open=old?.open??(i<4||name==='No Instagram');
+      const summary=el('summary',name+' · '+items.length);
+      summary.dataset.key='summary';group.append(summary);
       const more=el('button','Mostrar mais');
+      more.dataset.key='more';
       let pos=0;
-      function page(){
+      function page(size=6){
         more.remove();
-        for(const item of items.slice(pos,pos+6)){
+        for(const item of items.slice(pos,pos+size)){
           const link=el(item.url?'a':'button');
+          link.dataset.key=resultKey(item);
           if(item.url){
             link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
           }else link.onclick=()=>{
@@ -144,32 +158,33 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
           link.append(el('strong',item.title+(item.url?' ↗':'')),detail);
           group.append(link);
         }
-        pos+=6;
+        pos+=size;group.dataset.shown=pos;
         if(pos<items.length)group.append(more);
       }
-      more.onclick=page;page();out.append(group);
+      more.onclick=()=>page();
+      // Uma resposta tardia pode inserir um grupo ou mudar a posição do resultado.
+      const target=focused?items.findIndex(item=>resultKey(item)===focused):-1;
+      page(Math.max(Number(old?.dataset.shown)||6,6*Math.ceil((target+1)/6)));
+      out.append(group);
+      if(focused)([...group.children].find(e=>e.dataset.key===focused)||summary).focus({preventScroll:true});
     });
     const count=total?total+(total===1?' resultado.':' resultados.'):reading?'':'Nenhum resultado. Tente outro termo.';
     status.textContent=(count+notice).trim();
+    out.scrollTop=top;
   }
   function refresh(){
     if(!dialog.open)return;
     index=buildSearch(source());
-    const before=index;
     const cards=searchCards(),archive=searchInstagram?.();
-    reading=!!(cards||archive);warning='';
-    draw();
-    if(!reading)return;
-    Promise.allSettled([cards,archive]).then(([texts,posts])=>{
-      if(!dialog.open||before!==index||owner!==isOwner())return;
-      reading=false;
-      if(texts.status==='rejected')warning+=' Os textos dos cartões não puderam ser consultados. Reabra a busca para tentar novamente.';
-      if(posts.status==='rejected')warning+=' O arquivo do Instagram está indisponível.';
-      const top=out.scrollTop,focus=out.contains(document.activeElement)&&document.activeElement.textContent;
-      index=buildSearch(source());draw();
-      if(focus)[...out.querySelectorAll('button,a')].find(el=>el.textContent===focus)?.focus({preventScroll:true});
-      out.scrollTop=top;
-    });
+    const current=lookup={};
+    async function read(name,request){
+      if(!request)return;
+      current[name]='pending';
+      try{await request;current[name]='ready'}catch{current[name]='failed'}
+      if(!dialog.open||current!==lookup||owner!==isOwner())return;
+      index=buildSearch(source());draw(true);
+    }
+    read('cards',cards);read('archive',archive);draw(true);
   }
   document.querySelector('#ug-search-open').onclick=async()=>{
     if(isOwner()&&app.sessionUntil()<=Date.now()&&(!await app.ensureSession()||!isOwner())){
@@ -179,7 +194,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     if(owner)expiry=setTimeout(close,Math.max(0,app.sessionUntil()-Date.now()));
     dialog.showModal();trackDialog(dialog);field.focus();refresh();
   };
-  field.oninput=draw;
+  field.oninput=()=>draw();
   dialog.onclose=clear;
   window.addEventListener('pagehide',close);
   window.addEventListener('storage',e=>{if(e.key==='biblioteca-jogos-session-v1'||!e.key)close()});
