@@ -145,7 +145,8 @@ function element(tag){
       this.children=[];this.append(...parts);
       marked.push(...parts.filter(p=>p.tag==='mark').map(p=>p.textContent));
     },
-    focus(){document.activeElement=this},
+    focus(options){document.activeElement=this;this.preventScroll=options?.preventScroll},
+    getBoundingClientRect(){return this.rect??{top:120,bottom:164}},
     scrollIntoView({block}){
       assert.equal(document.activeElement,this);
       this.revealed={block,top:out.scrollTop};
@@ -153,6 +154,8 @@ function element(tag){
   };
 }
 const field=element('input'),status={},out=element('div');
+out.rect={top:100,bottom:500};
+out.contains=item=>out.children.some(group=>group.children.includes(item));
 field.value='';
 const dialog=Object.assign(new EventTarget(),{showModal(){this.open=true},querySelector:q=>q==='input'?field:q==='[role=status]'?status:out});
 const open={};
@@ -200,7 +203,13 @@ field.value='lua';field.oninput();
 const group=name=>out.children.find(g=>g.dataset.group===name);
 group('Acervo').open=false;
 group('Notícias').open=true;
-group('Notícias').children.at(-1).onclick();
+function expandNews(first){
+  const more=group('Notícias').children.at(-1);
+  more.focus();
+  more.onclick({detail:0});
+  assert.ok(document.activeElement===group('Notícias').children[first],'O teclado deve chegar ao primeiro resultado novo');
+}
+expandNews(7);
 group('Notícias').children[11].focus();
 out.scrollTop=150;
 doneCards();await new Promise(resolve=>setImmediate(resolve));
@@ -216,6 +225,8 @@ assert.equal(group('Notícias').children.length,14);
 assert.equal(document.activeElement,group('Notícias').children[11]);
 assert.equal(out.scrollTop,150);
 assert.deepEqual(document.activeElement.revealed,{block:'nearest',top:150});
+expandNews(13);
+assert.equal(group('Notícias').children.length,17);
 group('Acervo').children[0].focus();
 update();
 assert.equal(document.activeElement,group('Acervo').children[0]);
@@ -226,6 +237,20 @@ doneCards();await new Promise(resolve=>setImmediate(resolve));
 assert.equal(document.activeElement,group('Acervo').children[0]);
 assert.deepEqual(document.activeElement.revealed,{block:'nearest',top:150});
 
+// Ao rolar para longe do título com foco, a resposta tardia não deve puxar a lista de volta.
+update();
+out.scrollTop=1201;
+document.activeElement.rect={top:56,bottom:100};
+donePosts();await new Promise(resolve=>setImmediate(resolve));
+assert.equal(document.activeElement,group('Acervo').children[0]);
+assert.equal(document.activeElement.preventScroll,true);
+assert.equal(document.activeElement.revealed,undefined);
+assert.equal(out.scrollTop,1201);
+document.activeElement.rect={top:500,bottom:544};
+doneCards();await new Promise(resolve=>setImmediate(resolve));
+assert.equal(document.activeElement,group('Acervo').children[0]);
+assert.equal(document.activeElement.revealed,undefined);
+
 // A chegada do acervo pode empurrar o quinto resultado para fora da janela.
 let works=[];
 const reload=setupSearch(()=>({...data,works,games:[],feed}),null,()=>false,{},()=>null);
@@ -233,6 +258,7 @@ await open.onclick();
 field.value='lua';field.oninput();
 group('Notícias').open=true;
 group('Notícias').children[5].focus();
+document.activeElement.rect={top:480,bottom:524};
 works=Array.from({length:6},(_,i)=>({...data.works[0],id:'lua-'+i}));
 reload();
 assert.equal(document.activeElement,group('Notícias').children[5]);

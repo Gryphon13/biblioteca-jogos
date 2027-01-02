@@ -1,4 +1,4 @@
-import {terms,deal} from './instagram.js?v=ug177';
+import {terms,deal} from './instagram.js?v=ug178';
 import {trackDialog} from './edicao.js?v=ug170';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -104,6 +104,11 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     clearTimeout(expiry);index=lookup=null;field.value='';out.replaceChildren();status.textContent='';
   }
   function close(){clear();dialog.close()}
+  function visible(item){
+    if(!out.contains(item))return false;
+    const rect=item.getBoundingClientRect(),view=out.getBoundingClientRect();
+    return rect.bottom>view.top&&rect.top<view.bottom;
+  }
   function draw(keep=false){
     if(!dialog.open)return;
     if(owner!==isOwner()){close();return}
@@ -116,6 +121,8 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     if(archive==='pending')notice+=' Ainda consultando o arquivo do Instagram.';
     if(archive==='failed')notice+=' O arquivo do Instagram está indisponível.';
     const top=keep?out.scrollTop:0,active=document.activeElement;
+    // A pessoa pode ter rolado a lista sem mudar o foco.
+    const reveal=keep&&visible(active);
     const previous=new Map(keep?[...out.children].map(g=>[g.dataset.group,g]):[]);
     out.replaceChildren();out.scrollTop=0;
     if(!key){status.textContent='Busque no acervo, indicações, ensaios, conexões, Instagram, notícias e vídeos.'+notice;return}
@@ -161,7 +168,11 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
         pos+=size;group.dataset.shown=pos;
         if(pos<items.length)group.append(more);
       }
-      more.onclick=()=>page();
+      more.onclick=event=>{
+        const first=pos+1; // O título do grupo ocupa a primeira posição.
+        page();
+        if(!event?.detail)group.children[first]?.focus();
+      };
       // Uma resposta tardia pode inserir um grupo ou mudar a posição do resultado.
       const target=focused?items.findIndex(item=>resultKey(item)===focused):-1;
       page(Math.max(Number(old?.dataset.shown)||6,6*Math.ceil((target+1)/6)));
@@ -173,7 +184,7 @@ export function setupSearch(source,openWork,isOwner,app,searchCards,openGrifo,se
     out.scrollTop=top;
     if(restore){
       restore.focus({preventScroll:true});
-      restore.scrollIntoView({block:'nearest'});
+      if(reveal)restore.scrollIntoView({block:'nearest'});
     }
   }
   function refresh(){

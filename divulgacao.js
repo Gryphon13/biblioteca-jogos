@@ -1,4 +1,4 @@
-import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug177';
+import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug178';
 import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug175';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
@@ -409,12 +409,19 @@ export async function mountStudio(root,ctx){
     if(!node)return;
     const sent=j?.state==='sent',c=current.content;
     node.hidden=story||!historyReady||(sent?(j.revision!==current.revision||current.status!=='approved'):locked(current.id));
-    if(node.hidden||(sent&&busy)||node.dataset.mode===(sent?'sent':'new'))return;
+    if(node.hidden||(sent&&busy))return;
+    if(node.dataset.mode===(sent?'sent':'new')){
+      if(sent&&missingThumbs)node.updateThumbnail?.(missingThumbs.has(j.post),j.index_waived);
+      return;
+    }
     node.dataset.mode=sent?'sent':'new';
     const target=current;
     const review=sent&&(!j.index_version||j.index_review);
     const recovered=sent?links.recover(j):null;
-    const job=sent?{link:j.link,ids:review?recovered:j.index_ids,recovered:!!recovered,review,missing:missingThumbs?.has(j.post)||!!j.index_waived,waived:j.index_waived}:null;
+    const candidates=review&&!recovered?links.candidates(j):[];
+    const job=sent?{link:j.link,ids:review?recovered:j.index_ids,recovered:!!recovered,review,
+      candidates:candidates.map(t=>({ids:t.ids,time:dateTime(t.at)})),
+      missing:missingThumbs?.has(j.post)||j.hasPhoto===false||!!j.index_waived,waived:j.index_waived}:null;
     let previous=j?.index_version||0;
     node.selected=indexEditor(node,ctx,c,job,async(ids,url,photoOnly,waive)=>{
       if(target!==current||!active()||busy||dirty)throw Error('Reabra a publicação salva.');
@@ -442,6 +449,7 @@ export async function mountStudio(root,ctx){
       if(!photoOnly){
         job.review=false;
         links.clear(j);
+        candidates.forEach(links.finish);
       }
       const live=jobFor(target.id);
       if(live&&live.revision===target.revision&&!(live.index_version>version)){
@@ -461,9 +469,11 @@ export async function mountStudio(root,ctx){
     },sent?null:editor.pendingPicks);
     editor.pendingPicks=null;
   }
-  async function indexRegistered(item,rev,ids,photo,attempt=null){
+  async function indexRegistered(item,rev,ids,photo,ticket,attempt=null){
     const pending={post:item,revision:rev,due:attempt,manual:!attempt};
     const stored=links.remember(pending,ids);
+    const form=$('#ia-editor');
+    if(stored)links.finish(ticket);
     try{
       if(!attempt){
         const [manual]=await request('ug_envios?select=due&manual=eq.true&post=eq.'+encodeURIComponent(item)+'&revision=eq.'+rev);
@@ -473,6 +483,8 @@ export async function mountStudio(root,ctx){
       }
       const version=await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo,attempt});
       links.clear(pending);
+      links.finish(ticket);
+      form?.markSaved?.(ids);
       const live=jobFor(item);
       if(live?.manual&&live.revision===rev){
         Object.assign(live,{index_ids:ids,index_version:version,due:attempt,hasPhoto:!!photo});
@@ -481,8 +493,22 @@ export async function mountStudio(root,ctx){
       ctx.igArchive?.invalidate();
       return photo?'':' Confira a miniatura em No Instagram.';
     }catch{
-      return ' Confira as fichas em No Instagram. '+(stored?'Seleção guardada neste aparelho.':'Não foi possível guardar a seleção neste aparelho.')+' Não repita o envio.';
+      if(stored||ticket.stored)form?.markSaved?.(ids);
+      return ' Confira as fichas em No Instagram. '+selectionNotice(stored||ticket.stored);
     }
+  }
+  function selectionNotice(stored){
+    return (stored?'Seleção guardada neste aparelho.':'Não foi possível guardar a seleção neste aparelho.')+' Não repita o envio.';
+  }
+  function lostReceipt(error,ticket){
+    if(!ticket)return error.message;
+    // A função também devolve 400 se perdeu a resposta do banco após gravar.
+    const unknown=error.status===400&&error.message==='Não foi possível concluir a operação. Confira o histórico.';
+    if(!unknown&&error.status>=400&&error.status<500&&error.status!==408){
+      links.finish(ticket);
+      return error.message;
+    }
+    return 'Pedido sem confirmação. Confira o histórico e o perfil antes de continuar. '+selectionNotice(ticket.stored);
   }
   function renderCheck(j){
     const panel=$('#ig-check');
@@ -731,6 +757,7 @@ export async function mountStudio(root,ctx){
     if(seq!==historyRequest)return latestHistory;
     missingThumbs=missing&&new Set(missing.map(j=>j.post));
     // Uma leitura iniciada antes de Salvar não pode devolver o link antigo ao Story.
+    links.observe(rows);
     for(const row of rows){
       const live=jobFor(row.post);
       if(live?.due===row.due&&live?.revision===row.revision&&live.index_version>(row.index_version||0)){
@@ -794,17 +821,24 @@ export async function mountStudio(root,ctx){
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
     msg.textContent='Registrando no histórico…';
+    const skipIndex=content.grifoId&&current.status!=='approved';
+    const ticket=skipIndex?null:links.start({post:id,revision:revision+(current.status==='draft'?1:0),
+      manual:true,link,due:jobFor(id)?.due},ids);
     try{
       const result=await instagram({action,id,revision,link,collaboration});
+      if(!Number.isInteger(result?.revision)||result.revision<1)throw Error('Confira o histórico.');
       if(!content.grifoId)current.status='approved';
       current.revision=result.revision;
       saved=saved.map(row=>row.id===id?structuredClone(current):row);
       jobs.unshift({post:id,revision:result.revision,link:postLink(link),manual:true,collaboration,state:'sent',updated:new Date().toISOString(),result:'Publicação manual confirmada por você.'});
-      const notice=content.grifoId&&current.status!=='approved'?
-        ' Esta versão do Grifo nosso não foi aprovada e fica fora do arquivo público.':await indexRegistered(id,result.revision,ids,photo);
+      const notice=skipIndex?
+        ' Esta versão do Grifo nosso não foi aprovada e fica fora do arquivo público.':await indexRegistered(id,result.revision,ids,photo,ticket);
       msg.textContent='Publicação registrada no histórico. Nenhum novo envio ao Instagram.'+notice;
       await history().catch(()=>{});
-    }catch(e){msg.textContent=e.message||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.'}
+    }catch(e){
+      msg.textContent=lostReceipt(e,ticket)||'Não foi possível concluir. Confira o histórico e o e-mail antes de tentar novamente.';
+      if(active())await history().catch(()=>{});
+    }
     finally{
       finishBusy();
       if(active()){list();controls()}
@@ -824,17 +858,19 @@ export async function mountStudio(root,ctx){
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
     const ids=$('#ia-editor').selected?.()||[],photo=cancel?null:coverForIndex();
-    let notice='';
+    let notice='',ticket;
     try{
       if(cancel)await instagram({action:'cancel',id,revision,attempt:jobFor(id)?.due});
       else{
         await instagram({action:'status'});
         const images=feedImages(content);
+        ticket=links.start({post:id,revision,manual:false,due:jobFor(id)?.due},ids);
         const reservation=await instagram({action:'queue',id,revision,inviteProfessional:content.inviteProfessional===true,pages:images});
-        notice=await indexRegistered(id,revision,ids,photo,reservation.attempt);
+        if(typeof reservation?.attempt!=='string'||!Number.isFinite(Date.parse(reservation.attempt)))throw Error('Confira o histórico.');
+        notice=await indexRegistered(id,revision,ids,photo,ticket,reservation.attempt);
       }
       msg.textContent=cancel?'Agendamento cancelado.':'Envio registrado. Acompanhe a confirmação no histórico.'+notice;
-    }catch(e){msg.textContent=e.message||'Falha ao registrar o envio.'}
+    }catch(e){msg.textContent=lostReceipt(e,ticket)||'Falha ao registrar o envio.'}
     finally{
       finishBusy();
       if(active()){list();await history().catch(()=>{});controls()}
@@ -1488,7 +1524,7 @@ export async function mountStudio(root,ctx){
         catch{app.toast('Não consegui abrir o original. Reabra a pauta.')}
       },!src);
     }
-    if(waitingHistory(id))return show('Tentando reconectar…',null,true);
+    if(waitingHistory(id)&&!(wa&&!dirty&&!needsPostLink(c)))return show('Tentando reconectar…',null,true);
     if(story&&storyEdits.has(id)&&!archived&&status!=='idea')return via('Salvar legenda',$('#story-save'));
     if(dirty||status==='idea')return via(onlyDate?'Salvar lembrete':'Salvar rascunho',$('#studio-save'));
     if(wa)return via('Copiar texto',$('#studio-copy-wa'));
@@ -2192,7 +2228,11 @@ export async function mountStudio(root,ctx){
           const visible=await request('ug_linkable?select=id&id='+filter+'&limit='+batch.length).catch(()=>null);
           if(!active())return;
           if(!batch.every(id=>visible?.some(w=>w.id===id))){
-            app.toast(visible?'Uma ficha deixou de ser pública. Confira as fichas relacionadas antes de aprovar.':'Não consegui conferir as fichas. Tente aprovar novamente.');
+            const origin=current.content.workId;
+            app.toast(!visible?'Não consegui conferir as fichas. Tente aprovar novamente.':
+              batch.includes(origin)&&!visible.some(w=>w.id===origin)?
+                'A obra que originou esta pauta saiu do ar. Volte a publicá-la ou crie outra pauta.':
+                'Uma ficha deixou de ser pública. Confira as fichas relacionadas antes de aprovar.');
             return;
           }
         }

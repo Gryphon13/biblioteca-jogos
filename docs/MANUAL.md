@@ -26,7 +26,7 @@ Quer descobrir um disco ou achar um jogo? Comece pela lupa. Quer cuidar da cole�
 ## Encontrar e compartilhar uma obra
 
 1. Toque na **lupa** no alto do site. Digite parte do título. Pode escrever sem acentos.
-2. Procure no grupo certo. No fim da lista, toque em Notícias ou Vídeos para abrir os resultados recolhidos.
+2. Procure no grupo certo. Toque em **Mostrar mais** para continuar a lista. Com o teclado, pressione **Enter** nesse botão. O foco passa ao primeiro resultado novo. No fim da lista, toque em Notícias ou Vídeos para abrir os resultados recolhidos.
 3. Toque no título ou na capa. Numa pilha de livros, escolha o volume. Num jogo, confira a plataforma.
 4. Toque na **seta que sai do quadrado** para compartilhar. Escolha o aplicativo ou copie o endereço. Antes de enviar, abra o link numa janela privada para ver o que o leitor verá.
 
@@ -227,7 +227,10 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 
 2. Se a pauta estiver ligada a um Grifo, confira **Conteúdo** e **Site**. **Opções de publicação** leva aos controles do original. Você ainda escolhe o que fazer. **Editar original** muda o trabalho de origem. Revise novamente a divulgação se o original mudar.
 3. Em **Feed**, confira a capa, a ordem e a **Legenda do post**. No celular, alterne entre editar e ver a prévia. Confira se o link da matéria já publicada aponta para a edição certa. Salve.
-4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Se aparecer **Uma ficha deixou de ser pública**, volte a **No Instagram · fichas relacionadas** e confira a seleção antes de aprovar. Um ranking já salvo, com arte pronta, sem pendências ou alterações, também permite baixar a arte antes da aprovação. Até aqui nada foi postado no Instagram.
+4. Toque em **Revisar post**, avance cartão por cartão e abra **Legenda e publicação**. **Concluir revisão** aprova a versão. Até aqui nada foi postado no Instagram.
+   - **A obra que originou esta pauta saiu do ar.** Para aprovar esta pauta, a obra precisa voltar a ser pública. Se preferir mantê-la fora do ar, crie outra pauta. Esvaziar a lista de fichas relacionadas não resolve.
+   - **Uma ficha deixou de ser pública.** Abra **No Instagram · fichas relacionadas**. Remova a ficha da seleção e salve ou espere que ela volte ao ar. Depois, revise de novo.
+   - **Ranking.** Se já estiver salvo, com arte pronta, sem pendências ou alterações, você também pode baixar a arte antes da aprovação.
 5. Para publicar pelo celular, toque em **Receber no iPhone**. Marque **Feed**, **Story** ou ambos. Toque em **Confirmar envio**. Você recebe um e-mail por formato, só na sua caixa editorial. Confira as artes e a legenda. No Instagram, escolha os arquivos na ordem, acrescente a música se quiser e publique quando decidir.
 6. Copie o endereço da publicação no Instagram. Volte à mesma pauta, toque em **Já publiquei** ou abra **Feed → ••• → Registrar publicação**. **Cole o endereço em Link do post para o arquivo público e o Story antes de confirmar.** Se o post mencionar outras obras, abra **No Instagram · fichas relacionadas** e confira as sugestões. Confira a colaboração e toque em **Já publiquei no Instagram**. Isso registra o que você fez.
 7. Em **Story**, confira o formato vertical, a legenda curta e o adesivo. Se editar a legenda, toque em **Salvar legenda** e aguarde a confirmação. Salvar o Feed não guarda a legenda do Story. Se a leitura falhar, tente novamente antes de editar ou pedir o material. **Receber Story** envia o material por e-mail após confirmação. Na aba **WhatsApp**, quando disponível, confira o texto antes de copiar.
@@ -249,22 +252,24 @@ Este roteiro é para pautas com Feed. Para preparar só uma sequência vertical 
 
 As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manutenção para conferir as artes temporárias desta tentativa**, pare e [peça ajuda](#se-algo-der-errado).
 
-**O histórico ficou indisponível?** Mantenha a Central aberta. Ela tenta consultar o histórico de novo sozinha, sem repetir a sua resposta nem o envio. Enquanto isso, os campos das pautas aprovadas ficam bloqueados. Se já viu a confirmação, não responda de novo. Se continuar em dúvida ou outra aba responder primeiro, reabra a pauta e confira o **Histórico de envios** e o perfil.
+**O histórico ficou indisponível?** Mantenha a Central aberta. Ela tenta consultar o histórico de novo sozinha, sem repetir a sua resposta nem o envio. Enquanto isso, a edição das pautas aprovadas fica bloqueada. Na aba **WhatsApp**, você ainda pode usar **Copiar texto** se o texto estiver salvo e não depender do link do post. Se já viu a confirmação, não responda de novo. Se continuar em dúvida ou outra aba responder primeiro, reabra a pauta e confira o **Histórico de envios** e o perfil.
 
 **Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, abra **No Instagram · pendências** perto da lista. Os avisos amarelos indicam o motivo. Toque no título da pauta.
 
+**Faltou a resposta ao registrar ou publicar?** O pedido pode ter chegado. Não repita o registro nem o envio. Confira o **Histórico de envios** e o perfil do Instagram. Se o envio estiver em andamento, aguarde. Se estiver **A conferir**, siga os passos acima. A Central tenta guardar a seleção de fichas no navegador antes do pedido. Essa cópia não confirma a publicação.
+
 **Apareceu “conferir fichas”?**
 
-1. Se o post foi registrado, não repita o envio. Se aparecer **Não foi possível guardar a seleção neste aparelho**, anote os nomes das obras antes de sair.
-2. Se aparecer **Seleção guardada neste aparelho**, reabra a mesma pauta na mesma conta e no mesmo navegador. A seleção vale só para aquela tentativa. Não limpe os dados do navegador.
-3. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira as obras. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo.
+1. Se aparecer **Não foi possível guardar a seleção neste aparelho**, anote os nomes das obras antes de sair.
+2. Depois de confirmar o registro no histórico, reabra a mesma revisão da pauta na mesma conta e no mesmo navegador. Não limpe os dados do navegador. Se aparecer **Recuperar seleção de fichas**, toque no botão e compare o horário e o post com o histórico antes de confirmar a substituição. Se o botão não aparecer e as fichas estiverem faltando, marque-as de novo. Na dúvida, deixe a seleção sem salvar e [peça ajuda](#se-algo-der-errado).
+3. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira o link e as obras. Se faltar o endereço, cole o link do post ou Reel. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo.
 4. Toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Aguarde a confirmação. Mudar só a imagem mantém o aviso das fichas.
 
 **A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**.
 
 - Para refazer só a imagem do arquivo, confira a capa, espere as imagens carregarem e toque em **Atualizar miniatura**. Se também editou o link ou as fichas, toque em **Salvar no arquivo**.
 - Se a capa estiver indisponível, confira o original antes de tentar outra vez. O Grifo nosso usa a arte da versão aprovada. Um Extra alterado ou um ensaio retirado que fazia parte da capa pode impedir a troca da imagem. Ainda dá para corrigir o link e as fichas.
-- Se o cartão estiver sem imagem e você quiser deixá-lo assim, toque em **Manter sem miniatura** e confirme. Isso encerra só o aviso da imagem. **Salvar no arquivo** respeita a escolha mesmo depois que a capa carregar. Para acrescentar a imagem mais tarde, use **Atualizar miniatura**.
+- Assim que a Central confirmar que o cartão está sem imagem, você pode tocar em **Manter sem miniatura** e confirmar sem reabrir a pauta. Isso encerra só o aviso da imagem. **Salvar no arquivo** respeita a escolha mesmo depois que a capa carregar. Para acrescentar a imagem mais tarde, use **Atualizar miniatura**.
 
 **Faltou o link ou uma ficha?** Abra **Curadoria → Central editorial → Publicados**, escolha a pauta e entre em **Feed → ••• → No Instagram · fichas relacionadas**. Cole o endereço do post ou Reel. Busque as obras e toque em **＋** ao lado de cada uma. Para desfazer um vínculo, toque em **Remover**. Termine em **Salvar no arquivo**. Isso atualiza a referência sem enviar nada à rede social.
 

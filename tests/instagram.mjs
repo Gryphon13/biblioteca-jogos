@@ -25,7 +25,11 @@ assert.match(matches(gameIndex,'teste').find(g=>g.name==='No Instagram').items[0
 // O mesmo navegador pode ser compartilhado. Conservar a escolha só para a
 // conta e a tentativa originais, inclusive quando a lista vazia foi intencional.
 const storage=new Map();
-globalThis.localStorage={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+globalThis.localStorage={
+  getItem(k){return storage.get(k)},
+  setItem(k,v){storage.set(k,v);this[k]=v},
+  removeItem(k){storage.delete(k);delete this[k]}
+};
 for(const manual of [false,true]){
   const j={post:'teste',revision:2,manual,state:'sent',due:'2027-01-01T18:10:00.100Z'};
   const other={...j,due:'2027-01-01T18:11:00.100Z'};
@@ -46,6 +50,41 @@ for(const manual of [false,true]){
     assert.equal(pendingLinks('dono').recover(j),null);
   }
 }
+for(const manual of [true,false]){
+  const j={post:'pauta',revision:4,state:'sent',manual,link:manual?'https://www.instagram.com/p/Exemplo/':null};
+  const mine=pendingLinks('dono');
+  const ticket=mine.start(j,[]);
+  const other=pendingLinks('dono'),old=other.start(j,['outra']);
+  assert.ok(ticket.stored);
+  other.finish(old);
+  const sent={...j,due:new Date().toISOString()};
+  for(const change of [{post:'outra'},{revision:5},{manual:!manual},{due:new Date(Date.now()+300000).toISOString()},
+    ...(manual?[{link:'https://www.instagram.com/p/Outro/'}]:[])]){
+    assert.equal(mine.candidates({...sent,...change}).length,0);
+  }
+  assert.equal(pendingLinks('outra conta').candidates(sent).length,0);
+  assert.equal(mine.candidates({...sent,state:manual?'sent':'queued'})[0]?.key,manual?ticket.key:undefined);
+  const reload=pendingLinks('dono');
+  assert.equal(reload.recover(sent),null);
+  assert.deepEqual(reload.candidates(sent)[0].ids,[]);
+  assert.equal(reload.candidates({...sent,due:new Date(Date.now()+1000).toISOString()}).length,0);
+  reload.finish(ticket);
+  assert.equal(pendingLinks('dono').candidates(sent).length,0);
+  const first=reload.start(j,['a']);
+  const set=localStorage.setItem;
+  localStorage.setItem=()=>{throw Error('Sem espaço')};
+  const second=reload.start(j,['b']);
+  assert.equal(second.stored,false);
+  assert.deepEqual(reload.candidates(sent).flatMap(t=>t.ids).sort(),['a','b']);
+  localStorage.setItem=set;
+  reload.finish(first);reload.finish(second);
+  reload.start(j,['b']);
+  reload.candidates({...sent,state:'failed'});
+  assert.equal(reload.candidates(sent).length,0);
+}
 assert.equal(storage.size,0);
 delete globalThis.localStorage;
+const memory=pendingLinks('dono'),attempt={post:'teste',revision:3,manual:false};
+assert.equal(memory.start(attempt,['a']).stored,false);
+assert.deepEqual(memory.candidates({...attempt,state:'sent',due:new Date().toISOString()})[0].ids,['a']);
 console.log('Instagram · recuperação por dono, pauta, revisão e tentativa OK');

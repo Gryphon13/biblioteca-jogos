@@ -182,6 +182,7 @@ if('auditoria'===process.argv[4]){
 const owner='curador-mock';
 await send('Page.addScriptToEvaluateOnNewDocument',{source:`
 const previous=window.fetch;
+const limitWorks=location.search.includes('limitWorks=1')?Array.from({length:61},(_,i)=>({id:'obra-'+i,title:'Obra limite '+i,kind:'Livro',published:true,collected:true})):[];
 // Imagens de teste locais. As solicitações externas seguem bloqueadas.
 // O HTML da capa usa src diretamente e não passa pelo setter da prévia.
 document.addEventListener('error',event=>{
@@ -254,7 +255,7 @@ window.fetch=async (input,opts)=>{
     {id:'disco',title:'Disco',creator:'Artista',kind:'LP',rating:5,published:true,collected:true,personal_note:'',...window.disco},
     {id:'mesa',title:'Tabuleiro',kind:'Board game',published:true,collected:true},
     {id:'reserva',title:'Outro disco',kind:'LP',published:true,collected:true},
-    {id:'rascunho',title:'Privado',kind:'LP',published:false,collected:true}]);
+    {id:'rascunho',title:'Privado',kind:'LP',published:false,collected:true},...limitWorks]);
   if(url.includes('/rest/v1/cp_desk?'))return Response.json([{id:'privado',revision:7,status:'draft',content:{title:'Ensaio privado',original:'Primeira frase do ensaio. Outra frase completa.'}}]);
   if(url.endsWith('/rpc/cp_publish_kit')){
     window.publishKit=JSON.parse(opts.body);
@@ -319,11 +320,25 @@ window.fetch=async (input,opts)=>{
     if(opts?.method==='PATCH'){window.slot=JSON.parse(opts.body).escolhas;window.hiddenMira=JSON.parse(opts.body).dismissed}
     return Response.json([{escolhas:window.slot||[],dismissed:window.hiddenMira||[],extras:window.extras||{}}]);
   }
+  if(url.includes('/rest/v1/ug_linkable?')&&location.search.includes('draftPicks='))return Response.json([]);
   if(url.includes('/rest/v1/ug_divulgacao?')&&location.search.includes('reload=1')){
     const content={kind:'Na vitrola',headline:'Teste de recarga',music:{title:'Faixa fictícia'},caption:'Apenas uma simulação',section:'#colecoes',date:'2026-12-26',items:[{title:'Disco',line:'Exemplo'}]};
     const rows=[{id:'teste-recarga',revision:1,status:'draft',content},
       {id:'teste-publicar',revision:2,status:'approved',content:{...content,headline:'Alarme de envio',delivery:'automatic'}},
       {id:'teste-grifo',revision:3,status:'approved',content:{...content,kind:'Grifo nosso',headline:'Registro da publicação',grifoId:'grifo-simulado',grifoRevision:2,section:'#escolhas/grifo-simulado'}}];
+    if(location.search.includes('draftPicks=origin'))Object.assign(rows[0].content,{workId:'test'});
+    if(location.search.includes('waOffline=1'))Object.assign(rows[1].content,{workId:'test',whatsapp:'Mensagem salva'});
+    const cover=new URLSearchParams(location.search).get('archiveCover');
+    if(cover){
+      const g=document.createElement('canvas').getContext('2d');
+      g.fillStyle='#00ff00';g.fillRect(0,0,300,150);
+      const scene=g.canvas.toDataURL('image/jpeg'),c=rows[1].content;
+      c.editorial=true;c.items=[{title:'Primeira',line:'Teste',scene:'data:image/jpeg;base64,AAAA'}];
+      if(cover==='single'){
+        Object.assign(c,{rankingVersion:1,layout:'single',single:9});
+        c.items.push({title:'Última',line:'Teste',scene},{title:'Pergunta',line:'E você?',question:true});
+      }else c.albumCover={scene};
+    }
     const filter=new URL(url).searchParams.get('id');
     if(opts.method==='PATCH'&&location.search.includes('draftPicks=1')){
       window.igDraft=JSON.parse(opts.body);
@@ -364,10 +379,12 @@ window.fetch=async (input,opts)=>{
   }
   if(url.includes('/rest/v1/ug_envios?')){
     window.reads=(window.reads||0)+1;
-    if(window.noHistory)return Response.json({},{status:503});
+    if(window.noHistory||location.search.includes('waOffline=1'))return Response.json({},{status:503});
+    if(url.includes('thumb=is.null')&&location.search.includes('lateThumb=1')&&!window.thumbReady)return Response.json({},{status:503});
     if(location.search.includes('restorePicks=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',manual:true,updated:'2026-12-21',due:'2026-12-21',link:'https://www.instagram.com/p/Local177/'};
     if(location.search.includes('uncertain='))window.sent??={post:'teste-publicar',revision:2,state:'uncertain',updated:'2026-12-21',due:'2026-12-21',index_ids:[]};
     if(location.search.includes('pending=1'))window.sent??={post:'teste-publicar',revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',index_version:1};
+    if(limitWorks.length)window.sent??={post:'teste-publicar',revision:2,state:'sent',updated:'2026-12-21',due:'2026-12-21',link:'https://www.instagram.com/p/Limite/',index_version:1,index_ids:limitWorks.map(w=>w.id)};
     if(url.includes('thumb=is.null')&&window.hasThumb)return Response.json([]);
     return Response.json(window.sent?[window.sent]:[]);
   }
@@ -385,6 +402,16 @@ window.fetch=async (input,opts)=>{
     }
     if(data.action==='scene')return Response.json({});
     (window.igActions??=[]).push(data.action);
+    if(['manual','queue'].includes(data.action)&&location.search.includes('lostReceipt=')){
+      const due=new Date().toISOString();
+      window.staged=Object.keys(localStorage).some(k=>k.startsWith('ug:ig-start:')&&JSON.parse(localStorage[k]).ids.includes('test'));
+      window.sent={post:data.id,revision:data.revision,due,updated:due,manual:data.action==='manual',
+        state:'sent',link:data.link||'https://www.instagram.com/p/Queue178/'};
+      if(location.search.includes('lostReceipt=400'))return Response.json({message:'Não foi possível concluir a operação. Confira o histórico.'},{status:400});
+      if(location.search.includes('lostReceipt=partial'))return new Response('{"ok":');
+      throw Error('Resposta perdida');
+    }
+    if(data.action==='queue')return Response.json({attempt:new Date().toISOString()});
     if(data.action==='manual')window.sent={post:data.id,revision:2,link:data.link,state:'sent',updated:'2026-12-21',due:'2026-12-21',result:'Manual',manual:true,collaboration:data.collaboration};
     if(data.action==='collaboration')window.sent.collaboration=data.collaboration;
     return Response.json({revision:2,collaboration:window.sent?.collaboration});
@@ -521,6 +548,61 @@ await until("window.indexChange?.ids?.includes('test') && !Object.keys(localStor
 assert.ok(await inspect('!window.igActions'));
 console.log('Seleção restaurada na mesma tentativa sem repetir a publicação OK');
 if(process.argv[4]!=='auditoria'){
+  for(const [mode,failure] of [['manual','manual'],['queue','queue'],['manual','400'],['queue','partial']]){
+    await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&lostReceipt='+failure+'#divulgacao/teste-publicar'});
+    await until("location.search.includes('lostReceipt="+failure+"') && !!document.querySelector('#ia-editor [type=search]')&&!document.querySelector('#ig-form').hidden");
+    await inspect("window.confirm=()=>true;const field=document.querySelector('#ia-editor [type=search]');field.value='Teste de leitura';field.dispatchEvent(new Event('input'))");
+    await click('#ia-editor [data-found] button');
+    await inspect("document.querySelector('#ig-permalink').value='https://www.instagram.com/p/Test178/'");
+    await click(mode==='manual'?'#ig-manual':'#ig-send');
+    await until("document.querySelector('#ia-editor')?.textContent.includes('Recuperar seleção de fichas')");
+    assert.ok(await inspect("window.staged&&!window.indexChange&&!document.querySelector('#ia-editor [data-picked] button')&&!document.querySelector('#ia-editor [data-skip-thumb]').hidden"));
+    await inspect("document.querySelector('#ia-editor [role=status]').previousElementSibling.click()");
+    assert.ok(await inspect("document.querySelector('#ia-editor [data-picked]').textContent.includes('Teste de leitura')&&!window.indexChange"));
+    await click('#ia-editor > button');
+    await until("window.indexChange?.ids?.includes('test')&&!Object.keys(localStorage).some(k=>k.startsWith('ug:ig-start:'))");
+    assert.deepEqual(await inspect('window.igActions'),mode==='manual'?['manual']:['status','queue']);
+  }
+  console.log('Respostas perdidas do registro e da fila · recuperação explícita sem reenvio OK');
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&waOffline=1#divulgacao/teste-publicar'});
+  await until("location.search.includes('waOffline=1')&&document.querySelector('#studio-alert')?.textContent.includes('Histórico indisponível')&&!!document.querySelector('[data-format=wa]')");
+  await inspect("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.copied=text}}});true");
+  await click('[data-format=wa]');
+  await click('#ce-action');
+  assert.equal(await inspect("window.copied"),'Mensagem salva');
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&pending=1&lateThumb=1#divulgacao/teste-publicar'});
+  await until("location.search.includes('lateThumb=1')&&document.querySelector('#ia-editor [data-skip-thumb]')?.hidden");
+  await inspect("window.openInput=document.querySelector('#ia-editor [type=url]');openInput.value='https://www.instagram.com/p/Test178/';window.thumbReady=true;true");
+  await until("document.querySelector('#ia-editor [data-skip-thumb]')?.hidden===false");
+  assert.ok(await inspect("openInput.isConnected&&openInput.value.includes('Test178')"));
+  console.log('WhatsApp sem histórico e miniatura conferida com o editor aberto OK');
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&limitWorks=1#divulgacao/teste-publicar'});
+  await until("document.querySelectorAll('#ia-editor [data-picked] button').length===61");
+  await click('#ce-more');await click('#ia-editor summary');await click('#ia-editor > button');
+  assert.ok(await inspect("!window.indexChange&&document.querySelector('#ia-editor [role=status]').textContent.includes('60 fichas')"));
+  await click('#ia-editor [data-picked] button');await click('#ia-editor [data-picked] button');
+  await inspect("const query=document.querySelector('#ia-editor [type=search]');query.value='Obra limite';query.dispatchEvent(new Event('input'))");
+  assert.equal(await inspect("document.querySelectorAll('#ia-editor [data-found] button').length"),2);
+  await click('#ia-editor [data-found] button');
+  assert.ok(await inspect("!document.querySelector('#ia-editor [data-found] button')&&document.querySelector('#ia-editor small').textContent.includes('60 fichas')"));
+  await click('#ia-editor > button');
+  await until("window.indexChange?.ids?.length===60");
+  assert.ok(await inspect("!window.igActions"));
+  for(const cover of ['album','single']){
+    await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&pending=1&archiveCover='+cover+'#divulgacao/teste-publicar'});
+    await until(`location.search.includes('archiveCover=${cover}')&&document.querySelector('#studio-alert')?.textContent.includes('Falha na imagem da página 1.')&&!!document.querySelector('#ia-editor [data-thumbnail]')`);
+    await click('#ce-more');await click('#ia-editor summary');await click('#ia-editor [data-thumbnail]');
+    await until("document.querySelector('#ia-editor [role=status]')?.textContent.includes('Miniatura atualizada')");
+    await inspect("const mini=new Image();mini.src='data:image/jpeg;base64,'+window.indexChange.photo");
+    await until('mini.naturalWidth===360');
+    assert.ok(await inspect(`(()=>{
+      const g=document.createElement('canvas').getContext('2d');
+      g.drawImage(mini,-180,-150);
+      const [r,v,b]=g.getImageData(0,0,1,1).data;
+      return v>230&&r<20&&b<20&&!window.igActions;
+    })()`),'A miniatura deve usar a foto verde · '+cover);
+  }
+  console.log('Limite de 60 fichas, capa própria e última capa do ranking com a primeira foto indisponível OK');
   await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&draftPicks=1#divulgacao/teste-publicar'});
   await until("location.search.includes('draftPicks=1') && !!document.querySelector('#ia-editor [type=search]')");
   await inspect("window.confirm=()=>true;const choose=document.querySelector('#ia-editor [type=search]');choose.value='Teste de leitura';choose.dispatchEvent(new Event('input'))");
@@ -534,6 +616,12 @@ if(process.argv[4]!=='auditoria'){
   await click('#studio-approve');await click('#ug-body [data-approve]');
   await until("!document.querySelector('#studio-approve').disabled && !document.querySelector('#ug-modal[open]')");
   assert.ok(await inspect("window.igDraft.status==='draft' && !window.igActions"));
+  assert.ok(await inspect("document.querySelector('#toast').textContent.includes('Uma ficha deixou de ser pública')"));
+  await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&draftPicks=origin#divulgacao/teste-recarga'});
+  await until("location.search.includes('draftPicks=origin')&&document.querySelector('#studio-approve')?.disabled===false");
+  await inspect("window.confirm=()=>true");
+  await click('#studio-approve');await click('#ug-body [data-approve]');
+  assert.ok(await inspect("!window.igActions&&document.querySelector('#toast').textContent.includes('A obra que originou esta pauta saiu do ar')"));
   console.log('Volta ao rascunho conserva a seleção e a aprovação recusa ficha retirada OK');
 }
 // Isolar a leitura da Carta feita pela lista da Central do teste de confirmação da Carta.
@@ -574,12 +662,16 @@ if(process.argv[4]==='auditoria'){
   await click('#ce-back');
   await go('divulgacao/teste-publicar');
   await until("document.querySelector('#ig-form')?.hidden===false");
+  await inspect("const field=document.querySelector('#ia-editor [type=search]');field.value='Teste de leitura';field.dispatchEvent(new Event('input'))");
+  await click('#ia-editor [data-found] button');
+  assert.ok(await inspect("document.querySelector('#ia-editor').hasEdits()"));
   await inspect('window.prompts=[];window.confirm=message=>{prompts.push(message);return false}');
   await click('#ig-send');
   assert.deepEqual(await inspect('[prompts.length,prompts[0]?.includes("Alarme de envio"),window.igActions||[]]'),[1,true,[]]);
   await inspect('window.confirm=message=>{prompts.push(message);return true}');
   await click('#ig-send');
   await until("window.igActions?.includes('queue')");
+  await until("window.indexChange?.ids?.includes('test')&&!document.querySelector('#ia-editor').hasEdits()");
   assert.deepEqual(await inspect('[prompts.length,window.igActions]'),[2,['status','queue']]);
 }
 await send('Page.navigate',{url:'http://127.0.0.1:8907/?failed=1#painel/catalogar'});

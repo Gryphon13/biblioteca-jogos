@@ -124,14 +124,68 @@ export function pendingLinks(owner){
   const memory=new Map();
   const key=j=>'ug:ig-works:'+JSON.stringify([owner,j.post,j.revision,j.manual?'manual':Date.parse(j.due)]);
   function read(k){
-    try{return localStorage.getItem(k)??memory.get(k)}catch{return memory.get(k)}
+    if(memory.has(k))return memory.get(k);
+    try{return localStorage.getItem(k)}catch{return null}
+  }
+  function put(k,raw){
+    try{
+      localStorage.setItem(k,raw);
+      if(localStorage.getItem(k)===raw){memory.delete(k);return true}
+    }catch{}
+    memory.set(k,raw);return false;
+  }
+  function remove(k){
+    memory.delete(k);
+    try{localStorage.removeItem(k)}catch{}
+  }
+  // Antes da resposta não existe recibo. Uma seleção provisória nunca é
+  // aplicada sozinha, nem mesmo se o horário no histórico for compatível.
+  const provisional=j=>'ug:ig-start:'+JSON.stringify([owner,j.post,j.revision,!!j.manual]);
+  const code=url=>postLink(url)?.split?.('/')[4]||null;
+  function tickets(){
+    const keys=new Set(memory.keys());
+    try{for(const k of Object.keys(localStorage))if(k.startsWith('ug:ig-start:'))keys.add(k)}catch{}
+    return [...keys];
   }
   return {
+    start(j,ids){
+      const data={ids,at:Date.now(),previous:j.due,code:code(j.link)};
+      const key=provisional(j)+':'+crypto.randomUUID();
+      return {key,stored:!!owner&&put(key,JSON.stringify(data))};
+    },
+    finish(ticket){
+      if(ticket)remove(ticket.key);
+    },
+    observe(rows){
+      const keys=tickets();
+      if(keys.length)for(const row of rows)this.candidates(row,keys);
+    },
+    candidates(j,keys=tickets()){
+      const found=[];
+      if(!owner||!j.due)return found;
+      const prefix=provisional(j)+':';
+      for(const k of keys){
+        if(!k.startsWith(prefix))continue;
+        let data;
+        try{data=JSON.parse(read(k))}catch{continue}
+        if(!Array.isArray(data?.ids)||!data.ids.every(id=>typeof id==='string'))continue;
+        if(data.due){
+          if(data.due!==j.due)continue;
+        }else{
+          if(!(Math.abs(Date.parse(j.due)-data.at)<120000)||j.due===data.previous)continue;
+          if(j.manual&&code(j.link)!==data.code)continue;
+          data.due=j.due;
+          put(k,JSON.stringify(data));
+        }
+        if(['failed','canceled'].includes(j.state)||j.index_version&&!j.index_review)remove(k);
+        else if(j.state==='sent')found.push({key:k,at:data.at,ids:data.ids});
+      }
+      return found;
+    },
     remember(j,ids){
       if(!owner)return false;
       const k=key(j),raw=JSON.stringify({due:j.manual?j.due:null,ids});
-      memory.set(k,raw);
-      try{localStorage.setItem(k,raw);return localStorage.getItem(k)===raw}catch{return false}
+      return put(k,raw);
     },
     recover(j){
       if(!owner||j.state!=='sent'||j.index_version&&!j.index_review)return null;
@@ -149,9 +203,7 @@ export function pendingLinks(owner){
     },
     clear(j){
       if(!owner)return;
-      const k=key(j);
-      memory.delete(k);
-      try{localStorage.removeItem(k)}catch{}
+      remove(key(j));
     }
   };
 }
@@ -192,11 +244,31 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
     const refresh=node.querySelector('[data-thumbnail]');
     const input=node.querySelector('[type=url]');
     const skip=node.querySelector('[data-skip-thumb]');
-    skip.hidden=!job.missing||job.waived;
+    node.updateThumbnail=(missing,waived)=>{
+      job.missing=missing;job.waived=waived;
+      skip.hidden=!missing||!!waived;
+    };
+    node.updateThumbnail(job.missing,job.waived);
     if(job.recovered)note.textContent='Recuperei as fichas deste aparelho. Confira a seleção e toque em Salvar no arquivo.';
     const snapshot=()=>JSON.stringify([input.value,...selected]);
     let baseline=snapshot();
     node.hasEdits=()=>snapshot()!==baseline;
+    for(const [i,candidate] of (job.candidates||[]).entries()){
+      const restore=document.createElement('button');
+      const sample=candidate.ids.slice(0,2).map(id=>labels.get(id)||'Ficha indisponível').join(', ')||'Seleção vazia';
+      restore.type='button';restore.className='tool';
+      restore.textContent='Recuperar seleção de fichas'+(job.candidates.length>1?
+        ' · Opção '+(i+1)+' · '+candidate.time+' · '+sample+(candidate.ids.length>2?'…':''):'');
+      note.textContent='O pedido ficou sem resposta. Confira o horário e o post antes de recuperar as fichas.';
+      note.before(restore);
+      restore.onclick=()=>{
+        if(!confirm('Substituir a seleção pelas fichas escolhidas em '+candidate.time+'? Confira se é a mesma publicação. Nada será enviado.'))return;
+        selected.clear();candidate.ids.forEach(id=>selected.add(id));draw();
+        restore.remove();
+        note.textContent='Confira as fichas e toque em Salvar no arquivo.';
+      };
+      (job.buttons??=[]).push(restore);
+    }
     submit.onclick=refresh.onclick=skip.onclick=async e=>{
       const waive=e.currentTarget===skip,photoOnly=e.currentTarget!==submit;
       if(!photoOnly&&selected.size>maxArchiveWorks){note.textContent='Mantenha até '+maxArchiveWorks+' fichas.';return}
@@ -210,7 +282,7 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
         const photo=await save([...selected],url,photoOnly,waive);
         if(photo===true||waive){skip.hidden=true;job.missing=job.waived=!!waive}
         const review=job.review?' Confira as fichas e toque em Salvar no arquivo.':'';
-        if(!photoOnly){input.value=url;baseline=snapshot()}
+        if(!photoOnly){input.value=url;baseline=snapshot();job.buttons?.forEach(button=>button.remove())}
         note.textContent=waive?'Cartão mantido sem miniatura.'+review:
           photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.'+review:
           job.waived?'Link e fichas salvos. O cartão continua sem miniatura.':
@@ -223,7 +295,8 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
     };
   }
   if(!job){
-    const initial=JSON.stringify([...new Set(original)]);
+    let initial=JSON.stringify([...new Set(original)]);
+    node.markSaved=ids=>{initial=JSON.stringify(ids)};
     node.hasEdits=()=>initial!==JSON.stringify([...selected]);
   }
   return ()=>[...selected];

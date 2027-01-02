@@ -187,6 +187,12 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 | UG-057 | Em 01/01/2027, Fábio aprovou resolver **A conferir** pelo Feed para evitar duplicação quando a Meta não confirma a publicação. Complementa UG-055 e UG-056. | Só o dono responde, após conferir o perfil. **Sim, foi publicado** exige link único e preserva a tentativa, data, colaboração, obras e arte. **Não foi publicado** só é aceito dez minutos após a última mudança e cancela sem reenvio. Priorizar a dúvida em vermelho, indicar os demais motivos em amarelo e permitir manter um cartão sem miniatura por escolha expressa. Testar duas abas, resposta perdida e retirada do original. |
 | UG-058 | Em 01/01/2027, Fábio aprovou as correções da auditoria da ug176. Complementa UG-055 a UG-057. Confirmar o envio já iniciado do Grifo nosso mesmo se a mesa mudar. Retomar automaticamente só a leitura do histórico. Se falhar a gravação dos vínculos, recuperar a seleção da mesma pauta e tentativa no mesmo navegador e conta até **Salvar no arquivo**. Respeitar a dispensa de imagem até **Atualizar miniatura**. | Evitar registro falso, reenvio e perda das escolhas do autor. Testar mudança antes e durante o envio, as duas respostas com falha de leitura, bloqueio da edição aprovada, avisos simultâneos e ficha retirada. Conferir rascunho, capa própria, montagem e foco visível na busca. A manutenção das artes temporárias se limita à tentativa em questão. |
 
+## Central e busca na ug178
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-059 | Em 01/01/2027, Fábio aprovou os ajustes da auditoria da ug177. Complementa UG-012 e UG-058. Proteger a seleção de fichas no navegador antes do registro manual ou da entrada na fila. Se a resposta se perder, conferir a tentativa antes de salvar, sem reenviar. Oferecer **Manter sem miniatura** assim que a falta da imagem for confirmada. | Evitar perder escolhas ou repetir um envio. Simular as duas perdas de resposta e a saída após gravar as fichas. Distinguir obra de origem retirada de ficha relacionada. Conferir cópia do WhatsApp sem depender do histórico, rolagem e foco na busca, limite de 60 fichas, capa própria e ranking de imagem única. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.
