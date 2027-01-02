@@ -11,7 +11,7 @@ import {setupCards} from './cartoes.js?v=ug167';
 import {setupOrder,prepareDrag,move,handle,orderPanel,orderButton} from './ordem.js?v=ios112';
 import {editorialKey,linkIndex,videoOrder,completeLink,suggestArea,pictureFields,editHighlight,homepageItem} from './indicacoes.js?v=ios128';
 import {areas} from './editorial.js?v=ios67';
-import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug171';
+import {selection as highlightsFor,shelf,editChoice,marked,stars,bindPhrase,phraseFields,editor as editShelf} from './mira.js?v=ug182';
 import {setupGroups} from './grupos.js?v=ios137';
 import {shareButton,pageURL,collectionURL,legacyItem} from './compartilhar.js?v=ug174';
 import {matchesTags,choices,selectTags,selectionLink,shareList,selectedIds,clearSelectionLink} from './selecao.js?v=ug174';
@@ -457,7 +457,7 @@ function editMedia(item,fromLink=false,photo=null,frame){
     if(manual||fromLink)close();
     await updateUniverse();
     app.toast(!next?'Destaque removido da capa.':replaceId?'Destaque substituído.':'Destaque salvo.');
-  },choices(),{media:true,setupHighlight});
+  },choices(),{media:true,setupHighlight,age:url=>coverAge(key,url)});
 }
 export function newsPin(item,curation=false){
   if(!isAdmin()||!linksReady||!url(item.url))return '';

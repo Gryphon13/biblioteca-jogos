@@ -73,7 +73,7 @@ export function stars(value,title='Nota do Gryphon'){
       ${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" aria-label="${n} de 5" value="${n}" ${value===n?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}
       <button type="button" class="ug-direct" data-unrate>Limpar</button></fieldset>`;
 }
-export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false,setupHighlight=null}={}){
+export function editChoice(work,saved,save,replacements=[],{media=false,fromShelf=false,rateOnly=false,setupHighlight=null,age=null}={}){
   const item=saved?structuredClone(saved):{id:work.id};
   const dialog=document.createElement('dialog');
   const automatic=fromShelf&&!saved;
@@ -113,10 +113,10 @@ export function editChoice(work,saved,save,replacements=[],{media=false,fromShel
     summary.hidden=true;
     confirm.disabled=!!options.length;
     confirm.textContent=rateOnly?'Salvar avaliação':options.length?'Confirmar troca':automatic?'Salvar e fixar':saved?'Salvar alterações':'Fixar na capa';
-    picker.querySelector('[data-options]').innerHTML=options.map(({title,kind,cover},i)=>`
+    picker.querySelector('[data-options]').innerHTML=options.map(({id,title,kind,cover},i)=>`
       <button type="button" aria-pressed="false" data-slot="${i}">
         <span aria-hidden="true">${cover}</span>
-        <span><small>${i+1} · ${esc(kind)}</small><strong>${esc(title)}</strong></span>
+        <span><span class="mira-replace-meta"><small>${i+1} · ${esc(kind)}</small>${age?.(id)||''}</span><strong>${esc(title)}</strong></span>
         <span aria-hidden="true">✓</span>
       </button>`).join('');
     picker.onclick=e=>{

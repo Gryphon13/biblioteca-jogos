@@ -280,7 +280,8 @@ window.fetch=async (input,opts)=>{
   if(window.publishKit&&url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'privado',revision:3,status:'published',published_at:'2026-12-21',content:{...window.publishKit.essay,title:'Título público'}}]);
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.endsWith('/rpc/ug_cover_dates')){
-    const rows=(section,items,n)=>items.map(v=>({section,item:v.url||v.id,started:new Date(Date.now()-n*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}));
+    const ages={'https://example.org/n1':0,'https://example.org/n2':1,'https://example.org/n3':11};
+    const rows=(section,items,n)=>items.map(v=>({section,item:v.url||v.id,started:new Date(Date.now()-(ages[v.url]??n)*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}));
     return Response.json([...rows('mira',window.slot||[],11),...rows('news',window.news||[],10),...rows('video',window.links.filter(v=>v.slot),12)]);
   }
   if(url.includes('/rest/v1/pinned_news?'))return Response.json(window.news||[]);
@@ -1409,12 +1410,25 @@ await until(linkFields+".source.value==='example.org'");
 assert.ok(await inspect("document.querySelector('[data-picture]').hidden && !"+linkFields+".date.value && !"+linkFields+".area.value && "+linkFields+".title.value==='Meu título'"));
 assert.ok(await inspect("!window.links.some(x=>x.url.includes('example.org/livro'))"));
 await click('#ug-modal [data-back]');
+async function checkReplacementAges(expected){
+  const selector='.mira-replace [data-slot] time.ug-age';
+  assert.deepEqual(await inspect(`Array.from(document.querySelectorAll('${selector}'),t=>t.textContent)`),expected);
+  await checkAgeColors(inspect,selector);
+  const width=await inspect('innerWidth');
+  for(const w of [1366,320,width]){
+    await send('Emulation.setDeviceMetricsOverride',{width:w,height:844,deviceScaleFactor:1,mobile:w<768});
+    await until('innerWidth==='+w);
+    assert.ok(await inspect(`Array.from(document.querySelectorAll('${selector}')).every(t=>t.offsetWidth&&t.closest('button').scrollWidth<=t.closest('button').clientWidth)&&document.querySelector('.mira-edit').scrollWidth<=document.querySelector('.mira-edit').clientWidth`),'Tempo de fixação em '+w);
+  }
+}
 for(let i=1;i<=5;i++){
   await click('[data-add-link=news]');
   await inspect(`{const f=document.querySelector('#ug-body form');f.elements.url.value='https://example.org/n${i}';f.elements.title.value='Notícia ${i}';f.elements.source.value='Exemplo';f.elements.area.value='Música';f.elements.pin.checked=true;f.requestSubmit()}`);
   await until("!!document.querySelector('.mira-edit[open]')");
   if(i===5){
     assert.equal(await inspect("document.querySelectorAll('.mira-edit [data-slot]').length"),4);
+    await checkReplacementAges(['Fixada hoje','Fixada há 1 dia','Fixada há 11 dias','Fixada há 10 dias']);
+    assert.equal(await inspect("document.querySelector('.mira-replace time.ug-age-old').closest('button').dataset.slot"),'2');
     await click('.mira-edit [data-slot="1"]');
     await editPhrase('Leia também!');
   }
@@ -1526,6 +1540,21 @@ assert.deepEqual(await inspect('[window.links.length,window.lookups.length]'),be
 console.log('Edição da capa por link, colagem, arquivo e arraste, título separado, aviso, prévia e restauração OK');
 console.log('Enquadramento direto na capa, persistência, cancelamento e redefinição OK');
 console.log('Itens existentes, cancelamento, edição, troca de notícia e vídeo sem duplicar OK');
+for(const id of ['videoextra1','videoextra2','videoextra3']){
+  await click('#feed [data-add-link=video]');
+  await inspect(`{const f=document.querySelector('#ug-body form').elements;f.url.value='https://youtu.be/${id}';f.title.value='Vídeo ${id}';f.source.value='Canal de teste';f.area.value='Música';f.pin.checked=true;f.url.form.requestSubmit()}`);
+  await until("!!document.querySelector('.mira-edit[open]')");
+  if(id==='videoextra3'){
+    await checkReplacementAges(Array(4).fill('Fixado há 12 dias'));
+    await click('.mira-replace [data-slot="1"] time');
+    assert.equal(await inspect("document.querySelector('.mira-replace [aria-pressed=true]').dataset.slot"),'1');
+    await click('.mira-edit [data-cancel]');
+    await click('#ug-modal [data-back]');
+    assert.ok(await inspect("!window.links.some(v=>v.url.endsWith('videoextra3'))"));
+  }else await click('.mira-edit [data-save]');
+  await until("!document.querySelector('#ug-modal').open");
+}
+console.log('Tempo de fixação nas quatro opções de notícias e vídeos, troca e cancelamento OK');
 await go('divulgacao');
 await until("document.querySelector('#studio-compose')?.disabled===false");
 await click('#new-rank');
