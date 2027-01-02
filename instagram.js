@@ -143,31 +143,70 @@ export function pendingLinks(owner){
   const provisional=j=>'ug:ig-start:'+JSON.stringify([owner,j.post,j.revision,!!j.manual]);
   const code=url=>postLink(url)?.split?.('/')[4]||null;
   function tickets(){
-    const keys=new Set([...memory.keys()].filter(k=>k.startsWith('ug:ig-start:')));
-    try{for(const k of Object.keys(localStorage))if(k.startsWith('ug:ig-start:'))keys.add(k)}catch{}
+    const own=k=>k.startsWith('ug:ig-start:')||k.startsWith('ug:ig-works:');
+    const keys=new Set([...memory.keys()].filter(own));
+    try{for(const k of Object.keys(localStorage))if(own(k))keys.add(k)}catch{}
     return [...keys];
   }
-  function obsolete(k,posts,jobs){
-    // A hora do aparelho e a ausência de um recibo não provam abandono.
-    // Só a mesma conta pode encerrar cópias de uma revisão superada ou
-    // de um post já confirmado com as fichas conferidas, inclusive sem fichas.
-    let identity;
-    try{identity=JSON.parse(k.slice('ug:ig-start:'.length,k.lastIndexOf(':')))}catch{return false}
-    if(!Array.isArray(identity)||identity.length!==4||identity[0]!==owner)return false;
-    const [,post,revision]=identity;
-    if(!Number.isInteger(revision))return false;
-    const j=jobs.get(post);
-    if(j?.state==='sent'&&j.revision===revision&&j.index_version>0&&!j.index_review)return true;
-    return posts.get(post)>revision&&(!j||j.revision>revision);
+  function copy(k){
+    try{
+      const exact=k.startsWith('ug:ig-works:');
+      const [account,post,revision,mode]=JSON.parse(exact?k.slice('ug:ig-works:'.length):k.slice('ug:ig-start:'.length,k.lastIndexOf(':')));
+      const manual=exact?mode==='manual':mode;
+      if(!owner||account!==owner||!Number.isInteger(revision)||typeof manual!=='boolean')return null;
+      const data=JSON.parse(read(k));
+      if(!Array.isArray(data?.ids)||!data.ids.every(id=>typeof id==='string'))return null;
+      if(exact&&!manual&&Number.isFinite(mode))data.due=new Date(mode).toISOString();
+      if(!Number.isFinite(data.at))data.at=Date.parse(data.due)||null;
+      return {key:k,post,revision,manual,data,exact};
+    }catch{return null}
+  }
+  function same(a,b){
+    return Array.isArray(b)&&JSON.stringify(a)===JSON.stringify(b);
   }
   return {
     start(j,ids){
-      const data={ids,at:Date.now(),previous:j.due,code:code(j.link)};
+      const data={ids,at:Date.now(),previous:j.due,code:code(j.link),from:j.from};
       const key=provisional(j)+':'+crypto.randomUUID();
       return {key,stored:!!owner&&put(key,JSON.stringify(data))};
     },
     finish(ticket){
       if(ticket)remove(ticket.key);
+    },
+    refused(ticket){
+      const entry=copy(ticket.key);
+      if(entry)put(ticket.key,JSON.stringify({...entry.data,refused:true}));
+    },
+    // Escolher uma cópia não confirma nem cria uma tentativa de publicação.
+    // No registro de um rascunho a revisão só avança se o servidor o aceitar.
+    choices(item,j){
+      const options=[];
+      for(const k of tickets()){
+        const entry=copy(k);
+        if(entry?.post!==item.id)continue;
+        const {data,revision,manual}=entry;
+        const sent=j?.state==='sent'&&j.revision===item.revision;
+        if(revision!==item.revision&&!(item.status==='draft'&&manual&&data.from===item.revision&&revision===item.revision+1))continue;
+        if(data.from!=null&&data.from!==item.revision&&
+          !(sent&&j.manual&&manual&&!data.refused&&code(j.link)===data.code))continue;
+        const matched=sent&&manual===!!j.manual&&(entry.exact?k===key(j)&&(!manual||!data.due||data.due===j.due):!!data.due&&data.due===j.due);
+        options.push({key:k,ids:data.ids,at:data.at,manual,matched});
+      }
+      return options.sort((a,b)=>Number(b.matched)-Number(a.matched)||b.at-a.at);
+    },
+    discard(option){
+      const entry=copy(option.key);
+      if(!entry||!same(entry.data.ids,option.ids))return false;
+      remove(option.key);
+      return !copy(option.key);
+    },
+    resolved(j,ids){
+      if(!owner||!Array.isArray(ids))return;
+      // Uma versão gravada não resolve as escolhas diferentes de outra aba.
+      for(const k of tickets()){
+        const entry=copy(k);
+        if(entry?.post===j.post&&entry.revision===j.revision&&same(entry.data.ids,ids))remove(k);
+      }
     },
     stored(k,ids){
       try{
@@ -181,10 +220,17 @@ export function pendingLinks(owner){
     observe(rows,saved=[]){
       if(!owner)return;
       const keys=tickets();
-      if(!keys.length)return;
       const posts=new Map(saved.map(p=>[p.id,p.revision])),jobs=new Map(rows.map(j=>[j.post,j]));
-      for(const k of keys)if(obsolete(k,posts,jobs))remove(k);
-      for(const row of rows)this.candidates(row,keys);
+      for(const k of keys){
+        const entry=copy(k);
+        if(!entry)continue;
+        const {post,revision}=entry,j=jobs.get(post);
+        if(posts.get(post)>revision&&(!j||j.revision>revision))remove(k);
+      }
+      for(const row of rows){
+        if(row.state==='sent'&&row.index_version>0&&!row.index_review)this.resolved(row,row.index_ids);
+        else if(keys.length)this.candidates(row,keys);
+      }
     },
     candidates(j,keys=tickets()){
       const found=[];
@@ -194,7 +240,7 @@ export function pendingLinks(owner){
         if(!k.startsWith(prefix))continue;
         let data;
         try{data=JSON.parse(read(k))}catch{continue}
-        if(!Array.isArray(data?.ids)||!data.ids.every(id=>typeof id==='string'))continue;
+        if(data?.refused||!Array.isArray(data?.ids)||!data.ids.every(id=>typeof id==='string'))continue;
         if(data.due){
           if(data.due!==j.due)continue;
         }else{
@@ -206,15 +252,21 @@ export function pendingLinks(owner){
           data.due=j.due;
           put(k,JSON.stringify(data));
         }
-        if(['failed','canceled'].includes(j.state)||j.index_version&&!j.index_review)remove(k);
-        else if(j.state==='sent')found.push({key:k,at:data.at,ids:data.ids});
+        if(j.state==='sent')found.push({key:k,at:data.at,ids:data.ids});
       }
       return found;
     },
-    remember(j,ids){
+    remember(j,ids,ticket){
       if(!owner)return false;
-      const k=key(j),raw=JSON.stringify({due:j.manual?j.due:null,ids});
-      return put(k,raw);
+      const original=ticket&&copy(ticket.key);
+      const k=key(j),raw=JSON.stringify({due:j.manual?j.due:null,at:original?.data.at||Date.now(),ids});
+      const stored=put(k,raw);
+      // Preserve o original durável se não couber o recibo no aparelho.
+      if(original){
+        if(stored||!this.stored(ticket.key,ids))remove(ticket.key);
+        else memory.delete(k);
+      }
+      return stored;
     },
     recover(j){
       if(!owner||j.state!=='sent'||j.index_version&&!j.index_review)return null;
@@ -245,17 +297,24 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   const choices=suggestedWorks(content,works);
   node.innerHTML=`<summary>No Instagram · fichas relacionadas</summary>
     ${job?`<label>Link do post<input type="url" value="${ctx.esc(job.link||'')}" placeholder="https://www.instagram.com/p/…"></label>`:''}
-    <div data-picked></div><label>Buscar uma ficha<input type="search" placeholder="Título ou autor"></label>
+    <div data-copies hidden></div><div data-archived hidden></div><div data-picked></div><label>Buscar uma ficha<input type="search" placeholder="Título ou autor"></label>
     <small aria-live="polite"></small><div data-found></div>
-    ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><button type="button" class="tool" data-skip-thumb hidden>Manter sem miniatura</button><small role="status"></small>':''}`;
+    ${job?'<button type="button" class="tool">Salvar no arquivo</button><button type="button" class="tool" data-thumbnail>Atualizar miniatura</button><button type="button" class="tool" data-skip-thumb hidden>Manter sem miniatura</button>':''}<small role="status"></small>`;
   const search=node.querySelector('[type=search]'),picked=node.querySelector('[data-picked]'),found=node.querySelector('[data-found]');
   const labels=new Map(works.map(w=>[w.id,[w.title,w.kind,creator(w)].filter(Boolean).join(' · ')]));
+  const copies=node.querySelector('[data-copies]'),archived=node.querySelector('[data-archived]');
+  const note=node.querySelector('[role=status]');
+  const names=ids=>ids.map(id=>labels.get(id)||'Ficha indisponível').join(' • ')||'Seleção vazia';
+  let rendered,readOnly=false;
   function button(id,remove){
     const b=document.createElement('button');b.className='tool';b.type='button';
     b.textContent=(remove?'Remover · ':'＋ ')+(labels.get(id)||'Ficha indisponível');
+    b.disabled=readOnly;
     b.onclick=()=>{if(remove)selected.delete(id);else selected.add(id);draw();if(!job)onPick?.([...selected])};return b;
   }
   function draw(){
+    archived.hidden=!Array.isArray(job?.saved)||JSON.stringify(job.saved)===JSON.stringify([...selected]);
+    if(!archived.hidden)archived.textContent='No arquivo · '+names(job.saved);
     const key=fold(search.value);
     const items=(key?works.filter(w=>fold(w.title+' '+(creator(w)||'')).includes(key)):choices).filter(w=>!selected.has(w.id));
     picked.replaceChildren(...[...selected].map(id=>button(id,true)));
@@ -267,9 +326,49 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
       choices.some(w=>!selected.has(w.id))?'Sugestões para conferir':'Você pode associar várias obras ao mesmo post.';
     found.replaceChildren(...items.slice(0,12).map(w=>button(w.id,false)));
   }
+  node.showCopies=(options,locked,choose)=>{
+    const signature=JSON.stringify([options,locked]);
+    if(rendered===signature)return;
+    rendered=signature;
+    if(readOnly!==locked){
+      readOnly=locked;search.disabled=locked;draw();
+    }
+    copies.replaceChildren();copies.hidden=!options.length;
+    for(const candidate of options){
+      const panel=document.createElement('div'),description=document.createElement('div');
+      const restore=document.createElement('button'),discard=document.createElement('button');
+      const count=candidate.ids.length+(candidate.ids.length===1?' ficha':' fichas');
+      const origin=candidate.manual?'Registro manual':'Fila';
+      description.textContent=origin+(candidate.matched?' · '+names(candidate.ids):' · Cópia local sem confirmação · '+names(candidate.ids));
+      restore.type=discard.type='button';restore.className=discard.className='tool';
+      restore.dataset.recover='';discard.dataset.discard='';
+      restore.textContent='Recuperar seleção de fichas · '+candidate.time+' · '+count;
+      discard.textContent='Descartar seleção guardada';
+      restore.onclick=()=>{
+        if(!confirm('Substituir a seleção na tela pela de '+candidate.time+' ('+count+')? Nada será enviado nem gravado no arquivo.'))return;
+        if(!choose(candidate,false))return;
+        selected.clear();candidate.ids.forEach(id=>selected.add(id));draw();
+        note.textContent=job?'Confira as fichas e toque em Salvar no arquivo.':
+          'Seleção recuperada nesta aba. Confira o histórico e o perfil antes de prosseguir. Nada foi enviado.';
+      };
+      discard.onclick=()=>{
+        if(!confirm('Descartar só a seleção guardada em '+candidate.time+' ('+count+')? As marcas da tela e o arquivo ficarão como estão.'))return;
+        if(!choose(candidate,true))return;
+        if(job?.recovered&&JSON.stringify(job.ids)===JSON.stringify(candidate.ids))job.volatile=true;
+        note.textContent='Cópia descartada. A seleção da tela continua igual.';
+      };
+      panel.append(description,restore,discard);copies.append(panel);
+    }
+  };
   search.oninput=draw;draw();
   if(job){
-    const submit=node.querySelector(':scope > button'),note=node.querySelector('[role=status]');
+    delete node.markSaved;
+    node.compareSaved=ids=>{
+      if(JSON.stringify(ids)===JSON.stringify(job.saved))return;
+      job.saved=ids;draw();
+      if(!archived.hidden)note.textContent='O arquivo mudou. Mantive as escolhas desta aba. Confira as fichas antes de salvar.';
+    };
+    const submit=node.querySelector(':scope > button');
     const refresh=node.querySelector('[data-thumbnail]');
     const input=node.querySelector('[type=url]');
     const skip=node.querySelector('[data-skip-thumb]');
@@ -283,23 +382,6 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
     const snapshot=()=>JSON.stringify([input.value,...selected]);
     let baseline=JSON.stringify([input.value,...new Set(original)]);
     node.hasEdits=()=>!!job.volatile||snapshot()!==baseline;
-    for(const [i,candidate] of (job.candidates||[]).entries()){
-      const restore=document.createElement('button');
-      const sample=candidate.ids.slice(0,2).map(id=>labels.get(id)||'Ficha indisponível').join(', ')||'Seleção vazia';
-      restore.type='button';restore.className='tool';
-      const count=candidate.ids.length+(candidate.ids.length===1?' ficha':' fichas');
-      restore.textContent='Recuperar seleção de fichas · '+candidate.time+' · '+count+(job.candidates.length>1?
-        ' · Opção '+(i+1)+' · '+sample+(candidate.ids.length>2?'…':''):'');
-      note.textContent='Há uma cópia só neste aparelho. Confira o horário e o post antes de recuperar as fichas.';
-      note.before(restore);
-      restore.onclick=()=>{
-        if(!confirm('Substituir a seleção pela de '+candidate.time+' ('+count+')? Confira se é a mesma publicação. Nada será enviado.'))return;
-        selected.clear();candidate.ids.forEach(id=>selected.add(id));draw();
-        restore.remove();
-        note.textContent='Confira as fichas e toque em Salvar no arquivo.';
-      };
-      (job.buttons??=[]).push(restore);
-    }
     if(pendingPicks&&node.hasEdits()){
       note.textContent='O histórico mudou. Mantive as escolhas desta aba. Elas ainda não foram salvas no arquivo. Confira o post e as fichas antes de salvar.';
     }
@@ -316,7 +398,7 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
         const photo=await save([...selected],url,photoOnly,waive);
         if(photo===true||waive){skip.hidden=true;job.missing=job.waived=!!waive}
         const review=job.review?' Confira as fichas e toque em Salvar no arquivo.':'';
-        if(!photoOnly){input.value=url;job.volatile=false;baseline=snapshot();job.buttons?.forEach(button=>button.remove())}
+        if(!photoOnly){input.value=url;job.volatile=false;job.saved=[...selected];archived.hidden=true;baseline=snapshot()}
         note.textContent=waive?'Cartão mantido sem miniatura.'+review:
           photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.'+review:
           'Link e fichas salvos no arquivo. '+(job.waived?'O cartão continua sem miniatura.':
@@ -330,8 +412,12 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   }
   if(!job){
     let initial=JSON.stringify([...new Set(original)]);
-    node.markSaved=ids=>{initial=JSON.stringify(ids)};
-    node.hasEdits=()=>initial!==JSON.stringify([...selected]);
+    let protectedCopy;
+    node.markSaved=(ids,check)=>{
+      if(!check)initial=JSON.stringify(ids);
+      protectedCopy=check;
+    };
+    node.hasEdits=()=>initial!==JSON.stringify([...selected])&&!protectedCopy?.([...selected]);
   }
   return ()=>[...selected];
 }

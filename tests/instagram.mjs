@@ -108,11 +108,74 @@ for(const manual of [true,false]){
   mine.observe([{...sent,index_version:1,index_review:true}],saved);
   assert.ok(has(lost));
   mine.observe([{...sent,index_version:2,index_review:false}],saved);
+  assert.ok(has(lost),'Sem a lista gravada não dá para conferir as fichas');
+  mine.observe([{...sent,index_version:2,index_review:false,index_ids:['outra']}],saved);
+  assert.ok(has(lost),'A gravação de outra seleção não resolve a lista vazia');
+  mine.observe([{...sent,index_version:2,index_review:false,index_ids:[]}],saved);
   assert.ok(!has(lost)&&has(foreign)&&has(newer));
   const abandoned=mine.start(j,['antiga']);
   mine.observe([],saved);
   assert.ok(!has(abandoned)&&has(foreign)&&has(newer));
   other.finish(foreign);mine.finish(newer);
+}
+assert.equal(storage.size,0);
+// A confirmação da publicação é independente da recuperação manual das fichas.
+for(const manual of [true,false]){
+  const owner='teste',item={id:'pendente',revision:4,status:'approved'};
+  const j={post:item.id,revision:item.revision,manual};
+  const first=pendingLinks(owner),copy=first.start(j,['jogo','livro']);
+  const empty=first.start(j,[]),reload=pendingLinks(owner);
+  const saved=()=>reload.choices(item).map(t=>t.key).sort();
+  const keys=[copy.key,empty.key].sort();
+  reload.observe([],[item]);
+  assert.deepEqual(saved(),keys);
+  assert.deepEqual(pendingLinks('outro').choices(item),[]);
+  assert.deepEqual(reload.choices({...item,id:'outra'}),[]);
+  assert.deepEqual(reload.choices({...item,revision:3}),[]);
+  const later={...j,due:new Date(Date.now()+121000).toISOString()};
+  for(const state of ['failed','queued','sending','uncertain','canceled','sent']){
+    const job={...later,state};
+    reload.observe([job],[item]);
+    assert.deepEqual(reload.choices(item,job).map(t=>t.key).sort(),keys);
+    assert.equal(reload.recover(job),null);
+    assert.equal(reload.candidates(job).length,0);
+  }
+  const receipt={...later,state:'sent',index_version:1,index_review:false,index_ids:[]};
+  reload.remember(later,[]);
+  reload.observe([receipt],[item]);
+  assert.deepEqual(saved(),[copy.key]);
+  assert.equal(reload.persisted(receipt,[]),false);
+  const [choice]=reload.choices(item,receipt);
+  assert.equal(pendingLinks('outra conta').discard(choice),false);
+  assert.equal(reload.discard(choice),true);
+  assert.deepEqual(saved(),[]);
+  const attempt={...j,due:new Date().toISOString()};
+  const denied=reload.start(j,['outra']);
+  reload.refused(denied);
+  assert.deepEqual(reload.candidates({...attempt,state:'sent'}),[]);
+  const ack=reload.start(j,['minha']);
+  assert.ok(reload.remember(attempt,['minha'],ack));
+  reload.observe([{...attempt,state:'failed'}],[item]);
+  const reopened=pendingLinks(owner);
+  assert.deepEqual(reopened.choices(item).flatMap(t=>t.ids).sort(),['minha','outra']);
+  reopened.resolved(attempt,['outra']);
+  assert.deepEqual(reopened.choices(item).map(t=>t.ids),[['minha']]);
+  assert.ok(reopened.discard(reopened.choices(item)[0]));
+  assert.equal(reopened.recover({...attempt,state:'sent'}),null);
+  const slow=reopened.start(j,['x']);
+  const older={...attempt,state:'sent',due:new Date(Date.now()-121000).toISOString()};
+  assert.deepEqual(reopened.candidates(older),[]);
+  assert.deepEqual(reopened.choices(item,older).map(t=>t.ids),[['x']]);
+  reopened.finish(slow);
+}
+{
+  const store=pendingLinks('dono'),draft={id:'nova',revision:2,status:'draft'};
+  const ticket=store.start({post:draft.id,revision:3,from:2,manual:true},['a']);
+  assert.deepEqual(store.choices(draft).map(t=>t.ids),[['a']]);
+  assert.deepEqual(store.choices({...draft,revision:3}),[]);
+  const approved={...draft,status:'approved',revision:3};
+  assert.deepEqual(store.choices(approved,{post:draft.id,revision:3,state:'sent',manual:false}),[]);
+  store.finish(ticket);
 }
 assert.equal(storage.size,0);
 delete globalThis.localStorage;

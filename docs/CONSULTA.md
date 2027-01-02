@@ -116,8 +116,9 @@ O arquivo público fica em **Mais → No Instagram**. Se escolheu **Manter sem m
 
 - **Entre novamente.** Se a sessão venceu antes do registro, o pedido não saiu. Volte à mesma conta.
 - **Pedido sem confirmação.** Confira o histórico e o perfil. Não repita o pedido.
-- **Outra aba registrou primeiro.** Compare as marcas desta aba com a outra lista antes de salvar. A Central mantém as marcas na tela e avisa que ficaram sem salvar.
-- **Fichas só no aparelho.** Na mesma conta e no mesmo navegador, abra a mesma revisão da pauta. Confira a tentativa pelo horário, inclusive os segundos, e pelo total de fichas. Recuperar muda só a lista na tela. Toque em **Salvar no arquivo** e aguarde a confirmação de que o site gravou as fichas. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
+- **Outra aba registrou primeiro.** Compare as marcas desta aba com a lista do arquivo antes de salvar.
+- **Fichas só no aparelho.** Na mesma conta e no mesmo navegador, reabra a mesma revisão da pauta, mesmo após falha ou sem resposta. **Recuperar seleção de fichas** muda só a tela. **Descartar seleção guardada** remove só a cópia escolhida, após confirmação. Para corrigir um post já registrado, confira o link e as fichas e toque em **Salvar no arquivo**. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
+- **Seleção diferente antes de registrar ou publicar.** Na pergunta extra, **Cancelar** permite conferir e recuperar a cópia. **OK** mantém as marcas atuais e leva à confirmação normal. Nunca repita um envio incerto.
 
 Quando os dois nomes aparecerem no Instagram, abra a pauta em **Publicados**, selecione **Colaboração confirmada** e toque em **Atualizar colaboração no histórico**. Esse ajuste só altera o registro interno. Em **Acessos ao site → Publicações no Instagram**, cada post entra uma vez, na data do envio direto ou do registro manual em Brasília. Os totais separam publicações manuais e pelo site. O aceite não é verificado automaticamente.
 

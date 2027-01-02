@@ -611,7 +611,7 @@ for(const [mode,failure] of lostCases){
       await click('#ig-manual');
       await until("document.querySelector('#ia-editor [role=status]')?.textContent.includes('desta aba')");
       assert.deepEqual(await inspect("document.querySelector('#ia-editor').selected()"),['mesa']);
-      assert.deepEqual(await inspect(tickets),[['test']]);
+      assert.deepEqual(await inspect(tickets+'.flat().sort()'),['mesa','test']);
     }else await inspect("window.noHistory=false;window.dispatchEvent(new Event('online'))");
   }
   await until("document.querySelector('#ia-editor')?.textContent.includes('Recuperar seleção de fichas')");
@@ -620,12 +620,93 @@ for(const [mode,failure] of lostCases){
   await inspect("[...document.querySelectorAll('#ia-editor button')].find(b=>b.textContent.startsWith('Recuperar seleção de fichas')).click()");
   assert.deepEqual(await inspect("[document.querySelector('#ia-editor').selected(),!!window.indexChange]"),[['test'],false]);
   await click('#ia-editor > button');
+  if(failure==='offlineManual'){
+    await until("window.indexChange?.ids?.includes('test')&&document.querySelectorAll('#ia-editor [data-discard]').length===1");
+    assert.deepEqual(await inspect(tickets),[['mesa']]);
+    await click('#ia-editor [data-discard]');
+    assert.deepEqual(await inspect("document.querySelector('#ia-editor').selected()"),['test']);
+  }
   await until("window.indexChange?.ids?.includes('test')&&!Object.keys(localStorage).some(k=>k.startsWith('ug:ig-start:'))");
   assert.ok(await inspect("document.querySelector('#ig-message').textContent.includes('Fichas salvas no arquivo')&&!document.querySelector('#ia-editor').hasEdits()"));
   assert.deepEqual(await inspect('window.igActions'),mode==='manual'?['manual']:['status','queue']);
 }
 console.log('Respostas perdidas do registro e da fila, histórico indisponível e recusa da segunda aba · recuperação explícita sem reenvio OK');
 if(process.argv[4]!=='auditoria'){
+  async function answerPrompts(button,...answers){
+    await inspect(`window.prompts=[];window.confirm=message=>{prompts.push(message);return ${JSON.stringify(answers)}[prompts.length-1]??false};true`);
+    await click(button);
+    const messages=await inspect('prompts');
+    assert.equal(messages.length,answers.length,button);
+    return messages;
+  }
+  async function checkLocalPicks(ids,copies){
+    assert.deepEqual(await inspect(`[document.querySelector('#ia-editor').selected(),${tickets},window.igActions||[],!!window.sent,!!window.indexChange]`),
+      [ids,copies,[],false,false]);
+  }
+  for(const mode of ['manual','queue']){
+    const button=mode==='manual'?'#ig-manual':'#ig-send';
+    await openApprovedPost('interrupted='+mode);
+    await pickRelatedWork('Teste de leitura');
+    // A conexão cai depois de guardar a seleção, antes de o serviço receber o pedido.
+    await inspect(`const service=window.fetch;window.fetch=async(url,opts)=>{
+      if(String(url).endsWith('/functions/v1/ug-instagram')&&JSON.parse(opts.body).action==='${mode}'){
+        window.interrupted=(window.interrupted||0)+1;window.copiesAtRequest=${tickets};
+        throw Error('Conexão interrompida');
+      }
+      return service(url,opts);
+    };true`);
+    await click(button);
+    await until("!!window.interrupted&&!document.querySelector('#ig-manual').disabled&&!document.querySelector('#ia-editor').hasEdits()");
+    assert.deepEqual(await inspect('[window.interrupted,window.copiesAtRequest,window.igActions||[],!!window.sent,!!window.indexChange]'),
+      [1,[['test']],mode==='manual'?[]:['status'],false,false]);
+    await answerPrompts('#ce-back');
+    await until("location.hash==='#divulgacao'&&!document.querySelector('#ce-library').hidden");
+    await openApprovedPost('reopen='+mode);
+    assert.ok(await inspect("!!document.querySelector('#ia-editor [data-recover]')"));
+    await checkLocalPicks([],[['test']]);
+    await pickRelatedWork('Tabuleiro');
+    const [warning]=await answerPrompts(button,false);
+    assert.match(warning,/seleção guardada/i);
+    assert.ok(await inspect("document.querySelector('#ia-editor').open&&!document.querySelector('#ce-options').hidden"));
+    await checkLocalPicks(['mesa'],[['test']]);
+    const [review,normal]=await answerPrompts(button,true,false);
+    assert.match(review,/seleção guardada/i);
+    assert.match(normal,/Alarme de envio/);
+    await checkLocalPicks(['mesa'],[['test']]);
+    await answerPrompts('#ia-editor [data-recover]',false);
+    await checkLocalPicks(['mesa'],[['test']]);
+    await answerPrompts('#ia-editor [data-recover]',true);
+    await checkLocalPicks(['test'],[['test']]);
+    assert.deepEqual(await answerPrompts(button,false),[normal]);
+    await checkLocalPicks(['test'],[['test']]);
+    await openApprovedPost('discard='+mode);
+    await pickRelatedWork('Tabuleiro');
+    await answerPrompts('#ia-editor [data-discard]',false);
+    await checkLocalPicks(['mesa'],[['test']]);
+    await answerPrompts('#ia-editor [data-discard]',true);
+    await checkLocalPicks(['mesa'],[]);
+    assert.ok(await inspect("!document.querySelector('#ia-editor [data-recover],#ia-editor [data-discard]')"));
+  }
+  console.log('Registro e fila interrompidos sem histórico · revisão, recuperação e descarte sem envio nem gravação OK');
+  await openApprovedPost('discardLive=1');
+  await pickRelatedWork('Teste de leitura');
+  await inspect("const service=window.fetch;window.fetch=(u,o)=>String(u).endsWith('/functions/v1/ug-instagram')?Promise.reject(Error('Sem rede')):service(u,o);true");
+  await click('#ig-manual');
+  await until("!!document.querySelector('#ia-editor [data-discard]')&&!document.querySelector('#ia-editor').hasEdits()");
+  await click('#ia-editor [data-discard]');
+  assert.ok(await inspect("document.querySelector('#ia-editor').hasEdits()"));
+  await checkLocalPicks(['test'],[]);
+  await openApprovedPost('archivedConflict=1');
+  await pickRelatedWork('Tabuleiro');
+  await inspect(`window.otherTab={post:'teste-publicar',revision:2,state:'sent',manual:true,updated:'2026-12-21',due:'2026-12-21',
+    link:'https://www.instagram.com/p/Test178/',index_version:1,index_ids:['test']}`);
+  await click('#ig-manual');
+  await until("document.querySelector('#ia-editor [data-archived]')?.textContent.includes('Teste de leitura')");
+  assert.deepEqual(await inspect("[document.querySelector('#ia-editor').selected(),window.sent.index_ids,window.igActions,!!window.indexChange]"),
+    [['mesa'],['test'],['manual'],false]);
+  assert.deepEqual(await inspect(tickets),[['mesa']]);
+  await click('#ia-editor [data-discard]');
+  console.log('Registro em outra aba · fichas salvas e marcas locais disponíveis para comparação OK');
   for(const issue of ['empty','partial','full']){
     await openApprovedPost('version='+issue);
     await pickRelatedWork('Teste de leitura');

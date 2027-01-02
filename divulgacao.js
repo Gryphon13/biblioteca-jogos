@@ -1,4 +1,4 @@
-import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug179';
+import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug180';
 import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug175';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
@@ -388,7 +388,7 @@ export async function mountStudio(root,ctx){
     return next;
   };
   async function instagram(body){
-    if(!await app.ensureSession()||!active())throw Object.assign(Error('Entre novamente.'),{status:401});
+    if(!await app.ensureSession()||!active())throw Object.assign(Error('Entre novamente.'),{status:401,beforeRequest:true});
     return app.api('/functions/v1/ug-instagram',{method:'POST',body:JSON.stringify(body)});
   }
   const collabLabels={solo:'Só @universo.gryphon',pending:'Convite pendente',confirmed:'Colaboração confirmada'};
@@ -405,14 +405,46 @@ export async function mountStudio(root,ctx){
     try{return !dirty&&!loadingPhotos&&!coverError?thumbnail(current.content,coverPictures,customImage):null}
     catch{return null}
   }
+  function openSelections(){
+    const node=$('#ia-editor');
+    if(!node||node.hidden)return;
+    $('#ce-options').hidden=false;node.open=true;refreshEditor();
+    (node.querySelector('[data-recover]')||node.querySelector('summary')).focus();
+  }
+  function checkSelections(ids){
+    const options=links.choices(current,jobFor(current.id));
+    if(!options.some(t=>JSON.stringify(t.ids)!==JSON.stringify(ids)))return true;
+    if(confirm('Há uma seleção guardada diferente das fichas desta tela. Confira o histórico e o perfil para evitar repetir o envio. Cancelar abre as seleções para conferir ou recuperar. OK mantém as fichas da tela e avança para a confirmação.'))return true;
+    prepareIndex(jobFor(current.id));openSelections();return false;
+  }
   function prepareIndex(j){
     const node=$('#ia-editor');
     if(!node)return;
     const sent=j?.state==='sent',c=current.content;
-    node.hidden=story||!historyReady||(sent?(j.revision!==current.revision||current.status!=='approved'):locked(current.id));
+    const options=links.choices(current,j);
+    const frozen=!historyReady||locked(current.id);
+    node.hidden=story||(sent?(!historyReady||j.revision!==current.revision||current.status!=='approved'):frozen&&!options.length);
+    const shortcut=$('#ia-choices');
+    shortcut.hidden=mode!=='feed'||node.hidden||!options.length;
+    shortcut.textContent='Ver seleções guardadas ('+options.length+')';
+    shortcut.onclick=openSelections;
     if(node.hidden||(sent&&busy))return;
+    function renderChoices(){
+      node.showCopies(options.map(t=>({...t,time:t.at?attemptTime(t.at):'horário indisponível'})),!sent&&frozen,(option,discard)=>{
+        if(!active()||busy||!node.isConnected)return false;
+        const available=links.choices(current,jobFor(current.id)).some(t=>t.key===option.key);
+        if(!available||discard&&!links.discard(option)){
+          app.toast('Não consegui acessar essa cópia. Confira as seleções disponíveis.');
+          prepareIndex(jobFor(current.id));return false;
+        }
+        if(discard)prepareIndex(jobFor(current.id));
+        return true;
+      });
+    }
     if(node.dataset.mode===(sent?'sent':'new')){
+      if(sent&&j.index_version&&!j.index_review)node.compareSaved?.(j.index_ids);
       if(sent&&missingThumbs)node.updateThumbnail?.(missingThumbs.has(j.post),j.index_waived);
+      renderChoices();
       return;
     }
     // A releitura pode trazer um registro feito por outra aba. Conserve
@@ -422,15 +454,14 @@ export async function mountStudio(root,ctx){
     const target=current;
     const review=sent&&(!j.index_version||j.index_review);
     const recovered=sent?links.recover(j):null;
-    const candidates=review&&!recovered?links.candidates(j):[];
     // Se os relógios divergirem, não invente uma correspondência. Preserve a
     // escolha que ainda está aberta, sem importá-la em outra aba ou revisão.
-    const unmatched=review&&!recovered&&node.awaiting&&!candidates.some(t=>t.key===node.awaiting);
-    const local=wasChoosing&&(node.hasEdits?.()||unmatched)?node.selected():null;
+    const unmatched=review&&!recovered&&node.awaiting&&!options.some(t=>t.key===node.awaiting&&t.matched);
+    const local=wasChoosing&&(node.hasEdits?.()||unmatched||node.awaiting&&!review)?node.selected():null;
     delete node.awaiting;
     const job=sent?{link:j.link,ids:review?recovered:j.index_ids,recovered:!!recovered,review,
       volatile:!!recovered&&!links.persisted(j,recovered),
-      candidates:candidates.map(t=>({ids:t.ids,time:attemptTime(t.at)})),
+      saved:review?null:j.index_ids,
       missing:missingThumbs?.has(j.post)||j.hasPhoto===false||!!j.index_waived,waived:j.index_waived}:null;
     let previous=j?.index_version||0;
     node.selected=indexEditor(node,ctx,c,job,async(ids,url,photoOnly,waive)=>{
@@ -459,8 +490,7 @@ export async function mountStudio(root,ctx){
       previous=version;
       if(!photoOnly){
         job.review=false;
-        links.clear(j);
-        candidates.forEach(links.finish);
+        links.resolved(j,ids);
         if(active()&&target===current){
           $('#ia-local')?.remove();
           $('#ig-message').textContent='Fichas salvas no arquivo. Nenhum envio ao Instagram.';
@@ -482,25 +512,25 @@ export async function mountStudio(root,ctx){
         editor.markArchive?.();
       }
     },sent?local:editor.pendingPicks);
+    renderChoices();
     if(local&&node.hasEdits?.())$('#ig-message').textContent+=' Mantive as escolhas desta aba. Confira as fichas antes de salvar no arquivo.';
     editor.pendingPicks=null;
   }
   async function indexRegistered(item,rev,ids,photo,ticket,attempt=null){
     const pending={post:item,revision:rev,due:attempt,manual:!attempt};
-    const stored=links.remember(pending,ids);
+    links.remember(pending,ids,ticket);
     const form=$('#ia-editor');
-    if(stored)links.finish(ticket);
     try{
       if(!attempt){
         const [manual]=await request('ug_envios?select=due&manual=eq.true&post=eq.'+encodeURIComponent(item)+'&revision=eq.'+rev);
         if(!manual?.due)throw Error();
         attempt=pending.due=manual.due;
-        links.remember(pending,ids);
+        links.remember(pending,ids,ticket);
       }
       const version=await request('rpc/ug_index_instagram','POST',{item,rev,previous:0,permalink:null,ids,photo,attempt});
       if(version!==1)throw Error('Gravação sem confirmação.');
-      links.clear(pending);
       links.finish(ticket);
+      links.resolved(pending,ids);
       form?.markSaved?.(ids);
       if(active()&&current?.id===item)$('#ia-local')?.remove();
       const live=jobFor(item);
@@ -512,7 +542,7 @@ export async function mountStudio(root,ctx){
       return ' Fichas salvas no arquivo.'+(photo?'':' Confira a miniatura em No Instagram.');
     }catch{
       const safe=links.persisted(pending,ids)||links.stored(ticket.key,ids);
-      if(safe)form?.markSaved?.(ids);
+      if(safe)form?.markSaved?.(ids,picks=>links.persisted(pending,picks)||links.stored(ticket.key,picks));
       return ' Confira as fichas em No Instagram. '+selectionNotice(safe,ids);
     }
   }
@@ -537,12 +567,13 @@ export async function mountStudio(root,ctx){
     // A função também devolve 400 se perdeu a resposta do banco após gravar.
     const unknown=error.status===400&&error.message==='Não foi possível concluir a operação. Confira o histórico.';
     if(!unknown&&error.status>=400&&error.status<500&&error.status!==408){
-      links.finish(ticket);
+      if(error.beforeRequest)links.finish(ticket);
+      else links.refused(ticket);
       return error.message;
     }
     const safe=links.stored(ticket.key,ids);
     form.awaiting=ticket.key;
-    if(safe)form.markSaved?.(ids);
+    if(safe)form.markSaved?.(ids,picks=>links.stored(ticket.key,picks));
     return 'Pedido sem confirmação. Confira o histórico e o perfil antes de continuar. '+selectionNotice(safe,ids);
   }
   function renderCheck(j){
@@ -852,14 +883,14 @@ export async function mountStudio(root,ctx){
     }
     const collaboration=$('#ig-actual').value;
     const form=$('#ia-editor'),ids=form.selected?.()||[],photo=coverForIndex();
-    if(tooManyWorks(ids))return;
+    if(tooManyWorks(ids)||!checkSelections(ids))return;
     if(!confirm('Você já publicou “'+content.headline+'” no Instagram? '+collabLabels[collaboration]+'. O registro bloqueará novos envios desta pauta.'+(link&&(!content.grifoId||current.status==='approved')?' O post aparecerá no arquivo público No Instagram.':'')))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;controls();
     const msg=$('#ig-message');
     msg.textContent='Registrando no histórico…';
     const skipIndex=content.grifoId&&current.status!=='approved';
     const ticket=skipIndex?null:links.start({post:id,revision:revision+(current.status==='draft'?1:0),
-      manual:true,link,due:jobFor(id)?.due},ids);
+      from:revision,manual:true,link,due:jobFor(id)?.due},ids);
     try{
       const result=await instagram({action,id,revision,link,collaboration});
       if(!Number.isInteger(result?.revision)||result.revision<1)throw Error('Confira o histórico.');
@@ -889,11 +920,12 @@ export async function mountStudio(root,ctx){
       if([content.until,...content.items.map(i=>i.until)].some(v=>v&&Date.parse(v)<=Date.now()))return app.toast('A promoção termina antes deste horário.');
     }
     if(!cancel&&(content.delivery!=='automatic'||current.status!=='approved'))return;
-    if(!cancel&&tooManyWorks($('#ia-editor').selected?.()))return;
+    const form=$('#ia-editor'),ids=form.selected?.()||[];
+    if(!cancel&&(tooManyWorks(ids)||!checkSelections(ids)))return;
     if(!confirm(cancel?'Cancelar o envio agendado?':`Publicar “${content.headline}” com ${pictures.length+1} ${pictures.length?'imagens':'imagem'} no feed de @universo.gryphon agora${content.inviteProfessional===true?', convidando @fabiosouza.psi como colaborador':', sem colaboração'}?`))return;
     busy=true;select.disabled=true;if($('fieldset'))$('fieldset').disabled=true;
     const msg=$('#ig-message');msg.textContent=cancel?'Cancelando…':'Conferindo o perfil e preparando o envio…';
-    const form=$('#ia-editor'),ids=form.selected?.()||[],photo=cancel?null:coverForIndex();
+    const photo=cancel?null:coverForIndex();
     let notice='',ticket;
     try{
       if(cancel)await instagram({action:'cancel',id,revision,attempt:jobFor(id)?.due});
@@ -1242,7 +1274,9 @@ export async function mountStudio(root,ctx){
       editing=true;refreshEditor();$('#ce-music').open=true;
       $('[data-music=title]').focus();
     };
-    header.append(trackWarning,$('#studio-alert'),$('#ig-message'));
+    const choices=document.createElement('button');
+    choices.type='button';choices.id='ia-choices';choices.className='ug-link';choices.hidden=true;
+    header.append(trackWarning,$('#studio-alert'),$('#ig-message'),choices);
     header.insertAdjacentHTML('beforeend','<section id="ig-check" aria-label="Conferir publicação" hidden></section>');
     const warning=document.createElement('p');
     warning.id='ce-link-warning';warning.setAttribute('role','status');

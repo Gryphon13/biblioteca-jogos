@@ -199,6 +199,12 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 |---|---|---|
 | UG-060 | Em 01/01/2027, Fábio aprovou os ajustes da auditoria da ug178. Complementa UG-058 e UG-059. Distinguir sessão vencida antes do pedido, resposta perdida, seleção só no aparelho e fichas salvas no arquivo. Se outra aba registrar primeiro, preservar as marcas desta aba e avisar que ficaram sem salvar. | Evitar reenvio e perda de escolhas. Conferir opções do mesmo minuto pelos segundos e pelo total de fichas. Após perder a resposta, dispensar a pergunta de descarte só para a seleção exata guardada no navegador. Recuperar sem gravar automaticamente. Remover cópias provisórias apenas quando comprovadamente inúteis, sem prazo de expiração. Simular registro manual e fila com 60 e 61 fichas. |
 
+## Recuperação das fichas na ug180
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-061 | Em 02/01/2027, Fábio aprovou ampliar a recuperação das fichas na Central. Complementa UG-058 a UG-060. Na mesma conta, pauta, revisão e navegador, permitir recuperar a seleção mesmo sem recibo ou após falha. Com relógios distantes mais de dois minutos, oferecer apenas a escolha local, sem associá-la à tentativa. Recuperar muda só a tela e mantém os bloqueios de envio. | Preservar escolhas sem duplicar um post. Em duas abas, comparar as marcas com a lista do arquivo. Testar a pergunta extra antes de registrar ou entrar na fila com fichas diferentes. Retirar só a cópia cuja gravação foi comprovada, cujo descarte foi confirmado ou cuja revisão foi superada. Conferir que descartar não altera as marcas nem o post. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

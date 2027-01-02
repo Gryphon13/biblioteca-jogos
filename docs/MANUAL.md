@@ -260,7 +260,9 @@ As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manute
 
 **Faltou a resposta ao registrar ou publicar?** O pedido pode ter chegado. Não repita o registro nem o envio. Confira o **Histórico de envios** e o perfil do Instagram. Se o envio estiver em andamento, aguarde. Se estiver **A conferir**, siga os passos acima.
 
-**Outra aba registrou primeiro?** As fichas que você marcou nesta aba continuam na tela. O aviso indica que essas marcas ficaram sem salvar. Compare as duas listas antes de escolher qual deve ficar no arquivo. Se quiser sair, anote as diferenças antes de fechar a aba.
+**Outra aba registrou primeiro?** Compare a lista do arquivo com as fichas marcadas nesta aba. As marcas desta aba continuam na tela, ainda sem salvar. Anote as diferenças antes de sair.
+
+**A Central avisou que há uma seleção diferente?** Ao tocar em **Já publiquei no Instagram** ou **Publicar agora**, você pode ver uma pergunta extra. Escolha **Cancelar** para conferir e, se quiser, recuperar a seleção guardada. **OK** mantém as marcas da tela e abre a confirmação normal. Na dúvida, cancele. Nunca repita um envio incerto.
 
 **Onde ficaram as fichas?**
 
@@ -268,12 +270,19 @@ As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manute
 - **Sem cópia no aparelho.** Se a Central avisar que não conseguiu guardar a seleção, abra **Ver fichas desta aba** e anote os nomes antes de sair. A lista fica disponível mesmo sem acesso ao histórico. Ao recarregar a página, você pode perder essas marcas.
 - **Salvas no arquivo.** O site confirmou os vínculos. Se o envio ainda estiver em andamento, acompanhe o histórico até a confirmação do post.
 
+**Como recuperar uma seleção guardada?**
+
+1. No mesmo navegador e com a mesma conta, reabra a mesma revisão da pauta. Não limpe os dados do navegador. A seleção pode estar lá mesmo que o pedido tenha falhado ou ficado sem resposta.
+2. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira os nomes, o total de fichas e o horário com os segundos. Se o relógio do aparelho estiver adiantado ou atrasado mais de dois minutos, a Central não associa a cópia à tentativa. Confira você mesmo a que post ela pertence.
+3. Toque em **Recuperar seleção de fichas** e confirme para trocar só as marcas da tela. Cancelar mantém as marcas atuais. Recuperar não salva, não publica e não libera outro envio se houver um pendente.
+
+Para remover uma cópia, escolha **Descartar seleção guardada** e confirme. Só essa cópia sai do navegador. As outras cópias, as marcas da tela e o post continuam como estavam.
+
 **Apareceu “conferir fichas”?**
 
-1. Depois de confirmar o registro no histórico, reabra a mesma revisão da pauta na mesma conta e no mesmo navegador. Não limpe os dados do navegador.
-2. Se aparecer **Recuperar seleção de fichas**, compare o post e o horário com o histórico. Se houver mais de uma opção, confira também os segundos, o total de fichas e os nomes. Confirmar substitui apenas a lista na tela. Cancelar mantém as marcas atuais. Na dúvida, deixe a seleção sem salvar e [peça ajuda](#se-algo-der-errado).
-3. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira o link e as obras. Se faltar o endereço, cole o link do post ou Reel. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo.
-4. Toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Aguarde a confirmação. Mudar só a imagem mantém o aviso das fichas.
+1. Depois de confirmar o registro no histórico, confira o link e as obras em **No Instagram · fichas relacionadas**. Se faltar o endereço, cole o link do post ou Reel.
+2. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo. Na dúvida, deixe a seleção sem salvar e [peça ajuda](#se-algo-der-errado).
+3. Toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Aguarde a confirmação. Mudar só a imagem mantém o aviso das fichas.
 
 **A imagem está errada ou faltando?** Abra a pauta em **Publicados → Feed → ••• → No Instagram · fichas relacionadas**.
 
