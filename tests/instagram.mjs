@@ -78,9 +78,41 @@ for(const manual of [true,false]){
   assert.deepEqual(reload.candidates(sent).flatMap(t=>t.ids).sort(),['a','b']);
   localStorage.setItem=set;
   reload.finish(first);reload.finish(second);
-  reload.start(j,['b']);
-  reload.candidates({...sent,state:'failed'});
-  assert.equal(reload.candidates(sent).length,0);
+  const pending=reload.start(j,['b']);
+  for(const state of ['failed','canceled','queued','sending','uncertain']){
+    reload.observe([{...sent,state,due:new Date(Date.now()-55000).toISOString()}]);
+    assert.ok(reload.stored(pending.key,['b']));
+    assert.ok(!reload.stored(pending.key,['a']));
+  }
+  assert.deepEqual(reload.candidates(sent).map(c=>c.ids),[['b']]);
+  reload.finish(pending);
+}
+assert.equal(storage.size,0);
+// Uma tentativa que nem chegou ao servidor não deixa recibo. A falta de
+// resposta e o tempo decorrido não autorizam apagar escolhas recuperáveis.
+for(const manual of [true,false]){
+  const mine=pendingLinks('dono'),other=pendingLinks('outra');
+  const j={post:'game:a',revision:3,manual};
+  const lost=mine.start(j,[]),foreign=other.start(j,['outra']);
+  const newer=mine.start({...j,revision:4},['nova']);
+  const saved=[{id:j.post,revision:4}];
+  const has=t=>storage.has(t.key);
+  const sent={...j,state:'sent',due:new Date(Date.now()+300000).toISOString()};
+  mine.observe([],[]);
+  mine.observe([],[{id:j.post,revision:3}]);
+  assert.ok(has(lost)&&has(foreign)&&has(newer));
+  for(const state of ['queued','running','sending','uncertain','sent']){
+    mine.observe([{...sent,state}],saved);
+    assert.ok(has(lost));
+  }
+  mine.observe([{...sent,index_version:1,index_review:true}],saved);
+  assert.ok(has(lost));
+  mine.observe([{...sent,index_version:2,index_review:false}],saved);
+  assert.ok(!has(lost)&&has(foreign)&&has(newer));
+  const abandoned=mine.start(j,['antiga']);
+  mine.observe([],saved);
+  assert.ok(!has(abandoned)&&has(foreign)&&has(newer));
+  other.finish(foreign);mine.finish(newer);
 }
 assert.equal(storage.size,0);
 delete globalThis.localStorage;

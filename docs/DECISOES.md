@@ -193,6 +193,12 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 |---|---|---|
 | UG-059 | Em 01/01/2027, Fábio aprovou os ajustes da auditoria da ug177. Complementa UG-012 e UG-058. Proteger a seleção de fichas no navegador antes do registro manual ou da entrada na fila. Se a resposta se perder, conferir a tentativa antes de salvar, sem reenviar. Oferecer **Manter sem miniatura** assim que a falta da imagem for confirmada. | Evitar perder escolhas ou repetir um envio. Simular as duas perdas de resposta e a saída após gravar as fichas. Distinguir obra de origem retirada de ficha relacionada. Conferir cópia do WhatsApp sem depender do histórico, rolagem e foco na busca, limite de 60 fichas, capa própria e ranking de imagem única. |
 
+## Seleção de fichas na ug179
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-060 | Em 01/01/2027, Fábio aprovou os ajustes da auditoria da ug178. Complementa UG-058 e UG-059. Distinguir sessão vencida antes do pedido, resposta perdida, seleção só no aparelho e fichas salvas no arquivo. Se outra aba registrar primeiro, preservar as marcas desta aba e avisar que ficaram sem salvar. | Evitar reenvio e perda de escolhas. Conferir opções do mesmo minuto pelos segundos e pelo total de fichas. Após perder a resposta, dispensar a pergunta de descarte só para a seleção exata guardada no navegador. Recuperar sem gravar automaticamente. Remover cópias provisórias apenas quando comprovadamente inúteis, sem prazo de expiração. Simular registro manual e fila com 60 e 61 fichas. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

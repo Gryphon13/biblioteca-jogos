@@ -256,12 +256,22 @@ As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manute
 
 **Como saber se há algo a corrigir?** Em **Curadoria → Central editorial**, abra **No Instagram · pendências** perto da lista. Os avisos amarelos indicam o motivo. Toque no título da pauta.
 
-**Faltou a resposta ao registrar ou publicar?** O pedido pode ter chegado. Não repita o registro nem o envio. Confira o **Histórico de envios** e o perfil do Instagram. Se o envio estiver em andamento, aguarde. Se estiver **A conferir**, siga os passos acima. A Central tenta guardar a seleção de fichas no navegador antes do pedido. Essa cópia não confirma a publicação.
+**Apareceu “Entre novamente” ao tentar registrar?** Se a sessão venceu antes do pedido, ele não saiu desta aba. Entre de novo na mesma conta e confira as fichas antes de continuar.
+
+**Faltou a resposta ao registrar ou publicar?** O pedido pode ter chegado. Não repita o registro nem o envio. Confira o **Histórico de envios** e o perfil do Instagram. Se o envio estiver em andamento, aguarde. Se estiver **A conferir**, siga os passos acima.
+
+**Outra aba registrou primeiro?** As fichas que você marcou nesta aba continuam na tela. O aviso indica que essas marcas ficaram sem salvar. Compare as duas listas antes de escolher qual deve ficar no arquivo. Se quiser sair, anote as diferenças antes de fechar a aba.
+
+**Onde ficaram as fichas?**
+
+- **Só neste aparelho.** Antes do pedido, a Central tenta guardar a seleção neste navegador. Se guardou as mesmas fichas que estão na tela, você pode sair sem ver a pergunta sobre descarte. Essa cópia não confirma a publicação nem a gravação das fichas no site.
+- **Sem cópia no aparelho.** Se a Central avisar que não conseguiu guardar a seleção, abra **Ver fichas desta aba** e anote os nomes antes de sair. A lista fica disponível mesmo sem acesso ao histórico. Ao recarregar a página, você pode perder essas marcas.
+- **Salvas no arquivo.** O site confirmou os vínculos. Se o envio ainda estiver em andamento, acompanhe o histórico até a confirmação do post.
 
 **Apareceu “conferir fichas”?**
 
-1. Se aparecer **Não foi possível guardar a seleção neste aparelho**, anote os nomes das obras antes de sair.
-2. Depois de confirmar o registro no histórico, reabra a mesma revisão da pauta na mesma conta e no mesmo navegador. Não limpe os dados do navegador. Se aparecer **Recuperar seleção de fichas**, toque no botão e compare o horário e o post com o histórico antes de confirmar a substituição. Se o botão não aparecer e as fichas estiverem faltando, marque-as de novo. Na dúvida, deixe a seleção sem salvar e [peça ajuda](#se-algo-der-errado).
+1. Depois de confirmar o registro no histórico, reabra a mesma revisão da pauta na mesma conta e no mesmo navegador. Não limpe os dados do navegador.
+2. Se aparecer **Recuperar seleção de fichas**, compare o post e o horário com o histórico. Se houver mais de uma opção, confira também os segundos, o total de fichas e os nomes. Confirmar substitui apenas a lista na tela. Cancelar mantém as marcas atuais. Na dúvida, deixe a seleção sem salvar e [peça ajuda](#se-algo-der-errado).
 3. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira o link e as obras. Se faltar o endereço, cole o link do post ou Reel. Se uma ficha nova saiu do ar, retire-a da seleção ou espere que volte. Se faltar algum nome, marque-o de novo.
 4. Toque em **Salvar no arquivo**, mesmo se quiser deixar a lista vazia. Aguarde a confirmação. Mudar só a imagem mantém o aviso das fichas.
 

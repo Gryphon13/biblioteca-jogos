@@ -112,7 +112,12 @@ Para usar música, escolha **Com trilha sonora · iPhone**. No Instagram, adicio
 
 **Envio a conferir** — Na Central, abra o aviso vermelho e confira o perfil no Instagram. No Feed, registre o link se o post apareceu, mesmo que o Grifo nosso tenha mudado durante o envio. Se não apareceu, confira novamente dez minutos após a última mudança do envio e só então confirme o cancelamento. Se a conexão cair, aguarde a nova consulta automática ao histórico antes de agir. [Passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
 
-O arquivo público fica em **Mais → No Instagram**. Se faltar a resposta do registro manual ou do envio pelo site, confira o histórico e o perfil antes de agir. Não repita o pedido. Se faltar gravar as fichas, reabra a mesma revisão da pauta no mesmo navegador e conta. Confira se a seleção recuperada corresponde à tentativa e toque em **Salvar no arquivo**. Se escolheu **Manter sem miniatura**, só **Atualizar miniatura** acrescenta uma imagem. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
+O arquivo público fica em **Mais → No Instagram**. Se escolheu **Manter sem miniatura**, só **Atualizar miniatura** acrescenta uma imagem.
+
+- **Entre novamente.** Se a sessão venceu antes do registro, o pedido não saiu. Volte à mesma conta.
+- **Pedido sem confirmação.** Confira o histórico e o perfil. Não repita o pedido.
+- **Outra aba registrou primeiro.** Compare as marcas desta aba com a outra lista antes de salvar. A Central mantém as marcas na tela e avisa que ficaram sem salvar.
+- **Fichas só no aparelho.** Na mesma conta e no mesmo navegador, abra a mesma revisão da pauta. Confira a tentativa pelo horário, inclusive os segundos, e pelo total de fichas. Recuperar muda só a lista na tela. Toque em **Salvar no arquivo** e aguarde a confirmação de que o site gravou as fichas. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
 
 Quando os dois nomes aparecerem no Instagram, abra a pauta em **Publicados**, selecione **Colaboração confirmada** e toque em **Atualizar colaboração no histórico**. Esse ajuste só altera o registro interno. Em **Acessos ao site → Publicações no Instagram**, cada post entra uma vez, na data do envio direto ou do registro manual em Brasília. Os totais separam publicações manuais e pelo site. O aceite não é verificado automaticamente.
 

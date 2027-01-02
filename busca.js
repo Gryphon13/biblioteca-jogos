@@ -1,4 +1,4 @@
-import {terms,deal} from './instagram.js?v=ug178';
+import {terms,deal} from './instagram.js?v=ug179';
 import {trackDialog} from './edicao.js?v=ug170';
 
 const fold=value=>String(value??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();

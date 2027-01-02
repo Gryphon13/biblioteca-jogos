@@ -143,9 +143,22 @@ export function pendingLinks(owner){
   const provisional=j=>'ug:ig-start:'+JSON.stringify([owner,j.post,j.revision,!!j.manual]);
   const code=url=>postLink(url)?.split?.('/')[4]||null;
   function tickets(){
-    const keys=new Set(memory.keys());
+    const keys=new Set([...memory.keys()].filter(k=>k.startsWith('ug:ig-start:')));
     try{for(const k of Object.keys(localStorage))if(k.startsWith('ug:ig-start:'))keys.add(k)}catch{}
     return [...keys];
+  }
+  function obsolete(k,posts,jobs){
+    // A hora do aparelho e a ausência de um recibo não provam abandono.
+    // Só a mesma conta pode encerrar cópias de uma revisão superada ou
+    // de um post já confirmado com as fichas conferidas, inclusive sem fichas.
+    let identity;
+    try{identity=JSON.parse(k.slice('ug:ig-start:'.length,k.lastIndexOf(':')))}catch{return false}
+    if(!Array.isArray(identity)||identity.length!==4||identity[0]!==owner)return false;
+    const [,post,revision]=identity;
+    if(!Number.isInteger(revision))return false;
+    const j=jobs.get(post);
+    if(j?.state==='sent'&&j.revision===revision&&j.index_version>0&&!j.index_review)return true;
+    return posts.get(post)>revision&&(!j||j.revision>revision);
   }
   return {
     start(j,ids){
@@ -156,9 +169,22 @@ export function pendingLinks(owner){
     finish(ticket){
       if(ticket)remove(ticket.key);
     },
-    observe(rows){
+    stored(k,ids){
+      try{
+        const copy=JSON.parse(localStorage.getItem(k));
+        return !!copy&&JSON.stringify(copy.ids)===JSON.stringify(ids);
+      }catch{return false}
+    },
+    persisted(j,ids){
+      return this.stored(key(j),ids);
+    },
+    observe(rows,saved=[]){
+      if(!owner)return;
       const keys=tickets();
-      if(keys.length)for(const row of rows)this.candidates(row,keys);
+      if(!keys.length)return;
+      const posts=new Map(saved.map(p=>[p.id,p.revision])),jobs=new Map(rows.map(j=>[j.post,j]));
+      for(const k of keys)if(obsolete(k,posts,jobs))remove(k);
+      for(const row of rows)this.candidates(row,keys);
     },
     candidates(j,keys=tickets()){
       const found=[];
@@ -172,6 +198,9 @@ export function pendingLinks(owner){
         if(data.due){
           if(data.due!==j.due)continue;
         }else{
+          // Outra aba pode ainda estar lendo a fila ou uma falha anterior.
+          // A proximidade dos horários não identifica essa tentativa.
+          if(j.state!=='sent')continue;
           if(!(Math.abs(Date.parse(j.due)-data.at)<120000)||j.due===data.previous)continue;
           if(j.manual&&code(j.link)!==data.code)continue;
           data.due=j.due;
@@ -249,25 +278,30 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
       skip.hidden=!missing||!!waived;
     };
     node.updateThumbnail(job.missing,job.waived);
-    if(job.recovered)note.textContent='Recuperei as fichas deste aparelho. Confira a seleção e toque em Salvar no arquivo.';
+    if(job.recovered)note.textContent=job.volatile?'A seleção está só nesta aba. Salve no arquivo antes de sair.':
+      'Recuperei a seleção deste aparelho. Confira as fichas e toque em Salvar no arquivo.';
     const snapshot=()=>JSON.stringify([input.value,...selected]);
-    let baseline=snapshot();
-    node.hasEdits=()=>snapshot()!==baseline;
+    let baseline=JSON.stringify([input.value,...new Set(original)]);
+    node.hasEdits=()=>!!job.volatile||snapshot()!==baseline;
     for(const [i,candidate] of (job.candidates||[]).entries()){
       const restore=document.createElement('button');
       const sample=candidate.ids.slice(0,2).map(id=>labels.get(id)||'Ficha indisponível').join(', ')||'Seleção vazia';
       restore.type='button';restore.className='tool';
-      restore.textContent='Recuperar seleção de fichas'+(job.candidates.length>1?
-        ' · Opção '+(i+1)+' · '+candidate.time+' · '+sample+(candidate.ids.length>2?'…':''):'');
-      note.textContent='O pedido ficou sem resposta. Confira o horário e o post antes de recuperar as fichas.';
+      const count=candidate.ids.length+(candidate.ids.length===1?' ficha':' fichas');
+      restore.textContent='Recuperar seleção de fichas · '+candidate.time+' · '+count+(job.candidates.length>1?
+        ' · Opção '+(i+1)+' · '+sample+(candidate.ids.length>2?'…':''):'');
+      note.textContent='Há uma cópia só neste aparelho. Confira o horário e o post antes de recuperar as fichas.';
       note.before(restore);
       restore.onclick=()=>{
-        if(!confirm('Substituir a seleção pelas fichas escolhidas em '+candidate.time+'? Confira se é a mesma publicação. Nada será enviado.'))return;
+        if(!confirm('Substituir a seleção pela de '+candidate.time+' ('+count+')? Confira se é a mesma publicação. Nada será enviado.'))return;
         selected.clear();candidate.ids.forEach(id=>selected.add(id));draw();
         restore.remove();
         note.textContent='Confira as fichas e toque em Salvar no arquivo.';
       };
       (job.buttons??=[]).push(restore);
+    }
+    if(pendingPicks&&node.hasEdits()){
+      note.textContent='O histórico mudou. Mantive as escolhas desta aba. Elas ainda não foram salvas no arquivo. Confira o post e as fichas antes de salvar.';
     }
     submit.onclick=refresh.onclick=skip.onclick=async e=>{
       const waive=e.currentTarget===skip,photoOnly=e.currentTarget!==submit;
@@ -282,13 +316,13 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
         const photo=await save([...selected],url,photoOnly,waive);
         if(photo===true||waive){skip.hidden=true;job.missing=job.waived=!!waive}
         const review=job.review?' Confira as fichas e toque em Salvar no arquivo.':'';
-        if(!photoOnly){input.value=url;baseline=snapshot();job.buttons?.forEach(button=>button.remove())}
+        if(!photoOnly){input.value=url;job.volatile=false;baseline=snapshot();job.buttons?.forEach(button=>button.remove())}
         note.textContent=waive?'Cartão mantido sem miniatura.'+review:
           photoOnly?'Miniatura atualizada. Link e fichas continuam como estavam.'+review:
-          job.waived?'Link e fichas salvos. O cartão continua sem miniatura.':
-          photo==='unavailable'?'Link e fichas salvos. A capa está indisponível. '+(job.missing?'Você pode manter o cartão sem miniatura.':'A imagem anterior foi mantida.'):
-          photo==='stale'?'Link e fichas salvos. Original alterado ou indisponível. '+(job.missing?'O cartão está sem miniatura.':'A imagem anterior foi mantida.'):
-          photo?'Arquivo atualizado. Nenhum envio ao Instagram.':'Link e fichas salvos. Confira a capa e toque em Atualizar miniatura.';
+          'Link e fichas salvos no arquivo. '+(job.waived?'O cartão continua sem miniatura.':
+          photo==='unavailable'?'A capa está indisponível. '+(job.missing?'Você pode manter o cartão sem miniatura.':'A imagem anterior foi mantida.'):
+          photo==='stale'?'Original alterado ou indisponível. '+(job.missing?'O cartão está sem miniatura.':'A imagem anterior foi mantida.'):
+          photo?'Nenhum envio ao Instagram.':'Confira a capa e toque em Atualizar miniatura.');
       }
       catch(e){note.textContent=e.message||'Não foi possível salvar. Confira o arquivo.'}
       finally{fields.forEach(el=>el.disabled=false)}
