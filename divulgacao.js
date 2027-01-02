@@ -1,4 +1,4 @@
-import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug180';
+import {indexEditor,thumbnail,pendingLinks,maxArchiveWorks} from './instagram.js?v=ug181';
 import {mountStory,storyCollection,storyDraft,storyItem,storyEdition} from './story-acervo.js?v=ug175';
 import {comments,continuationWarning,tagHint} from './supabase/functions/ug-instagram/continuacao.js?v=ug165';
 import {navigation,secondary,fitMenu,panelHeader} from './curadoria.js?v=ug171';
@@ -406,15 +406,21 @@ export async function mountStudio(root,ctx){
     catch{return null}
   }
   function openSelections(){
+    if(mode!=='feed')format('feed');
     const node=$('#ia-editor');
     if(!node||node.hidden)return;
     $('#ce-options').hidden=false;node.open=true;refreshEditor();
     (node.querySelector('[data-recover]')||node.querySelector('summary')).focus();
   }
-  function checkSelections(ids){
-    const options=links.choices(current,jobFor(current.id));
-    if(!options.some(t=>JSON.stringify(t.ids)!==JSON.stringify(ids)))return true;
-    if(confirm('Há uma seleção guardada diferente das fichas desta tela. Confira o histórico e o perfil para evitar repetir o envio. Cancelar abre as seleções para conferir ou recuperar. OK mantém as fichas da tela e avança para a confirmação.'))return true;
+  function differentSelection(options,ids){
+    return options.some(t=>JSON.stringify(t.ids)!==JSON.stringify(ids));
+  }
+  function checkSelections(ids,options=links.choices(current,jobFor(current.id)),revision=false){
+    if(!differentSelection(options,ids))return true;
+    const warning=revision?
+      'A nova versão deixará para trás uma seleção de fichas diferente. Cancelar permite conferir e recuperar as fichas sem perder a edição. OK continua sem levar essa seleção para a nova versão.':
+      (options.some(t=>!t.stored)?'Há uma seleção local':'Há uma seleção guardada')+' diferente das fichas desta tela. Confira o histórico e o perfil para evitar repetir o envio. Cancelar abre as seleções para conferir ou recuperar. OK mantém as fichas da tela e avança para a confirmação.';
+    if(confirm(warning))return true;
     prepareIndex(jobFor(current.id));openSelections();return false;
   }
   function prepareIndex(j){
@@ -426,8 +432,17 @@ export async function mountStudio(root,ctx){
     node.hidden=story||(sent?(!historyReady||j.revision!==current.revision||current.status!=='approved'):frozen&&!options.length);
     const shortcut=$('#ia-choices');
     shortcut.hidden=mode!=='feed'||node.hidden||!options.length;
-    shortcut.textContent='Ver seleções guardadas ('+options.length+')';
+    const stored=options.filter(t=>t.stored).length;
+    shortcut.textContent=stored===options.length?'Ver seleções guardadas ('+stored+')':
+      stored?'Ver seleções ('+stored+' guardadas e '+(options.length-stored)+' só nesta aba)':
+      'Ver seleções só nesta aba ('+options.length+')';
     shortcut.onclick=openSelections;
+    const warning=$('#ia-revision');
+    function updateWarning(){
+      warning.hidden=!dirty||onlyDate||!differentSelection(options,node.selected?.());
+    }
+    node.onSelectionChange=updateWarning;
+    updateWarning();
     if(node.hidden||(sent&&busy))return;
     function renderChoices(){
       node.showCopies(options.map(t=>({...t,time:t.at?attemptTime(t.at):'horário indisponível'})),!sent&&frozen,(option,discard)=>{
@@ -437,7 +452,15 @@ export async function mountStudio(root,ctx){
           app.toast('Não consegui acessar essa cópia. Confira as seleções disponíveis.');
           prepareIndex(jobFor(current.id));return false;
         }
-        if(discard)prepareIndex(jobFor(current.id));
+        if(discard){
+          const message=$('#ig-message');
+          if(message.selection===JSON.stringify(option.ids)&&/Seleção guardada neste aparelho|Não foi possível guardar a seleção/.test(message.textContent)){
+            message.textContent='Cópia descartada. Confira o histórico antes de repetir qualquer pedido.';
+            delete message.selection;
+            $('#ia-local')?.remove();
+          }
+          prepareIndex(jobFor(current.id));
+        }
         return true;
       });
     }
@@ -511,7 +534,9 @@ export async function mountStudio(root,ctx){
         c.archiveWorks=ids;
         editor.markArchive?.();
       }
+      node.onSelectionChange?.();
     },sent?local:editor.pendingPicks);
+    updateWarning();
     renderChoices();
     if(local&&node.hasEdits?.())$('#ig-message').textContent+=' Mantive as escolhas desta aba. Confira as fichas antes de salvar no arquivo.';
     editor.pendingPicks=null;
@@ -547,6 +572,7 @@ export async function mountStudio(root,ctx){
     }
   }
   function selectionNotice(stored,ids){
+    if(active())$('#ig-message').selection=JSON.stringify(ids);
     // Mesmo sem histórico, as obras precisam continuar disponíveis para anotar.
     if(!stored&&active()){
       $('#ia-local')?.remove();
@@ -1196,7 +1222,7 @@ export async function mountStudio(root,ctx){
     }
     // Não salve outras edições automaticamente. Se há alterações locais,
     // o endereço entra no próximo salvamento do autor.
-    if(!dirty){
+    if(!dirty&&!links.choices(row,jobFor(row.id)).length){
       beginSave();
       try{
         let result;
@@ -1239,6 +1265,7 @@ export async function mountStudio(root,ctx){
     const header=document.createElement('header');
     header.className='ce-toolbar';
     header.innerHTML=`<div class="ce-row"><h2></h2><button id="ce-more" class="tool" aria-label="Mais opções">•••</button><button id="ce-action" class="tool ce-main"></button></div>
+      <button id="ia-revision" type="button" class="ug-link" hidden>Salvar cria uma nova versão e deixa de fora uma seleção de fichas. Conferir antes de salvar</button>
       <div class="ce-tabs" role="group" aria-label="Edição">
         ${linked?'<button data-format="content">Conteúdo</button><button data-format="site">Site</button>':''}
         <button data-format="feed">Feed</button><button data-format="story">Story</button>
@@ -1247,6 +1274,7 @@ export async function mountStudio(root,ctx){
       <button class="tool" id="ce-edit"></button>`;
     $('.studio-switch').remove();
     editor.prepend(header);
+    $('#ia-revision').onclick=openSelections;
     header.querySelector('h2').after($('#studio-state'));
     header.querySelectorAll('[data-format]').forEach(b=>b.onclick=()=>format(b.dataset.format));
     const panel=document.createElement('div');
@@ -2279,7 +2307,11 @@ export async function mountStudio(root,ctx){
     if(waitingHistory(current.id))return;
     const reminder=status==='draft'&&onlyDate&&reminderOnly(current,source());
     const chosen=$('#ia-editor');
-    if(!reminder&&chosen?.dataset.mode==='new'&&chosen.hasEdits?.()){
+    const options=reminder?[]:links.choices(current,jobFor(current.id));
+    const carry=chosen?.dataset.mode==='new'&&(chosen.hasEdits?.()||options.length&&status==='draft');
+    const ids=carry?chosen.selected():current.content.archiveWorks??[current.content.workId].filter(Boolean);
+    if(!checkSelections(ids,options,true))return;
+    if(!reminder&&carry){
       current.content.archiveWorks=chosen.selected();
       dirty=true;
     }

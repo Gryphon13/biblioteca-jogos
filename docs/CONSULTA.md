@@ -116,7 +116,9 @@ O arquivo público fica em **Mais → No Instagram**. Se escolheu **Manter sem m
 
 - **Entre novamente.** Se a sessão venceu antes do registro, o pedido não saiu. Volte à mesma conta.
 - **Pedido sem confirmação.** Confira o histórico e o perfil. Não repita o pedido.
-- **Outra aba registrou primeiro.** Compare as marcas desta aba com a lista do arquivo antes de salvar.
+- **Outra aba registrou primeiro.** Confira as fichas acrescentadas e retiradas em relação ao arquivo antes de salvar.
+- **Aviso ao salvar uma edição.** A versão nova deixa para trás as seleções da anterior. Escolha **Cancelar**, recupere as fichas desejadas e salve o rascunho. Mudar só o lembrete mantém as seleções.
+- **Só nesta aba.** Anote os nomes antes de fechar ou recarregar a página.
 - **Fichas só no aparelho.** Na mesma conta e no mesmo navegador, reabra a mesma revisão da pauta, mesmo após falha ou sem resposta. **Recuperar seleção de fichas** muda só a tela. **Descartar seleção guardada** remove só a cópia escolhida, após confirmação. Para corrigir um post já registrado, confira o link e as fichas e toque em **Salvar no arquivo**. [Veja o passo a passo](MANUAL.md#consultar-os-posts-do-instagram).
 - **Seleção diferente antes de registrar ou publicar.** Na pergunta extra, **Cancelar** permite conferir e recuperar a cópia. **OK** mantém as marcas atuais e leva à confirmação normal. Nunca repita um envio incerto.
 

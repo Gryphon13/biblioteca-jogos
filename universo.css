@@ -838,7 +838,9 @@ time.ug-age-old{color:#ff999f}
 #ia-editor [data-archived][hidden]{display:none}
 #ia-editor [data-copies] .tool{width:100%;overflow-wrap:anywhere}
 #ia-editor [data-archived]{font-weight:600}
-#ia-choices{min-height:44px;text-align:left}
+#ia-choices,#ia-revision{min-height:44px;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#ia-revision{color:var(--gold);line-height:1.45}
+#ia-editor [data-archived] strong{color:var(--accent)}
 @media(max-width:600px){
  .ia-controls{grid-template-columns:minmax(0,1fr);gap:8px}
  .ia-grid{gap:28px 16px}

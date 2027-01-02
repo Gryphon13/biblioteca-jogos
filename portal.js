@@ -13,7 +13,7 @@ import {activePrices,onShelf,marketAgenda,watchList,countHits,favoriteWorks} fro
 import {destinations,platformNames,localRelease,radarSelection} from './agenda.js?v=ug156';
 import {sourceRule,newsOrder,reportNews} from './noticias.js?v=ios70';
 import {label,tintSelect,storyLabels} from './classificacoes.js?v=ios67';
-import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug180';
+import {collectionLink,connectFeed,routeUniverse,collectionSnapshot, pinnedNews, pinnedVideos, manualLinks, ownerOrder, mediaControls, addLinkButton, selectNews, newsPin, bindNews, homeChoice, latestRadar} from './universo.js?v=ug181';
 import {areas,enrich,videoKind,balance,alternate,diversify,isShort,allowedVideo,videoPriority} from './editorial.js?v=ios67';
 import {channelCall} from './grifo-em-jogo.js?v=ug173';
 import {channelReport} from './canais.js?v=ios70';

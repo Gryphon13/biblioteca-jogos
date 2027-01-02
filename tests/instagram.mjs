@@ -178,6 +178,32 @@ for(const manual of [true,false]){
   store.finish(ticket);
 }
 assert.equal(storage.size,0);
+{
+  const store=pendingLinks('dono'),post={id:'repetida',revision:6,status:'approved'};
+  const j={post:post.id,revision:6,manual:true,from:6};
+  const refuse=(target,ids)=>store.refused(store.start(target,ids));
+  for(let i=0;i<3;i++)refuse(j,['a','b']);
+  assert.equal(store.choices(post).length,1);
+  assert.equal(storage.size,1);
+  const lost=store.start(j,['a','b']);
+  refuse(j,['b','a']);refuse(j,[]);refuse(j,[]);
+  refuse({...j,manual:false},['a','b']);
+  refuse({...j,from:5},['a','b']);
+  const second=pendingLinks('outra');
+  second.refused(second.start(j,['a','b']));
+  refuse(j,['a','b']);
+  assert.equal(store.choices(post).length,5);
+  assert.ok(store.stored(lost.key,['a','b']));
+  assert.equal(store.choices({...post,status:'draft',revision:5}).length,1);
+  assert.equal(second.choices(post).length,1);
+  const write=localStorage.setItem;
+  localStorage.setItem=()=>{throw Error('Sem espaço')};
+  refuse(j,['a','b']);refuse(j,['c']);refuse(j,['c']);
+  localStorage.setItem=write;
+  assert.deepEqual(store.choices(post).filter(c=>!c.stored).map(c=>c.ids),[['c']]);
+  assert.equal(pendingLinks('dono').choices(post).length,5);
+  for(const k of [...storage.keys()])localStorage.removeItem(k);
+}
 delete globalThis.localStorage;
 const memory=pendingLinks('dono'),attempt={post:'teste',revision:3,manual:false};
 assert.equal(memory.start(attempt,['a']).stored,false);

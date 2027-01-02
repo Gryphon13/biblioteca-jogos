@@ -175,7 +175,21 @@ export function pendingLinks(owner){
     },
     refused(ticket){
       const entry=copy(ticket.key);
-      if(entry)put(ticket.key,JSON.stringify({...entry.data,refused:true}));
+      if(!entry)return;
+      put(ticket.key,JSON.stringify({...entry.data,refused:true}));
+      // Só recusas definitivas são equivalentes. Uma tentativa ainda sem
+      // resposta pode ganhar um recibo próprio. Priorize a cópia durável.
+      const duplicates=[];
+      for(const k of tickets()){
+        const other=copy(k);
+        if(other?.post!==entry.post||other.exact||!other.data.refused||
+          other.revision!==entry.revision||other.manual!==entry.manual||
+          (other.data.from??other.revision)!==(entry.data.from??entry.revision)||
+          !same(other.data.ids,entry.data.ids))continue;
+        duplicates.push({k,stored:this.stored(k,other.data.ids),at:other.data.at});
+      }
+      duplicates.sort((a,b)=>b.stored-a.stored||b.at-a.at||b.k.localeCompare(a.k));
+      for(const {k} of duplicates.slice(1))remove(k);
     },
     // Escolher uma cópia não confirma nem cria uma tentativa de publicação.
     // No registro de um rascunho a revisão só avança se o servidor o aceitar.
@@ -190,7 +204,7 @@ export function pendingLinks(owner){
         if(data.from!=null&&data.from!==item.revision&&
           !(sent&&j.manual&&manual&&!data.refused&&code(j.link)===data.code))continue;
         const matched=sent&&manual===!!j.manual&&(entry.exact?k===key(j)&&(!manual||!data.due||data.due===j.due):!!data.due&&data.due===j.due);
-        options.push({key:k,ids:data.ids,at:data.at,manual,matched});
+        options.push({key:k,ids:data.ids,at:data.at,manual,matched,stored:this.stored(k,data.ids)});
       }
       return options.sort((a,b)=>Number(b.matched)-Number(a.matched)||b.at-a.at);
     },
@@ -314,7 +328,19 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
   }
   function draw(){
     archived.hidden=!Array.isArray(job?.saved)||JSON.stringify(job.saved)===JSON.stringify([...selected]);
-    if(!archived.hidden)archived.textContent='No arquivo · '+names(job.saved);
+    if(!archived.hidden){
+      const added=[...selected].filter(id=>!job.saved.includes(id));
+      const removed=job.saved.filter(id=>!selected.has(id));
+      archived.replaceChildren();
+      function line(label,ids){
+        const row=document.createElement('div'),title=document.createElement('strong');
+        title.textContent=label;row.append(title,' · '+names(ids));archived.append(row);
+      }
+      line('No arquivo',job.saved);
+      if(added.length)line('Acrescentadas nesta aba',added);
+      if(removed.length)line('Retiradas nesta aba',removed);
+      if(!added.length&&!removed.length)archived.append('Mesmas fichas em outra ordem.');
+    }
     const key=fold(search.value);
     const items=(key?works.filter(w=>fold(w.title+' '+(creator(w)||'')).includes(key)):choices).filter(w=>!selected.has(w.id));
     picked.replaceChildren(...[...selected].map(id=>button(id,true)));
@@ -338,21 +364,22 @@ export function indexEditor(node,ctx,content,job,save,onPick,pendingPicks=null){
       const panel=document.createElement('div'),description=document.createElement('div');
       const restore=document.createElement('button'),discard=document.createElement('button');
       const count=candidate.ids.length+(candidate.ids.length===1?' ficha':' fichas');
-      const origin=candidate.manual?'Registro manual':'Fila';
+      const origin=(candidate.manual?'Registro manual':'Fila')+(candidate.stored?'':' · Só nesta aba');
       description.textContent=origin+(candidate.matched?' · '+names(candidate.ids):' · Cópia local sem confirmação · '+names(candidate.ids));
       restore.type=discard.type='button';restore.className=discard.className='tool';
       restore.dataset.recover='';discard.dataset.discard='';
       restore.textContent='Recuperar seleção de fichas · '+candidate.time+' · '+count;
-      discard.textContent='Descartar seleção guardada';
+      discard.textContent=candidate.stored?'Descartar seleção guardada':'Descartar cópia desta aba';
       restore.onclick=()=>{
         if(!confirm('Substituir a seleção na tela pela de '+candidate.time+' ('+count+')? Nada será enviado nem gravado no arquivo.'))return;
         if(!choose(candidate,false))return;
         selected.clear();candidate.ids.forEach(id=>selected.add(id));draw();
+        node.onSelectionChange?.();
         note.textContent=job?'Confira as fichas e toque em Salvar no arquivo.':
           'Seleção recuperada nesta aba. Confira o histórico e o perfil antes de prosseguir. Nada foi enviado.';
       };
       discard.onclick=()=>{
-        if(!confirm('Descartar só a seleção guardada em '+candidate.time+' ('+count+')? As marcas da tela e o arquivo ficarão como estão.'))return;
+        if(!confirm('Descartar só a cópia de '+candidate.time+' ('+count+')? As marcas da tela e o arquivo ficarão como estão.'))return;
         if(!choose(candidate,true))return;
         if(job?.recovered&&JSON.stringify(job.ids)===JSON.stringify(candidate.ids))job.volatile=true;
         note.textContent='Cópia descartada. A seleção da tela continua igual.';

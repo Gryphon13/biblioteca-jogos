@@ -344,7 +344,7 @@ window.fetch=async (input,opts)=>{
     const filter=new URL(url).searchParams.get('id');
     if(opts.method==='PATCH'&&location.search.includes('draftPicks=1')){
       window.igDraft=JSON.parse(opts.body);
-      return Response.json([{...rows[1],...window.igDraft,revision:3}]);
+      return Response.json([{...rows[1],...window.igDraft,revision:window.igDraft.status?3:2}]);
     }
     return Response.json(rows.filter(r=>!filter||filter==='eq.'+r.id));
   }
@@ -693,15 +693,42 @@ if(process.argv[4]!=='auditoria'){
   await inspect("const service=window.fetch;window.fetch=(u,o)=>String(u).endsWith('/functions/v1/ug-instagram')?Promise.reject(Error('Sem rede')):service(u,o);true");
   await click('#ig-manual');
   await until("!!document.querySelector('#ia-editor [data-discard]')&&!document.querySelector('#ia-editor').hasEdits()");
+  const interrupted=await inspect("Object.entries(localStorage).find(([k])=>k.startsWith('ug:ig-start:'))");
   await click('#ia-editor [data-discard]');
   assert.ok(await inspect("document.querySelector('#ia-editor').hasEdits()"));
+  assert.doesNotMatch(await inspect("document.querySelector('#ig-message').textContent"),/seleção guardada neste aparelho/i);
   await checkLocalPicks(['test'],[]);
+  // Reabra o mesmo caso com o pedido interrompido, desta vez para editar a pauta.
+  await inspect(`localStorage.setItem(...${JSON.stringify(interrupted)})`);
+  await openApprovedPost('draftPicks=1&revisionGuard=1');
+  await inspect("const date=document.querySelector('#ig-date');date.value='2027-01-08T14:35';date.dispatchEvent(new Event('change'))");
+  await answerPrompts('#studio-save');
+  await until("window.igDraft?.content.reminderAt&&!!document.querySelector('#ia-editor [data-recover]')&&!document.querySelector('#ig-manual').disabled");
+  assert.equal(await inspect('window.igDraft.status'),undefined);
+  await checkLocalPicks([],[['test']]);
+  await inspect("window.igDraft=null;const cap=document.querySelector('#studio-text');cap.value='Edição com seleção pendente';cap.dispatchEvent(new Event('input'))");
+  assert.ok(await inspect("document.querySelector('#ia-revision')?.offsetWidth>0"));
+  const [revisionPrompt]=await answerPrompts('#studio-save',false);
+  assert.match(revisionPrompt,/seleç|fichas/i);
+  assert.ok(await inspect("!window.igDraft&&document.querySelector('#ia-editor').open&&!document.querySelector('#ce-options').hidden"));
+  await checkLocalPicks([],[['test']]);
+  await answerPrompts('#ia-editor [data-recover]',true);
+  await checkLocalPicks(['test'],[['test']]);
+  await answerPrompts('#studio-save');
+  await until("window.igDraft?.status==='draft'");
+  assert.deepEqual(await inspect('[igDraft.content.archiveWorks,igDraft.content.caption,window.igActions||[]]'),
+    [['test'],'Edição com seleção pendente',[]]);
+  await inspect(`localStorage.removeItem(${JSON.stringify(interrupted[0])})`);
+  console.log('Seleção pendente · lembrete sem revisão, cancelamento antes de editar e fichas recuperadas no rascunho OK');
   await openApprovedPost('archivedConflict=1');
   await pickRelatedWork('Tabuleiro');
   await inspect(`window.otherTab={post:'teste-publicar',revision:2,state:'sent',manual:true,updated:'2026-12-21',due:'2026-12-21',
     link:'https://www.instagram.com/p/Test178/',index_version:1,index_ids:['test']}`);
   await click('#ig-manual');
   await until("document.querySelector('#ia-editor [data-archived]')?.textContent.includes('Teste de leitura')");
+  const comparison=await inspect("document.querySelector('#ia-editor [data-archived]').textContent");
+  assert.match(comparison,/Acrescentadas[^]*Tabuleiro/);
+  assert.match(comparison,/Retiradas[^]*Teste de leitura/);
   assert.deepEqual(await inspect("[document.querySelector('#ia-editor').selected(),window.sent.index_ids,window.igActions,!!window.indexChange]"),
     [['mesa'],['test'],['manual'],false]);
   assert.deepEqual(await inspect(tickets),[['mesa']]);
@@ -730,6 +757,9 @@ if(process.argv[4]!=='auditoria'){
   await click('#ig-manual');
   await until("document.querySelector('#ia-local')?.textContent.includes('Teste de leitura')&&document.querySelector('#studio-alert').textContent.includes('Histórico indisponível')");
   assert.ok(await inspect("document.querySelector('#ia-editor').hasEdits()&&document.querySelector('#ia-local').offsetWidth>0"));
+  const temporary=await inspect("document.querySelector('#ia-choices').textContent");
+  assert.match(temporary,/aba/i);
+  assert.doesNotMatch(temporary,/guardadas/i);
   console.log('Vínculos sem recibo válido, armazenamento cheio e seleção consultável sem histórico OK');
   await send('Page.navigate',{url:'http://127.0.0.1:8907/?owner=mock&reload=1&waOffline=1#divulgacao/teste-publicar'});
   await until("location.search.includes('waOffline=1')&&document.querySelector('#studio-alert')?.textContent.includes('Histórico indisponível')&&!!document.querySelector('[data-format=wa]')");

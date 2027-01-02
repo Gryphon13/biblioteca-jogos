@@ -205,6 +205,12 @@ Em 29/12/2026, Fábio definiu o prazo de referência dos destaques e o horário 
 |---|---|---|
 | UG-061 | Em 02/01/2027, Fábio aprovou ampliar a recuperação das fichas na Central. Complementa UG-058 a UG-060. Na mesma conta, pauta, revisão e navegador, permitir recuperar a seleção mesmo sem recibo ou após falha. Com relógios distantes mais de dois minutos, oferecer apenas a escolha local, sem associá-la à tentativa. Recuperar muda só a tela e mantém os bloqueios de envio. | Preservar escolhas sem duplicar um post. Em duas abas, comparar as marcas com a lista do arquivo. Testar a pergunta extra antes de registrar ou entrar na fila com fichas diferentes. Retirar só a cópia cuja gravação foi comprovada, cujo descarte foi confirmado ou cuja revisão foi superada. Conferir que descartar não altera as marcas nem o post. |
 
+## Edição com fichas pendentes na ug181
+
+| ID | Decisão vigente | Motivo e como conferir |
+|---|---|---|
+| UG-062 | Em 02/01/2027, Fábio aprovou o aviso junto ao botão de salvar e a confirmação antes de criar uma revisão que invalidaria uma seleção diferente. Complementa UG-061. Mostrar as diferenças em relação ao arquivo, distinguir cópias temporárias das guardadas e reunir recusas idênticas. | Evitar perda silenciosa e cópias repetidas. No [manual](MANUAL.md#consultar-os-posts-do-instagram), conferir como cancelar, recuperar e salvar. Testar lembrete isolado, recusas iguais e diferentes, comparação entre abas, armazenamento cheio e aviso após descarte. |
+
 ## Como acrescentar uma decisão
 
 1. Registrar apenas escolhas confirmadas. Manter propostas em discussão fora da lista vigente.

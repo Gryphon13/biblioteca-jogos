@@ -260,14 +260,22 @@ As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manute
 
 **Faltou a resposta ao registrar ou publicar?** O pedido pode ter chegado. Não repita o registro nem o envio. Confira o **Histórico de envios** e o perfil do Instagram. Se o envio estiver em andamento, aguarde. Se estiver **A conferir**, siga os passos acima.
 
-**Outra aba registrou primeiro?** Compare a lista do arquivo com as fichas marcadas nesta aba. As marcas desta aba continuam na tela, ainda sem salvar. Anote as diferenças antes de sair.
+**Outra aba registrou primeiro?** Compare as fichas em **No arquivo** com as marcas desta aba. **Acrescentadas nesta aba** são as fichas que você marcou a mais. **Retiradas nesta aba** são as que estão no arquivo e ficaram desmarcadas aqui. Confira as diferenças antes de tocar em **Salvar no arquivo**.
+
+**Vai editar a legenda do Feed ou outro conteúdo da pauta?** Salvar cria uma nova versão da pauta. As seleções guardadas da versão anterior deixam de estar disponíveis. Se houver uma seleção diferente, veja o aviso junto ao botão de salvar.
+
+1. Na pergunta sobre a nova versão, escolha **Cancelar** para conferir as seleções sem perder a edição.
+2. Toque em **Recuperar seleção de fichas** e confirme a que deseja manter.
+3. Confira as marcas e toque em **Salvar rascunho**. Se houver outras seleções diferentes, anote o que quiser aproveitar antes de confirmar.
+
+Mudar só o lembrete mantém a versão e as seleções.
 
 **A Central avisou que há uma seleção diferente?** Ao tocar em **Já publiquei no Instagram** ou **Publicar agora**, você pode ver uma pergunta extra. Escolha **Cancelar** para conferir e, se quiser, recuperar a seleção guardada. **OK** mantém as marcas da tela e abre a confirmação normal. Na dúvida, cancele. Nunca repita um envio incerto.
 
 **Onde ficaram as fichas?**
 
 - **Só neste aparelho.** Antes do pedido, a Central tenta guardar a seleção neste navegador. Se guardou as mesmas fichas que estão na tela, você pode sair sem ver a pergunta sobre descarte. Essa cópia não confirma a publicação nem a gravação das fichas no site.
-- **Sem cópia no aparelho.** Se a Central avisar que não conseguiu guardar a seleção, abra **Ver fichas desta aba** e anote os nomes antes de sair. A lista fica disponível mesmo sem acesso ao histórico. Ao recarregar a página, você pode perder essas marcas.
+- **Só nesta aba.** Se a Central avisar que não conseguiu guardar a seleção, abra **Ver fichas desta aba** e anote os nomes antes de sair. A lista fica disponível mesmo sem acesso ao histórico. Fechar ou recarregar a página pode apagar essas marcas.
 - **Salvas no arquivo.** O site confirmou os vínculos. Se o envio ainda estiver em andamento, acompanhe o histórico até a confirmação do post.
 
 **Como recuperar uma seleção guardada?**
@@ -276,7 +284,7 @@ As respostas não enviam e-mail nem publicam nada. Se aparecer **Peça à manute
 2. Em **Feed → ••• → No Instagram · fichas relacionadas**, confira os nomes, o total de fichas e o horário com os segundos. Se o relógio do aparelho estiver adiantado ou atrasado mais de dois minutos, a Central não associa a cópia à tentativa. Confira você mesmo a que post ela pertence.
 3. Toque em **Recuperar seleção de fichas** e confirme para trocar só as marcas da tela. Cancelar mantém as marcas atuais. Recuperar não salva, não publica e não libera outro envio se houver um pendente.
 
-Para remover uma cópia, escolha **Descartar seleção guardada** e confirme. Só essa cópia sai do navegador. As outras cópias, as marcas da tela e o post continuam como estavam.
+Se a Central recusar o mesmo tipo de pedido várias vezes com as mesmas fichas na mesma ordem, basta uma cópia. Para remover uma cópia, escolha **Descartar seleção guardada** ou, se ela for temporária, **Descartar cópia desta aba**. Confirme o descarte. O aviso muda, mas as outras cópias, as marcas da tela e o post continuam como estavam.
 
 **Apareceu “conferir fichas”?**
 
