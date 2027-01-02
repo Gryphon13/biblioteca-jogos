@@ -903,6 +903,10 @@ function openChoice(button){
       if(!sameChoices(existing,saved?[saved]:[]))throw Error();
       if(!saved&&(replaceId||current.length>=5)&&!sameChoices(current,displayed)){
         displayed=current;
+        if(current.length>=5&&isAdmin()){
+          const dates=await readDates();
+          if(isAdmin()&&dates?.length)applyDates(dates);
+        }
         return replacementOptions(current);
       }
       const target=saved?id:replaceId;
@@ -937,7 +941,7 @@ function openChoice(button){
     }
     app.toast(!next?'Desafixado. As vagas livres usam as recomendações automáticas.':
       replaceId?'Indicação substituída na Mira.':saved?'Indicação atualizada.':`Fixado na Mira · ${curated.length} de 5`);
-  },saved?[]:replacementOptions(displayed),{fromShelf});
+  },saved?[]:replacementOptions(displayed),{fromShelf,age:itemId=>coverAge('mira',itemId)});
 }
 function recommendation(w){
   const genres=w.genres||[];

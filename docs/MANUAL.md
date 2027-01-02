@@ -123,7 +123,9 @@ Para corrigir, escolha **Editar destaque**. Para trocar a ordem, use **Ordenar n
 
 Entre com a sua conta e abra o **Início** ou vá a **Curadoria → Capa do site**. Em **Na mira do Grifo**, **Vídeos indicados** e **Notícias fixadas**, cada escolha sua tem um contador. A data junto ao nome do veículo continua sendo a data da notícia. **Fixada há 3 dias** diz quando você a colocou na capa. Visitantes e a prévia de visitante não veem o contador. As sugestões automáticas da Mira também ficam sem contador.
 
-Quando as quatro vagas de notícias ou de vídeos estiverem ocupadas, toque em **Fixar na capa**. Em **Qual indicação sai?**, compare o tempo de cada item junto ao nome da fonte ou do canal. Escolha qual vai sair e toque em **Confirmar troca**. Se preferir manter os quatro, toque em **Cancelar**.
+Quando as cinco vagas da Mira estiverem ocupadas, toque em **Fixar na Mira** na obra que quer incluir. Em **Qual indicação sai?**, compare há quantos dias cada obra está na capa. O contador aparece ao lado do tipo de obra, por exemplo, **Escolhido há 8 dias**.
+
+Para notícias ou vídeos, toque em **Fixar na capa**. Se as quatro vagas estiverem ocupadas, veja o tempo junto ao nome da fonte ou do canal. Em qualquer uma dessas trocas, escolha qual item vai sair e toque em **Confirmar troca**. Para manter os itens atuais, toque em **Cancelar**.
 
 O contador aparece em dourado até o 10º dia e fica vermelho ao completar **11 dias**. Às **14h de Brasília**, chega um único lembrete com os itens que atingiram o prazo. Se você quiser deixar tudo como está, não precisa fazer nada. Editar ou reordenar conserva a contagem. Retirar e fixar de novo começa outra contagem. Para os vídeos e as escolhas da Mira já presentes em 29/12/2026, a contagem começou nesse dia, pois não havia registro individual confiável.
 

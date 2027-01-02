@@ -281,7 +281,8 @@ window.fetch=async (input,opts)=>{
   if(url.includes('/rest/v1/cp_articles?'))return Response.json([{id:'teste',status:'published',published_at:'2025-01-01',content:{title:'Teste da coluna',original:'Uma frase completa para testar.'}}]);
   if(url.endsWith('/rpc/ug_cover_dates')){
     const ages={'https://example.org/n1':0,'https://example.org/n2':1,'https://example.org/n3':11};
-    const rows=(section,items,n)=>items.map(v=>({section,item:v.url||v.id,started:new Date(Date.now()-(ages[v.url]??n)*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}));
+    if(window.slot?.length===5)Object.assign(ages,{'game:exemplo':0,mesa:1,disco:window.discoDays??10,reserva:12});
+    const rows=(section,items,n)=>items.map(v=>({section,item:v.url||v.id,started:new Date(Date.now()-(ages[v.url||v.id]??n)*86400000).toLocaleDateString('sv-SE',{timeZone:'America/Sao_Paulo'})}));
     return Response.json([...rows('mira',window.slot||[],11),...rows('news',window.news||[],10),...rows('video',window.links.filter(v=>v.slot),12)]);
   }
   if(url.includes('/rest/v1/pinned_news?'))return Response.json(window.news||[]);
@@ -1292,15 +1293,19 @@ assert.equal(await inspect("document.querySelectorAll('.mira-edit [data-slot]').
 assert.ok(await inspect("document.querySelector('.mira-edit [data-save]').disabled"));
 assert.deepEqual(await inspect("[...document.querySelectorAll('.mira-replace strong')].map(b=>b.textContent)"),
   ['Teste de leitura','Exemplo','Tabuleiro','Disco','Outro disco']);
-await click('.mira-edit [data-slot="2"]');
+await checkReplacementAges(['Escolhido há 11 dias','Escolhido hoje','Escolhido há 1 dia','Escolhido há 10 dias','Escolhido há 12 dias']);
+assert.deepEqual(await inspect("Array.from(document.querySelectorAll('.mira-replace time.ug-age-old'),t=>t.closest('button').dataset.slot)"),['0','4']);
+await click('.mira-edit [data-slot="2"] time');
+assert.equal(await inspect("document.querySelector('.mira-replace [aria-pressed=true]').dataset.slot"),'2');
 await click('.mira-edit [data-cancel]');
 assert.deepEqual(await inspect('window.slot'),beforeSwap);
 await click('[data-mira-pin=akira1]');
 await editPhrase('Belo traço!');
 await click('.mira-edit [data-slot="0"]');
-await inspect("window.slot[3].phrase='Mudança em outra janela'");
+await inspect("window.discoDays=2;window.slot[3].phrase='Mudança em outra janela'");
 await click('.mira-edit [data-save]');
 await until("document.querySelector('.mira-edit [data-save]')?.disabled && !document.querySelector('.mira-edit').inert");
+assert.equal(await inspect("document.querySelector('.mira-edit [data-slot=\"3\"] time').textContent"),'Escolhido há 2 dias');
 assert.equal(await inspect("window.slot[0].id"),'test');
 assert.equal(await inspect("document.querySelector('.mira-edit textarea').value"),'Belo traço!');
 await click('.mira-edit [data-slot="0"]');
